@@ -837,7 +837,7 @@ test/lantern-macro-eval.test.ts . test ed2a1fdc5bdd
   = test/helpers/lantern-vocab-fixtures.ts
   = test/helpers/lantern-vocab-project.ts
 
-test/lantern-macro-flat-golden.test.ts . test 3c5ea2985ca8
+test/lantern-macro-flat-golden.test.ts . test 0840d07a6945
 #feature macro-view
   = src/renderer/lib/lanternmacroareaside.ts#AREAS_HINT_TEXT
   = src/renderer/lib/lanternmacro.ts#MACRO_MIN_FILES
@@ -919,12 +919,14 @@ test/lantern-macro-platform-uses.test.ts . test a13b9e57086a
 #feature macro-view
   = test/helpers/macro-uses-world.ts#usesAreas
 
-test/lantern-macro-overview-drawer.test.ts . test 65f90feb2262
+test/lantern-macro-overview-drawer.test.ts . test 7ce76a55fd35
 #feature macro-view
   = src/renderer/lib/lanternview.ts#mountLanternView
+  = test/helpers/lantern-flow-cases.ts#FLOW_STORY_VALUE
   = test/helpers/lantern-macro-areas-payload.ts#areasPayload
   = test/helpers/lantern-macro-fixture.ts#repoPrRecord
   = test/helpers/lantern-map.ts#mapOf
+  = test/helpers/lantern-sections.ts#STATES
   = test/helpers/macroview-host.ts#sizeTheMacroViewPane
 
 test/lantern-macro-pr-view.test.ts . test 7fe8c4d2a63e
@@ -1176,7 +1178,7 @@ test/lantern-plan-panel.test.ts . test 19bb19c28bf6
   = test/helpers/lantern-macro-fixture.ts
   = test/helpers/lantern-map.ts
 
-test/lantern-planning-view.test.ts . test 748851f7816f
+test/lantern-planning-view.test.ts . test fe7746799e4a
 #feature planning
   = src/main/lantern-plan-view.ts#planView
   = src/main/lantern-plan.ts#parsePlanFile
@@ -1566,7 +1568,7 @@ test/lantern-sections-scope.test.ts . test 365d3869277f
   = test/helpers/lantern-map.ts
   = test/helpers/lantern-sections.ts
 
-test/lantern-sections.test.ts . test 8a0cce1fc807
+test/lantern-sections.test.ts . test 256bff1420c8
 #feature lantern-sections
   = src/main/lantern.ts
   = test/helpers/lantern-map.ts

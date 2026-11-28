@@ -36,7 +36,7 @@ src/renderer/command-palette.css . style b1ca77622d39
 src/renderer/diagnostics.css . style 73d6b7749286
 #feature app-diagnostics
 
-src/renderer/lantern-flow.css . style 934625fc4247
+src/renderer/lantern-flow.css . style 4fb9bdd6395b
 #feature pr-flow
 
 src/renderer/lantern-guide.css . style e2ec3cbdc32e
@@ -48,7 +48,7 @@ src/renderer/lantern-macroview.css . style 14604f7b1dc4
 src/renderer/lantern-plans.css . style 3889555ff700
 #feature planning
 
-src/renderer/lantern-prs.css . style b1a331f693d9
+src/renderer/lantern-prs.css . style 5d1d222b6dcb
 #feature pull-requests
 
 src/renderer/lantern-relation.css . style 22c56f6957c8
@@ -57,7 +57,7 @@ src/renderer/lantern-relation.css . style 22c56f6957c8
 src/renderer/lantern-review.css . style 12acd03a1fdb
 #feature review-screen
 
-src/renderer/lantern-sections.css . style b393efd2a26f
+src/renderer/lantern-sections.css . style 281664e87d11
 #feature lantern-sections
 
 src/renderer/lantern-select.css . style ac4591413807
@@ -66,7 +66,7 @@ src/renderer/lantern-select.css . style ac4591413807
 src/renderer/lantern-setup.css . style ee7ca9584ee0
 #feature map-setup
 
-src/renderer/lantern.css . style 996edba103b0
+src/renderer/lantern.css . style 9d88be072190
 #feature file-graph
 
 src/renderer/memory.css . style 63701ca4d113
