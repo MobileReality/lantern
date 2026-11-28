@@ -7,7 +7,7 @@
   "overview": {
     "open": "Overview",
     "close": "Close overview",
-    "label": "Macro view overview"
+    "label": "Project overview"
   },
   "counts": {
     "accounts": { "one": "{count} account", "other": "{count} accounts" }

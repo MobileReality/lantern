@@ -1,6 +1,11 @@
+import ACCESS_ICON from '@renderer/assets/icons/panel-access.svg';
+import DATA_ICON from '@renderer/assets/icons/panel-data.svg';
+import FACTS_ICON from '@renderer/assets/icons/panel-facts.svg';
+import STATES_ICON from '@renderer/assets/icons/panel-states.svg';
 import type { LanternMap, LanternSection } from '../../../main/lantern';
 import { esc } from '../lanternctx';
 import { platformLabel } from '../lanternscope';
+import { panelToggleHtml } from '../lanterntoolbar';
 import { dbRenderer } from './db';
 import { factsRenderer } from './facts';
 import { rbacRenderer } from './rbac';
@@ -13,6 +18,13 @@ const RENDERERS: { [T in LanternSection['type']]: Renderer<Extract<LanternSectio
   states: statesRenderer,
   db: dbRenderer,
   facts: factsRenderer,
+};
+
+const SECTION_ICONS: { [T in LanternSection['type']]: string } = {
+  rbac: ACCESS_ICON,
+  states: STATES_ICON,
+  db: DATA_ICON,
+  facts: FACTS_ICON,
 };
 
 function rendererOf(sec: LanternSection) {
@@ -32,12 +44,12 @@ function barHtml(sections: LanternSection[], open: string | null) {
   const buttons = sections
     .map((s) => {
       const r = rendererOf(s);
-      const on = s.id === open;
       const tip = `${s.title ?? r.label} · ${countOf(s)} ${r.noun}`;
-      return `<button class="lt-sec" data-section="${esc(s.id)}" aria-pressed="${on}" data-tip="${esc(tip)}">${esc(r.label)} <em>${countOf(s)}</em></button>`;
+      const attrs = `data-section="${esc(s.id)}" aria-pressed="${s.id === open}" data-tip="${esc(tip)}"`;
+      return panelToggleHtml({ icon: SECTION_ICONS[s.type], label: r.label, kind: 'lt-sec', attrs, count: countOf(s) });
     })
     .join('');
-  return `<div class="lt-secbar" role="toolbar" aria-label="Project sections"><b>Sections</b>${buttons}</div>`;
+  return `<div class="lt-secbar" role="toolbar" aria-label="Project sections">${buttons}</div>`;
 }
 
 function overlayHtml(data: LanternMap, sec: LanternSection, mapped: Set<string>, canOpenCode = false) {

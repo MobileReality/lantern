@@ -2,11 +2,7 @@
 .lt-secs:empty { display: none; }
 .lt-secbar { display: flex; flex-wrap: nowrap; flex: none; align-items: center; gap: 6px; }
 
-.lt-sec { display: inline-flex; align-items: baseline; gap: 6px; padding: 3px 11px; border: 1px solid var(--lt-rule); border-radius: var(--radius-sm); background: none; color: var(--lt-ink-2); font: inherit; font-size: var(--fs-base); cursor: default; }
-.lt-sec em { font-style: normal; color: var(--lt-ink-3); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
-.lt-sec:hover { color: var(--lt-ink); border-color: var(--lt-ink-3); }
-.lt-sec[aria-pressed="true"] { background: var(--lt-surface); border-color: var(--lt-glow); color: var(--lt-ink); font-weight: 700; }
-.lt-sec:focus-visible, .sx-close:focus-visible { outline: 2px solid var(--lt-glow); outline-offset: 2px; }
+.sx-close:focus-visible { outline: 2px solid var(--lt-glow); outline-offset: 2px; }
 
 .lt-grid { position: relative; }
 .lt-grid.sec-open { grid-template-columns: minmax(0, 1fr); }

@@ -15,11 +15,13 @@ describe('section bar', () => {
     expect(overlay(root).hidden).toBe(true);
   });
 
-  it('renders one button per section with its item count, under the platform tabs', () => {
+  it('renders one panel toggle per section with its item count, in the panels group after the platform tabs', () => {
     const root = mount(mapOf({ nodes: NODES, sections: [RBAC, STATES] }));
     const buttons = [...root.querySelectorAll('.lt-sec')].map((b) => b.textContent);
     expect(buttons).toEqual(['RBAC 2', 'States 1']);
-    expect(root.querySelector('.lt-tabs')?.nextElementSibling?.classList.contains('lt-secs')).toBe(true);
+    const panels = root.querySelector('.lt-tabs')?.nextElementSibling;
+    expect(panels?.classList.contains('lt-panels')).toBe(true);
+    expect(panels?.querySelector('.lt-secs .lt-sec.lt-panel-toggle svg')).not.toBeNull();
   });
 });
 
