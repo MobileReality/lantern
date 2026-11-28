@@ -15,3 +15,9 @@ Code done, Verify green locally. Next: reviewer, then Lantern map and local reco
 
 ## Blockers
 None.
+
+## Review (round 1): merge-with-followups, BLOCKING 0
+- `--lt-glow-soft` reported as undefined in the toolbar. Contested: lantern.css defines it on `.lt-panel`, which wraps the Lantern root in the app.
+- New reader-facing strings are English literals ("Mark changes", "Pull request #id", "Panels"); move them into the message catalogue with the older view labels.
+- lanternview.ts keeps growing past 1600 lines (older debt).
+- Taste: escape `label` in `segmentHtml` too; the drawer covers about 20px of the reading pane's empty-state text at 1440px.
