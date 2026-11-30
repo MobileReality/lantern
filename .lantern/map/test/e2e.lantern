@@ -69,6 +69,11 @@ test/e2e/skills-extras.spec.ts . test f7e7e54bb9c0
 #feature skill-installer
   = test/e2e/support/skills-extras-harness.ts#launchSkillsHarness
 
+test/e2e/toolbar-overview.spec.ts . test 2c0b4e8e529c
+#feature file-graph
+  = test/e2e/support/graph-harness.ts#launchGraphHarness
+  = test/e2e/support/overview.ts#openOverview
+
 test/e2e/tray-popover.spec.ts . test 07d60516c636
 #feature session-monitoring
   = test/e2e/support/tray-popover-harness.ts#launchTrayHarness

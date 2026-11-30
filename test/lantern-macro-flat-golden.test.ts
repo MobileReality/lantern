@@ -45,7 +45,7 @@ function edgeLines(root: HTMLElement) {
 function snapshotOf(root: HTMLElement, label: string) {
   const side = root.querySelector('.lt-overview-body') as HTMLElement;
   const bar = root.querySelector('.lt-viewbar') as HTMLElement;
-  return [`## ${label}`, '### bar', bar.innerHTML.replace(/<button class="lt-plat lt-overview-toggle".*?<\/button>/, ''), '### side', side.innerHTML, '### nodes', ...nodeLines(root), '### edges', ...edgeLines(root)].join('\n');
+  return [`## ${label}`, '### bar', bar.innerHTML, '### side', side.innerHTML, '### nodes', ...nodeLines(root), '### edges', ...edgeLines(root)].join('\n');
 }
 
 describe('the flat Macro view of a project without areas', () => {

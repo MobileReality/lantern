@@ -1,12 +1,14 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { LanternMap, LanternNode, LanternPlanView, LanternPr, LanternRelation } from '../src/main/lantern';
+import type { LanternFlowStory, LanternMap, LanternNode, LanternPlanView, LanternPr, LanternRelation } from '../src/main/lantern';
 import { parsePlanFile } from '../src/main/lantern-plan';
 import { planView } from '../src/main/lantern-plan-view';
 import { mountLanternView } from '../src/renderer/lib/lanternview';
 import { areasPayload } from './helpers/lantern-macro-areas-payload';
 import { macroFixtureRecords, repoPrRecord } from './helpers/lantern-macro-fixture';
+import { FLOW_STORY_VALUE } from './helpers/lantern-flow-cases';
 import { mapOf, node, pr } from './helpers/lantern-map';
+import { STATES } from './helpers/lantern-sections';
 import { macroViewRoot, sizeTheMacroViewPane } from './helpers/macroview-host';
 
 const PLAN = [
@@ -68,7 +70,7 @@ async function open(map: LanternMap, options: { pr?: string } = {}) {
 
 const withPlan = (): LanternMap => mapOf({ project: 'demo', nodes, relations, prs: [ticking], plans: [planFrom(PLAN)] });
 const withReview = (): LanternMap => mapOf({ project: 'demo', nodes, relations, prs: [review] });
-const toggle = (root: HTMLElement) => root.querySelector<HTMLButtonElement>('.lt-viewbar [data-overview]') as HTMLButtonElement;
+const toggle = (root: HTMLElement) => root.querySelector<HTMLButtonElement>('.lt-panels [data-overview]') as HTMLButtonElement;
 const drawer = (root: HTMLElement) => root.querySelector<HTMLElement>('.lt-overview') as HTMLElement;
 const side = (root: HTMLElement) => root.querySelector<HTMLElement>('.lt-side:not(.lt-overview)') as HTMLElement;
 const escape = (target: Element) => target.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
@@ -100,7 +102,8 @@ describe('the overview is a drawer', () => {
     expect(drawer(root).querySelector('.stats')).not.toBeNull();
     expect(drawer(root).querySelector('.chips .chip')).not.toBeNull();
     expect(toggle(root).getAttribute('aria-expanded')).toBe('true');
-    expect(toggle(root).textContent).toBe('Close overview');
+    expect(toggle(root).textContent).toBe('Overview');
+    expect(toggle(root).dataset.tip).toBe('Close overview');
   });
 
   it('leaves the plan panel and the Macro view exactly as they were while it opens and closes', async () => {
@@ -176,18 +179,76 @@ describe('the overview is a drawer', () => {
     expect(drawer(root).hidden).toBe(true);
   });
 
-  it('starts closed again in a fresh view and is gone outside the Macro view', async () => {
+  it('starts closed again in a fresh view and stays open when the view changes to Files', async () => {
     const root = await open(withPlan());
     (root.querySelector('.lt-plans [data-plan="demo"]') as HTMLButtonElement).click();
     await flush();
     toggle(root).click();
     (root.querySelector('.lt-viewbar [data-view="files"]') as HTMLButtonElement).click();
     await flush();
-    expect(drawer(root).hidden).toBe(true);
-    expect(root.querySelector('.lt-viewbar [data-overview]')).toBeNull();
+    expect(drawer(root).hidden).toBe(false);
+    expect(toggle(root).getAttribute('aria-expanded')).toBe('true');
+    expect(drawer(root).querySelector('.lt-brand h1')?.textContent).toBe('demo');
 
     const other = await open(withPlan());
     expect(drawer(other).hidden).toBe(true);
+  });
+});
+
+describe('the overview outside the Macro view', () => {
+  it('opens from the Files view and loads the project card there', async () => {
+    const root = await open(mapOf({ project: 'demo', nodes, relations }));
+    expect(root.querySelector('.lt-viewbar [data-view="files"]')?.getAttribute('aria-pressed')).toBe('true');
+
+    toggle(root).click();
+    await flush();
+
+    expect(drawer(root).hidden).toBe(false);
+    expect(drawer(root).querySelector('.lt-brand h1')?.textContent).toBe('demo');
+    expect(drawer(root).querySelector('.chips .chip')).not.toBeNull();
+    expect(root.querySelector('.lt-viewbar [data-view="files"]')?.getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('switches to Macro when a block in it is picked', async () => {
+    const root = await open(mapOf({ project: 'demo', nodes, relations }));
+    toggle(root).click();
+    await flush();
+
+    (drawer(root).querySelector('.chips .chip') as HTMLButtonElement).click();
+    await flush();
+
+    expect(root.querySelector('.lt-viewbar [data-view="macro"]')?.getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('opens from the Flow view of a pull request and leaves Flow on', async () => {
+    const withFlow = pr(PR_ID, { title: record.title, ordered: record.ordered, files: changedFiles, flow: [FLOW_STORY_VALUE as LanternFlowStory] });
+    const root = await open(mapOf({ project: 'demo', nodes, relations, prs: [withFlow] }), { pr: PR_ID });
+    (root.querySelector('.lt-viewbar [data-view="flow"]') as HTMLButtonElement).click();
+    await flush();
+    expect(root.querySelector<HTMLElement>('.lt-flow')?.hidden).toBe(false);
+
+    toggle(root).click();
+    await flush();
+
+    expect(drawer(root).hidden).toBe(false);
+    expect(drawer(root).querySelector('.lt-brand h1')?.textContent).toBe('demo');
+    expect(root.querySelector('.lt-viewbar [data-view="flow"]')?.getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('is one panel at a time with the project sections', async () => {
+    const root = await open(mapOf({ project: 'demo', nodes, relations, sections: [STATES] }));
+    const states = () => root.querySelector('.lt-panels [data-section="states"]') as HTMLButtonElement;
+
+    states().click();
+    expect(states().getAttribute('aria-pressed')).toBe('true');
+    toggle(root).click();
+    await flush();
+    expect(drawer(root).hidden).toBe(false);
+    expect(states().getAttribute('aria-pressed')).toBe('false');
+
+    states().click();
+    expect(drawer(root).hidden).toBe(true);
+    expect(toggle(root).getAttribute('aria-expanded')).toBe('false');
   });
 });
 

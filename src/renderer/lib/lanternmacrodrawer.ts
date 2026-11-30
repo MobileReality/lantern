@@ -1,6 +1,8 @@
 import { msg } from '@shared/lang/messages';
 import CLOSE_ICON from '@renderer/assets/icons/close.svg';
+import OVERVIEW_ICON from '@renderer/assets/icons/panel-overview.svg';
 import { focusableIn } from './modal-focus';
+import { panelToggleHtml } from './lanterntoolbar';
 
 interface OverviewDrawer {
   readonly el: HTMLElement;
@@ -65,8 +67,8 @@ function mountOverviewDrawer(grid: HTMLElement, uid: string, onChange: OverviewC
 }
 
 function overviewButtonHtml(open: boolean, id: string) {
-  const label = msg(open ? 'overview.close' : 'overview.open');
-  return `<button class="lt-plat lt-overview-toggle" data-overview aria-expanded="${open}" aria-controls="${id}" data-tip="${msg('overview.label')}">${label}</button>`;
+  const attrs = `data-overview aria-expanded="${open}" aria-controls="${id}" data-tip="${msg(open ? 'overview.close' : 'overview.label')}"`;
+  return panelToggleHtml({ icon: OVERVIEW_ICON, label: msg('overview.open'), kind: 'lt-overview-toggle', attrs });
 }
 
 export { mountOverviewDrawer, overviewButtonHtml, overviewId };

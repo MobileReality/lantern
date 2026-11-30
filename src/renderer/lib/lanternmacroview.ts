@@ -1,7 +1,6 @@
 import type { MacroLoad } from '../../main/lantern-macro-load';
 import type { LanternMap } from '../../main/lantern';
-import { esc } from './lanternctx';
-import { flowButtonHtml } from './lanternflow';
+import { flowAsideHtml, flowSegment } from './lanternflow';
 import type { FlowBar } from './lanternflow';
 import { FOUNDATION_KEY, blockKey, macroAvailable } from './lanternmacro';
 import type { MacroGraph } from './lanternmacro';
@@ -11,13 +10,13 @@ import { reconcileArea, sceneGraph } from './lanternmacrolevels';
 import { areasSignature } from './lanternmacroareas';
 import { layoutMacro } from './lanternmacrolayout';
 import type { MacroLayout } from './lanternmacrolayout';
-import { overviewButtonHtml } from './lanternmacrodrawer';
 import { hasFoundation, realCards, systemLinksFor, withoutFoundation } from './lanternmacrorest';
+import { prMarkingHtml, viewSwitchHtml } from './lanterntoolbar';
+import type { ViewSegment } from './lanterntoolbar';
 
+const FILES_TITLE = 'One node per source file';
 const MACRO_TITLE = 'One block per feature, with the relations between blocks counted';
 const MACRO_AREAS_TITLE = 'The areas of the product, with the relations between them counted. Open one to see its features';
-const PR_MARK_ON_TITLE = 'Showing what the pull request touches. Hide it to see the plain Macro view.';
-const PR_MARK_OFF_TITLE = 'Show the blocks, links and outside systems the pull request touches';
 
 type ReadMacro = () => Promise<MacroLoad>;
 type MacroLoaded = Extract<MacroLoad, { ok: true }>;
@@ -36,10 +35,9 @@ interface MacroFrame {
 
 interface BarOptions {
   files: number;
-  marking: boolean | null;
+  marking: { pr: string; on: boolean } | null;
   flow?: FlowBar | null;
   uid?: string;
-  overview?: { open: boolean; id: string } | null;
 }
 
 interface MacroMode {
@@ -48,6 +46,7 @@ interface MacroMode {
   hasFoundation(): boolean;
   setFoundationHidden(hidden: boolean): boolean;
   set(on: boolean): void;
+  load(): void;
   invalidate(): void;
   select(key: string | null): void;
   enter(key: string): boolean;
@@ -118,7 +117,7 @@ function createMacroMode(read: ReadMacro | undefined, redraw: () => void): Macro
     hint = result.ok && result.areasHint === true;
     if (selected && !isKnown(selected)) selected = null;
     showLinksOfSelection();
-    if (on) redraw();
+    redraw();
   }
 
   function isKnown(key: string) {
@@ -171,6 +170,9 @@ function createMacroMode(read: ReadMacro | undefined, redraw: () => void): Macro
       on = next;
       if (next && stale && !loading) void fetchNow();
     },
+    load() {
+      if (stale && !loading) void fetchNow();
+    },
     invalidate() {
       stale = true;
       ticket += 1;
@@ -205,16 +207,14 @@ function createMacroMode(read: ReadMacro | undefined, redraw: () => void): Macro
       return new Set([...(shape ? foundationUsesNear(shape.graph, selected) : [])].filter((key) => !strong.has(key)));
     },
     frame: () => ({ shape, rest, loaded, minStrongEdge, loading, error, warning, hint, payload }),
-    barHtml(source, { files, marking, flow = null, uid = '', overview = null }) {
+    barHtml(source, { files, marking, flow = null, uid = '' }) {
       if (!available(source) && !flow) return '';
-      const filesOn = !on && !flow?.on;
-      const blocks = rest ? ` <em>${topCards}</em>` : '';
-      const prControl = marking === null ? '' : `<button class="lt-plat lt-prmark" data-prmark aria-pressed="${marking}" data-tip="${marking ? PR_MARK_ON_TITLE : PR_MARK_OFF_TITLE}">PR changes</button>`;
-      const macroControl = available(source) ? `<button class="lt-plat" data-view="macro" aria-pressed="${on}" data-tip="${esc(graph && graph.level !== 'flat' ? MACRO_AREAS_TITLE : MACRO_TITLE)}">Macro${blocks}</button>` : '';
-      const overviewControl = on && overview ? overviewButtonHtml(overview.open, overview.id) : '';
-      const flowControl = flow ? flowButtonHtml(flow, uid) : '';
+      const segments: ViewSegment[] = [{ view: 'files', label: 'Files', count: files, on: !on && !flow?.on, tip: FILES_TITLE }];
+      if (available(source)) segments.push({ view: 'macro', label: 'Macro', on, tip: graph && graph.level !== 'flat' ? MACRO_AREAS_TITLE : MACRO_TITLE, ...(rest ? { count: topCards } : {}) });
+      if (flow) segments.push(flowSegment(flow, uid));
+      const prContext = on && marking ? prMarkingHtml(marking.pr, marking.on) : '';
       const crumbs = on && graph ? crumbsHtml(graph) : '';
-      return `<div class="lt-tabs-strip" role="group" aria-label="Graph view"><b>View</b><button class="lt-plat" data-view="files" aria-pressed="${filesOn}" data-tip="One node per source file">Files <em>${files}</em></button>${macroControl}${overviewControl}${flowControl}${prControl}</div>${crumbs}`;
+      return `${viewSwitchHtml(segments, flow ? flowAsideHtml(flow, uid) : '')}${prContext}${crumbs}`;
     },
   };
 }

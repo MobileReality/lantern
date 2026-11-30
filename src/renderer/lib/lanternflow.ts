@@ -1,5 +1,6 @@
 import type { LanternFlowKind, LanternFlowStep, LanternFlowStory, LanternPr, LanternPrFileKind } from '../../main/lantern';
 import { esc } from './lanternctx';
+import type { ViewSegment } from './lanterntoolbar';
 
 interface FlowBar {
   on: boolean;
@@ -48,13 +49,16 @@ function flowBar(pr: LanternPr | undefined, on: boolean): FlowBar | null {
   return pr ? { on: on && !!flowOf(pr), reason: flowReason(pr) } : null;
 }
 
-function flowButtonHtml(bar: FlowBar, uid: string) {
+const flowReasonId = (uid: string) => `lt-flow-reason-${uid}`;
+
+function flowSegment(bar: FlowBar, uid: string): ViewSegment {
   const disabled = bar.reason !== '';
-  const reasonId = `lt-flow-reason-${uid}`;
-  const attrs = disabled ? ` disabled aria-describedby="${reasonId}"` : '';
-  const reason = disabled ? `<span class="lt-flow-reason" id="${reasonId}" data-tip="${esc(bar.reason)}">${esc(bar.reason)}</span>` : '';
-  const note = disabled ? '' : '<span class="lt-flow-note" role="status" hidden></span>';
-  return `<button class="lt-plat" data-view="flow" aria-pressed="${bar.on}" data-tip="${esc(disabled ? bar.reason : FLOW_TITLE)}"${attrs}>Flow</button>${reason}${note}`;
+  return { view: 'flow', label: 'Flow', on: bar.on, pr: true, tip: disabled ? bar.reason : FLOW_TITLE, ...(disabled ? { describedBy: flowReasonId(uid) } : {}) };
+}
+
+function flowAsideHtml(bar: FlowBar, uid: string) {
+  if (bar.reason === '') return '<span class="lt-flow-note" role="status" hidden></span>';
+  return `<span class="lt-flow-reason" id="${flowReasonId(uid)}" data-tip="${esc(bar.reason)}">${esc(bar.reason)}</span>`;
 }
 
 function stepKey(story: number, row: FlowRow, index: number) {
@@ -186,5 +190,5 @@ function syncPick(host: ParentNode, picked: string | null) {
   });
 }
 
-export { flowBar, flowButtonHtml, flowHtml, flowOf, flowReason, pickedStep, syncPick, syncReading };
+export { flowAsideHtml, flowBar, flowHtml, flowSegment, flowOf, flowReason, pickedStep, syncPick, syncReading };
 export type { FlowBar, FlowDraw, FlowSubject, PickedStep };

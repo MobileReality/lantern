@@ -31,7 +31,7 @@
     "test": "vitest run",
     "test:lsp": "pnpm compile && vitest run test/lsp-integration.test.ts test/semantic-highlight.test.ts",
     "test:watch": "vitest",
-    "test:graph:e2e": "playwright test test/e2e/graph-regression.spec.ts test/e2e/graph-pixi.spec.ts test/e2e/graph-navigation.spec.ts test/e2e/pane-overflow.spec.ts",
+    "test:graph:e2e": "playwright test test/e2e/graph-regression.spec.ts test/e2e/graph-pixi.spec.ts test/e2e/graph-navigation.spec.ts test/e2e/pane-overflow.spec.ts test/e2e/toolbar-overview.spec.ts",
     "test:graph:pixi": "playwright test test/e2e/graph-pixi.spec.ts",
     "test:graph:typecheck": "tsc --noEmit -p test/e2e/tsconfig.json",
     "test:graph:visual": "playwright test test/e2e/graph-regression.spec.ts --grep @visual",

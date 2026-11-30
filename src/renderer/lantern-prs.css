@@ -112,7 +112,6 @@
 .lt-side .pr-head + .clear-all { display: block; }
 .lt-side h2.pr-review span { color: var(--lt-glow); }
 
-.lt-plat.lt-prmark { margin-left: auto; border-left: 3px solid var(--lt-pr-open); }
 .lt-prsum { margin: 12px 0; padding: 8px 10px; border-left: 3px solid var(--lt-glow); background: var(--lt-surface); border-radius: var(--radius-sm); }
 .lt-prsum h2 { margin: 0 0 2px; }
 .lt-prsum p { margin: 4px 0 0; font-size: var(--fs-base); line-height: 1.4; color: var(--lt-ink-2); overflow-wrap: anywhere; }
