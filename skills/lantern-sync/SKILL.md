@@ -160,8 +160,8 @@ made in a temporary worktree on the PR branch, with no merge and no checkout in 
 ```bash
 git fetch origin
 git worktree add --detach .ai/tmp/pr-<id> origin/<type>/<slug>
-node $S/scripts/sync.mjs pr <id> --url <url> --title "<title>" --base <target> --branch <type>/<slug> --reason-file .ai/tmp/reason.json --order-file .ai/tmp/order.json --root .ai/tmp/pr-<id>
-node $S/scripts/sync.mjs verify --base <target> --branch <type>/<slug> --require-pr --require-reason --require-order --root .ai/tmp/pr-<id>
+node $S/scripts/sync.mjs pr <id> --url <url> --title "<title>" --base <target> --branch <type>/<slug> --guide-file .ai/tmp/guide.json --order-file .ai/tmp/order.json --root .ai/tmp/pr-<id>
+node $S/scripts/sync.mjs verify --base <target> --branch <type>/<slug> --require-pr --require-reason --require-order --require-guide --root .ai/tmp/pr-<id>
 git -C .ai/tmp/pr-<id> add .lantern/prs/<id>.pr
 git -C .ai/tmp/pr-<id> commit -m "chore: record pull request #<id> in the Lantern map"
 git -C .ai/tmp/pr-<id> push origin HEAD:refs/heads/<type>/<slug>   # plain, never forced
