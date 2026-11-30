@@ -12,8 +12,6 @@ const GUIDE_LINES = [
   '#gwhy The limit is checked first. Everything else reads it.',
   '#ghunk src/a.ts +10-20',
   '#ghunk src/a.ts -3',
-  '#gpseudo if amount > limit: refuse',
-  '#gpseudo else: continue',
   '#gstep skim Callers and docs',
   '#gwhy Follow-on edits.',
   '#ghunk src/b.ts',

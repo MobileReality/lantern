@@ -1,6 +1,6 @@
 import { decodePath, encodePath, hasControlCharacter } from './lib.mjs';
 
-export const GUIDE_TAGS = ['guide', 'risk', 'gstep', 'gwhy', 'ghunk', 'gpseudo'];
+export const GUIDE_TAGS = ['guide', 'risk', 'gstep', 'gwhy', 'ghunk'];
 export const GUIDE_RISK_LEVELS = ['low', 'medium', 'high'];
 export const GUIDE_STEP_MODES = ['careful', 'skim'];
 export const GUIDE_MAX_STEPS = 8;
@@ -113,7 +113,6 @@ export function parseGuideLines(lines, listed = null) {
             steps.push(step);
             continue;
         }
-        if (tag === 'gpseudo') continue;
         if (!step) {
             errors.push(`${where}: #${tag} before any #gstep`);
             continue;

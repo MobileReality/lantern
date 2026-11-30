@@ -192,7 +192,7 @@ src/main/lantern-git.ts . gateway 38b1cd7ee2d4
 #feature pull-requests
   = ext:git
 
-src/main/lantern-guide-parse.ts . pure f7f793f971d3
+src/main/lantern-guide-parse.ts . pure 7db74a5227db
 #feature pull-requests
   < src/shared/control-characters.ts#hasControlCharacter
   = src/main/lantern-parse.ts#decodePath

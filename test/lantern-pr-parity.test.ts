@@ -336,7 +336,7 @@ describe('flow references (#file): both parsers agree', () => {
 });
 
 describe('guide (#guide, #risk, #gstep, #gwhy, #ghunk): both parsers agree', () => {
-  it('read the same summary, risk, steps and hunk references from a valid guide, a legacy #gpseudo line included', () => {
+  it('read the same summary, risk, steps and hunk references from a valid guide', () => {
     const { skill, app, skillAccepts, appAccepts } = both(record([...VALID, ...GUIDE_FILE_LINES, ...GUIDE_LINES]), '7.pr');
     expect(skill.errors).toEqual([]);
     expect(skillAccepts).toBe(true);
@@ -363,7 +363,7 @@ describe('guide (#guide, #risk, #gstep, #gwhy, #ghunk): both parsers agree', () 
     expect(app.pr).not.toHaveProperty('guideError');
   });
 
-  it('accept and ignore every legacy #gpseudo line, wherever it sits and whatever it holds', () => {
+  it('skip the #gpseudo lines old records still carry, wherever they sit and whatever they hold', () => {
     const { skill, app, skillAccepts, appAccepts } = both(record([...VALID, ...GUIDE_FILE_LINES, ...LEGACY_PSEUDO_LINES]), '7.pr');
     expect(skill.errors).toEqual([]);
     expect(skillAccepts).toBe(true);

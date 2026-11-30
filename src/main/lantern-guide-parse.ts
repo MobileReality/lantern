@@ -11,10 +11,10 @@ const GUIDE_RISK_WHY_MAX = 160;
 const GUIDE_TITLE_MAX = 60;
 const GUIDE_WHY_MAX = 240;
 const GUIDE_WHY_MAX_SENTENCES = 2;
-const GUIDE_LINE = /^#(guide|risk|gstep|gwhy|ghunk|gpseudo)(?:[ \t]+(.*?))?[ \t]*$/;
+const GUIDE_LINE = /^#(guide|risk|gstep|gwhy|ghunk)(?:[ \t]+(.*?))?[ \t]*$/;
 const RANGE = /^([+-])(\d+)(?:-(\d+))?$/;
 
-type GuideTag = 'guide' | 'risk' | 'gstep' | 'gwhy' | 'ghunk' | 'gpseudo';
+type GuideTag = 'guide' | 'risk' | 'gstep' | 'gwhy' | 'ghunk';
 
 interface GuideLine {
   tag: GuideTag;
@@ -129,7 +129,6 @@ function parseGuideLines(lines: readonly GuideLine[], listed: ReadonlySet<string
       steps.push(step);
       continue;
     }
-    if (tag === 'gpseudo') continue;
     if (!step) {
       errors.push(`${at}: #${tag} before any #gstep`);
       continue;

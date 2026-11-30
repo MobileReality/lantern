@@ -84,12 +84,6 @@ describe('guideFromJson limits', () => {
     expect(guideFromJson(withStep({ why: 'x'.repeat(GUIDE_WHY_MAX) })).errors).toEqual([]);
   });
 
-  it('writes no pseudocode line, even from a legacy "pseudo" key', () => {
-    const { guide, errors } = guideFromJson(withStep({ pseudo: ['x'] }));
-    expect(errors).toEqual([]);
-    expect(guideRecordLines(guide).join('\n')).not.toMatch(/gpseudo/);
-  });
-
   it('rejects too many steps, a long title, no hunks, a bad risk and a backwards range', () => {
     const many = { ...GUIDE, steps: Array.from({ length: GUIDE_MAX_STEPS + 1 }, (_, i) => ({ ...GUIDE.steps[1], title: `s${i}` })) };
     expect(guideFromJson(many).errors.join('\n')).toMatch(/more than 8 steps/);

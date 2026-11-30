@@ -114,7 +114,7 @@ test/e2e/pr-review-explain.spec.ts . test 74e9fcb9eae6
 #feature pr-explain
   = test/e2e/support/graph-harness.ts
 
-test/e2e/pr-review-guide.spec.ts . test c60866a4b378
+test/e2e/pr-review-guide.spec.ts . test ec871b16825f
 #feature review-screen
   = test/e2e/support/graph-harness.ts
 

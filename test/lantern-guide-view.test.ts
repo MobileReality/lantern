@@ -171,10 +171,8 @@ describe('the guide pane', () => {
     expect(item(pane.el, 'src/c.ts', -1).dataset.current).toBe('true');
   });
 
-  it('has no pseudocode toggle, ticks steps and tells which file of which step was picked', () => {
+  it('ticks steps and tells which file of which step was picked', () => {
     const { pane, opened } = mountPane();
-    expect(pane.el.querySelector('.lt-guide-pseudo, .lt-guide-pseudo-toggle')).toBeNull();
-    expect(pane.el.textContent).not.toMatch(/pseudo/i);
     const check = pane.el.querySelector<HTMLInputElement>('.lt-guide-step[data-step="0"] .lt-guide-check') as HTMLInputElement;
     check.checked = true;
     check.dispatchEvent(new Event('change', { bubbles: true }));

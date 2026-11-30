@@ -98,10 +98,9 @@ test('the arrow keys walk the files in guide order across steps, and the middle 
   await expect(page.locator('.lt-review .lt-guide-note-title')).toHaveText('Show the total and the pay action');
 });
 
-test('no step has a pseudocode toggle, and the ticks stay while files change', async () => {
+test('the ticks stay while files change', async () => {
   await openGuide();
   const page = harness.page;
-  await expect(page.locator('.lt-guide-pseudo-toggle, .lt-guide-pseudo')).toHaveCount(0);
   await step(page, 0).locator('.lt-guide-check').check();
   await expect(step(page, 0)).toHaveAttribute('data-done', 'true');
   await file(page, 1, 'src/checkout/use-checkout.ts').click();
