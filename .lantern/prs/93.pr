@@ -5,7 +5,7 @@ lantern-pr 1
 #branch feat/guided-review
 #base main
 #opened 2026-11-26
-#head 5c57a4a709b58aa6d733a025ceb3bc277d89ba7b
+#head 682ec365f87ce2c869721b9aa9791c1849c1e414
 #describe what A guide in the PR record (#guide, #risk, #gstep, #gwhy, #ghunk), written by sync.mjs pr --guide-file and gated by verify --require-guide.
 #describe what Every Lantern delegate writes it; a guide that covers every hunk replaces the per-file reasons.
 #describe what The review screen walks it: guide steps in the left pane, each file's diff in the middle with left and right arrows, in every view including Macro.
@@ -33,6 +33,7 @@ lantern-pr 1
 + test/lantern-pr-guide.test.ts
 + test/lantern-sync-guide.test.ts
 ~ docs/installation.md
+~ docs/primitives.md
 ~ package.json
 ~ scripts/e2e-delegate/README.md
 ~ scripts/e2e-delegate/checks.mjs
@@ -151,6 +152,7 @@ lantern-pr 1
 #order test/lantern-planning-view.test.ts
 #order test/lantern-sections.test.ts
 #order package.json
+#order docs/primitives.md
 #reason skills/lantern-setup/scripts/prguide.mjs The guide needs one place that owns its limits, its record grammar and the check that every hunk belongs to one step.
 #reason src/main/lantern-guide-parse.ts Gives the app the same strict reading of guide lines as the skill, so a guide means one thing everywhere
 #reason src/renderer/assets/icons/panel-access.svg Lockfile, asset or generated file; nothing to reason about beyond its source.
@@ -283,8 +285,8 @@ lantern-pr 1
 #ghunk src/renderer/assets/icons/panel-overview.svg
 #ghunk src/renderer/assets/icons/panel-states.svg
 #ghunk src/renderer/assets/icons/pull-request.svg
-#gstep skim Demo, harness and tests
-#gwhy The demo PR and the e2e harness carry a guide on request; specs and unit tests pin the guide walk, the compact card and the toolbar.
+#gstep skim Demo, harness, tests and docs
+#gwhy The demo PR and the e2e harness carry a guide on request; specs and unit tests pin the guide walk, the compact card and the toolbar, and docs/primitives.md says where each lives.
 #ghunk test/fixtures/graph/pr-review-demo.ts
 #ghunk test/fixtures/graph/areas-pr-demo.ts
 #ghunk scripts/pr-review-demo.mjs
@@ -301,3 +303,4 @@ lantern-pr 1
 #ghunk test/lantern-planning-view.test.ts
 #ghunk test/lantern-sections.test.ts
 #ghunk package.json
+#ghunk docs/primitives.md
