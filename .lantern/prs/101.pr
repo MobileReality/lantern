@@ -6,7 +6,6 @@ lantern-pr 1
 #base main
 #opened 2026-11-30
 #head e5ca62136d675d4db8c59f635c65b7e8116fa120
-#summary Lantern 0.5.0: guided pull request review and a tidier toolbar
 #describe what Releases Lantern 0.5.0: version 0.5.0 and its changelog section.
 #describe before 0.4.5 was the latest release; guided review and the tidier toolbar were only on main.
 #describe after 0.5.0 carries guided pull request review, the tidier toolbar and the three Diagnostics and update fixes.
