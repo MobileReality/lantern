@@ -17,6 +17,7 @@ interface SectionsHost {
 
 interface SectionsController {
   sync(data: LanternMap, platform: string): void;
+  close(): void;
 }
 
 function mountSections(host: SectionsHost, remembered: string): SectionsController {
@@ -199,6 +200,7 @@ function mountSections(host: SectionsHost, remembered: string): SectionsControll
       platform = nextPlatform;
       render();
     },
+    close: () => setOpen(null),
   };
 }
 

@@ -36,5 +36,5 @@ test/e2e/support/tray-popover-harness.ts . test ea7204fb7ef6
 test/e2e/support/overflow.ts . test 671fe415a7ee
 #feature review-screen
 
-test/e2e/support/overview.ts . test 93bb4257d74c
+test/e2e/support/overview.ts . test ef4521a84839
 #feature macro-view

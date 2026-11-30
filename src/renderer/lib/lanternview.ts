@@ -35,7 +35,7 @@ import { mountRegionTools } from './lanternregiontools';
 import { mountSections } from './lanternsections/controller';
 import { isSelectable, mountPrStrip } from './lanternprs';
 import { fillDescriptions } from './lanternprdescribe';
-import { prMarks, prPanelHtml, reviewSequence } from './lanternprpanel';
+import { prHeadHtml, prMarks, prPanelHtml, reviewSequence } from './lanternprpanel';
 import type { PrPanelContext } from './lanternprpanel';
 import type { StepNav } from './modalsteps';
 import type { Filters, Layout, Pos } from './lanternlayout';
@@ -44,7 +44,8 @@ import { PixiGraph } from './lantern-pixi';
 import { mountGraphNavigation } from './graph-navigation';
 import { createMacroMode } from './lanternmacroview';
 import type { ReadMacro } from './lanternmacroview';
-import { mountOverviewDrawer } from './lanternmacrodrawer';
+import { mountOverviewDrawer, overviewButtonHtml } from './lanternmacrodrawer';
+import type { ViewName } from './lanterntoolbar';
 import { macroSideHtml } from './lanternmacroside';
 import { foundationFocus } from './lanternmacrofoundation';
 import { openFileBlock } from './lanternmacrocurrent';
@@ -55,6 +56,9 @@ import { macroPrView, planMacroMarks } from './lanternmacromarks';
 import type { MacroPrView } from './lanternmacromarks';
 import type { MacroLayout } from './lanternmacrolayout';
 import { flowBar, flowHtml, flowOf, pickedStep, syncPick, syncReading } from './lanternflow';
+import { guideOf, guideStops, noteOf, stopAt } from './lanternguide';
+import type { GuideStop } from './lanternguide';
+import { createGuidePane } from './lanternguideview';
 import type { OpenFileBlock } from './lanternmacrocurrent';
 import { itemPick, planFileMarks, planFilePaths, planFocus, planPick, questionPick, samePick, stagePick } from './lanternplanfocus';
 import { createPlanAsk } from './lanternplanask';
@@ -123,7 +127,6 @@ interface ViewOptions {
   planFix?: PlanFix;
 }
 
-type ViewName = 'files' | 'macro' | 'flow';
 type ListFilter = 'roles' | 'dirs' | 'kinds' | 'features';
 
 type ReadPrOverlay = (pr: string, lang: string) => Promise<LanternPrOverlay>;
@@ -132,6 +135,7 @@ const SEARCH_DELAY_MS = 200;
 const CENTRE_LEAD_PX = 120;
 const CENTRE_SIDE_ROOM_PX = 40;
 const NO_TILES: ReadonlySet<string> = new Set();
+const MACRO_PICKS = 'button[data-macro-go], button[data-macro-area], button[data-macro-feature], button[data-macro-enter], button[data-macro-up]';
 const planningShows = new Map<string, 'macro' | 'files'>();
 const planFolds = new Map<string, Map<string, boolean>>();
 const EMPTY_LAYOUT: Layout = { cols: [], pos: new Map(), edges: [], width: 0, height: 0, count: 0 };
@@ -157,6 +161,7 @@ function mountLanternView(root: HTMLElement, initial: LanternMap, opts: ViewOpti
   let prOnly = false;
   let prMarking = true;
   let flowOn = false;
+  let guideAt = -1;
   let flowPick: string | null = null;
   let planSlug: string | null = null;
   let planPicked: PlanPick | null = null;
@@ -173,6 +178,7 @@ function mountLanternView(root: HTMLElement, initial: LanternMap, opts: ViewOpti
   let tilesCache: { base: Layout; sig: string; layout: Layout } | null = null;
   const expandedDirs = new Set<string>();
   const describeOpen = new Set<string>();
+  const headOpen = new Map<string, boolean>();
   let foldFiles = opts.foldFiles ?? true;
   let searchTimer: ReturnType<typeof setTimeout> | undefined;
   let relationMode = false;
@@ -185,7 +191,7 @@ function mountLanternView(root: HTMLElement, initial: LanternMap, opts: ViewOpti
   let disposed = false;
 
   root.classList.add('lt-root');
-  root.innerHTML = `<div class="lt-prs" role="group" aria-label="Pull requests" hidden></div><div class="lt-plans" role="group" aria-label="${say(VIEW.STRIP_LABEL)}" hidden></div><div class="lt-planbar" hidden><span class="lt-planbar-label">${say(VIEW.WINDOW_LABEL)}</span><button class="lt-planbar-leave" data-plan-leave data-tip="${say(VIEW.WINDOW_LEAVE_TITLE)}">${say(VIEW.WINDOW_LEAVE)}</button></div><div class="lt-toolbar"><div class="lt-viewbar" hidden></div><nav class="lt-tabs"></nav><nav class="lt-secs"></nav></div><div class="lt-grid"><aside class="lt-side"></aside><main class="lt-main" tabindex="0"><div class="lt-flow" hidden></div><div class="lt-macroview-host" hidden></div><div class="lt-graph-crumbs" hidden></div><div class="lt-pixi-host"></div><div class="lt-rvbar" hidden><div class="lt-rvbtns"><button class="lt-lock" data-lock aria-pressed="false" data-tip="${LOCK_TITLE}">${LOCK_ICON}<span>Lock</span></button><button class="lt-rvtoggle" data-relview aria-pressed="false" data-tip="Show only this file and its relations (Esc to leave)"><i aria-hidden="true"></i>Relation view</button><button class="lt-pronly" data-pronly aria-pressed="false" data-tip="${PRONLY_OFF_TITLE}" hidden>${PRONLY_ICON}<span>${prOnlyLabel(false, 0)}</span></button></div><p class="lt-prnote" role="status" hidden></p><p class="lt-prnote lt-mapnote" role="status" hidden></p></div></main><section class="lt-overlay" tabindex="-1" aria-label="Project section" hidden></section><section class="lt-planpane" hidden></section></div><p class="lt-sr" aria-live="polite"></p>`;
+  root.innerHTML = `<div class="lt-prs" role="group" aria-label="Pull requests" hidden></div><div class="lt-plans" role="group" aria-label="${say(VIEW.STRIP_LABEL)}" hidden></div><div class="lt-planbar" hidden><span class="lt-planbar-label">${say(VIEW.WINDOW_LABEL)}</span><button class="lt-planbar-leave" data-plan-leave data-tip="${say(VIEW.WINDOW_LEAVE_TITLE)}">${say(VIEW.WINDOW_LEAVE)}</button></div><div class="lt-toolbar"><div class="lt-viewbar" hidden></div><nav class="lt-tabs"></nav><div class="lt-panels" role="group" aria-label="Panels"><span class="lt-overview-slot"></span><nav class="lt-secs"></nav></div></div><div class="lt-grid"><aside class="lt-side"></aside><main class="lt-main" tabindex="0"><div class="lt-flow" hidden></div><div class="lt-macroview-host" hidden></div><div class="lt-graph-crumbs" hidden></div><div class="lt-pixi-host"></div><div class="lt-rvbar" hidden><div class="lt-rvbtns"><button class="lt-lock" data-lock aria-pressed="false" data-tip="${LOCK_TITLE}">${LOCK_ICON}<span>Lock</span></button><button class="lt-rvtoggle" data-relview aria-pressed="false" data-tip="Show only this file and its relations (Esc to leave)"><i aria-hidden="true"></i>Relation view</button><button class="lt-pronly" data-pronly aria-pressed="false" data-tip="${PRONLY_OFF_TITLE}" hidden>${PRONLY_ICON}<span>${prOnlyLabel(false, 0)}</span></button></div><p class="lt-prnote" role="status" hidden></p><p class="lt-prnote lt-mapnote" role="status" hidden></p></div></main><section class="lt-overlay" tabindex="-1" aria-label="Project section" hidden></section><section class="lt-planpane" hidden></section></div><p class="lt-sr" aria-live="polite"></p>`;
   const tabs = root.querySelector('.lt-tabs') as HTMLElement;
   const viewBar = root.querySelector('.lt-viewbar') as HTMLElement;
   const grid = root.querySelector('.lt-grid') as HTMLElement;
@@ -217,10 +223,15 @@ function mountLanternView(root: HTMLElement, initial: LanternMap, opts: ViewOpti
   const stopFixWatch = planFix.onChange(() => {
     if (!disposed && currentPlan()) redrawSide();
   });
+  const overviewSlot = root.querySelector('.lt-overview-slot') as HTMLElement;
   const drawer = mountOverviewDrawer(grid, uid, (open, hadFocus) => {
+    if (open) {
+      sections.close();
+      fillOverview();
+    }
     drawTabs();
     const adrift = !document.activeElement || document.activeElement === document.body;
-    if (!open && (hadFocus || adrift)) (viewBar.querySelector('[data-overview]') as HTMLElement | null)?.focus({ preventScroll: true });
+    if (!open && (hadFocus || adrift)) (overviewSlot.querySelector('[data-overview]') as HTMLElement | null)?.focus({ preventScroll: true });
   });
   const main = root.querySelector('.lt-main') as HTMLElement;
   const overlay = root.querySelector('.lt-overlay') as HTMLElement;
@@ -240,7 +251,7 @@ function mountLanternView(root: HTMLElement, initial: LanternMap, opts: ViewOpti
   const mapNote = rvBar.querySelector('.lt-mapnote') as HTMLElement;
   const scrollMain = createScroller(main);
   const macro = createMacroMode(opts.readMacro, () => {
-    paintMacro();
+    if (macro.isOn()) paintMacro();
     redrawSide();
     drawTabs();
   });
@@ -288,6 +299,7 @@ function mountLanternView(root: HTMLElement, initial: LanternMap, opts: ViewOpti
     comments: { project: opts.project, language: () => source.language.code, openFile: (path) => reveal(path, review.mode()) },
     onStep: stepTo,
   });
+  const guidePane = createGuidePane({ open: openFromGuide });
   const regions = createRegions(browserRegionStore(opts.project));
   const panes = mountPanes(grid, side, review.el, { regions, main, store: browserStore(opts.project) });
   const regionTools = mountRegionTools({ grid, side, viewer: review.el, main, regions, foundationPresent: () => macro.hasFoundation(), reset: () => panes.reset(), say: (text) => { live.textContent = text; } });
@@ -308,7 +320,10 @@ function mountLanternView(root: HTMLElement, initial: LanternMap, opts: ViewOpti
   });
   const planStrip = mountPlanStrip(root.querySelector('.lt-plans') as HTMLElement, (slug) => openPlan(slug === planSlug ? null : slug));
   const sections = mountSections(
-    { root, bar: root.querySelector('.lt-secs') as HTMLElement, grid: root.querySelector('.lt-grid') as HTMLElement, side, main, overlay: root.querySelector('.lt-overlay') as HTMLElement, onCite: (path) => goTo(path, true), onOpenCode: opts.readFile ? openCode : undefined, onChange: (id) => opts.onSection?.(id) },
+    { root, bar: root.querySelector('.lt-secs') as HTMLElement, grid: root.querySelector('.lt-grid') as HTMLElement, side, main, overlay: root.querySelector('.lt-overlay') as HTMLElement, onCite: (path) => goTo(path, true), onOpenCode: opts.readFile ? openCode : undefined, onChange: (id) => {
+      if (id) drawer.set(false);
+      opts.onSection?.(id);
+    } },
     opts.section ?? '',
   );
 
@@ -320,9 +335,26 @@ function mountLanternView(root: HTMLElement, initial: LanternMap, opts: ViewOpti
     return currentPr()?.files.find((f) => f.path === path)?.reason;
   }
 
+  function guideStopsNow(): GuideStop[] | null {
+    const pr = currentPr();
+    const guide = guideOf(pr);
+    return pr && guide ? guideStops(guide, reviewSequence(pr)) : null;
+  }
+
+  function currentStop(stops: readonly GuideStop[], path: string | null) {
+    guideAt = stopAt(stops, path, guideAt);
+    return guideAt;
+  }
+
   function stepsFor(path: string): StepNav | undefined {
     const pr = currentPr();
     if (!pr) return undefined;
+    const stops = guideStopsNow();
+    if (stops) {
+      const at = currentStop(stops, path);
+      const reasons = new Map(pr.files.map((f) => [f.path, f.reason]));
+      return at < 0 ? undefined : { files: stops.map((stop) => ({ path: stop.path, ...(reasons.get(stop.path) ? { reason: reasons.get(stop.path) } : {}) })), index: at };
+    }
     const files = reviewSequence(pr);
     const index = files.findIndex((f) => f.path === path);
     return index < 0 ? undefined : { files: files.map((f) => ({ path: f.path, ...(f.reason ? { reason: f.reason } : {}) })), index };
@@ -348,7 +380,12 @@ function mountLanternView(root: HTMLElement, initial: LanternMap, opts: ViewOpti
     const pr = currentPr();
     const path = reviewPath();
     if (!pr || !path) return null;
-    return { pr: pr.id, path, title: pr.title, branch: pr.branch, order: reviewSequence(pr).map((f) => f.path), reason: reasonOf(path), head: pr.head, version: pr.revision ?? pr.head, nav: stepsFor(path), stat: statsFor(pr)?.[path] };
+    const nav = stepsFor(path);
+    const stops = guideStopsNow();
+    const guide = guideOf(pr);
+    const stop = stops && guide && nav ? stops[nav.index] : undefined;
+    const order = stops ? [...new Set(stops.map((one) => one.path))] : reviewSequence(pr).map((f) => f.path);
+    return { pr: pr.id, path, title: pr.title, branch: pr.branch, order, reason: reasonOf(path), head: pr.head, version: pr.revision ?? pr.head, nav, stat: statsFor(pr)?.[path], ...(guide && stop ? { guide: noteOf(guide, stop) } : {}) };
   }
 
   function applyFoundationHidden() {
@@ -391,7 +428,8 @@ function mountLanternView(root: HTMLElement, initial: LanternMap, opts: ViewOpti
     if (takeFocus) review.focus();
   }
 
-  function stepTo(path: string) {
+  function stepTo(path: string, index?: number) {
+    if (index !== undefined && guideStopsNow()?.[index]?.path === path) guideAt = index;
     const held = document.activeElement as HTMLElement | null;
     const fromSide = !!held && side.contains(held);
     reveal(path, review.mode(), false);
@@ -401,17 +439,19 @@ function mountLanternView(root: HTMLElement, initial: LanternMap, opts: ViewOpti
   }
 
   function focusSelectedRow() {
-    const row = side.querySelector<HTMLElement>('.pr-file.sel .pr-path');
+    const row = side.querySelector<HTMLElement>('.pr-file.sel .pr-path, .lt-guide-file[data-current="true"] .lt-guide-file-name');
     row?.focus({ preventScroll: true });
-    row?.scrollIntoView({ block: 'nearest' });
+    row?.scrollIntoView?.({ block: 'nearest' });
   }
 
   function stepFile(delta: number) {
     const pr = currentPr();
     if (!pr) return;
     if (review.canStep()) return void review.step(delta);
-    const first = reviewSequence(pr)[0];
+    const stops = guideStopsNow();
+    const first = stops ? stops[0] : reviewSequence(pr)[0];
     if (!first) return;
+    if (stops) guideAt = 0;
     const fromSide = side.contains(document.activeElement);
     reveal(first.path, review.mode(), !fromSide);
     if (fromSide) focusSelectedRow();
@@ -638,6 +678,7 @@ function mountLanternView(root: HTMLElement, initial: LanternMap, opts: ViewOpti
     prId = id;
     peeked = null;
     flowPick = null;
+    guideAt = -1;
     if (!id) prOnly = false;
     opts.onPr?.(id ?? '');
     if (id && data.prs.find((p) => p.id === id)?.source !== 'local') opts.onEnterPr?.(id);
@@ -649,6 +690,20 @@ function mountLanternView(root: HTMLElement, initial: LanternMap, opts: ViewOpti
   }
 
   filters.platform = effectivePlatform(data, opts.platform ?? '');
+
+  function openPrFile(path: string, mode?: ReviewMode) {
+    if (!byPath.has(path) || (graphless() && currentPr()) || (locked && inspected === path)) return reveal(path, mode ?? review.mode(), false);
+    if (mode) review.prefer(mode);
+    setView('files');
+    goTo(path, true);
+  }
+
+  function openFromGuide(path: string, step: number) {
+    const at = guideStopsNow()?.findIndex((stop) => stop.path === path && stop.step === step) ?? -1;
+    if (at >= 0) guideAt = at;
+    openPrFile(path, 'diff');
+    focusSelectedRow();
+  }
 
   function showHost(flow: boolean) {
     if (flow || !macro.isOn()) stage.drop();
@@ -1080,7 +1135,7 @@ function mountLanternView(root: HTMLElement, initial: LanternMap, opts: ViewOpti
   }
 
   function prRowsContext(pr: LanternPr, activeFilters: number): PrPanelContext {
-    return { stats: statsFor(pr), pr, byPath, selected: reviewPath(), canOpenCode: !!opts.readFile, canOpenDiff: !!opts.readPrDiff, canOpenPrCode: !!opts.readPrFile, activeFilters, flowStep: pickedNow(), canGenerateReasons: !!opts.onGenerateReasons, canMapMissing: !!opts.onMapMissing, unmapped: new Set(data.unmapped), reasonsBusy: !!reasons?.busy, reasonsRunning: reasons?.id === pr.id && reasons.busy, canRefresh: !!opts.onRefreshPrs, refreshBusy: !!refreshing?.busy, refreshNote: refreshing?.id === pr.id ? refreshing.note : '' };
+    return { headOpen: headOpen.get(pr.id), stats: statsFor(pr), pr, byPath, selected: reviewPath(), canOpenCode: !!opts.readFile, canOpenDiff: !!opts.readPrDiff, canOpenPrCode: !!opts.readPrFile, activeFilters, flowStep: pickedNow(), canGenerateReasons: !!opts.onGenerateReasons, canMapMissing: !!opts.onMapMissing, unmapped: new Set(data.unmapped), reasonsBusy: !!reasons?.busy, reasonsRunning: reasons?.id === pr.id && reasons.busy, canRefresh: !!opts.onRefreshPrs, refreshBusy: !!refreshing?.busy, refreshNote: refreshing?.id === pr.id ? refreshing.note : '' };
   }
 
   let refreshing: { id: string; busy: boolean; note: string } | null = null;
@@ -1137,6 +1192,14 @@ function mountLanternView(root: HTMLElement, initial: LanternMap, opts: ViewOpti
     (side.querySelector('.pr-reasons-row') as HTMLElement | null)?.focus({ preventScroll: true });
   }
 
+  function toggleHead() {
+    const pr = currentPr();
+    if (!pr) return;
+    headOpen.set(pr.id, !(headOpen.get(pr.id) ?? !guideOf(pr)));
+    redrawSide();
+    (side.querySelector('.pr-head-toggle') as HTMLElement | null)?.focus({ preventScroll: true });
+  }
+
   function drawDescription(pr: LanternPr) {
     fillDescriptions(
       side,
@@ -1156,6 +1219,15 @@ function mountLanternView(root: HTMLElement, initial: LanternMap, opts: ViewOpti
     if (selected) restoreSelection(planPane, selected);
   }
 
+  function fillOverview() {
+    if (!macro.available(source)) return drawer.set(false, true);
+    if (!macro.isOn() && !drawer.isOpen()) return;
+    macro.load();
+    const prView = macroPrNow();
+    const rows = prView ? prRowsContext(prView.pr, 0) : null;
+    drawer.fill(macroSideHtml(data, macro.frame(), macro.selected(), prView && rows ? { view: prView, rows } : null, openFileNow()));
+  }
+
   function drawSide() {
     const pr = currentPr();
     const plan = pr ? undefined : currentPlan();
@@ -1169,15 +1241,18 @@ function mountLanternView(root: HTMLElement, initial: LanternMap, opts: ViewOpti
       planPane.textContent = '';
       planPaneHtml = '';
     }
-    const top = pr ? `<div class="lt-side-list">${prPanelHtml(prRowsContext(pr, activeGroups(filters, showUnmapped)))}</div>` : '';
+    const macroStops = pr && macro.isOn() ? guideStopsNow() : null;
+    const top = pr ? `<div class="lt-side-list">${macroStops ? prHeadHtml(prRowsContext(pr, activeGroups(filters, showUnmapped))) : prPanelHtml(prRowsContext(pr, activeGroups(filters, showUnmapped)))}</div>` : '';
     const overviewOnly = macro.isOn() && !top && !plan;
     grid.classList.toggle('lt-side-none', overviewOnly);
-    if (!macro.isOn()) drawer.set(false, true);
+    fillOverview();
     if (macro.isOn()) {
-      const prView = macroPrNow();
-      const rows = prView ? prRowsContext(prView.pr, 0) : null;
-      drawer.fill(macroSideHtml(data, macro.frame(), macro.selected(), prView && rows ? { view: prView, rows } : null, openFileNow()));
       side.innerHTML = top;
+      if (pr && macroStops) {
+        currentStop(macroStops, reviewPath());
+        guidePane.show(pr, { stops: macroStops, at: guideAt, marked: pickedNow()?.files });
+        side.querySelector('.lt-side-list')?.append(guidePane.el);
+      }
       if (pr) drawDescription(pr);
       regionTools.attachList();
       return;
@@ -1186,7 +1261,14 @@ function mountLanternView(root: HTMLElement, initial: LanternMap, opts: ViewOpti
       side.innerHTML = '';
       return;
     }
-    side.innerHTML = pr ? prPanelHtml(prRowsContext(pr, activeGroups(filters, showUnmapped))) : sideHtml(sideContext());
+    const stops = pr ? guideStopsNow() : null;
+    const rows = pr ? prRowsContext(pr, activeGroups(filters, showUnmapped)) : null;
+    side.innerHTML = rows ? (stops ? prHeadHtml(rows) : prPanelHtml(rows)) : sideHtml(sideContext());
+    if (pr && stops) {
+      currentStop(stops, reviewPath());
+      guidePane.show(pr, { stops, at: guideAt, marked: pickedNow()?.files });
+      side.append(guidePane.el);
+    }
     if (pr) drawDescription(pr);
     if (pr && filters.only) {
       const template = document.createElement('template');
@@ -1232,7 +1314,9 @@ function mountLanternView(root: HTMLElement, initial: LanternMap, opts: ViewOpti
     tabs.innerHTML = tabsHtml(data, filters.platform);
     dropFlowWithoutPr();
     tabs.hidden = macro.isOn() || flowOn;
-    viewBar.innerHTML = macro.barHtml(source, { files: data.nodes.length, marking: macro.isOn() && currentPr() ? prMarking : null, flow: flowBar(currentPr(), flowOn), uid, overview: { open: drawer.isOpen(), id: drawer.id } });
+    const pr = currentPr();
+    viewBar.innerHTML = macro.barHtml(source, { files: data.nodes.length, marking: pr ? { pr: pr.id, on: prMarking } : null, flow: flowBar(pr, flowOn), uid });
+    overviewSlot.innerHTML = macro.available(source) ? overviewButtonHtml(drawer.isOpen(), drawer.id) : '';
     const crumbs = viewBar.querySelector('.lt-crumbs');
     graphCrumbs.replaceChildren(...(crumbs ? [crumbs] : []));
     graphCrumbs.hidden = !crumbs;
@@ -1461,16 +1545,12 @@ function mountLanternView(root: HTMLElement, initial: LanternMap, opts: ViewOpti
       focusSearch = true;
     } else if (t.hasAttribute('data-pr-map')) return opts.onMapMissing?.();
     else if (t.hasAttribute('data-pr-reasons')) return generateReasons();
+    else if (t.hasAttribute('data-pr-head-toggle')) return toggleHead();
     else if (t.hasAttribute('data-pr-refresh')) return refreshPr();
     else if (t.hasAttribute('data-pr-back')) setPr(null, false);
     else if (t.hasAttribute('data-pr-diff')) return openPrDiff(t.getAttribute('data-pr-diff') ?? '');
     else if (t.hasAttribute('data-pr-code')) return reveal(t.getAttribute('data-pr-code') ?? '', 'file');
-    else if (t.hasAttribute('data-pr-go')) {
-      const path = t.getAttribute('data-pr-go') ?? '';
-      if (!byPath.has(path) || (graphless() && currentPr()) || (locked && inspected === path)) return reveal(path, review.mode(), false);
-      setView('files');
-      return goTo(path, true);
-    }
+    else if (t.hasAttribute('data-pr-go')) return openPrFile(t.getAttribute('data-pr-go') ?? '');
     else if (t.hasAttribute('data-relview')) return actFromSide(() => setRelationMode(!relationOn()));
     else if (t.hasAttribute('data-lock')) return actFromLock(() => setLock(!locked));
     else if (t.hasAttribute('data-lock-move')) return actFromLock(moveLock);
@@ -1490,10 +1570,17 @@ function mountLanternView(root: HTMLElement, initial: LanternMap, opts: ViewOpti
   side.addEventListener('click', onSideClick);
   side.addEventListener('contextmenu', onSideMenu);
   side.addEventListener('keydown', (ev) => {
-    if (currentPr()) runFileStep(ev, stepFile, ev.target instanceof Element && !!ev.target.closest('.pr-file'));
+    if (currentPr()) runFileStep(ev, stepFile, ev.target instanceof Element && !!ev.target.closest('.pr-file, .lt-guide-file'));
   });
   planPane.addEventListener('click', onSideClick);
-  drawer.el.addEventListener('click', onSideClick);
+  drawer.el.addEventListener('click', (ev) => {
+    const pick = (ev.target as Element).closest(MACRO_PICKS);
+    if (pick && !macro.isOn() && !isSelectingWithin(pick)) {
+      if (planSlug) planningShows.set(planningKey(), 'macro');
+      setView('macro');
+    }
+    onSideClick(ev);
+  });
 
   flowHost.addEventListener('click', (ev) => {
     const target = ev.target as Element;
@@ -1522,13 +1609,16 @@ function mountLanternView(root: HTMLElement, initial: LanternMap, opts: ViewOpti
     const marking = (ev.target as Element).closest('button[data-prmark]');
     if (marking) return setPrMarking(!prMarking);
     if ((ev.target as Element).closest('button[data-macro-up]')) return void nav.leave();
-    if ((ev.target as Element).closest('button[data-overview]')) return drawer.set(!drawer.isOpen());
     const t = (ev.target as Element).closest('button[data-view]');
     if (!t) return;
     const view = t.getAttribute('data-view') as ViewName;
     if (planSlug && view !== 'flow') planningShows.set(planningKey(), view);
     setView(view);
     (viewBar.querySelector(`[data-view="${view}"]`) as HTMLElement | null)?.focus();
+  });
+
+  overviewSlot.addEventListener('click', (ev) => {
+    if ((ev.target as Element).closest('button[data-overview]')) drawer.set(!drawer.isOpen());
   });
 
   tabs.addEventListener('click', (ev) => {
@@ -1597,6 +1687,7 @@ function mountLanternView(root: HTMLElement, initial: LanternMap, opts: ViewOpti
       regionTools.dispose();
       explainHub?.dispose();
       review.dispose();
+      guidePane.dispose();
       diffCache?.stop();
       clearTimeout(searchTimer);
       scrollMain.cancel();

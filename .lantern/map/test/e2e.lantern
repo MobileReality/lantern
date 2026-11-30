@@ -69,6 +69,11 @@ test/e2e/skills-extras.spec.ts . test f7e7e54bb9c0
 #feature skill-installer
   = test/e2e/support/skills-extras-harness.ts#launchSkillsHarness
 
+test/e2e/toolbar-overview.spec.ts . test 2c0b4e8e529c
+#feature file-graph
+  = test/e2e/support/graph-harness.ts#launchGraphHarness
+  = test/e2e/support/overview.ts#openOverview
+
 test/e2e/tray-popover.spec.ts . test 07d60516c636
 #feature session-monitoring
   = test/e2e/support/tray-popover-harness.ts#launchTrayHarness
@@ -107,6 +112,10 @@ test/e2e/pr-review-demo.spec.ts . test a2d34ef77bc0
 
 test/e2e/pr-review-explain.spec.ts . test 74e9fcb9eae6
 #feature pr-explain
+  = test/e2e/support/graph-harness.ts
+
+test/e2e/pr-review-guide.spec.ts . test ec871b16825f
+#feature review-screen
   = test/e2e/support/graph-harness.ts
 
 test/e2e/pr-review-layout.spec.ts . test b31d6d6780c3
