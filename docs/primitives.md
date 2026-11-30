@@ -49,8 +49,8 @@ Build state with these instead of hand-writing it:
   brackets, skipping string and template literals and `//` and `/* */` comments. Any test that asserts what
   a piece of source does or does not contain inside one block. Never slice by line count or a regex over the
   whole file; `test/source-blocks.test.ts` pins the skipping. Regex literals are not skipped.
-- `test/e2e/support/overview.ts` (`openOverview`, `closeOverview`, `overview`): the Overview drawer. Macro
-  specs open it through this, not with their own selector. `.lt-side` also matches the hidden drawer, so a
+- `test/e2e/support/overview.ts` (`openOverview`, `closeOverview`, `overview`): the Overview drawer, opened
+  from its panel tile in every view. Specs open it through this, not with their own selector. `.lt-side` also matches the hidden drawer, so a
   spec that means the visible side pane uses `.lt-side:not(.lt-overview)`.
 - `test/fixtures/`: static maps and PR records (`lantern-map`, `lantern-prs`, `lantern-macro`, …) and
   `lantern-plans/` (`plan-on-the-map`, a worked plan; `draft-reader`, a draft; a small map beside them).
@@ -68,7 +68,9 @@ Not part of `pnpm test`.
 
 ### `pnpm run test:pr-review:e2e`
 `test/e2e/pr-review-*.spec.ts`, Playwright against the same harness. Use when a change touches the pull
-request review screen (comments, explain, layout, regions, the demo). Not part of `pnpm test`.
+request review screen (comments, explain, layout, regions, the demo, the guide). Not part of `pnpm test`.
+The harness attaches the demo guide only with `?guide=demo` (`LANTERN_GRAPH_GUIDE=demo` in `test/e2e/app/main.cjs`),
+so other specs keep opening without one; `pnpm run demo:pr-review` opens the demo with it for a look by hand.
 
 ### `pnpm run test:text-select:e2e`
 `test/e2e/text-select.spec.ts`. Use when a change touches text selection in the renderer. Skips without a
@@ -89,9 +91,11 @@ tsserver or highlighting changes.
 `lantern-delegate` takes `--delivery pr|push|local` and runs the whole flow with no credential in a file or
 the environment: the account comes from `scripts/e2e-delegate/fake-lantern.mjs`, a fake credential
 socket, and the checks follow the delivery (`test/lantern-delegate-delivery-flow.test.ts` runs all three).
-Every delivery ends with a record and `verify --require-pr --require-reason --require-order --require-flow`
-green; `push` and `local` leave it as the branch's local record (`.lantern/local/`), and `--fake no-reason`
-drops its reasons to prove the gate goes red.
+Every delivery ends with a record and `verify --require-pr --require-reason --require-order --require-flow
+--require-guide` green; the fake delegate writes `.ai/tmp/guide.json` and no reasons, as a real one does.
+`push` and `local` leave it as the branch's local record (`.lantern/local/`). `--fake no-reason` drops the
+guide afterwards so the record has neither, and `--fake no-guide` writes reasons but no guide: both prove the
+gate goes red.
 `--live` spends real usage and is a human's call, never a delegate's.
 
 ### `pnpm run e2e:delegate`
@@ -233,6 +237,13 @@ returns, never write a token to a file, settings or the shared editor server's e
 Test it with `test/helpers/credential-world.ts` (a real server over a fake account store) and
 `test/credential-server.test.ts`; `test/credential-socket-e2e.test.ts` runs each integration skill's
 script as a child process against it.
+
+### Graph toolbar
+`src/renderer/lib/lanterntoolbar.ts` (`viewSwitchHtml`, `panelToggleHtml`, `prMarkingHtml`). Use for the view
+switch (Files, Macro, Flow as one segmented control; Flow carries the pull request mark), the panel tiles
+(Overview, States, Facts, in every view) and the Macro "Mark changes" switch of a pull request. The one bar
+above the graph is built from these in every view, so a new view or panel goes through them, not its own
+markup; `test/e2e/toolbar-overview.spec.ts` (in `test:graph:e2e`) pins it.
 
 ### Icons
 `src/renderer/assets/icons/*.svg` and `src/renderer/assets/logos/*.svg`, one file per icon, imported where

@@ -104,10 +104,27 @@ src/renderer/lib/lanterndetail.ts . component 594f824af1a9
   = src/renderer/lib/lanternlock.ts#lockBarHtml
   = src/renderer/lib/lanternscope.ts#platformLabel
 
-src/renderer/lib/lanternflow.ts . component 763d49749950
+src/renderer/lib/lanternflow.ts . component d9c2f4b3bd2b
 #feature pr-flow
   < src/main/lantern.ts
   = src/renderer/lib/lanternctx.ts#esc
+  < src/renderer/lib/lanterntoolbar.ts#ViewSegment
+
+src/renderer/lib/lanternguide.ts . pure ea8f6c778a52
+#feature review-screen
+  < src/main/lantern.ts
+
+src/renderer/lib/lanternguidenote.ts . component 02b514f7e3ee
+#feature review-screen
+  < src/renderer/lib/lanternguide.ts#GuideNote
+  = src/renderer/lib/textselection.ts#isSelectingWithin
+
+src/renderer/lib/lanternguideview.ts . component 78d591c37d95
+#feature review-screen
+  < src/main/lantern.ts
+  = src/renderer/lib/file-label.ts#fileLabelHtml
+  = src/renderer/lib/lanternguide.ts#guideOf
+  < src/renderer/lib/lanternguide.ts#GuideStop
 
 src/renderer/lib/lanternhead.ts . component 284ab3e9663f
 #feature file-graph
@@ -172,8 +189,9 @@ src/renderer/lib/lanternmacrocurrent.ts . pure b9fa93645729
   = src/renderer/lib/lanternmacropr.ts#blockOfNew
   < src/renderer/lib/lanternmacroview.ts#MacroFrame
 
-src/renderer/lib/lanternmacrodrawer.ts . component a05ae3349f67
+src/renderer/lib/lanternmacrodrawer.ts . component eb1f2bd2795d
 #feature macro-view
+  = src/renderer/lib/lanterntoolbar.ts#panelToggleHtml
   = src/renderer/lib/modal-focus.ts#focusableIn
   < src/shared/lang/messages.ts#msg
 
@@ -328,13 +346,15 @@ src/renderer/lib/lanternmacrosystemside.ts . component 42ab8036b439
   = src/renderer/lib/lanternmacro.ts#plural
   < src/renderer/lib/lanternmacrosystems.ts#SystemUses
 
-src/renderer/lib/lanternmacroview.ts . state aa3d9b4edd33
+src/renderer/lib/lanternmacroview.ts . state e19dd0f1e426
 #feature macro-view
   < src/main/lantern-macro-load.ts#MacroLoad
   < src/main/lantern.ts#LanternMap
-  = src/renderer/lib/lanternctx.ts#esc
-  = src/renderer/lib/lanternflow.ts#flowButtonHtml
-  = src/renderer/lib/lanternmacrodrawer.ts#overviewButtonHtml
+  = src/renderer/lib/lanternflow.ts#flowSegment
+  = src/renderer/lib/lanternflow.ts#flowAsideHtml
+  = src/renderer/lib/lanterntoolbar.ts#viewSwitchHtml
+  = src/renderer/lib/lanterntoolbar.ts#prMarkingHtml
+  < src/renderer/lib/lanterntoolbar.ts#ViewSegment
   = src/renderer/lib/lanternmacrofoundation.ts#foundationNear
   = src/renderer/lib/lanternmacrofoundation.ts#foundationUsesNear
   = src/renderer/lib/lanternmacro.ts#FOUNDATION_KEY
@@ -422,12 +442,13 @@ src/renderer/lib/lanternpronly.ts . pure 318fe61fe924
   < src/renderer/lib/lanternplanfocus.ts#planFilePaths
   < src/shared/lantern-plan-messages.ts#say
 
-src/renderer/lib/lanternprpanel.ts . component b65da7a7b17a
+src/renderer/lib/lanternprpanel.ts . component cd7a783d5211
 #feature pull-requests
   < src/main/lantern.ts
   = src/renderer/lib/file-label.ts#fileLabelHtml
   = src/renderer/lib/lanternctx.ts
   < src/renderer/lib/lanternflow.ts#PickedStep
+  = src/renderer/lib/lanternguide.ts#guideErrorOf
   = src/renderer/lib/lanternprdescribe.ts#descriptionHostHtml
   = src/renderer/pr-info/index.ts#prInfoHtml
   < src/main/lantern-prdiff.ts#PrFileStats
@@ -447,11 +468,14 @@ src/renderer/lib/lanternrelview.ts . pure 9cc7d752f475
   < src/main/lantern.ts
   < src/renderer/lib/lanternlayout.ts
 
-src/renderer/lib/lanternreview.ts . component 9b06fde4d90b
+src/renderer/lib/lanternreview.ts . component 36b8a78dc8bc
 #feature review-screen
   = src/renderer/lib/codemodal.ts#createCodeView
   = src/renderer/lib/modalsteps.ts#createStepper
   = src/renderer/lib/modalreason.ts#reasonBlock
+  = src/renderer/lib/lanternguide.ts#markRows
+  < src/renderer/lib/lanternguide.ts#GuideNote
+  = src/renderer/lib/lanternguidenote.ts#guideNoteBlock
   = src/renderer/lib/prdiffmodal.ts#createDiffView
   < src/renderer/lib/prexplain.ts#ExplainHub
   = src/renderer/lib/comments/controller.ts#createReviewComments
@@ -483,7 +507,11 @@ src/renderer/lib/lanterntile.ts . pure c03c6daf9d0c
 #feature file-graph
   < src/renderer/lib/lanternlayout.ts
 
-src/renderer/lib/lanternview.ts . component 4b79cb1ba5fc
+src/renderer/lib/lanterntoolbar.ts . component 76f76ed2899f
+#feature file-graph
+  = src/renderer/lib/lanternctx.ts#esc
+
+src/renderer/lib/lanternview.ts . component 20c5101d622d
 #feature file-graph
   < src/main/lantern.ts
   < src/main/local-reasons.ts#LocalReasonsResult
@@ -494,12 +522,18 @@ src/renderer/lib/lanternview.ts . component 4b79cb1ba5fc
   < src/renderer/lib/lanternctx.ts
   = src/renderer/lib/lanterndetail.ts
   = src/renderer/lib/lanternflow.ts#flowHtml
+  = src/renderer/lib/lanternguide.ts#guideOf
+  = src/renderer/lib/lanternguide.ts#guideStops
+  < src/renderer/lib/lanternguide.ts#GuideStop
+  = src/renderer/lib/lanternguideview.ts#createGuidePane
   = src/renderer/lib/lanternlayout.ts
   = src/renderer/lib/lanternlock.ts
   = src/renderer/lib/lanternmacro.ts#blockKey
   = src/renderer/lib/lanternmacroareas.ts#areaOfFeature
   = src/renderer/lib/lanternmacrocurrent.ts#openFileBlock
   = src/renderer/lib/lanternmacrodrawer.ts#mountOverviewDrawer
+  = src/renderer/lib/lanternmacrodrawer.ts#overviewButtonHtml
+  < src/renderer/lib/lanterntoolbar.ts#ViewName
   = src/renderer/lib/lanternmacrofoundation.ts#foundationFocus
   = src/renderer/lib/lanternmacromarks.ts#macroPrView
   = src/renderer/lib/lanternmacronav.ts#createMacroNav
@@ -583,7 +617,7 @@ src/renderer/lib/prdiffcache.ts . state c18a833daf7c
   < src/main/lantern-pr-revisions.ts#PrSides
   < src/main/lantern-prdiff.ts#PrFileDiff
 
-src/renderer/lib/prdiffmodal.ts . component af0d34c38eb3
+src/renderer/lib/prdiffmodal.ts . component 762e932970f2
 #feature review-screen
   < src/main/lantern-prdiff.ts#PrFileDiff
   = src/renderer/lib/codeview.ts

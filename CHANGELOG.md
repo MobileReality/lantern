@@ -6,6 +6,32 @@ All notable changes to Lantern are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-11-30
+
+### Added
+
+- Guided pull request review. A pull request whose record has a guide opens as 1 to 8 steps in
+  reading order, each with a short why and only its own changes. The steps replace the file list
+  on the left, the diff of each file is in the middle, and the left and right arrow keys move
+  through the files in guide order. The guide is there in every view, Macro included.
+- Lantern delegates write a guide for every pull request they open, and the map check fails a
+  record whose guide misses a change or names it twice. A guide that covers every change replaces
+  the one-line reason per file.
+
+### Changed
+
+- The pull request card in the review screen folds to one line when the pull request has a guide.
+  Open it with its toggle; Lantern remembers your choice for each pull request.
+- The graph toolbar is tidier: Files, Macro and Flow are one switch, and Overview, States and
+  Facts are panel buttons you can open from every view, not only from Macro.
+
+### Fixed
+
+- Server output lines that arrive together are recorded as one Diagnostics entry instead of one
+  entry per line.
+- A failed update check no longer logs a warning when the computer is asleep or offline.
+- A diagnostics issue on GitHub is titled after its most serious entry.
+
 ## [0.4.5] - 2026-11-23
 
 ### Changed
@@ -171,7 +197,8 @@ All notable changes to Lantern are listed here. The format follows
 - Issue templates and a pull request template.
 - GitHub pull request state in the review view.
 
-[Unreleased]: https://github.com/MobileReality/lantern/compare/v0.4.5...HEAD
+[Unreleased]: https://github.com/MobileReality/lantern/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/MobileReality/lantern/compare/v0.4.5...v0.5.0
 [0.4.5]: https://github.com/MobileReality/lantern/compare/v0.4.4...v0.4.5
 [0.4.4]: https://github.com/MobileReality/lantern/compare/v0.4.3...v0.4.4
 [0.4.3]: https://github.com/MobileReality/lantern/compare/v0.4.2...v0.4.3

@@ -693,14 +693,14 @@ Report and the PR give it; the worktree's own branch is `worktree-agent-<id>` an
 the pushed one):
 
 ```bash
-node $S/scripts/sync.mjs verify --base <target> --require-pr --require-reason --require-order --require-flow \
+node $S/scripts/sync.mjs verify --base <target> --require-pr --require-reason --require-order --require-flow --require-guide \
   --branch <type>/<slug> --root .claude/worktrees/agent-<id>
 ```
 
-`--require-reason` makes a changed file without a reason a red result (so does a bare `verify` now, and `sync.mjs pr` refuses to write such a record; always pass the flag): the delegate writes one
-sentence of *why* per changed file into the PR record (its `protocol.md`, step 10), and the Lantern
-app shows it under the file. Read a few of them in the record as part of reading the diff: a reason
-that restates the file name or the diff ("updated the parser") is not one; send it back.
+`--require-reason` makes a changed file without a reason a red result, unless the record's guide covers every hunk: then the
+guide's step titles and `why` lines are the reasons and the delegate writes no `reason.json` (its `protocol.md`, step 10). Keep passing the
+flag: it still fails a record with neither. A record with no guide still needs a `#reason` per file. Read the guide's `why` lines as part of reading
+the diff: one that restates the diff ("updated the parser") is not one; send it back.
 `--require-order` does the same for the review order (`#order` lines, the files numbered in the
 Lantern app): read it too. It should open on the file that carries the core idea or contract, and
 end on tests, map and docs; an order that is just the alphabet goes back.
@@ -709,6 +709,12 @@ It should say who does what to whom, what that party can now do and what changed
 plain words; a flow that narrates the diff or names files and functions in its texts goes back. Its steps' `files`
 (`#file` lines) should point at the changed files that really implement them; a link that doesn't, or a
 `verify` warning that no step has any, goes back too.
+`--require-guide` does the same for the guide (`#guide`, `#risk` and `#gstep` lines, the steps the Lantern app shows in the pull request review in place of the file list; it also fails a hunk in no step or in two): read it too.
+A good guide has one to eight steps in reading order, foundations first (types and core logic, then callers, UI, tests),
+each step a meaning ("the new rule", "the screen that uses it"), a `why` of at most two sentences that says why the
+step matters and not what the lines are, `careful` only where a reader must think (logic, money, security, contracts)
+and the rest `skim`. A guide that is one step holding every file of a change of several files, steps in alphabetical or file order, a `why` that
+narrates the diff, or `careful` on everything goes back.
 
 - **Green**: carry on with step 9. It proves the map is true for the change and the record is in the
   branch (a map-only PR has a record with no file lines, and is green too). Under `Delivery: push` and
@@ -720,9 +726,9 @@ plain words; a flow that narrates the diff or names files and functions in its t
   hunk, but no reviewer did. Say so if the user asks about the map.
 
 Skip the gate for a delegate dispatched without the `Lantern` block. **Local mode, `Delivery: push` and
-`Delivery: local`** run it exactly the same, with all four `--require-*` flags: the delegate's `sync.mjs pr`
+`Delivery: local`** run it exactly the same, with all five `--require-*` flags: the delegate's `sync.mjs pr`
 without `<id>` left a record for the branch in the worktree's `.lantern/local/`, and `verify` reads it there
-(`--root` is the worktree). The reasons, order and flow in it are read like those of a PR record.
+(`--root` is the worktree). The guide, order and flow in it are read like those of a PR record.
 
 ### 9. Read the pull request, then hand it over
 
@@ -740,12 +746,12 @@ say "open a PR for it" (a normal task: `pr-create.mjs` from the worktree, or the
 up once the push is confirmed, and the closing map line is the one above.
 
 **Both: the record is already in the project.** The delegate's `sync.mjs pr` copies the branch record into
-the main checkout's ignored `.lantern/local/` the moment it writes it, so the Lantern app shows the reasons
+the main checkout's ignored `.lantern/local/` the moment it writes it, so the Lantern app shows the guide
 without you; the map gate above is red (`the project at ... has no identical copy`) when that copy is
 missing or differs. Always, before the worktree goes, run in the project (the main checkout,
 never inside the worktree): `node $S/scripts/sync.mjs carry --from .claude/worktrees/agent-<id> --branch <type>/<slug>`.
 It refuses a missing or malformed record (back to the delegate). The copy stays out of git as well; the
-Lantern app then shows the branch against its base with the delegate's reasons, order, flow and
+Lantern app then shows the branch against its base with the delegate's guide, order, flow and
 description, and `plan.mjs status` ticks from it. Only with a `Lantern` block.
 
 
@@ -908,7 +914,7 @@ target branch's version and re-places only its own features.
   the same goal.
 - **`.lantern/` is written only through `lantern-sync`'s scripts and the re-mapping they list**, staged
   by name. You never edit a delegate's map, never refresh a drifted one silently, and a missing map
-  never blocks a dispatch. A delegate with a map reports only after `verify --require-pr --require-reason --require-order --require-flow` exits 0
+  never blocks a dispatch. A delegate with a map reports only after `verify --require-pr --require-reason --require-order --require-flow --require-guide` exits 0
   (in every delivery and in local mode: the record is a PR record or, with no host PR, the local one); a red `verify` is not done and goes back to the delegate with the exact output.
   `sync.mjs carry` is the one other `lantern-sync` command you run: it copies a local record out of a worktree.
 - **A delegate never writes to the project's primitives map or decision record** unless the brief

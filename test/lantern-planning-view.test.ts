@@ -141,7 +141,7 @@ describe('the Planning view', () => {
 
   it('keeps the overview drawer working beside the plan', async () => {
     const root = await planning();
-    click(root, '.lt-viewbar [data-overview]');
+    click(root, '.lt-panels [data-overview]');
     await flush();
     const drawer = root.querySelector('.lt-overview') as HTMLElement;
     expect(drawer.hidden).toBe(false);

@@ -1,0 +1,31 @@
+lantern-pr 1
+# 101
+#title chore: release 0.5.0
+#url https://github.com/MobileReality/lantern/pull/101
+#branch chore/release-0.5.0
+#base main
+#opened 2026-11-30
+#head e5ca62136d675d4db8c59f635c65b7e8116fa120
+#describe what Releases Lantern 0.5.0: version 0.5.0 and its changelog section.
+#describe before 0.4.5 was the latest release; guided review and the tidier toolbar were only on main.
+#describe after 0.5.0 carries guided pull request review, the tidier toolbar and the three Diagnostics and update fixes.
+#describe verified Typecheck, lint and the full test suite (449 files) green.
+~ CHANGELOG.md
+~ package.json
+#order package.json
+#order CHANGELOG.md
+#story A maintainer ships Lantern 0.5.0
+#step actor Maintainer
+#step action merges this and tags
+#file package.json
+#step subject the 0.5.0 release
+#file CHANGELOG.md
+#below actor Lantern user
+#below interaction can read what 0.5.0 added, changed and fixed
+#below consequence 0.4.5 is the latest release => 0.5.0 is the latest release
+#guide Releases Lantern 0.5.0: the version and its changelog section.
+#risk low Only the version and the release notes change; the tag after merge starts the release build.
+#gstep skim Version and release notes
+#gwhy The tag v0.5.0 must match the version the packaged app reports, and users read what changed in the changelog.
+#ghunk package.json
+#ghunk CHANGELOG.md

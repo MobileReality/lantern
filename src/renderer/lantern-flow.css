@@ -104,5 +104,5 @@
 .pr-flowmark button:focus-visible { outline: 2px solid var(--lt-glow); outline-offset: 1px; }
 
 .lt-flow-reason { min-width: 0; align-self: center; overflow: hidden; color: var(--lt-ink-3); font-size: var(--fs-sm); text-overflow: ellipsis; white-space: nowrap; }
-.lt-plat:disabled { opacity: 0.55; cursor: not-allowed; }
-.lt-plat:disabled:hover { color: var(--lt-ink-2); border-color: var(--lt-rule); }
+.lt-seg:disabled { opacity: 0.55; }
+.lt-seg:disabled:hover { color: var(--lt-ink-2); }
