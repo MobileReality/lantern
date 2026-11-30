@@ -5,7 +5,7 @@ lantern-pr 1
 #branch feat/guided-review
 #base main
 #opened 2026-11-26
-#head a3bdb31d3b2af7a49bc42fed874f2b79a624b082
+#head 5c57a4a709b58aa6d733a025ceb3bc277d89ba7b
 #describe what A guide in the PR record (#guide, #risk, #gstep, #gwhy, #ghunk), written by sync.mjs pr --guide-file and gated by verify --require-guide.
 #describe what Every Lantern delegate writes it; a guide that covers every hunk replaces the per-file reasons.
 #describe what The review screen walks it: guide steps in the left pane, each file's diff in the middle with left and right arrows, in every view including Macro.
