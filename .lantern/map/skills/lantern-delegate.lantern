@@ -4,7 +4,7 @@ lantern 1
 skills/lantern-delegate/README.md . skill 994498c26e7c
 #feature delegate-runs
 
-skills/lantern-delegate/SKILL.md . skill 726acd89b20f
+skills/lantern-delegate/SKILL.md . skill a9d8dc4a9291
 #feature delegate-runs
   @ skills/lantern-delegate-complex/SKILL.md
   @ skills/lantern-delegate/agents/lantern-delegate-high.md
