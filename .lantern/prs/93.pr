@@ -5,22 +5,34 @@ lantern-pr 1
 #branch feat/guided-review
 #base main
 #opened 2026-11-26
-#head 75d44f9349d57bae3ca43a3aa7691ac9938334d2
-#describe what A guide in the PR record, written by sync.mjs pr --guide-file and gated by verify --require-guide.
-#describe what Delegates write it; the review screen opens on it.
-#describe before The review screen shows files in review order; nothing groups hunks by intent.
-#describe after A PR with a guide opens as 1-8 steps in reading order with only their own hunks.
-#describe verified typecheck, lint, pnpm test and CI on each item PR; e2e pr-review-guide.spec; screenshots of the demo PR.
+#head a3bdb31d3b2af7a49bc42fed874f2b79a624b082
+#describe what A guide in the PR record (#guide, #risk, #gstep, #gwhy, #ghunk), written by sync.mjs pr --guide-file and gated by verify --require-guide.
+#describe what Every Lantern delegate writes it; a guide that covers every hunk replaces the per-file reasons.
+#describe what The review screen walks it: guide steps in the left pane, each file's diff in the middle with left and right arrows, in every view including Macro.
+#describe what The toolbar is tidied: a segmented Files, Macro, Flow switch and panel tiles for Overview, States and Facts in every view.
+#describe before The review screen listed files with a reason each; nothing grouped hunks by intent, and Overview only existed in Macro.
+#describe after A PR with a guide opens as 1 to 8 steps in reading order with only their own hunks; one without opens as before.
+#describe verified typecheck, lint, pnpm test and CI on each item PR (#86, #89 to #92, #94 to #97); e2e pr-review-guide and toolbar-overview specs; checked by hand in the dev profile.
 + skills/lantern-setup/scripts/prguide.mjs
 + src/main/lantern-guide-parse.ts
++ src/renderer/assets/icons/panel-access.svg
++ src/renderer/assets/icons/panel-data.svg
++ src/renderer/assets/icons/panel-facts.svg
++ src/renderer/assets/icons/panel-overview.svg
++ src/renderer/assets/icons/panel-states.svg
++ src/renderer/assets/icons/pull-request.svg
 + src/renderer/lantern-guide.css
 + src/renderer/lib/lanternguide.ts
++ src/renderer/lib/lanternguidenote.ts
 + src/renderer/lib/lanternguideview.ts
++ src/renderer/lib/lanterntoolbar.ts
 + test/e2e/pr-review-guide.spec.ts
++ test/e2e/toolbar-overview.spec.ts
 + test/helpers/lantern-guide-cases.ts
 + test/lantern-guide-view.test.ts
 + test/lantern-pr-guide.test.ts
 + test/lantern-sync-guide.test.ts
+~ docs/installation.md
 ~ package.json
 ~ scripts/e2e-delegate/README.md
 ~ scripts/e2e-delegate/checks.mjs
@@ -41,64 +53,116 @@ lantern-pr 1
 ~ src/main/lantern-pr-parse.ts
 ~ src/main/lantern-prs.ts
 ~ src/main/lantern-types.ts
+~ src/renderer/lantern-flow.css
+~ src/renderer/lantern-prs.css
+~ src/renderer/lantern-sections.css
+~ src/renderer/lantern-select.css
 ~ src/renderer/lantern.css
+~ src/renderer/lib/lanternflow.ts
+~ src/renderer/lib/lanternmacrodrawer.ts
 ~ src/renderer/lib/lanternmacroview.ts
 ~ src/renderer/lib/lanternprpanel.ts
+~ src/renderer/lib/lanternreview.ts
+~ src/renderer/lib/lanternsections/controller.ts
+~ src/renderer/lib/lanternsections/registry.ts
 ~ src/renderer/lib/lanternview.ts
+~ src/renderer/lib/prdiffmodal.ts
 ~ src/renderer/workspace.html
+~ src/shared/lang/en/messages.json
 ~ test/e2e/app/index.html
 ~ test/e2e/app/main.cjs
 ~ test/e2e/app/renderer.ts
+~ test/e2e/support/overview.ts
+~ test/fixtures/graph/areas-pr-demo.ts
 ~ test/fixtures/graph/pr-review-demo.ts
+~ test/fixtures/lantern-macro-flat.golden.txt
 ~ test/lantern-delegate-delivery-flow.test.ts
+~ test/lantern-macro-flat-golden.test.ts
+~ test/lantern-macro-overview-drawer.test.ts
+~ test/lantern-planning-view.test.ts
 ~ test/lantern-pr-parity.test.ts
+~ test/lantern-sections.test.ts
 #order skills/lantern-setup/scripts/prguide.mjs
-#order skills/lantern-setup/scripts/prs.mjs
-#order skills/lantern-setup/references/format.md
 #order test/lantern-pr-guide.test.ts
+#order skills/lantern-setup/references/format.md
+#order skills/lantern-setup/scripts/prs.mjs
 #order skills/lantern-sync/scripts/sync.mjs
-#order skills/lantern-sync/SKILL.md
 #order test/lantern-sync-guide.test.ts
-#order src/main/lantern-types.ts
+#order skills/lantern-sync/SKILL.md
+#order docs/installation.md
 #order src/main/lantern-guide-parse.ts
+#order src/main/lantern-types.ts
 #order src/main/lantern-pr-parse.ts
 #order src/main/lantern-prs.ts
 #order src/main/lantern-local.ts
 #order test/helpers/lantern-guide-cases.ts
 #order test/lantern-pr-parity.test.ts
 #order skills/lantern-delegate/protocol.md
-#order skills/lantern-delegate/scripts/permissions.mjs
 #order skills/lantern-delegate/SKILL.md
 #order skills/lantern-delegate-complex/SKILL.md
-#order scripts/skill-test/fake-agent.mjs
-#order scripts/skill-test/run.mjs
+#order skills/lantern-delegate/scripts/permissions.mjs
 #order scripts/e2e-delegate/checks.mjs
 #order scripts/e2e-delegate/verify.mjs
-#order test/lantern-delegate-delivery-flow.test.ts
 #order scripts/e2e-delegate/README.md
+#order scripts/skill-test/fake-agent.mjs
+#order scripts/skill-test/run.mjs
+#order test/lantern-delegate-delivery-flow.test.ts
 #order src/renderer/lib/lanternguide.ts
 #order src/renderer/lib/lanternguideview.ts
+#order src/renderer/lib/lanternguidenote.ts
 #order src/renderer/lib/lanternview.ts
-#order src/renderer/lib/lanternmacroview.ts
+#order src/renderer/lib/lanternreview.ts
 #order src/renderer/lib/lanternprpanel.ts
+#order src/renderer/lib/prdiffmodal.ts
 #order src/renderer/lantern-guide.css
+#order src/renderer/lantern-prs.css
 #order src/renderer/lantern.css
 #order src/renderer/workspace.html
 #order scripts/esbuild.mjs
+#order src/renderer/lib/lanterntoolbar.ts
+#order src/renderer/lib/lanternmacroview.ts
+#order src/renderer/lib/lanternmacrodrawer.ts
+#order src/renderer/lib/lanternflow.ts
+#order src/renderer/lib/lanternsections/controller.ts
+#order src/renderer/lib/lanternsections/registry.ts
+#order src/renderer/lantern-flow.css
+#order src/renderer/lantern-sections.css
+#order src/renderer/lantern-select.css
+#order src/shared/lang/en/messages.json
+#order src/renderer/assets/icons/panel-access.svg
+#order src/renderer/assets/icons/panel-data.svg
+#order src/renderer/assets/icons/panel-facts.svg
+#order src/renderer/assets/icons/panel-overview.svg
+#order src/renderer/assets/icons/panel-states.svg
+#order src/renderer/assets/icons/pull-request.svg
 #order test/fixtures/graph/pr-review-demo.ts
+#order test/fixtures/graph/areas-pr-demo.ts
+#order scripts/pr-review-demo.mjs
 #order test/e2e/app/renderer.ts
 #order test/e2e/app/main.cjs
 #order test/e2e/app/index.html
-#order scripts/pr-review-demo.mjs
 #order test/e2e/pr-review-guide.spec.ts
+#order test/e2e/toolbar-overview.spec.ts
+#order test/e2e/support/overview.ts
 #order test/lantern-guide-view.test.ts
+#order test/lantern-macro-overview-drawer.test.ts
+#order test/lantern-macro-flat-golden.test.ts
+#order test/fixtures/lantern-macro-flat.golden.txt
+#order test/lantern-planning-view.test.ts
+#order test/lantern-sections.test.ts
 #order package.json
 #reason skills/lantern-setup/scripts/prguide.mjs The guide needs one place that owns its limits, its record grammar and the check that every hunk belongs to one step.
 #reason src/main/lantern-guide-parse.ts Gives the app the same strict reading of guide lines as the skill, so a guide means one thing everywhere
-#reason src/renderer/lantern-guide.css Gives the Guide view its quiet look from existing theme variables.
+#reason src/renderer/assets/icons/panel-access.svg Lockfile, asset or generated file; nothing to reason about beyond its source.
+#reason src/renderer/assets/icons/panel-data.svg Lockfile, asset or generated file; nothing to reason about beyond its source.
+#reason src/renderer/assets/icons/panel-facts.svg Lockfile, asset or generated file; nothing to reason about beyond its source.
+#reason src/renderer/assets/icons/panel-overview.svg Lockfile, asset or generated file; nothing to reason about beyond its source.
+#reason src/renderer/assets/icons/panel-states.svg Lockfile, asset or generated file; nothing to reason about beyond its source.
+#reason src/renderer/assets/icons/pull-request.svg Lockfile, asset or generated file; nothing to reason about beyond its source.
+#reason src/renderer/lantern-guide.css Styles the guide steps and their notes from existing theme variables.
 #reason src/renderer/lib/lanternguide.ts Keeps the switch rules and the choice of rows a step owns apart from the DOM.
-#reason src/renderer/lib/lanternguideview.ts Draws the guide as a short tour with its own state for the session.
-#reason test/e2e/pr-review-guide.spec.ts Proves the guide opens, steps, folds, toggles and hands back to Files.
+#reason src/renderer/lib/lanternguideview.ts Draws the guide steps in the left pane and walks their files in guide order.
+#reason test/e2e/pr-review-guide.spec.ts Proves the guide steps, the arrow keys, the folding PR card and the guide in Macro.
 #reason test/helpers/lantern-guide-cases.ts Holds the guide cases and their expected messages so the parity test stays short
 #reason test/lantern-guide-view.test.ts Pins row selection, the switch rules and the view behaviour without a browser.
 #reason test/lantern-pr-guide.test.ts Pins the round trip, each limit and the missed and doubled hunk reports before later items build on them.
@@ -124,87 +188,116 @@ lantern-pr 1
 #reason src/main/lantern-prs.ts Carries the parsed guide from a PR record onto the PR the map shows
 #reason src/main/lantern-types.ts Defines the guide shape the review screen will read, with guideError beside it like flowError
 #reason src/renderer/lantern.css Lets the Guide reuse the review diff colours instead of copying them.
-#reason src/renderer/lib/lanternmacroview.ts Adds the Guide button to the view strip next to Files, Macro and Flow.
-#reason src/renderer/lib/lanternprpanel.ts Lets the guide keep the header card in the left pane without the file list.
-#reason src/renderer/lib/lanternview.ts Hosts the Guide like Flow and opens on it when the record has one.
+#reason src/renderer/lib/lanternmacroview.ts Builds the toolbar from the shared segments and keeps the guide pane in Macro.
+#reason src/renderer/lib/lanternprpanel.ts Shows guide steps in place of the file list and folds the PR card to one line.
+#reason src/renderer/lib/lanternview.ts Puts the guide into the review screen in every view and hosts the panels.
 #reason src/renderer/workspace.html Loads the Guide stylesheet in the app.
 #reason test/e2e/app/index.html Loads the Guide stylesheet in the harness.
 #reason test/e2e/app/main.cjs Passes the guide switch from the environment to the harness page.
 #reason test/e2e/app/renderer.ts Attaches the demo guide only on request so other specs keep opening in Files.
-#reason test/fixtures/graph/pr-review-demo.ts Gives the demo pull request a realistic five-step guide.
+#reason test/fixtures/graph/pr-review-demo.ts Gives the demo pull request a realistic guide.
 #reason test/lantern-delegate-delivery-flow.test.ts Proves the offline run is red without a guide, and that verify carries the new flag
 #reason test/lantern-pr-parity.test.ts Fails when the app and the skill read a guide differently or the mirrored limits drift
 #story Reading a pull request as a guide
 #step actor A reviewer
 #step action opens a pull request in Lantern
 #step subject the review screen
+#file src/renderer/lib/lanternview.ts
 #file src/renderer/lib/lanternguideview.ts
-#below interaction reads it step by step with J and K and ticks steps off
+#below interaction walks the guide steps and moves between file diffs with the arrow keys
 #file src/renderer/lib/lanternguide.ts
-#below consequence a list of files in review order => a few steps in reading order with only their own hunks
+#file src/renderer/lib/lanternreview.ts
+#below consequence a file list with a reason per file => a few steps in reading order with only their own hunks
+#file src/renderer/lib/lanternprpanel.ts
 #story A delegate hands over its pull request
 #step actor A Lantern delegate
 #step action records its pull request
 #step subject the guide for that change
 #file skills/lantern-delegate/protocol.md
 #file skills/lantern-sync/scripts/sync.mjs
-#below consequence a record with reasons, order and flow => the same record cannot pass the gate without a guide covering every hunk
-#guide A pull request reads as ordered steps with their own hunks, and every Lantern delegate must write that guide.
-#risk medium Changes the delegate gate every run passes and adds a new mode to the review screen.
+#below consequence a record with a reason for every file => no record passes the gate without a guide covering every hunk
+#guide A pull request reads as ordered steps with their own hunks; every Lantern delegate must write that guide, and the review screen walks it.
+#risk medium Changes the delegate gate every run passes and reshapes the review screen and its toolbar.
 #gstep careful The guide grammar and its checks
-#gwhy The record format every other step builds on: the guide lines, their limits and the hunk coverage check.
+#gwhy The record format every other step builds on: the guide lines, their limits and the check that every hunk is in exactly one step.
 #ghunk skills/lantern-setup/scripts/prguide.mjs
 #ghunk test/lantern-pr-guide.test.ts
 #ghunk skills/lantern-setup/references/format.md
 #ghunk skills/lantern-setup/scripts/prs.mjs
-#gpseudo validate guide JSON, write #guide lines, parse them back
-#gpseudo coverage: every git hunk in exactly one step
 #gstep careful Writing and gating the guide
-#gwhy sync.mjs writes the guide into the record and verify --require-guide fails on a missed or doubled hunk.
+#gwhy sync.mjs pr writes the guide, verify --require-guide fails on a missed or doubled hunk, and a guide that covers every hunk replaces the per-file reasons.
+#ghunk skills/lantern-sync/scripts/sync.mjs
 #ghunk test/lantern-sync-guide.test.ts
 #ghunk skills/lantern-sync/SKILL.md
-#ghunk skills/lantern-sync/scripts/sync.mjs
-#gpseudo pr --guide-file -> guideFromJson -> record lines
-#gpseudo verify --require-guide -> git diff -U0 hunks -> guideCoverage
+#ghunk docs/installation.md
 #gstep skim The app reads the guide
 #gwhy The main process parses the same lines into LanternPr.guide, pinned to the skill by the parity test.
 #ghunk src/main/lantern-guide-parse.ts
-#ghunk test/helpers/lantern-guide-cases.ts
-#ghunk src/main/lantern-local.ts
+#ghunk src/main/lantern-types.ts
 #ghunk src/main/lantern-pr-parse.ts
 #ghunk src/main/lantern-prs.ts
-#ghunk src/main/lantern-types.ts
+#ghunk src/main/lantern-local.ts
+#ghunk test/helpers/lantern-guide-cases.ts
 #ghunk test/lantern-pr-parity.test.ts
 #gstep skim Delegates must write it
-#gwhy The delegate protocol, the orchestrator gate and the e2e checks now require a guide.
-#ghunk scripts/e2e-delegate/README.md
+#gwhy The delegate protocol, the orchestrator gate and the e2e checks require a guide; the fake delegate has a mode without one to prove the gate is red.
+#ghunk skills/lantern-delegate/protocol.md
+#ghunk skills/lantern-delegate/SKILL.md
+#ghunk skills/lantern-delegate-complex/SKILL.md
+#ghunk skills/lantern-delegate/scripts/permissions.mjs
 #ghunk scripts/e2e-delegate/checks.mjs
 #ghunk scripts/e2e-delegate/verify.mjs
+#ghunk scripts/e2e-delegate/README.md
 #ghunk scripts/skill-test/fake-agent.mjs
 #ghunk scripts/skill-test/run.mjs
-#ghunk skills/lantern-delegate-complex/SKILL.md
-#ghunk skills/lantern-delegate/SKILL.md
-#ghunk skills/lantern-delegate/protocol.md
-#ghunk skills/lantern-delegate/scripts/permissions.mjs
 #ghunk test/lantern-delegate-delivery-flow.test.ts
-#gstep careful The Guide view
-#gwhy The review screen opens on the guide: step rail, J and K, skim steps folded, pseudocode on demand.
-#ghunk src/renderer/lantern-guide.css
+#gstep careful The guide inside the review screen
+#gwhy The left pane lists the guide steps instead of the file list, the middle shows each file's diff with left and right arrows in guide order, and the PR card folds to one line.
 #ghunk src/renderer/lib/lanternguide.ts
 #ghunk src/renderer/lib/lanternguideview.ts
-#ghunk test/e2e/pr-review-guide.spec.ts
-#ghunk test/lantern-guide-view.test.ts
-#ghunk package.json
-#ghunk scripts/esbuild.mjs
-#ghunk scripts/pr-review-demo.mjs
-#ghunk src/renderer/lantern.css
-#ghunk src/renderer/lib/lanternmacroview.ts
-#ghunk src/renderer/lib/lanternprpanel.ts
+#ghunk src/renderer/lib/lanternguidenote.ts
 #ghunk src/renderer/lib/lanternview.ts
+#ghunk src/renderer/lib/lanternreview.ts
+#ghunk src/renderer/lib/lanternprpanel.ts
+#ghunk src/renderer/lib/prdiffmodal.ts
+#ghunk src/renderer/lantern-guide.css
+#ghunk src/renderer/lantern-prs.css
+#ghunk src/renderer/lantern.css
 #ghunk src/renderer/workspace.html
-#ghunk test/e2e/app/index.html
-#ghunk test/e2e/app/main.cjs
-#ghunk test/e2e/app/renderer.ts
+#ghunk scripts/esbuild.mjs
+#gstep careful A tidier toolbar
+#gwhy Views become one segmented switch (Files, Macro, Flow with a PR mark), and Overview, States and Facts become panel tiles available in every view.
+#ghunk src/renderer/lib/lanterntoolbar.ts
+#ghunk src/renderer/lib/lanternmacroview.ts
+#ghunk src/renderer/lib/lanternmacrodrawer.ts
+#ghunk src/renderer/lib/lanternflow.ts
+#ghunk src/renderer/lib/lanternsections/controller.ts
+#ghunk src/renderer/lib/lanternsections/registry.ts
+#ghunk src/renderer/lantern-flow.css
+#ghunk src/renderer/lantern-sections.css
+#ghunk src/renderer/lantern-select.css
+#ghunk src/shared/lang/en/messages.json
+#ghunk src/renderer/assets/icons/panel-access.svg
+#ghunk src/renderer/assets/icons/panel-data.svg
+#ghunk src/renderer/assets/icons/panel-facts.svg
+#ghunk src/renderer/assets/icons/panel-overview.svg
+#ghunk src/renderer/assets/icons/panel-states.svg
+#ghunk src/renderer/assets/icons/pull-request.svg
+#gstep skim Demo, harness and tests
+#gwhy The demo PR and the e2e harness carry a guide on request; specs and unit tests pin the guide walk, the compact card and the toolbar.
 #ghunk test/fixtures/graph/pr-review-demo.ts
-#gpseudo guide on -> hide file pane, rail in left pane
-#gpseudo J/K -> current step ring + rail tint
+#ghunk test/fixtures/graph/areas-pr-demo.ts
+#ghunk scripts/pr-review-demo.mjs
+#ghunk test/e2e/app/renderer.ts
+#ghunk test/e2e/app/main.cjs
+#ghunk test/e2e/app/index.html
+#ghunk test/e2e/pr-review-guide.spec.ts
+#ghunk test/e2e/toolbar-overview.spec.ts
+#ghunk test/e2e/support/overview.ts
+#ghunk test/lantern-guide-view.test.ts
+#ghunk test/lantern-macro-overview-drawer.test.ts
+#ghunk test/lantern-macro-flat-golden.test.ts
+#ghunk test/fixtures/lantern-macro-flat.golden.txt
+#ghunk test/lantern-planning-view.test.ts
+#ghunk test/lantern-sections.test.ts
+#ghunk package.json
