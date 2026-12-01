@@ -6,6 +6,13 @@ All notable changes to Lantern are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-11-30
+
+### Changed
+
+- Dependency updates: Electron 45.4.1, DOMPurify 3.5.0 and marked 18.3.0 for the Markdown
+  preview, and vscode-jsonrpc 10.0.1, plus newer lint, CI and documentation site tooling.
+
 ## [0.5.0] - 2026-11-30
 
 ### Added
@@ -197,7 +204,8 @@ All notable changes to Lantern are listed here. The format follows
 - Issue templates and a pull request template.
 - GitHub pull request state in the review view.
 
-[Unreleased]: https://github.com/MobileReality/lantern/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/MobileReality/lantern/compare/v0.5.1...HEAD
+[0.5.1]: https://github.com/MobileReality/lantern/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/MobileReality/lantern/compare/v0.4.5...v0.5.0
 [0.4.5]: https://github.com/MobileReality/lantern/compare/v0.4.4...v0.4.5
 [0.4.4]: https://github.com/MobileReality/lantern/compare/v0.4.3...v0.4.4

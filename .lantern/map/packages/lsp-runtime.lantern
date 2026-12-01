@@ -1,5 +1,5 @@
 lantern 1
 # packages/lsp-runtime
 
-packages/lsp-runtime/package.json . config 184c9098ada1
+packages/lsp-runtime/package.json . config 7192342146fa
 #feature code-insight
