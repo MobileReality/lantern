@@ -87,6 +87,10 @@ src/renderer/lib/idle-tabs.ts . pure c38696bd40e5
 src/renderer/lib/lanterncollapse.ts . pure cf5bebec596e
 #feature file-graph
 
+src/renderer/lib/lanterncrucialmodel.ts . pure d2bc29717b2d
+#feature review-screen
+  < src/main/lantern.ts
+
 src/renderer/lib/lanternctx.ts . component 878d66715247
 #feature file-graph
   < src/main/lantern.ts
