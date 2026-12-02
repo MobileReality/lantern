@@ -1,0 +1,45 @@
+lantern-pr 1
+# 110
+#title Add a Full view button beside the Editor/Lantern switch
+#url https://github.com/MobileReality/lantern/pull/110
+#branch feat/full-view-button
+#base feat/marking-crucial-files
+#opened 2026-12-02
+#head 0fb1ea0b359935fe4ebc938a9210fe8cfa570cd5
+#describe what A Full view button in the app bar beside the Editor/Lantern switch, shown only while a pull request is open for review, hides the project list, platform tabs, panel tiles and plan strip.
+#describe before No way to give the review the whole window on a small screen.
+#describe after Full view / Exit full view button, on and off only by clicking it.
+#describe verified typecheck, lint, pnpm test and the new jsdom test, all green.
+#plan marking-crucial-files s3.3
++ src/renderer/lib/lanternfullview.ts
++ test/lantern-full-view.test.ts
+~ src/renderer/lib/lanternview.ts
+~ src/renderer/workspace.css
+#order src/renderer/lib/lanternfullview.ts
+#order src/renderer/lib/lanternview.ts
+#order src/renderer/workspace.css
+#order test/lantern-full-view.test.ts
+#story A reviewer takes the whole window for a pull request
+#step actor Reviewer
+#step action presses Full view
+#file src/renderer/lib/lanternfullview.ts
+#file src/renderer/workspace.css
+#step subject the open pull request review
+#file src/renderer/lib/lanternview.ts
+#file test/lantern-full-view.test.ts
+#below interaction can switch between full and normal layout from the app bar
+#below consequence project list and panels always take room => only the review is left on a small screen
+#guide While a pull request is open for review, a Full view button beside the Editor/Lantern switch hides the project list and panels so the review gets the room.
+#risk low One small renderer module, three lines of reporting and some CSS; nothing stored or sent.
+#gstep careful The Full view button and its rule
+#gwhy Everything else relies on when the button shows and when Full view must switch itself off. It must only count a view that is actually visible.
+#ghunk src/renderer/lib/lanternfullview.ts
+#gstep skim The Lantern view reports its review
+#gwhy Tells the button when a pull request is selected, and that it is gone once the view is disposed.
+#ghunk src/renderer/lib/lanternview.ts
+#gstep skim Placement in the app bar and the hiding rules
+#gwhy Keeps the button in the app bar grid beside the switch, and hides the project list, tabs, panels and plan strip while Full view is on.
+#ghunk src/renderer/workspace.css
+#gstep skim Tests for visibility and toggling
+#gwhy Proves placement as the switch's next sibling, the toggle, and the hide cases.
+#ghunk test/lantern-full-view.test.ts
