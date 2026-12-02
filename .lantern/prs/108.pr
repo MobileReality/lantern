@@ -1,0 +1,56 @@
+lantern-pr 1
+# 108
+#title feat: fake delegate marks a crucial file and the harness checks its labels
+#url https://github.com/MobileReality/lantern/pull/108
+#branch feat/crucial-labels-harness
+#base feat/marking-crucial-files
+#opened 2026-12-02
+#head 2d1bd16493ae1e3fc19ffa3755ee58b8841c3184
+#describe what The fake delegate marks a crucial file with labelled relations; a no-label mode leaves one unlabelled; a crucial-labels check reads verify's output.
+#describe before No mode exercised the crucial-file label gate.
+#describe after pnpm run skill-test lantern-delegate --fake no-label fails naming the unlabelled relation; the default passes.
+#describe verified typecheck, lint, pnpm test and both skill-test modes.
+#plan marking-crucial-files s2.3
+~ scripts/e2e-delegate/README.md
+~ scripts/e2e-delegate/checks.mjs
+~ scripts/e2e-delegate/verify.mjs
+~ scripts/skill-test/fake-agent.mjs
+~ scripts/skill-test/fixtures.mjs
+~ scripts/skill-test/run.mjs
+~ skills/lantern-sync/SKILL.md
+~ test/delegate-e2e-harness.test.ts
+~ test/lantern-delegate-delivery-flow.test.ts
+#order scripts/e2e-delegate/checks.mjs
+#order scripts/skill-test/fake-agent.mjs
+#order scripts/skill-test/fixtures.mjs
+#order scripts/e2e-delegate/verify.mjs
+#order scripts/skill-test/run.mjs
+#order test/delegate-e2e-harness.test.ts
+#order test/lantern-delegate-delivery-flow.test.ts
+#order scripts/e2e-delegate/README.md
+#order skills/lantern-sync/SKILL.md
+#story A maintainer runs the delegate skill test
+#step actor Maintainer
+#step action runs the skill test
+#step subject the fake delegate
+#file scripts/skill-test/fake-agent.mjs
+#file scripts/e2e-delegate/checks.mjs
+#below interaction can leave one relation unlabelled and see the gate fail
+#below consequence labels were never exercised => a missing label turns the run red
+#guide The fake delegate marks a crucial file with labelled relations and a new mode leaves one unlabelled; the e2e checks catch it.
+#risk low Test harness and one skill line; no product code changes.
+#gstep careful The fake delegate exercises a crucial file
+#gwhy It changes three files, marks cli.mjs crucial and can drop one label, so the gate has something to catch.
+#ghunk scripts/skill-test/fake-agent.mjs
+#ghunk scripts/skill-test/fixtures.mjs
+#ghunk scripts/skill-test/run.mjs
+#gstep careful The e2e check reuses verify
+#gwhy The new check reads the output of the same verify run instead of copying its rule.
+#ghunk scripts/e2e-delegate/checks.mjs
+#ghunk scripts/e2e-delegate/verify.mjs
+#gstep skim Tests and docs
+#gwhy Prove both modes and name the failure in the skill and the harness README.
+#ghunk test/delegate-e2e-harness.test.ts
+#ghunk test/lantern-delegate-delivery-flow.test.ts
+#ghunk scripts/e2e-delegate/README.md
+#ghunk skills/lantern-sync/SKILL.md
