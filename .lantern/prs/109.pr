@@ -1,0 +1,33 @@
+lantern-pr 1
+# 109
+#title Add the pure model behind the crucial-file diagram
+#url https://github.com/MobileReality/lantern/pull/109
+#branch feat/crucial-model
+#base feat/marking-crucial-files
+#opened 2026-12-02
+#head cedb70fa3d7dd7f04e27594017df6d47ab7d7188
+#describe what Adds a pure model for one crucial file of a pull request: its parts with status, call line and enclosing function, which are shown and how many are only counted, and its users.
+#describe before No model; a call outside any function had no honest answer.
+#describe after crucialModelOf returns shown parts, a rest count and grouped users; a call outside any function has no function.
+#describe verified typecheck, lint and the new test file are green; one unrelated install-skills test timed out in the full run.
+#plan marking-crucial-files s3.1
++ src/renderer/lib/lanterncrucialmodel.ts
++ test/lantern-crucial-model.test.ts
+#order src/renderer/lib/lanterncrucialmodel.ts
+#order test/lantern-crucial-model.test.ts
+#story A reviewer sees a crucial file's parts
+#step actor A reviewer opening a crucial file
+#step action asks which parts join up in it
+#file src/renderer/lib/lanterncrucialmodel.ts
+#step subject the changed or newly called parts
+#file test/lantern-crucial-model.test.ts
+#below interaction gets each part's call line and function
+#below consequence no list of parts => shown parts plus a +N count
+#guide A pure model works out a crucial file's parts, call lines, functions and users.
+#risk low One new pure module and its test; nothing calls it yet.
+#gstep careful The crucial-file model
+#gwhy Decides which parts are shown, where each is called and in which function. The diagram will only draw this.
+#ghunk src/renderer/lib/lanterncrucialmodel.ts
+#gstep skim Its test
+#gwhy Proves shown versus counted parts, type-only reads, functions and users.
+#ghunk test/lantern-crucial-model.test.ts

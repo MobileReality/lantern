@@ -589,6 +589,10 @@ test/lantern-cross-platform.test.ts . test 4a94519896e5
   = test/helpers/lantern-vocab-fixtures.ts
   = test/helpers/lantern-vocab-project.ts
 
+test/lantern-crucial-model.test.ts . test ab2f1cf6dbe2
+#feature review-screen
+  = src/renderer/lib/lanterncrucialmodel.ts#crucialModelOf
+
 test/lantern-data.test.ts . test 3dad837953ec
 #feature file-graph
   = skills/lantern-setup/scripts/lib.mjs
