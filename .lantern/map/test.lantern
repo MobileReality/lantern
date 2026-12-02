@@ -187,7 +187,7 @@ test/comments-tools.test.ts . test e52e7fc6b79d
   = src/renderer/lib/comments/tools.ts
   < src/renderer/lib/fixrequests/intent.ts#CopyChoice
 
-test/delegate-e2e-harness.test.ts . test 59633ae36122
+test/delegate-e2e-harness.test.ts . test ed852dfdfbff
 #feature skill-checks
   = scripts/e2e-delegate/checks.mjs
   = scripts/e2e-delegate/execute.mjs
@@ -2639,7 +2639,7 @@ test/lantern-delegate-commit-identity.test.ts . test f4e0e76de264
   = skills/lantern-delegate/scripts/preflight.mjs
   = skills/lantern-delegate/scripts/github/identity.mjs
 
-test/lantern-delegate-delivery-flow.test.ts . test 9665cadf807f
+test/lantern-delegate-delivery-flow.test.ts . test b3a6d10b6527
 #feature delegate-runs
   = scripts/e2e-delegate/checks.mjs
   = scripts/e2e-delegate/fake-lantern.mjs
