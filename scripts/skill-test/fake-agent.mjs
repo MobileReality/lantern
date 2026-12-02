@@ -128,7 +128,7 @@ function writeRecordInputs(cwd, scenario) {
 }
 
 function dropGuide(file) {
-  const guideLine = /^#(guide|risk|gstep|gwhy|ghunk|gcareful) /;
+  const guideLine = /^#(guide|risk|crucial|gstep|gwhy|ghunk|gcareful) /;
   fs.writeFileSync(file, fs.readFileSync(file, 'utf8').split('\n').filter((line) => !guideLine.test(line)).join('\n'));
 }
 
