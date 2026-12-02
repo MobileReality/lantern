@@ -36,6 +36,9 @@ src/renderer/command-palette.css . style b1ca77622d39
 src/renderer/diagnostics.css . style 73d6b7749286
 #feature app-diagnostics
 
+src/renderer/lantern-crucial.css . style 0d724e5088c8
+#feature review-screen
+
 src/renderer/lantern-flow.css . style 4fb9bdd6395b
 #feature pr-flow
 
@@ -116,10 +119,11 @@ src/renderer/tray-popover.ts . entry 1e4549e11faa
 src/renderer/workspace.css . style c157180f5a78
   < src/renderer/theme.css
 
-src/renderer/workspace.html . entry a5077ad49f6d
+src/renderer/workspace.html . entry 9b946b98ebef
   < src/renderer/command-palette.css
   < src/renderer/diagnostics.css
   < src/renderer/floating.css
+  < src/renderer/lantern-crucial.css
   < src/renderer/lantern-flow.css
   < src/renderer/lantern-guide.css
   < src/renderer/lantern-macroview.css

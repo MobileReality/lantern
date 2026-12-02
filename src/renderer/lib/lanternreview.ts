@@ -10,6 +10,8 @@ import { markRows } from './lanternguide';
 import type { GuideNote } from './lanternguide';
 import { guideNoteBlock } from './lanternguidenote';
 import type { ExplainHub } from './prexplain';
+import { createCrucialView } from './lanterncrucial';
+import type { CrucialEntry, CrucialView } from './lanterncrucial';
 import { createDiffView } from './prdiffmodal';
 import type { ReadDiff, ReadSemantic } from './prdiffmodal';
 import { createReviewComments } from './comments/controller';
@@ -29,6 +31,7 @@ interface ReviewTarget {
   nav?: StepNav;
   stat?: { added: number; removed: number };
   guide?: GuideNote;
+  crucial?: CrucialEntry;
 }
 
 interface ReviewOptions {
@@ -110,7 +113,7 @@ function sameGuide(a: ReviewTarget | null, b: ReviewTarget | null) {
 }
 
 function sameTarget(a: ReviewTarget | null, b: ReviewTarget | null) {
-  return a?.pr === b?.pr && a?.path === b?.path && a?.reason === b?.reason && a?.head === b?.head && a?.version === b?.version && sameSequence(a, b) && sameGuide(a, b);
+  return a?.pr === b?.pr && a?.path === b?.path && a?.reason === b?.reason && a?.head === b?.head && a?.version === b?.version && sameSequence(a, b) && sameGuide(a, b) && a?.crucial?.entry.why === b?.crucial?.entry.why;
 }
 
 function sameStat(a: ReviewTarget, b: ReviewTarget) {
@@ -178,6 +181,8 @@ function createReviewPane(opts: ReviewOptions): ReviewPane {
   let guideNote: HTMLElement | null = null;
   let reason: HTMLElement | null = null;
   let explanation: HTMLElement | null = null;
+  let crucialView: CrucialView | null = null;
+  let crucialKey = '';
   let stepper: Stepper | null = null;
   let stepperFor = '';
   let stepFiles: StepNav['files'] = [];
@@ -213,6 +218,36 @@ function createReviewPane(opts: ReviewOptions): ReviewPane {
     stepper.update(nav.index);
   }
 
+  function clearCrucial() {
+    crucialView?.dispose();
+    crucialView = null;
+    crucialKey = '';
+  }
+
+  function jumpTo(line: number) {
+    if (!diff || effectiveMode() !== 'diff') return;
+    const row = [...diff.body.querySelectorAll<HTMLElement>('.cl')].find((r) => Number(r.querySelectorAll('.ln')[1]?.textContent) === line);
+    if (!row) return;
+    row.scrollIntoView?.({ block: 'center' });
+    row.classList.remove('lt-crucial-flash');
+    void row.offsetWidth;
+    row.classList.add('lt-crucial-flash');
+  }
+
+  function paintCrucial(next: ReviewTarget) {
+    const key = next.crucial ? `${next.pr}\n${next.path}\n${next.version ?? ''}\n${next.crucial.entry.why}` : '';
+    const anchor = explanation ?? reason ?? guideNote ?? head;
+    if (key && key === crucialKey && crucialView) {
+      anchor.after(crucialView.el);
+      return;
+    }
+    clearCrucial();
+    if (!next.crucial || !opts.readDiff) return;
+    crucialView = createCrucialView(next.crucial, { pr: next.pr, readDiff: opts.readDiff, jump: jumpTo });
+    crucialKey = key;
+    anchor.after(crucialView.el);
+  }
+
   function paintStat(next: ReviewTarget) {
     title.querySelector('.lt-diff-stat')?.remove();
     if (next.stat) title.querySelector('.lt-review-path')?.append(statOf(next.stat));
@@ -237,6 +272,7 @@ function createReviewPane(opts: ReviewOptions): ReviewPane {
     explanation?.remove();
     explanation = opts.explain && next.head ? opts.explain.row({ pr: next.pr, path: next.path, head: next.head }) : null;
     if (explanation) (reason ?? guideNote ?? head).after(explanation);
+    paintCrucial(next);
     paintSteps(next.nav, next.pr);
     comments?.setTarget({ pr: { id: next.pr, title: next.title ?? '', branch: next.branch ?? '' }, path: next.path, order: next.order ?? [] });
   }
@@ -269,6 +305,7 @@ function createReviewPane(opts: ReviewOptions): ReviewPane {
       reason = null;
       explanation?.remove();
       explanation = null;
+      clearCrucial();
       comments?.setTarget(null);
       pane.setAttribute('aria-label', 'Selected file');
       return;
@@ -324,6 +361,7 @@ function createReviewPane(opts: ReviewOptions): ReviewPane {
     step,
     stepKey: (ev) => !keepsItsArrows(ev.target) && !!target?.nav && !!stepper?.handleKey(ev),
     dispose() {
+      clearCrucial();
       comments?.dispose();
     },
   };
