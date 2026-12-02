@@ -110,7 +110,7 @@ src/renderer/lib/lanternflow.ts . component d9c2f4b3bd2b
   = src/renderer/lib/lanternctx.ts#esc
   < src/renderer/lib/lanterntoolbar.ts#ViewSegment
 
-src/renderer/lib/lanternguide.ts . pure ea8f6c778a52
+src/renderer/lib/lanternguide.ts . pure 4930f8686621
 #feature review-screen
   < src/main/lantern.ts
 
