@@ -15,10 +15,11 @@ export function CheckoutPage() {
   return <OrderSummary checkout={checkout} />;
 }
 `,
-  'src/checkout/use-checkout.ts': `import { calculateOrderTotal } from '../pricing/calculate-order-total';
+  'src/checkout/use-checkout.ts': `import { DEFAULT_CURRENCY, calculateOrderTotal } from '../pricing/calculate-order-total';
 
 export function useCheckout() {
-  return { total: calculateOrderTotal([24, 18]), currency: 'EUR' };
+  const total = calculateOrderTotal([24, 18]);
+  return { total, currency: DEFAULT_CURRENCY };
 }
 `,
   'src/checkout/order-summary.tsx': `type Checkout = {
@@ -53,7 +54,9 @@ export function OrderSummary({ checkout }: { checkout: Checkout }) {
   );
 }
 `,
-  'src/pricing/calculate-order-total.ts': `export function calculateOrderTotal(prices: number[]) {
+  'src/pricing/calculate-order-total.ts': `export const DEFAULT_CURRENCY = 'EUR';
+
+export function calculateOrderTotal(prices: number[]) {
   return prices.reduce((total, price) => total + price, 0);
 }
 `,
@@ -107,20 +110,23 @@ const diffs: Record<string, string> = {
 index 431ff0a..833aeef 100644
 --- a/src/checkout/use-checkout.ts
 +++ b/src/checkout/use-checkout.ts
-@@ -1,5 +1,5 @@
+@@ -1,5 +1,6 @@
 -import { legacyTotal } from '../pricing/legacy-total';
-+import { calculateOrderTotal } from '../pricing/calculate-order-total';
-
++import { DEFAULT_CURRENCY, calculateOrderTotal } from '../pricing/calculate-order-total';
+ 
  export function useCheckout() {
 -  return { total: legacyTotal(42, 0), currency: 'EUR' };
-+  return { total: calculateOrderTotal([24, 18]), currency: 'EUR' };
++  const total = calculateOrderTotal([24, 18]);
++  return { total, currency: DEFAULT_CURRENCY };
  }
 `,
   'src/pricing/calculate-order-total.ts': `diff --git a/src/pricing/calculate-order-total.ts b/src/pricing/calculate-order-total.ts
 new file mode 100644
 --- /dev/null
 +++ b/src/pricing/calculate-order-total.ts
-@@ -0,0 +1,3 @@
+@@ -0,0 +1,5 @@
++export const DEFAULT_CURRENCY = 'EUR';
++
 +export function calculateOrderTotal(prices: number[]) {
 +  return prices.reduce((total, price) => total + price, 0);
 +}
@@ -277,7 +283,8 @@ const overlay: LanternPrOverlay = {
     node('src/pricing/calculate-order-total.ts', 'util', { feature: 'pricing', hash: 'branch-total', prNew: true, purpose: 'Adds an arbitrary list of prices.' }),
   ],
   relations: [
-    { from: 'src/checkout/use-checkout.ts', arrow: '>', to: 'src/pricing/calculate-order-total.ts', ext: null, symbol: null, label: 'calculates total' },
+    { from: 'src/checkout/use-checkout.ts', arrow: '>', to: 'src/pricing/calculate-order-total.ts', ext: null, symbol: 'calculateOrderTotal', label: 'adds up the item prices' },
+    { from: 'src/checkout/use-checkout.ts', arrow: '>', to: 'src/pricing/calculate-order-total.ts', ext: null, symbol: 'DEFAULT_CURRENCY', label: 'names the currency of the total' },
   ],
   missing: ['test/checkout/calculate-order-total.test.ts'],
   warnings: [],
