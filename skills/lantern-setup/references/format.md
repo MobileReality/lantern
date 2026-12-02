@@ -580,6 +580,7 @@ lantern-pr 1
   ```
   #guide <one-line summary>
   #risk <low|medium|high> <one-line why>
+  #crucial <path> <one sentence>
   #gstep <careful|skim> <title>
   #gwhy <why this step, at most two sentences>
   #ghunk <path>
@@ -587,7 +588,13 @@ lantern-pr 1
   #ghunk <path> -<from>-<to>
   ```
 
-  `#guide` and `#risk` appear once each and open the guide; each `#gstep` starts a step and owns
+  `#guide` and `#risk` appear once each and open the guide. A `#crucial` line names a file where
+  the pull request's parts join up and that needs a closer explanation than the rest, with one
+  sentence saying why (1 to 160 characters, no control characters). It is optional and repeatable
+  with no count limit, sits after `#risk` and before the first `#gstep`, names a path at most once,
+  and the path (encoded as in a file line) must be a file line of the same record. Whether a file
+  is crucial is a matter of what it does, not of how many there are: one file can be enough, and
+  none is fine when the change has no such place. Each `#gstep` starts a step and owns
   the `#gwhy` and `#ghunk` lines under it. A step is `careful` (read closely) or `skim`
   (collapsed by default), has exactly one `#gwhy` and at least one `#ghunk`. A `#ghunk` names the
   hunks the step owns: `<path>` alone is the whole file (the only form that covers a change with no
@@ -601,11 +608,13 @@ lantern-pr 1
   (the constants of `prguide.mjs`): summary 1 to 160, risk why 1 to 160, title 1 to 60, why 1 to
   240 and at most 2 sentences, at most 8 steps and
   60 `#ghunk` lines per step, no hunk twice on a step. `lantern-sync` reads the guide from a JSON
-  `{"summary", "risk": {"level", "why"}, "steps": [{"title", "why", "careful", "hunks"}]}`
+  `{"summary", "risk": {"level", "why"}, "crucial": [{"path", "why"}], "steps": [{"title", "why", "careful", "hunks"}]}`
+  (`crucial` is optional)
   (a hunk is a path string, or `{"path", "side": "old"|"new", "start", "end"}`) through
   `guideFromJson` and writes it with `guideRecordLines` (`sync.mjs pr --guide-file`; `verify --require-guide` runs `guideCoverage` on the hunks of `git diff -U0 <base>...HEAD`, a rename carrying its new path and a hunk with no lines being covered by the bare path). Like `#reason`, the lines are unknown `#`
   lines to a reader that predates them, so the format stays `lantern-pr 1`. `prs.mjs` errors on
-  a guide line before the `#gstep` it belongs to, a missing or repeated `#guide` or `#risk`, an
+  a `#crucial` line after the first `#gstep`, naming a file the record does not list or one already
+  named, or with no sentence, a guide line before the `#gstep` it belongs to, a missing or repeated `#guide` or `#risk`, an
   unknown level or mode, a step with no `#gwhy` or `#ghunk`, a
   malformed range, a path the record does not list, and any limit above; the same rule as for a
   malformed flow.
