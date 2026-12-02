@@ -39,7 +39,7 @@ src/renderer/diagnostics.css . style 73d6b7749286
 src/renderer/lantern-flow.css . style 4fb9bdd6395b
 #feature pr-flow
 
-src/renderer/lantern-guide.css . style b2b3e4928382
+src/renderer/lantern-guide.css . style 772d035c8841
 #feature review-screen
 
 src/renderer/lantern-macroview.css . style 14604f7b1dc4
