@@ -50,6 +50,8 @@
   --lt-surface: var(--card);
   --lt-panel: var(--sidebar);
   --lt-bg: var(--bg);
+  --lt-crucial: #8b6cf0;
+  --lt-crucial-ink: var(--text);
   --lt-k-send: #56b4e9;
   --lt-k-take: #e8743b;
   --lt-k-both: #e58bc0;

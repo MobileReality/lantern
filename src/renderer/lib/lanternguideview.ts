@@ -167,6 +167,7 @@ function createGuidePane(opts: GuidePaneOptions): GuidePane {
       item.dataset.crucial = 'true';
       open.prepend(crucialMark());
       open.dataset.tip = why;
+      open.setAttribute('aria-label', `Open ${item.dataset.path}, crucial file`);
     });
     root.querySelectorAll<HTMLElement>('.lt-guide-step').forEach((step) => {
       if (step.querySelector('.lt-guide-file[data-crucial="true"]')) step.querySelector('.lt-guide-meta')?.prepend(crucialMark());
