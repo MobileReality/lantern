@@ -6,6 +6,11 @@ All notable changes to Lantern are listed here. The format follows
 
 ## [Unreleased]
 
+### Security
+
+- The packaging tooling's cross-spawn (7.1.2) and glob (14.0.7) were updated for
+  GHSA-ghv9-86vm-4v8m and GHSA-qxr8-q827-836c. Both are dev-only and not shipped in the app.
+
 ## [0.5.1] - 2026-11-30
 
 ### Changed
