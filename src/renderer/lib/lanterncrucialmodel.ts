@@ -1,4 +1,4 @@
-import type { LanternGuideCrucial, LanternPr, LanternRelation } from '../../main/lantern';
+import type { LanternGuideCrucial, LanternPr, LanternRelation } from '@main/lantern';
 
 type CrucialPartStatus = 'new' | 'changed' | 'unchanged';
 
@@ -37,19 +37,22 @@ interface CrucialModelInput {
 }
 
 const COLOR_COUNT = 6;
-const FUNCTION_LINE = /^(\s*)(?:export\s+)?(?:async\s+)?(?:function\s*\*?\s*([A-Za-z_$][\w$]*)|(?:const|let)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:async\s*)?(?:\([^)]*\)|[A-Za-z_$][\w$]*)\s*=>)/;
+const FUNCTION_LINE = /^(\s*)(?:export\s+)?(?:async\s+)?(?:function\s*\*?\s*([A-Za-z_$][\w$]*)|(?:const|let)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:async\s*)?(?:\([^)]*\)|[A-Za-z_$][\w$]*)\s*(?::[^=]+)?=>)/;
+const OPEN_LIST = /^\s*(?:import|export)\b[^{]*\{[^}]*$/;
 const NON_CALL_LINE = /^\s*(import|export\s+(type\s+)?\{|type\s|interface\s)/;
 
 function addedLines(diff: string) {
   const added = new Set<number>();
   let line = 0;
+  let inHunk = false;
   for (const row of diff.split('\n')) {
     const head = /^@@ -\d+(?:,\d+)? \+(\d+)/.exec(row);
     if (head) {
       line = Number(head[1]);
+      inHunk = true;
       continue;
     }
-    if (row.startsWith('+++') || row.startsWith('---')) continue;
+    if (!inHunk) continue;
     if (row.startsWith('+')) added.add(line++);
     else if (row.startsWith(' ')) line++;
   }
@@ -58,19 +61,32 @@ function addedLines(diff: string) {
 
 function callLine(lines: readonly string[], symbol: string) {
   const call = new RegExp(`(^|[^\\w$.])${symbol.replace(/\$/g, '\\$')}\\b`);
+  let inList = false;
   for (let i = 0; i < lines.length; i++) {
-    if (NON_CALL_LINE.test(lines[i])) continue;
-    if (call.test(lines[i])) return i + 1;
+    const text = lines[i];
+    if (inList) {
+      if (text.includes('}')) inList = false;
+      continue;
+    }
+    if (NON_CALL_LINE.test(text)) {
+      if (OPEN_LIST.test(text)) inList = true;
+      continue;
+    }
+    if (call.test(text)) return i + 1;
   }
   return 0;
 }
 
 function enclosingFunction(lines: readonly string[], line: number) {
   if (line < 1) return null;
-  const indent = lines[line - 1].search(/\S/);
-  for (let i = line - 2; i >= 0; i--) {
+  let ceiling = lines[line - 1].search(/\S/);
+  for (let i = line - 2; i >= 0 && ceiling > 0; i--) {
+    if (lines[i].trim() === '') continue;
+    const indent = lines[i].search(/\S/);
+    if (indent >= ceiling) continue;
     const m = FUNCTION_LINE.exec(lines[i]);
-    if (m && m[1].length < indent) return { name: `${m[2] ?? m[3]}()`, line: i + 1 };
+    if (m) return { name: `${m[2] ?? m[3]}()`, line: i + 1 };
+    ceiling = indent;
   }
   return null;
 }

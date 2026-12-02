@@ -93,6 +93,28 @@ describe('crucialModelOf', () => {
     ]);
   });
 
+  it('skips the lines of a multi-line import', () => {
+    const text = ['import {', '  fresh,', '  stable,', "} from './x';", '', 'function run() {', '  fresh();', '}'].join('\n');
+    const part = crucialModelOf(input({ text })).shown.find((p) => p.symbol === 'fresh');
+    expect(part?.line).toBe(7);
+    expect(part?.fn).toBe('run()');
+  });
+
+  it('gives no function for a callback after an unrelated function', () => {
+    const text = ['function run() {', '  return 1;', '}', 'const x = items.map((i) => {', '  return fresh(i);', '});'].join('\n');
+    expect(crucialModelOf(input({ text })).shown.find((p) => p.symbol === 'fresh')?.fn).toBeNull();
+  });
+
+  it('gives no function for a class method after an unrelated function', () => {
+    const text = ['function helper() {', '}', 'class A {', '  go() {', '    fresh();', '  }', '}'].join('\n');
+    expect(crucialModelOf(input({ text })).shown.find((p) => p.symbol === 'fresh')?.fn).toBeNull();
+  });
+
+  it('finds an arrow function with a return type', () => {
+    const text = ['const f = (x: string): number => {', '  return fresh(x);', '};'].join('\n');
+    expect(crucialModelOf(input({ text })).shown.find((p) => p.symbol === 'fresh')?.fn).toBe('f()');
+  });
+
   it('groups users by file with their symbols and the first label', () => {
     const incoming = [
       rel(CRUCIAL.path, 'a', '>', 'src/x.ts'),
