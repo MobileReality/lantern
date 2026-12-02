@@ -649,7 +649,7 @@ test/lantern-flow-reading.test.ts . test 07b583124b3f
   = src/renderer/lib/lanternview.ts#mountLanternView
   = test/helpers/lantern-map.ts#mapOf
 
-test/lantern-guide-view.test.ts . test 50050ec9d62f
+test/lantern-guide-view.test.ts . test ef2ef07a4a0e
 #feature review-screen
   = src/renderer/lib/lanternguide.ts#guideStops
   = src/renderer/lib/lanternguideview.ts#createGuidePane
