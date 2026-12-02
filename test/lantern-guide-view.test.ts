@@ -135,6 +135,12 @@ describe('markRows run edges', () => {
     expect(edges(root)).toEqual([[true, false], [false, false], [false, true]]);
   });
 
+  it('ends a run at an unmarked row and starts another after it', () => {
+    const root = run(5);
+    markRows(root, [{ path: 'a', side: 'new', start: 1, end: 2 }, { path: 'a', side: 'new', start: 4, end: 5 }]);
+    expect(edges(root)).toEqual([[true, false], [false, true], [false, false], [true, false], [false, true]]);
+  });
+
   it('gives a single row both and clears all three on re-marking', () => {
     const root = run(3);
     markRows(root, [{ path: 'a', side: 'new', start: 2, end: 2 }]);
