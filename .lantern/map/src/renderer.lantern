@@ -39,7 +39,7 @@ src/renderer/diagnostics.css . style 73d6b7749286
 src/renderer/lantern-flow.css . style 4fb9bdd6395b
 #feature pr-flow
 
-src/renderer/lantern-guide.css . style b2b3e4928382
+src/renderer/lantern-guide.css . style 81bd2a9a0da8
 #feature review-screen
 
 src/renderer/lantern-macroview.css . style 14604f7b1dc4
@@ -66,7 +66,7 @@ src/renderer/lantern-select.css . style ac4591413807
 src/renderer/lantern-setup.css . style ee7ca9584ee0
 #feature map-setup
 
-src/renderer/lantern.css . style 9d88be072190
+src/renderer/lantern.css . style 70cac1932f6f
 #feature file-graph
 
 src/renderer/memory.css . style 63701ca4d113

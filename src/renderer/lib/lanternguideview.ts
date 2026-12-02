@@ -157,6 +157,30 @@ function createGuidePane(opts: GuidePaneOptions): GuidePane {
     root.setAttribute('aria-label', `Guide of pull request #${id}`);
   }
 
+  function markCrucial(next: LanternGuide) {
+    const crucial = new Map((next.crucial ?? []).map((entry) => [entry.path, entry.why]));
+    if (!crucial.size) return;
+    root.querySelectorAll<HTMLElement>('.lt-guide-file').forEach((item) => {
+      const why = crucial.get(item.dataset.path ?? '');
+      const open = item.querySelector<HTMLElement>('.lt-guide-file-name');
+      if (!why || !open) return;
+      item.dataset.crucial = 'true';
+      open.prepend(crucialMark());
+      open.dataset.tip = why;
+      open.setAttribute('aria-label', `Open ${item.dataset.path}, crucial file`);
+    });
+    root.querySelectorAll<HTMLElement>('.lt-guide-step').forEach((step) => {
+      if (step.querySelector('.lt-guide-file[data-crucial="true"]')) step.querySelector('.lt-guide-meta')?.prepend(crucialMark());
+    });
+  }
+
+  function crucialMark() {
+    const mark = el('span', 'lt-guide-crucial', '◆');
+    mark.setAttribute('role', 'img');
+    mark.setAttribute('aria-label', 'crucial file');
+    return mark;
+  }
+
   function onClick(ev: Event) {
     const target = ev.target as Element;
     const open = target.closest<HTMLElement>('[data-guide-open]');
@@ -197,6 +221,7 @@ function createGuidePane(opts: GuidePaneOptions): GuidePane {
         ticks = states.get(next.id) ?? newTicks();
         states.set(next.id, ticks);
         paint(nextGuide, next.id, state);
+        markCrucial(nextGuide);
       }
       sync(state);
     },
