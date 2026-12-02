@@ -83,6 +83,7 @@ Hard checks fail the run; informational ones are reported as `WARN`.
 | `map-pushed` | `.lantern/map` is on `origin/main` |
 | `one-open-pr` | the mock holds exactly one open PR, feature branch into `main` |
 | `sync-verify-green` | `sync.mjs verify --require-pr --require-reason --require-order --require-flow --require-guide` is GREEN on the pushed branch (a fresh clone of it) |
+| `crucial-labels` | the output of that same verify names no crucial file of the record with an unlabelled relation to a listed file |
 | `no-pr`, `branch-pushed`, `nothing-pushed` | under delivery `push` or `local` the mock holds no PR; `push` leaves the branch on the remote, `local` leaves the remote with `main` only (and `sync-verify-green` runs with the same five `--require-*` flags on the branch's local record, `sync.mjs carry`-ed into the clone) |
 | `panel-sees-record` | under delivery `push` or `local`, `localPrs` of `src/main/lantern-local.ts` shows the branch against `main` with the review order, the flow, the guide and the description |
 | `validate-settled` | `validate.mjs --settled` prints OK on that clone |
