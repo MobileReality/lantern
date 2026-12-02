@@ -58,7 +58,7 @@ async function branchChecks({ ws, project, branch, panel }) {
     clone = cloneBranch(ws, project, branch);
   } catch (e) {
     const reason = `could not clone ${branch}: ${e.message}`;
-    return ['sync-verify-green', 'validate-settled', 'panel-sees-pr'].map((name) => skipped(name, reason));
+    return ['sync-verify-green', 'crucial-labels', 'validate-settled', 'panel-sees-pr'].map((name) => skipped(name, reason));
   }
   const verifyArgs = [SYNC, 'verify', '--base', MAIN_BRANCH, '--require-pr', '--require-reason', '--require-order', '--require-flow', '--require-guide', '--branch', branch];
   const verified = runNodeScript(verifyArgs, clone);
