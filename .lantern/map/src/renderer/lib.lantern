@@ -53,7 +53,7 @@ src/renderer/lib/diffcollapse.ts . pure 2938067b7e60
 #feature code-insight
   < src/renderer/lib/codeview.ts#DiffRow
 
-src/renderer/lib/diffview.ts . component 87c9e4be62d3
+src/renderer/lib/diffview.ts . component 83edf06256e0
 #feature code-insight
   = src/renderer/lib/codeview.ts
   < src/renderer/lib/diffcollapse.ts
@@ -87,11 +87,12 @@ src/renderer/lib/idle-tabs.ts . pure c38696bd40e5
 src/renderer/lib/lanterncollapse.ts . pure cf5bebec596e
 #feature file-graph
 
-src/renderer/lib/lanterncrucial.ts . component 95cbf2ec2904
+src/renderer/lib/lanterncrucial.ts . component 576fd670ac52
 #feature review-screen
   < src/main/lantern.ts
   = src/renderer/lib/lanterncrucialmodel.ts#crucialModelOf
   < src/renderer/lib/prdiffmodal.ts#ReadDiff
+  > src/renderer/tooltip/index.ts#setTipCard
 
 src/renderer/lib/lanterncrucialmodel.ts . pure d2bc29717b2d
 #feature review-screen
@@ -481,7 +482,7 @@ src/renderer/lib/lanternrelview.ts . pure 9cc7d752f475
   < src/main/lantern.ts
   < src/renderer/lib/lanternlayout.ts
 
-src/renderer/lib/lanternreview.ts . component fb9b01b2fc14
+src/renderer/lib/lanternreview.ts . component 5854df9b9f82
 #feature review-screen
   = src/renderer/lib/lanterncrucial.ts#createCrucialView
   = src/renderer/lib/codemodal.ts#createCodeView
