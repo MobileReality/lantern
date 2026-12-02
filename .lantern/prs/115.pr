@@ -1,0 +1,60 @@
+lantern-pr 1
+# 115
+#title Fix the crucial diagram review findings
+#url https://github.com/MobileReality/lantern/pull/115
+#branch fix/crucial-diagram-review-fixes
+#base feat/marking-crucial-files
+#opened 2026-12-02
+#head b53781be96fd047d1f2ee541b83b7728324f0843
+#describe what Clicking a part of the crucial-file diagram always reaches its call line, even in a folded region.
+#describe what A truncated diff no longer gives wrong function rows; the tip and colours use the app's tooltip module and theme tokens.
+#describe before A call line in an unchanged region did nothing on click; the tip was a private element.
+#describe after The region unfolds and the row flashes; the shared tooltip shows name, relation label and path, status and line.
+#describe verified typecheck, lint, pnpm test, the crucial view test and the PR review e2e, all green.
+~ src/renderer/lantern-crucial.css
+~ src/renderer/lantern.css
+~ src/renderer/lib/diffview.ts
+~ src/renderer/lib/lanterncrucial.ts
+~ src/renderer/lib/lanternreview.ts
+~ test/e2e/app/index.html
+~ test/e2e/app/renderer.ts
+~ test/e2e/pr-review-guide.spec.ts
+~ test/lantern-crucial-view.test.ts
+#order src/renderer/lib/lanternreview.ts
+#order src/renderer/lib/diffview.ts
+#order src/renderer/lib/lanterncrucial.ts
+#order src/renderer/lantern.css
+#order src/renderer/lantern-crucial.css
+#order test/lantern-crucial-view.test.ts
+#order test/e2e/pr-review-guide.spec.ts
+#order test/e2e/app/index.html
+#order test/e2e/app/renderer.ts
+#story A reviewer follows the diagram to the call
+#step actor A reviewer
+#step action clicks a part of the diagram
+#step subject the call line in the diff
+#file src/renderer/lib/lanternreview.ts
+#file src/renderer/lib/diffview.ts
+#below actor The reviewer
+#below interaction sees the row, even from an unchanged region
+#file test/lantern-crucial-view.test.ts
+#below consequence A folded call line did nothing => The region opens and the row flashes
+#guide The crucial diagram always reaches its call line, ignores a cut-off diff, and uses the app's own tooltip and colours.
+#risk low Renderer-only; no stored data or contract changes.
+#gstep careful Click unfolds the region first
+#gwhy A call line in an unchanged region used to do nothing. The diff view's own expand button now reveals it before the row is flashed.
+#ghunk src/renderer/lib/diffview.ts
+#ghunk src/renderer/lib/lanternreview.ts
+#gstep careful Diagram: plain row, shared tip, names
+#gwhy A truncated diff can not tell the enclosing function, so parts go in one plain row. The tip is the app's tooltip, and only parts that act can be focused.
+#ghunk src/renderer/lib/lanterncrucial.ts
+#gstep skim Theme tokens and card styles
+#gwhy The six colours become theme tokens and the card follows the app's tokens.
+#ghunk src/renderer/lantern.css
+#ghunk src/renderer/lantern-crucial.css
+#gstep skim Tests and harness
+#gwhy Covers the folded jump and the truncated diff, and installs the shared tooltip in the e2e harness.
+#ghunk test/lantern-crucial-view.test.ts
+#ghunk test/e2e/pr-review-guide.spec.ts
+#ghunk test/e2e/app/index.html
+#ghunk test/e2e/app/renderer.ts

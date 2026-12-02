@@ -1,4 +1,5 @@
 import { mountLanternView } from '../../../src/renderer/lib/lanternview';
+import { installTooltips } from '../../../src/renderer/tooltip';
 import { graphFixtures } from '../../fixtures/graph/graph-fixtures';
 import type { GraphFixtureName } from '../../fixtures/graph/graph-fixtures';
 import { AREAS_PR_ID, areasPrDemo, areasPrGuided, readAreasFile, readAreasPrDiff, readAreasPrFile } from '../../fixtures/graph/areas-pr-demo';
@@ -19,6 +20,8 @@ type MacroPayload = Omit<Extract<MacroLoad, { ok: true }>, 'ok'>;
 const MIN_STRONG_EDGE = Math.min(...macroView.edges.filter((edge) => edge.strong).map((edge) => edge.count));
 
 declare const __LANTERN_REAL_MAP__: import('../../../src/main/lantern').LanternMap | null;
+
+installTooltips();
 
 const params = new URLSearchParams(location.search);
 const fixtureName = (params.get('fixture') ?? 'overview') as GraphFixtureName | 'pr-review' | 'areas-pr' | 'macro-lab' | 'macro-lab-small' | 'macro-lab-large' | 'macro-sized' | 'real';

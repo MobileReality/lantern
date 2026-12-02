@@ -106,6 +106,8 @@ function renderDiff(rows: DiffRow[], lexical: Map<number, string>, segments: Seg
 
   function foldRegion(from: number, to: number, fromBottom: boolean, scope: Scope | null) {
     const wrap = el('div', 'df-fold');
+    wrap.dataset.newFrom = String(rows[from].newLn ?? '');
+    wrap.dataset.newTo = String(rows[to - 1].newLn ?? '');
     const built = new Map<number, HTMLElement>();
     const size = to - from;
     let revealed = 0;

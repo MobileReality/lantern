@@ -208,7 +208,7 @@ const CRUCIAL_PATH = 'src/checkout/use-checkout.ts';
 const crucialCard = (page: Page) => page.locator('.lt-review .lt-crucial');
 const crucialParts = (page: Page) => crucialCard(page).locator('.lt-crucial-part');
 const crucialLabels = (page: Page) => crucialParts(page).locator('.lt-crucial-file');
-const crucialTip = (page: Page) => crucialCard(page).locator('.lt-crucial-tip');
+const crucialTip = (page: Page) => page.locator('#lt-tip');
 
 async function openCrucialDiff() {
   await openGuide();
@@ -239,7 +239,7 @@ test('hovering a part shows its label and line, and moving away hides it', async
   await expect(crucialTip(page)).toContainText('calculateOrderTotal');
   await expect(crucialTip(page)).toContainText('adds up the item prices');
   await expect(crucialTip(page)).toContainText('line 4');
-  await page.mouse.move(0, 0);
+  await crucialCard(page).locator('.lt-crucial-why').hover();
   await expect(crucialTip(page)).toBeHidden();
 });
 

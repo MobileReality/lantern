@@ -224,9 +224,22 @@ function createReviewPane(opts: ReviewOptions): ReviewPane {
     crucialKey = '';
   }
 
+  function rowOfLine(body: HTMLElement, line: number) {
+    return [...body.querySelectorAll<HTMLElement>('.cl')].find((r) => Number(r.querySelectorAll('.ln')[1]?.textContent) === line);
+  }
+
+  function unfoldLine(body: HTMLElement, line: number) {
+    const fold = [...body.querySelectorAll<HTMLElement>('.df-fold')].find((f) => Number(f.dataset.newFrom) <= line && line <= Number(f.dataset.newTo));
+    (fold?.querySelector<HTMLElement>('[data-act="all"]') ?? fold?.querySelector<HTMLElement>('[data-act="more"]'))?.click();
+  }
+
   function jumpTo(line: number) {
     if (!diff || effectiveMode() !== 'diff') return;
-    const row = [...diff.body.querySelectorAll<HTMLElement>('.cl')].find((r) => Number(r.querySelectorAll('.ln')[1]?.textContent) === line);
+    let row = rowOfLine(diff.body, line);
+    if (!row) {
+      unfoldLine(diff.body, line);
+      row = rowOfLine(diff.body, line);
+    }
     if (!row) return;
     row.scrollIntoView?.({ block: 'center' });
     row.classList.remove('lt-crucial-flash');
