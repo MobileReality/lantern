@@ -121,6 +121,29 @@ describe('markRows', () => {
   });
 });
 
+describe('markRows run edges', () => {
+  function run(count: number) {
+    const root = document.createElement('div');
+    root.innerHTML = Array.from({ length: count }, (_, i) => `<div class="cl add"><span class="ln"></span><span class="ln">${i + 1}</span></div>`).join('');
+    return root;
+  }
+  const edges = (root: HTMLElement) => [...root.querySelectorAll('.cl')].map((row) => [row.classList.contains('guide-hit-first'), row.classList.contains('guide-hit-last')]);
+
+  it('puts first and last on the ends of a run only', () => {
+    const root = run(3);
+    markRows(root, [{ path: 'a', side: 'new', start: 1, end: 3 }]);
+    expect(edges(root)).toEqual([[true, false], [false, false], [false, true]]);
+  });
+
+  it('gives a single row both and clears all three on re-marking', () => {
+    const root = run(3);
+    markRows(root, [{ path: 'a', side: 'new', start: 2, end: 2 }]);
+    expect(edges(root)[1]).toEqual([true, true]);
+    markRows(root, []);
+    expect(root.querySelectorAll('.guide-hit, .guide-hit-first, .guide-hit-last')).toHaveLength(0);
+  });
+});
+
 describe('the guide pane', () => {
   function mountPane() {
     const opened: [string, number][] = [];
