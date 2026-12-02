@@ -1,0 +1,47 @@
+lantern-pr 1
+# 105
+#title Tell delegates when a file is crucial and to label its relations
+#url https://github.com/MobileReality/lantern/pull/105
+#branch docs/crucial-skill-rules
+#base feat/marking-crucial-files
+#opened 2026-12-02
+#head 9d6641770aab4827e1a3661fda7694d828e38b0d
+#describe what The lantern-sync and lantern-delegate skills tell agents when a file is crucial and to write one-sentence labels on its relations.
+#describe before The skills never mentioned crucial files.
+#describe after Each of the four skill files states the rule and the label rule, with no numeric threshold.
+#describe verified pnpm run lint and pnpm test pass; the review ended merge-with-followups with no blocking findings.
+#plan marking-crucial-files s2.2
+~ skills/lantern-delegate-complex/SKILL.md
+~ skills/lantern-delegate/SKILL.md
+~ skills/lantern-delegate/protocol.md
+~ skills/lantern-sync/SKILL.md
+#order skills/lantern-delegate/protocol.md
+#order skills/lantern-sync/SKILL.md
+#order skills/lantern-delegate/SKILL.md
+#order skills/lantern-delegate-complex/SKILL.md
+#story A delegate marks the files that matter
+#step actor A background delegate
+#file skills/lantern-delegate/protocol.md
+#step action writes its guide for a pull request
+#step subject the files where the change joins up
+#file skills/lantern-sync/SKILL.md
+#below interaction Marks a crucial file with one sentence and labels its relations
+#below consequence Skills never mention crucial files => Skills say when to mark one and how
+#story The orchestrator reads them
+#step actor The orchestrator
+#file skills/lantern-delegate/SKILL.md
+#file skills/lantern-delegate-complex/SKILL.md
+#step action checks the map on handover
+#step subject the crucial files and their sentences
+#below interaction Sends back boilerplate files and sentences that narrate the diff
+#below consequence Crucial files were not checked => They are read like the guide
+#guide Delegates are told when a file is crucial and to label its relations.
+#risk low Skill prose only; no script, test or renderer changes.
+#gstep careful The delegate's rule
+#gwhy The protocol is what a delegate follows, so the crucial-file rule and the label rule must be exact here.
+#ghunk skills/lantern-delegate/protocol.md
+#ghunk skills/lantern-sync/SKILL.md
+#gstep skim The orchestrator's check
+#gwhy The map gate reads crucial files and their sentences, and sends boilerplate back.
+#ghunk skills/lantern-delegate/SKILL.md
+#ghunk skills/lantern-delegate-complex/SKILL.md
