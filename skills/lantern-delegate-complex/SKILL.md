@@ -93,7 +93,7 @@ on an Opus one (`lint-reviewer.mjs` flags it as `delegate-type-on-wrong-model`).
   result never arrives is replaced by a fresh one of the same type that you spawn yourself, and the same "no
   fallback" rule holds.
 - **The map gate** is the same command, run in the delegate's worktree after it reports. `RED`: resume the
-  delegate with the exact output. Never fix the map yourself.
+  delegate with the exact output. Never fix the map yourself. Read the guide's `crucial` files and their sentences as `lantern-delegate` says: a crucial file is where the PR's parts join up and needs a closer explanation, with a one-sentence `why`, and each of its map relations to another listed file carries a one-sentence label; boilerplate or a diff-narrating sentence goes back.
 - **Linters at handover.** The same four runs of `lantern-delegate`; `lint-reviewer.mjs` is the one that
   knows this skill: a review by a type other than the matching reviewer, a reviewer spawned with a `model` and
   a delegate type that ran on another model family are each a non-zero count (`review-not-by-reviewer`,

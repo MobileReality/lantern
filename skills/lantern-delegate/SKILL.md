@@ -713,7 +713,7 @@ plain words; a flow that narrates the diff or names files and functions in its t
 A good guide has one to eight steps in reading order, foundations first (types and core logic, then callers, UI, tests),
 each step a meaning ("the new rule", "the screen that uses it"), a `why` of at most two sentences that says why the
 step matters and not what the lines are, `careful` only where a reader must think (logic, money, security, contracts)
-and the rest `skim`. A guide that is one step holding every file of a change of several files, steps in alphabetical or file order, a `why` that
+and the rest `skim`. Read the guide's `crucial` files and their sentences the same way. A crucial file is one where the PR's parts join up (it wires together the services, utilities or components the PR adds or changes) and that needs a closer explanation than the rest; one is enough, none is fine, and never decide by counting files or lines. A crucial file that is boilerplate, or a sentence that narrates the diff, goes back; so does a relation from a crucial file to another listed file with no one-sentence label (`--require-guide` checks it). A guide that is one step holding every file of a change of several files, steps in alphabetical or file order, a `why` that
 narrates the diff, or `careful` on everything goes back.
 
 - **Green**: carry on with step 9. It proves the map is true for the change and the record is in the
