@@ -39,7 +39,7 @@ interface CrucialModelInput {
 const COLOR_COUNT = 6;
 const FUNCTION_LINE = /^(\s*)(?:export\s+)?(?:async\s+)?(?:function\s*\*?\s*([A-Za-z_$][\w$]*)|(?:const|let)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:async\s*)?(?:\([^)]*\)|[A-Za-z_$][\w$]*)\s*(?::[^=]+)?=>)/;
 const OPEN_LIST = /^\s*(?:import|export)\b[^{]*\{[^}]*$/;
-const NON_CALL_LINE = /^\s*(import|export\s+(type\s+)?\{|type\s|interface\s)/;
+const NON_CALL_LINE = /^\s*(?:import\b|export\s+(?:type\s+)?\{|(?:export\s+)?type\s+[A-Za-z_$][\w$]*\s*[=<]|(?:export\s+)?interface\s)/;
 
 function addedLines(diff: string) {
   const added = new Set<number>();
@@ -60,7 +60,7 @@ function addedLines(diff: string) {
 }
 
 function callLine(lines: readonly string[], symbol: string) {
-  const call = new RegExp(`(^|[^\\w$.])${symbol.replace(/\$/g, '\\$')}\\b`);
+  const call = new RegExp(`(^|[^\\w$.])${symbol.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`);
   let inList = false;
   for (let i = 0; i < lines.length; i++) {
     const text = lines[i];

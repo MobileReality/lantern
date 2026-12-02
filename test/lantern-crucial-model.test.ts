@@ -115,6 +115,12 @@ describe('crucialModelOf', () => {
     expect(crucialModelOf(input({ text })).shown.find((p) => p.symbol === 'fresh')?.fn).toBe('f()');
   });
 
+  it('finds a call on a line that starts like an import', () => {
+    const text = ['function run() {', '  importList.add(fresh);', '}'].join('\n');
+    const part = crucialModelOf(input({ text })).shown.find((p) => p.symbol === 'fresh');
+    expect(part?.line).toBe(2);
+  });
+
   it('groups users by file with their symbols and the first label', () => {
     const incoming = [
       rel(CRUCIAL.path, 'a', '>', 'src/x.ts'),
