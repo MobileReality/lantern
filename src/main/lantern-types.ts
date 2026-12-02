@@ -197,6 +197,11 @@ interface LanternGuideRisk {
   why: string;
 }
 
+interface LanternGuideCrucial {
+  path: string;
+  why: string;
+}
+
 interface LanternGuideStep {
   title: string;
   why: string;
@@ -207,6 +212,7 @@ interface LanternGuideStep {
 interface LanternGuide {
   summary: string;
   risk: LanternGuideRisk;
+  crucial?: LanternGuideCrucial[];
   steps: LanternGuideStep[];
 }
 
@@ -319,6 +325,7 @@ export type {
   LanternFlowStory,
   LanternGuide,
   LanternGuideHunk,
+  LanternGuideCrucial,
   LanternGuideRisk,
   LanternGuideStep,
   LanternLanguage,
