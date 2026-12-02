@@ -1,6 +1,7 @@
 import type { LanternGuideCrucial, LanternPr, LanternRelation } from '@main/lantern';
 import type { ReadDiff } from './prdiffmodal';
 import { crucialModelOf } from './lanterncrucialmodel';
+import { setTipCard } from '@renderer/tooltip';
 import type { CrucialModel, CrucialPart, CrucialPartStatus } from './lanterncrucialmodel';
 
 interface CrucialEntry {
@@ -83,7 +84,8 @@ function measurer(host: HTMLElement) {
   };
 }
 
-function rowsOf(shown: readonly CrucialPart[]) {
+function rowsOf(shown: readonly CrucialPart[], grouped: boolean) {
+  if (!grouped) return shown.length ? [{ fn: null, fnLine: 0, parts: [...shown] }] : [];
   const rows: FunctionRow[] = [];
   for (const part of shown) {
     const row = rows.find((r) => r.fn === part.fn && (part.fn !== null || r.fnLine === part.fnLine));
@@ -93,42 +95,37 @@ function rowsOf(shown: readonly CrucialPart[]) {
   return rows;
 }
 
-function tooltipOf(host: HTMLElement) {
-  const tip = document.createElement('div');
-  tip.className = 'lt-crucial-tip';
-  tip.setAttribute('role', 'tooltip');
-  tip.hidden = true;
-  host.append(tip);
-  const show = (anchor: Element, title: string, note: string, detail: string) => {
-    tip.replaceChildren();
-    const b = document.createElement('b');
-    b.textContent = title;
-    tip.append(b);
-    if (note) {
-      const s = document.createElement('span');
-      s.textContent = note;
-      tip.append(s);
-    }
-    const c = document.createElement('code');
-    c.textContent = detail;
-    tip.append(c);
-    tip.hidden = false;
-    const r = anchor.getBoundingClientRect();
-    const w = tip.offsetWidth;
-    const h = tip.offsetHeight;
-    const below = r.bottom + 6 + h < window.innerHeight;
-    tip.style.left = `${Math.max(8, Math.min(r.left, window.innerWidth - w - 8))}px`;
-    tip.style.top = `${below ? r.bottom + 6 : Math.max(8, r.top - h - 6)}px`;
-  };
-  return { show, hide: () => { tip.hidden = true; } };
+function cardOf(title: string, note: string, detail: string) {
+  const card = document.createElement('div');
+  card.className = 'lt-crucial-card';
+  const b = document.createElement('b');
+  b.textContent = title;
+  card.append(b);
+  if (note) {
+    const s = document.createElement('span');
+    s.textContent = note;
+    card.append(s);
+  }
+  const c = document.createElement('code');
+  c.textContent = detail;
+  card.append(c);
+  return card;
 }
 
-function draw(model: CrucialModel, host: HTMLElement, deps: CrucialDeps) {
+function tipOn(anchors: readonly Element[], title: string, note: string, detail: string) {
+  const plain = [title, note, detail].filter(Boolean).join(' \u00b7 ');
+  for (const anchor of anchors) {
+    anchor.setAttribute('data-tip', plain);
+    setTipCard(anchor, () => cardOf(title, note, detail));
+  }
+  return plain;
+}
+
+function draw(model: CrucialModel, host: HTMLElement, deps: CrucialDeps, grouped: boolean) {
   const { shown, rest, users } = model;
-  const rows = rowsOf(shown);
+  const rows = rowsOf(shown, grouped);
   const userList = users.slice(0, MAX_USERS);
   const width = measurer(host);
-  const tip = tooltipOf(host);
   const partW = Math.max(150, ...shown.map((p) => width(fileName(p.path), 12) + 40));
   const coreX = PAD + partW + 70;
   const coreW = Math.max(230, width(`◆ ${fileName(model.path)}`, 13, 600) + 30, ...rows.map((r) => width(r.fn ?? '', 12, 600) + 40), ...shown.map((p) => width(p.symbol, 11.5) + 60));
@@ -158,33 +155,27 @@ function draw(model: CrucialModel, host: HTMLElement, deps: CrucialDeps) {
   const usersBottom = userList.length ? 20 + userList.length * 42 : 0;
   const height = Math.max(cursor + 10, leftBottom + 10, usersBottom + 10, 70);
 
-  const svg = node('svg', { viewBox: `0 0 ${totalW} ${height}`, width: totalW, height, role: 'img', 'aria-label': `Parts joined in ${fileName(model.path)}` });
+  const svg = node('svg', { viewBox: `0 0 ${totalW} ${height}`, width: totalW, height, role: 'group', 'aria-label': `Parts joined in ${fileName(model.path)}` });
   const dim = (on: CrucialPart | null) => {
     svg.classList.toggle('dim', !!on);
     svg.querySelectorAll<SVGGElement>('[data-i]').forEach((g) => {
       g.classList.toggle('sel', on !== null && g.dataset.i === String(shown.indexOf(on)));
     });
   };
-  const hide = () => {
-    tip.hide();
-    dim(null);
+  const clearDim = () => dim(null);
+  const hover = (g: Element, on: CrucialPart | null) => {
+    g.addEventListener('mouseover', () => dim(on));
+    g.addEventListener('focus', () => dim(on));
+    g.addEventListener('mouseleave', clearDim);
+    g.addEventListener('blur', clearDim);
   };
-  const hover = (g: Element, anchorOf: (target: Element) => Element, on: CrucialPart | null, title: string, note: string, detail: string) => {
-    g.addEventListener('mouseover', (ev) => {
-      dim(on);
-      tip.show(anchorOf(ev.target as Element), title, note, detail);
-    });
-    g.addEventListener('focus', () => {
-      dim(on);
-      tip.show(anchorOf(g), title, note, detail);
-    });
-    g.addEventListener('mouseleave', hide);
-    g.addEventListener('blur', hide);
+  const describe = (g: Element, role: string, plain: string) => {
+    g.setAttribute('role', role);
+    g.setAttribute('aria-label', plain);
   };
   const activate = (g: Element, line: number) => {
-    const go = () => {
-      if (line > 0) deps.jump(line);
-    };
+    g.setAttribute('tabindex', '0');
+    const go = () => deps.jump(line);
     g.addEventListener('click', go);
     g.addEventListener('keydown', (ev) => {
       const key = (ev as KeyboardEvent).key;
@@ -199,20 +190,22 @@ function draw(model: CrucialModel, host: HTMLElement, deps: CrucialDeps) {
   node('rect', { x: coreX, y: 6, width: coreW, height: height - 12, rx: 10 }, core);
   const coreName = label(core, coreX + 14, 28, `◆ ${fileName(model.path)}`, 'lt-crucial-name');
   coreName.setAttribute('tabindex', '0');
-  hover(coreName, () => coreName, null, fileName(model.path), model.why, model.path);
+  describe(coreName, 'img', tipOn([coreName], fileName(model.path), model.why, model.path));
+  hover(coreName, null);
 
   for (const box of boxes) {
-    const g = node('g', { class: 'lt-crucial-fn', tabindex: 0, 'data-fn': box.row.fn ?? '' }, svg);
+    const g = node('g', { class: 'lt-crucial-fn', 'data-fn': box.row.fn ?? '' }, svg);
     node('rect', { x: coreX + 10, y: box.y, width: coreW - 20, height: box.h, rx: 6, class: box.row.fn ? 'fnbox' : 'fnbox plain' }, g);
     if (box.row.fn) {
       label(g, coreX + 20, box.y + 17, box.row.fn, 'lt-crucial-fnname');
-      hover(g, () => g, null, box.row.fn, '', `${model.path} · function · line ${box.row.fnLine}`);
+      describe(g, 'button', tipOn([g], box.row.fn, '', `${model.path} · function · line ${box.row.fnLine}`));
+      hover(g, null);
       activate(g, box.row.fnLine);
     }
   }
 
   shown.forEach((p, i) => {
-    const g = node('g', { 'data-i': i, class: `lt-crucial-part c${p.color} ${p.status}`, tabindex: 0 }, svg);
+    const g = node('g', { 'data-i': i, class: `lt-crucial-part c${p.color} ${p.status}` }, svg);
     const y = partY[i] + shift;
     const cy = chipY.get(p) ?? y;
     const mid = y + PART_H / 2;
@@ -223,19 +216,21 @@ function draw(model: CrucialModel, host: HTMLElement, deps: CrucialDeps) {
     label(g, PAD + 26, mid + 4, fileName(p.path), 'lt-crucial-file');
     node('circle', { cx: coreX + 26, cy: cy - 4, r: 4, class: 'chipdot' }, g);
     const chip = label(g, coreX + 36, cy, p.symbol, 'lt-crucial-chip');
-    hover(g, (target) => (target === chip ? chip : box), p, p.symbol, p.label, `${p.path} · ${STATUS_WORD[p.status]}${p.line ? ` · line ${p.line}` : ''}`);
-    activate(g, p.line);
+    describe(g, p.line > 0 ? 'button' : 'img', tipOn([g, box, chip], p.symbol, p.label, `${p.path} · ${STATUS_WORD[p.status]}${p.line ? ` · line ${p.line}` : ''}`));
+    hover(g, p);
+    if (p.line > 0) activate(g, p.line);
   });
   if (rest) label(svg, PAD + 14, leftBottom - 6, `+${rest} unchanged`, 'lt-crucial-rest');
 
   userList.forEach((u, i) => {
     const y = 20 + i * 42;
-    const g = node('g', { class: 'lt-crucial-user', tabindex: 0 }, svg);
+    const g = node('g', { class: 'lt-crucial-user' }, svg);
     node('path', { d: `M${coreX + coreW},${y + 15} L${userX - 4},${y + 15}`, class: 'arrow' }, g);
     node('path', { d: `M${userX - 10},${y + 10} L${userX - 2},${y + 15} L${userX - 10},${y + 20}`, class: 'arrow' }, g);
     const box = node('rect', { x: userX, y, width: userW, height: 30, rx: 7, class: 'part' }, g);
     label(g, userX + 12, y + 19, fileName(u.path), 'lt-crucial-file');
-    hover(g, () => box, null, fileName(u.path), u.label, `${u.path} · uses ${u.symbols.join(', ') || fileName(model.path)}`);
+    describe(g, 'img', tipOn([g, box], fileName(u.path), u.label, `${u.path} · uses ${u.symbols.join(', ') || fileName(model.path)}`));
+    hover(g, null);
   });
   return svg;
 }
@@ -256,7 +251,7 @@ function createCrucialView(crucial: CrucialEntry, deps: CrucialDeps): CrucialVie
     .then((res) => {
       if (!alive || !res.ok || res.binary) return;
       const model = crucialModelOf({ pr: { files: crucial.files }, crucial: crucial.entry, relations: crucial.relations, incoming: crucial.incoming, text: newSideText(res.diff), diff: res.diff });
-      map.append(draw(model, el, deps));
+      map.append(draw(model, el, deps, !res.truncated));
     })
     .catch(() => {});
   return {

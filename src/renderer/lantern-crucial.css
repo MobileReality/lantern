@@ -1,9 +1,10 @@
-.lt-crucial { position: relative; border-bottom: 1px solid var(--lt-rule); background: color-mix(in srgb, var(--lt-crucial) 7%, var(--lt-panel)); --c1: #4a95e6; --c2: #2fb488; --c3: #e8823f; --c4: #c763be; --c5: #a3b23a; --c6: #e0596a; }
+.lt-crucial { position: relative; border-bottom: 1px solid var(--lt-rule); background: color-mix(in srgb, var(--lt-crucial) 7%, var(--lt-panel)) }
 .lt-crucial-map { display: flex; overflow-x: auto; padding: 4px 6px 0; }
 .lt-crucial-map svg { display: block; flex: none; }
 .lt-crucial-map text { font-family: var(--lt-mono); font-size: 11.5px; fill: var(--lt-ink-2); }
 .lt-crucial-core rect { fill: color-mix(in srgb, var(--lt-crucial) 12%, var(--lt-surface)); stroke: var(--lt-crucial); stroke-width: 1.5; }
 .lt-crucial-map .lt-crucial-name { font-size: 13px; cursor: default; font-weight: 600; fill: var(--lt-ink); outline: none; }
+.lt-crucial-map .lt-crucial-name:focus-visible { fill: var(--lt-glow); text-decoration: underline; }
 .lt-crucial-fn { outline: none; }
 .lt-crucial-fn .fnbox { fill: var(--lt-surface); stroke: var(--lt-rule); }
 .lt-crucial-fn .fnbox.plain { stroke-dasharray: 2 3; }
@@ -19,17 +20,16 @@
 .lt-crucial-part.unchanged .lt-crucial-file { fill: var(--lt-ink-2); }
 .lt-crucial-map .lt-crucial-rest { fill: var(--lt-ink-3); font-size: 10.5px; }
 .lt-crucial-user .arrow { fill: none; stroke: var(--lt-ink-3); stroke-width: 1.4; }
-.lt-crucial-part.c1 { --c: var(--c1); } .lt-crucial-part.c2 { --c: var(--c2); } .lt-crucial-part.c3 { --c: var(--c3); }
-.lt-crucial-part.c4 { --c: var(--c4); } .lt-crucial-part.c5 { --c: var(--c5); } .lt-crucial-part.c6 { --c: var(--c6); }
+.lt-crucial-part.c1 { --c: var(--lt-c1); } .lt-crucial-part.c2 { --c: var(--lt-c2); } .lt-crucial-part.c3 { --c: var(--lt-c3); }
+.lt-crucial-part.c4 { --c: var(--lt-c4); } .lt-crucial-part.c5 { --c: var(--lt-c5); } .lt-crucial-part.c6 { --c: var(--lt-c6); }
 .lt-crucial-map svg.dim .lt-crucial-part:not(.sel) { opacity: 0.2; }
 .lt-crucial-part.sel .wire { stroke-width: 3; }
 .lt-crucial-part:focus-visible .part, .lt-crucial-user:focus-visible .part { stroke: var(--lt-glow); stroke-width: 2; }
 .lt-crucial-why { margin: 0; padding: 8px 14px 10px; color: var(--lt-ink); font-size: var(--fs-md); font-weight: 500; line-height: 1.4; }
-.lt-crucial-tip { position: fixed; z-index: 1000; display: flex; flex-direction: column; gap: 4px; max-width: 340px; padding: 9px 11px; border-radius: 8px; background: var(--lt-surface); border: 1px solid var(--lt-rule); box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.5); color: var(--lt-ink-2); font-size: var(--fs-sm); line-height: 1.45; pointer-events: none; }
-.lt-crucial-tip[hidden] { display: none; }
-.lt-crucial-tip b { color: var(--lt-ink); font: 600 12px var(--lt-mono); }
-.lt-crucial-tip span { color: var(--lt-ink); font-size: var(--fs-base); }
-.lt-crucial-tip code { color: var(--lt-ink-3); font: 11px var(--lt-mono); overflow-wrap: anywhere; }
+.lt-crucial-card { display: flex; flex-direction: column; gap: 4px; color: var(--lt-ink-2); font-size: var(--fs-sm); line-height: 1.45; }
+.lt-crucial-card b { color: var(--lt-ink); font: 600 12px var(--lt-mono); }
+.lt-crucial-card span { color: var(--lt-ink); font-size: var(--fs-base); }
+.lt-crucial-card code { color: var(--lt-ink-3); font: 11px var(--lt-mono); overflow-wrap: anywhere; }
 .lt-review .cl.lt-crucial-flash { animation: lt-crucial-flash 1.4s ease-out; }
 @keyframes lt-crucial-flash { from { background: color-mix(in srgb, var(--lt-glow) 40%, transparent); } to { background: transparent; } }
 @media (prefers-reduced-motion: reduce) { .lt-review .cl.lt-crucial-flash { animation: none; outline: 2px solid var(--lt-glow); } }

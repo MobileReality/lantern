@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { LanternRelation } from '../src/main/lantern';
+import { SHOW_DELAY_MS, installTooltips } from '../src/renderer/tooltip';
 import { createCrucialView, newSideText } from '../src/renderer/lib/lanterncrucial';
 import type { CrucialEntry } from '../src/renderer/lib/lanterncrucial';
 import { createReviewPane } from '../src/renderer/lib/lanternreview';
@@ -46,14 +47,23 @@ const flush = async () => {
 
 const ok = { ok: true, diff: DIFF, truncated: false, binary: false } as const;
 
+const tipEl = () => document.getElementById('lt-tip') as HTMLElement;
+const over = (el: Element) => el.dispatchEvent(new PointerEvent('pointerover', { bubbles: true, clientX: 10, clientY: 10 }));
+const out = (el: Element, to: Element | null) => el.dispatchEvent(new PointerEvent('pointerout', { bubbles: true, relatedTarget: to }));
+
+beforeAll(() => {
+  installTooltips();
+});
+
 beforeEach(() => {
   Element.prototype.scrollIntoView = vi.fn();
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({ font: '', measureText: (value: string) => ({ width: value.length * GLYPH }) } as never);
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.restoreAllMocks();
-  document.body.replaceChildren();
+  for (const child of [...document.body.children]) if (child.id !== 'lt-tip') child.remove();
 });
 
 describe('the crucial file diagram', () => {
@@ -80,33 +90,65 @@ describe('the crucial file diagram', () => {
     expect(view.el.textContent).not.toMatch(/hub/i);
   });
 
-  it('shows the label and line on hover and hides them on leave', async () => {
+  it('shows the label and line in the shared tooltip on hover and hides them on leave', async () => {
     const view = createCrucialView(entry(), { pr: PR, readDiff: vi.fn(async () => ok), jump: vi.fn() });
     document.body.append(view.el);
     await flush();
-    const tip = view.el.querySelector<HTMLElement>('.lt-crucial-tip');
-    expect(tip?.hidden).toBe(true);
+    vi.useFakeTimers();
+    expect(view.el.querySelector('.lt-crucial-tip')).toBeNull();
     const part = view.el.querySelector('.lt-crucial-part') as SVGGElement;
-    part.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
-    expect(tip?.hidden).toBe(false);
-    expect(tip?.textContent).toContain('Builds the thing that run returns');
-    expect(tip?.textContent).toContain('src/helper.ts · new · line 6');
-    part.dispatchEvent(new MouseEvent('mouseleave'));
-    expect(tip?.hidden).toBe(true);
+    const box = part.querySelector('rect.part') as SVGRectElement;
+    over(box);
+    vi.advanceTimersByTime(SHOW_DELAY_MS);
+    expect(tipEl().hidden).toBe(false);
+    expect(tipEl().querySelector('.lt-crucial-card')?.textContent).toContain('Builds the thing that run returns');
+    expect(tipEl().textContent).toContain('src/helper.ts · new · line 6');
+    expect(box.getAttribute('aria-describedby')).toBe('lt-tip');
+    out(box, null);
+    expect(tipEl().hidden).toBe(true);
   });
 
-  it('shows the function row and the user in the tooltip too', async () => {
+  it('shows the function row and the user in the shared tooltip too', async () => {
     const view = createCrucialView(entry(), { pr: PR, readDiff: vi.fn(async () => ok), jump: vi.fn() });
     document.body.append(view.el);
     await flush();
-    const tip = view.el.querySelector<HTMLElement>('.lt-crucial-tip');
+    vi.useFakeTimers();
     const fn = view.el.querySelector('.lt-crucial-fn[data-fn="run()"]') as SVGGElement;
-    fn.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
-    expect(tip?.textContent).toContain('run()');
-    expect(tip?.textContent).toContain('line 4');
+    over(fn);
+    vi.advanceTimersByTime(SHOW_DELAY_MS);
+    expect(tipEl().textContent).toContain('run()');
+    expect(tipEl().textContent).toContain('line 4');
     const user = view.el.querySelector('.lt-crucial-user') as SVGGElement;
-    user.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
-    expect(tip?.textContent).toContain('Starts the app');
+    over(user);
+    expect(tipEl().textContent).toContain('Starts the app');
+  });
+
+  it('names what it draws and focuses only what does something', async () => {
+    const view = createCrucialView(entry(), { pr: PR, readDiff: vi.fn(async () => ok), jump: vi.fn() });
+    document.body.append(view.el);
+    await flush();
+    const part = view.el.querySelector('.lt-crucial-part') as SVGGElement;
+    expect(part.getAttribute('role')).toBe('button');
+    expect(part.getAttribute('aria-label')).toContain('Builds the thing that run returns');
+    const fn = view.el.querySelector('.lt-crucial-fn[data-fn="run()"]') as SVGGElement;
+    expect(fn.getAttribute('role')).toBe('button');
+    expect(fn.getAttribute('aria-label')).toContain('line 4');
+    expect(view.el.querySelector('.lt-crucial-fn:not([data-fn="run()"])')?.hasAttribute('tabindex') ?? false).toBe(false);
+    const user = view.el.querySelector('.lt-crucial-user') as SVGGElement;
+    expect(user.hasAttribute('tabindex')).toBe(false);
+    expect(user.getAttribute('aria-label')).toContain('Starts the app');
+    expect(view.el.querySelector('.lt-crucial-name')?.getAttribute('tabindex')).toBe('0');
+    expect(view.el.querySelector('.lt-crucial-name')?.getAttribute('aria-label')).toContain('run joins the helper into one call.');
+  });
+
+  it('does not group calls into functions when the diff was truncated', async () => {
+    const view = createCrucialView(entry(), { pr: PR, readDiff: vi.fn(async () => ({ ...ok, truncated: true })), jump: vi.fn() });
+    document.body.append(view.el);
+    await flush();
+    expect(view.el.querySelectorAll('.lt-crucial-part')).toHaveLength(1);
+    expect(view.el.querySelector('.lt-crucial-fn[data-fn="run()"]')).toBeNull();
+    expect(view.el.querySelector('.lt-crucial-fnname')).toBeNull();
+    expect(view.el.querySelectorAll('.lt-crucial-fn .fnbox.plain')).toHaveLength(1);
   });
 
   it('removes itself on dispose', async () => {
@@ -135,6 +177,41 @@ describe('the diagram in the review pane', () => {
     expect(flashed[0].textContent).toContain('return helperThing(a)');
     expect(Element.prototype.scrollIntoView).toHaveBeenCalled();
     expect(readFile).not.toHaveBeenCalledWith(CRUCIAL_PATH, expect.anything());
+  });
+
+  it('unfolds the unchanged region that holds the call line, then flashes its row', async () => {
+    const folded = [
+      `--- a/${CRUCIAL_PATH}`,
+      `+++ b/${CRUCIAL_PATH}`,
+      '@@ -1,12 +1,13 @@',
+      "+import { helperThing } from './helper';",
+      " import { other } from './other';",
+      ' ',
+      ' export function run() {',
+      '   const x = 1;',
+      '   const y = 2;',
+      '   return helperThing(x + y);',
+      ' }',
+      ' ',
+      ' // tail a',
+      ' // tail b',
+      ' // tail c',
+      '+// end',
+    ].join('\n');
+    const readDiff = vi.fn(async () => ({ ...ok, diff: folded }));
+    const pane = createReviewPane({ readDiff, onStep: vi.fn() });
+    document.body.append(pane.el);
+    pane.prefer('diff');
+    pane.show({ pr: PR, path: CRUCIAL_PATH, crucial: entry() });
+    await flush();
+    const lines = () => [...pane.el.querySelectorAll('.rv-code .cl')].map((r) => r.querySelectorAll('.ln')[1]?.textContent);
+    expect(lines()).not.toContain('7');
+    const part = pane.el.querySelector('.lt-crucial-part') as SVGGElement;
+    part.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    const flashed = pane.el.querySelectorAll('.cl.lt-crucial-flash');
+    expect(flashed).toHaveLength(1);
+    expect(flashed[0].querySelectorAll('.ln')[1].textContent).toBe('7');
+    expect(flashed[0].textContent).toContain('return helperThing(x + y)');
   });
 
   it('mounts nothing for a file that is not crucial, and drops it when leaving', async () => {
