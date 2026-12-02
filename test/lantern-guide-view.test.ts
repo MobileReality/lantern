@@ -218,6 +218,36 @@ describe('the guide pane', () => {
     pane.show({ ...record, guide: { ...GUIDE } }, state(0));
     expect(pane.el.querySelector<HTMLInputElement>('.lt-guide-step[data-step="1"] .lt-guide-check')?.checked).toBe(true);
   });
+
+  describe('crucial files', () => {
+    const WHY = 'Every other step calls this contract.';
+    function mountCrucial(crucial?: { path: string; why: string }[]) {
+      const pane = createGuidePane({ open: () => undefined });
+      document.body.append(pane.el);
+      const guide = { ...GUIDE, ...(crucial ? { crucial } : {}) };
+      pane.show(pr('1', { files: FILES, guide }), { stops: guideStops(guide, FILES), at: -1 });
+      return pane.el;
+    }
+
+    it('marks a crucial file and gives its sentence as the tip', () => {
+      const pane = mountCrucial([{ path: 'src/b.ts', why: WHY }]);
+      const name = item(pane, 'src/b.ts', 0).querySelector<HTMLElement>('.lt-guide-file-name') as HTMLElement;
+      expect(name.querySelector('.lt-guide-crucial')?.getAttribute('aria-label')).toBe('crucial file');
+      expect(name.dataset.tip).toBe(WHY);
+      expect(item(pane, 'src/a.ts', 1).querySelector('.lt-guide-crucial')).toBeNull();
+    });
+
+    it('shows the mark on the header of a collapsed step that holds a crucial file', () => {
+      const pane = mountCrucial([{ path: 'src/a.ts', why: WHY }]);
+      const skim = pane.querySelector<HTMLElement>('.lt-guide-step[data-step="2"]') as HTMLElement;
+      expect(skim.dataset.open).toBe('false');
+      expect(skim.querySelector('.lt-guide-step-top .lt-guide-crucial')).not.toBeNull();
+    });
+
+    it('shows no mark anywhere when the guide names no crucial file', () => {
+      expect(mountCrucial().querySelector('.lt-guide-crucial')).toBeNull();
+    });
+  });
 });
 
 describe('the review screen with a guide', () => {
