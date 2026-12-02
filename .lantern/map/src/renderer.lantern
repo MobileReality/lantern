@@ -113,7 +113,7 @@ src/renderer/tray-popover.ts . entry 1e4549e11faa
   < src/renderer/lib/util.ts#byId
   < src/shared/updates.ts#UpdateNotice
 
-src/renderer/workspace.css . style 5653fa566ef9
+src/renderer/workspace.css . style c157180f5a78
   < src/renderer/theme.css
 
 src/renderer/workspace.html . entry a5077ad49f6d

@@ -114,6 +114,9 @@ src/renderer/lib/lanternflow.ts . component d9c2f4b3bd2b
   = src/renderer/lib/lanternctx.ts#esc
   < src/renderer/lib/lanterntoolbar.ts#ViewSegment
 
+src/renderer/lib/lanternfullview.ts . component 2814d10a15fb
+#feature review-screen
+
 src/renderer/lib/lanternguide.ts . pure 4930f8686621
 #feature review-screen
   < src/main/lantern.ts
@@ -515,9 +518,10 @@ src/renderer/lib/lanterntoolbar.ts . component 76f76ed2899f
 #feature file-graph
   = src/renderer/lib/lanternctx.ts#esc
 
-src/renderer/lib/lanternview.ts . component 20c5101d622d
+src/renderer/lib/lanternview.ts . component 67974f31f196
 #feature file-graph
   < src/main/lantern.ts
+  = src/renderer/lib/lanternfullview.ts#reportReviewing
   < src/main/local-reasons.ts#LocalReasonsResult
   > src/renderer/lib/codemodal.ts#openCodeModal
   = src/renderer/lib/graph-navigation.ts#mountGraphNavigation
