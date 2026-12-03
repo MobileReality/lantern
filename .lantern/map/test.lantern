@@ -187,7 +187,7 @@ test/comments-tools.test.ts . test e52e7fc6b79d
   = src/renderer/lib/comments/tools.ts
   < src/renderer/lib/fixrequests/intent.ts#CopyChoice
 
-test/delegate-e2e-harness.test.ts . test dea79ff4b0b4
+test/delegate-e2e-harness.test.ts . test 1e452f10554b
 #feature skill-checks
   = scripts/e2e-delegate/checks.mjs
   = scripts/e2e-delegate/execute.mjs
@@ -215,7 +215,7 @@ test/lantern-delegate-lint-transcript.test.ts . test f3ae16011a46
   < skills/lantern-code-reviewer/README.md
   < skills/lantern-code-reviewer/SKILL.md
 
-test/lantern-delegate-scripts.test.ts . test ec76aa1b6b3a
+test/lantern-delegate-scripts.test.ts . test 987528302ea5
 #feature delegate-runs
   < scripts/e2e-delegate/shell-path.mjs#shellPath
   < scripts/lantern-bundle.mjs#BUNDLE_SKILLS
@@ -2511,7 +2511,7 @@ test/window-icon.test.ts . test 3c8059ce8dad
 #feature projects-hub
   = src/main/window-icon.ts#windowIconPath
 
-test/windows.test.ts . test 745da4376d83
+test/windows.test.ts . test c82066c1c14c
 #feature projects-hub
   = src/main/popout.ts
   = src/main/projects.ts
@@ -2644,7 +2644,7 @@ test/credential-server.test.ts . test b14c6db34bbc
   < test/helpers/auth-world.ts#createAuthWorld
   < test/helpers/credential-world.ts#createCredentialWorld
 
-test/credential-socket-e2e.test.ts . test c85ffbdad1bd
+test/credential-socket-e2e.test.ts . test 07ef04268249
 #feature integrations
   = skills/lantern-bitbucket/scripts/bitbucket.mjs
   = skills/lantern-github/scripts/github.mjs
@@ -2673,7 +2673,7 @@ test/lantern-delegate-delivery.test.ts . test b65c16bfca54
   < skills/lantern-delegate/protocol.md
   < skills/lantern-delegate/scripts/preferences.mjs#DELIVERY
 
-test/lantern-delegate-host-skills.test.ts . test 658d76a2c527
+test/lantern-delegate-host-skills.test.ts . test ea4cd1891e23
 #feature delegate-runs
   < scripts/e2e-delegate/shell-path.mjs#shellPath
   < scripts/lantern-bundle.mjs#BUNDLE_SKILLS
@@ -2749,7 +2749,7 @@ test/integration-skills-pr-commands.test.ts . test 9929753fccc4
   = skills/lantern-bitbucket/scripts/commands.mjs
   = skills/lantern-github/scripts/commands.mjs
 
-test/integration-skills-standalone.test.ts . test bf085a25c5d3
+test/integration-skills-standalone.test.ts . test 059718166d0b
 #feature integrations
   = scripts/lantern-bundle.mjs#installBundleGuarded
   = skills/lantern-bitbucket/scripts/bitbucket.mjs
