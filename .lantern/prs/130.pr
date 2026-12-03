@@ -5,8 +5,7 @@ lantern-pr 1
 #branch fix/test-fake-executables-windows
 #base main
 #opened 2026-12-03
-#head c88e139301f65195955b8de67c5c5a78c939f9ed
-#summary Fake executables in the tests that Windows can start
+#head b51f0768463f498ea098f74a0ef57527515f11b7
 #describe what Fake claude and other fake programs in the tests are written so Windows can start them.
 #describe before Every fake was a script started by its shebang, which Windows ignores, so about 50 tests failed with spawn ENOENT or EFTYPE.
 #describe after The fake claude is an npm-style .cmd shim launched like the real one; tests that need a real .exe on Windows run only on POSIX, with the reason.
