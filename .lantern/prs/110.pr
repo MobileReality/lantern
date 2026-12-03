@@ -31,6 +31,7 @@ lantern-pr 1
 #below consequence project list and panels always take room => only the review is left on a small screen
 #guide While a pull request is open for review, a Full view button beside the Editor/Lantern switch hides the project list and panels so the review gets the room.
 #risk low One small renderer module, three lines of reporting and some CSS; nothing stored or sent.
+#crucial src/renderer/lib/lanternview.ts Joins the review to the Full view button: it reports when a pull request is open and when the view is gone.
 #gstep careful The Full view button and its rule
 #gwhy Everything else relies on when the button shows and when Full view must switch itself off. It must only count a view that is actually visible.
 #ghunk src/renderer/lib/lanternfullview.ts

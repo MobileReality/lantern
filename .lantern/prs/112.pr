@@ -38,6 +38,7 @@ lantern-pr 1
 #below consequence The reader pieced the wiring together from the code => The wiring is drawn above the code
 #guide A crucial file's review screen now shows a diagram of how the PR's parts join up, above the code, with details on hover and a click that jumps to the diff line.
 #risk low Renderer-only and shown only for crucial files; nothing stored or sent changes.
+#crucial src/renderer/lib/lanternreview.ts Joins the diagram to the diff: it mounts the diagram above the code and turns a part's click into a jump to that diff line.
 #gstep careful The diagram itself
 #gwhy It draws the model's parts, functions and users, takes line numbers from the PR version of the file, and owns the tooltip and click.
 #ghunk src/renderer/lib/lanterncrucial.ts

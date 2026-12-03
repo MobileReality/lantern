@@ -41,6 +41,7 @@ lantern-pr 1
 #below consequence A folded call line did nothing => The region opens and the row flashes
 #guide The crucial diagram always reaches its call line, ignores a cut-off diff, and uses the app's own tooltip and colours.
 #risk low Renderer-only; no stored data or contract changes.
+#crucial src/renderer/lib/lanternreview.ts Joins the diagram to the diff: a part's click unfolds the region, scrolls to its call line and flashes the row.
 #gstep careful Click unfolds the region first
 #gwhy A call line in an unchanged region used to do nothing. The diff view's own expand button now reveals it before the row is flashed.
 #ghunk src/renderer/lib/diffview.ts
