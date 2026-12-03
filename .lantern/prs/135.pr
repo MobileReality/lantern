@@ -1,0 +1,32 @@
+lantern-pr 1
+# 135
+#title test: pass the fetch redirect to --import as a file URL
+#url https://github.com/MobileReality/lantern/pull/135
+#branch fix/test-import-file-urls-windows
+#base main
+#opened 2026-12-03
+#head 7883b11d68bcc9dbe20a8220a6f5bd3f00c938b8
+#summary Tests pass the fetch redirect to --import as a file URL, so it loads on Windows.
+#describe what Four test files pass the fetch-redirect module to node --import as a file URL instead of a bare path.
+#describe before On Windows these tests failed with ERR_UNSUPPORTED_ESM_URL_SCHEME before the script under test ran.
+#describe after The redirect loads on Windows too; macOS and Linux behave as before.
+#describe verified On Windows, on top of the earlier fixes, the four files go from 42 failures to 23 and the ESM scheme error disappears.
+~ test/credential-socket-e2e.test.ts
+~ test/delegate-e2e-harness.test.ts
+~ test/integration-skills-standalone.test.ts
+~ test/lantern-delegate-host-skills.test.ts
+#order test/credential-socket-e2e.test.ts
+#order test/delegate-e2e-harness.test.ts
+#order test/integration-skills-standalone.test.ts
+#order test/lantern-delegate-host-skills.test.ts
+#reason test/credential-socket-e2e.test.ts Passes the fetch redirect to --import as a file URL, since Node reads a bare Windows path's drive letter as a URL scheme.
+#reason test/delegate-e2e-harness.test.ts Passes the fetch redirect to --import as a file URL, since Node reads a bare Windows path's drive letter as a URL scheme.
+#reason test/integration-skills-standalone.test.ts Passes the fetch redirect to --import as a file URL, since Node reads a bare Windows path's drive letter as a URL scheme.
+#reason test/lantern-delegate-host-skills.test.ts Passes the fetch redirect to --import as a file URL, since Node reads a bare Windows path's drive letter as a URL scheme.
+#story A test starts a script with the fetch redirect preloaded
+#step action The test runs node --import with the redirect, then the script.
+#file test/credential-socket-e2e.test.ts
+#file test/delegate-e2e-harness.test.ts
+#file test/integration-skills-standalone.test.ts
+#file test/lantern-delegate-host-skills.test.ts
+#step consequence Windows read the drive letter as a URL scheme; the script never ran. => Node gets a file URL and loads the redirect on every system.
