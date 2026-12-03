@@ -36,7 +36,7 @@ src/renderer/command-palette.css . style b1ca77622d39
 src/renderer/diagnostics.css . style 73d6b7749286
 #feature app-diagnostics
 
-src/renderer/lantern-crucial.css . style 13038af1d533
+src/renderer/lantern-crucial.css . style 922f623c360e
 #feature review-screen
 
 src/renderer/lantern-flow.css . style 4fb9bdd6395b

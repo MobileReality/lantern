@@ -2,6 +2,7 @@ import type { LanternGuideCrucial, LanternPr, LanternRelation } from '@main/lant
 import type { ReadDiff } from './prdiffmodal';
 import { crucialModelOf } from './lanterncrucialmodel';
 import { setTipCard } from '@renderer/tooltip';
+import CHEVRON_ICON from '@renderer/assets/icons/chevron-down.svg';
 import type { CrucialModel, CrucialPart, CrucialPartStatus } from './lanterncrucialmodel';
 
 interface CrucialEntry {
@@ -29,6 +30,8 @@ interface FunctionRow {
 }
 
 const SVG = 'http://www.w3.org/2000/svg';
+const OPEN_KEY = 'lantern.crucialOpen';
+let headCount = 0;
 const MAX_USERS = 5;
 const PART_H = 30;
 const PART_GAP = 10;
@@ -235,25 +238,82 @@ function draw(model: CrucialModel, host: HTMLElement, deps: CrucialDeps, grouped
   return svg;
 }
 
+function savedOpen() {
+  try {
+    return localStorage.getItem(OPEN_KEY) !== '0';
+  } catch {
+    return true;
+  }
+}
+
+function saveOpen(open: boolean) {
+  try {
+    localStorage.setItem(OPEN_KEY, open ? '1' : '0');
+  } catch {}
+}
+
 function createCrucialView(crucial: CrucialEntry, deps: CrucialDeps): CrucialView {
+  const name = fileName(crucial.entry.path);
   const el = document.createElement('section');
   el.className = 'lt-crucial';
-  el.setAttribute('aria-label', `Where this pull request joins up: ${fileName(crucial.entry.path)}`);
+  const headId = `lt-crucial-head-${++headCount}`;
+  const head = document.createElement('button');
+  head.type = 'button';
+  head.className = 'lt-crucial-head';
+  head.id = headId;
+  head.setAttribute('aria-label', `Where this pull request joins up: ${name}`);
+  head.innerHTML = `<span class="lt-crucial-chev">${CHEVRON_ICON}</span><span class="lt-crucial-mark" aria-hidden="true">\u25c6</span>`;
+  const title = document.createElement('span');
+  title.className = 'lt-crucial-title';
+  title.textContent = name;
+  head.append(title);
+  const body = document.createElement('div');
+  body.className = 'lt-crucial-body';
+  body.setAttribute('role', 'region');
+  body.setAttribute('aria-labelledby', headId);
   const map = document.createElement('div');
   map.className = 'lt-crucial-map';
   const why = document.createElement('p');
   why.className = 'lt-crucial-why';
   why.textContent = crucial.entry.why;
-  el.append(map, why);
+  body.append(map, why);
+  el.append(head, body);
+
   let alive = true;
-  deps
-    .readDiff(deps.pr, crucial.entry.path)
-    .then((res) => {
-      if (!alive || !res.ok || res.binary) return;
-      const model = crucialModelOf({ pr: { files: crucial.files }, crucial: crucial.entry, relations: crucial.relations, incoming: crucial.incoming, text: newSideText(res.diff), diff: res.diff });
-      map.append(draw(model, el, deps, !res.truncated));
-    })
-    .catch(() => {});
+  let open = savedOpen();
+  let requested = false;
+  let result: Awaited<ReturnType<ReadDiff>> | null = null;
+  let drawn = false;
+
+  const paint = () => {
+    if (!alive || !open || drawn || !result || !result.ok || result.binary) return;
+    drawn = true;
+    const model = crucialModelOf({ pr: { files: crucial.files }, crucial: crucial.entry, relations: crucial.relations, incoming: crucial.incoming, text: newSideText(result.diff), diff: result.diff });
+    map.append(draw(model, el, deps, !result.truncated));
+  };
+  const request = () => {
+    if (!open || requested) return;
+    requested = true;
+    deps
+      .readDiff(deps.pr, crucial.entry.path)
+      .then((res) => {
+        result = res;
+        paint();
+      })
+      .catch(() => {});
+  };
+  const apply = () => {
+    head.setAttribute('aria-expanded', String(open));
+    body.hidden = !open;
+    request();
+    paint();
+  };
+  head.addEventListener('click', () => {
+    open = !open;
+    saveOpen(open);
+    apply();
+  });
+  apply();
   return {
     el,
     dispose() {

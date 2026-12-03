@@ -597,7 +597,7 @@ test/lantern-crucial-model.test.ts . test ab2f1cf6dbe2
 #feature review-screen
   = src/renderer/lib/lanterncrucialmodel.ts#crucialModelOf
 
-test/lantern-crucial-view.test.ts . test ccef83a51b0c
+test/lantern-crucial-view.test.ts . test 9c8069bbca59
 #feature review-screen
   = src/renderer/lib/lanterncrucial.ts#createCrucialView
   = src/renderer/lib/lanterncrucial.ts#newSideText
