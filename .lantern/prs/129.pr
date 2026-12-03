@@ -1,0 +1,32 @@
+lantern-pr 1
+# 129
+#title chore: release 0.6.0
+#url https://github.com/MobileReality/lantern/pull/129
+#branch chore/release-0.6.0
+#base main
+#opened 2026-12-03
+#head 3dc72258361173395f6dfd0f27dedd01c2f7f827
+#describe what Sets the app version to 0.6.0 and dates the changelog's 0.6.0 section.
+#describe before The app version was 0.5.1 and the changes sat under Unreleased.
+#describe after The app version is 0.6.0 and the changelog has a 0.6.0 section for 2026-12-03.
+#describe verified Typecheck and lint are green.
+~ CHANGELOG.md
+~ package.json
+#order package.json
+#order CHANGELOG.md
+#story Release 0.6.0
+#step actor A maintainer
+#step action tags v0.6.0 after this merges
+#step subject the packaged app
+#file package.json
+#below interaction Users read the 0.6.0 notes on the releases page
+#file CHANGELOG.md
+#below consequence The app reports 0.5.1 => The app reports 0.6.0
+#guide The app version becomes 0.6.0 and the changelog gets its dated 0.6.0 section.
+#risk low A version string and release notes; no code changes.
+#gstep careful The version
+#gwhy The packaged app reports this number, so it has to match the v0.6.0 tag.
+#ghunk package.json
+#gstep skim The 0.6.0 release notes
+#gwhy Turns Unreleased into a dated section and moves the compare links to the new tag.
+#ghunk CHANGELOG.md
