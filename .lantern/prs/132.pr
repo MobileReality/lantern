@@ -1,0 +1,59 @@
+lantern-pr 1
+# 132
+#title fix: build paths with the rules of the platform asked about
+#url https://github.com/MobileReality/lantern/pull/132
+#branch fix/test-posix-paths-windows
+#base main
+#opened 2026-12-03
+#head 370cd3f718390d3533f2347e09096817bafd2bd3
+#describe what Functions that take a platform build paths with that platform rules, and tests expect native paths where the code builds them.
+#describe before On Windows a macOS or Linux answer came back with backslashes and a macOS PATH was split on semicolons, so about 21 tests failed there.
+#describe after Each answer follows the rules of the platform asked about; in the app every caller passes its own platform, so nothing changes for users.
+#describe verified Typecheck and lint clean; on Windows the 21 failures are fixed and the importers of the changed modules gain no new failure.
++ src/main/platform-path.ts
+~ src/main/agent-codex.ts
+~ src/main/claude-bin.ts
+~ src/main/cli.ts
+~ src/main/serveweb-launch.ts
+~ src/main/window-icon.ts
+~ test/lantern-headless-permissions.test.ts
+~ test/memory-summary.test.ts
+~ test/session-context.test.ts
+~ test/webview-hardening.test.ts
+~ test/windows.test.ts
+#order src/main/platform-path.ts
+#order src/main/cli.ts
+#order src/main/window-icon.ts
+#order src/main/agent-codex.ts
+#order src/main/serveweb-launch.ts
+#order src/main/claude-bin.ts
+#order test/webview-hardening.test.ts
+#order test/windows.test.ts
+#order test/lantern-headless-permissions.test.ts
+#order test/session-context.test.ts
+#order test/memory-summary.test.ts
+#reason src/main/platform-path.ts New: pathFor gives the path rules of a named platform, moved out of claude-bin.ts
+#reason src/main/agent-codex.ts The macOS and Linux candidates join and split PATH with POSIX rules; the Windows ones keep the host rules
+#reason src/main/claude-bin.ts Imports pathFor from platform-path.ts instead of defining it
+#reason src/main/cli.ts scriptPath joins with the rules of the platform it is given
+#reason src/main/serveweb-launch.ts Uses POSIX path rules: direct launch runs only on macOS and Linux
+#reason src/main/window-icon.ts windowIconPath joins with the rules of the platform it is given
+#reason test/lantern-headless-permissions.test.ts Expects the skill folder joined natively, as the prompt builds it
+#reason test/memory-summary.test.ts Expects native separators in the parent/folder project names
+#reason test/session-context.test.ts Expects native separators where the code builds a relative or transcript path
+#reason test/webview-hardening.test.ts Builds the allowed page URL with pathToFileURL, as the app checks it
+#reason test/windows.test.ts Expects the workspace page path joined natively, as the window loads it
+#story A path built for macOS or Linux keeps forward slashes on Windows
+#step actor Code asks for the CLI script, window icon or codex path of a platform
+#file src/main/cli.ts
+#file src/main/window-icon.ts
+#file src/main/agent-codex.ts
+#step action It joins with that platform's rules through pathFor
+#file src/main/platform-path.ts
+#file src/main/claude-bin.ts
+#step subject The path returned for that platform
+#file src/main/serveweb-launch.ts
+#below interaction The app, always on its own platform, gets the same path as before
+#below consequence A Linux answer computed on Windows had backslashes => It follows Linux rules; tests expect native paths where the code builds them
+#file test/windows.test.ts
+#file test/webview-hardening.test.ts

@@ -2,6 +2,7 @@
 
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
+import { pathFor } from './platform-path';
 
 interface BinContext {
   platform: NodeJS.Platform;
@@ -25,10 +26,6 @@ const SCRIPT_EXTENSIONS = ['.js', '.mjs', '.cjs'];
 const DEFAULT_PATHEXT = ['.com', '.exe', '.bat', '.cmd'];
 const LOOKUP_TIMEOUT_MS = 3000;
 const LOOKUP_MISS_TTL_MS = 30000;
-
-function pathFor(platform: NodeJS.Platform) {
-  return platform === 'win32' ? path.win32 : path.posix;
-}
 
 function envValue(ctx: BinContext, name: string) {
   if (ctx.platform !== 'win32') return ctx.env[name] || '';

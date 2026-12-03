@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import type { AgentEvent, AgentKind } from './agent';
+import { pathFor } from './platform-path';
 import { isSessionId } from './provider';
 
 const MAX_BUFFER = 256 * 1024;
@@ -12,9 +13,11 @@ const MAX_DIAGNOSTIC = 16 * 1024;
 const LANTERN_CODEX_MODEL = 'gpt-6.1-sol';
 
 function codexBinCandidates(env: NodeJS.ProcessEnv = process.env, home = os.homedir(), platform = process.platform, arch = process.arch) {
+  // The Windows candidates join with the host's rules, the same as path.win32 on Windows, so they can name real files anywhere.
+  const p = platform === 'win32' ? path : pathFor(platform);
   const pathName = platform === 'win32' ? 'codex.exe' : 'codex';
-  const delimiter = platform === 'win32' ? ';' : path.delimiter;
-  const fromPath = (env.PATH || '').split(delimiter).filter(Boolean).map((dir) => path.join(dir, pathName));
+  const delimiter = platform === 'win32' ? ';' : p.delimiter;
+  const fromPath = (env.PATH || '').split(delimiter).filter(Boolean).map((dir) => p.join(dir, pathName));
   if (platform === 'win32') {
     const triple = arch === 'arm64' ? 'aarch64-pc-windows-msvc' : 'x86_64-pc-windows-msvc';
     const platformPackage = arch === 'arm64' ? 'codex-win32-arm64' : 'codex-win32-x64';
@@ -34,7 +37,7 @@ function codexBinCandidates(env: NodeJS.ProcessEnv = process.env, home = os.home
   }
   return [...new Set([
     '/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex',
-    path.join(home, '.local', 'bin', 'codex'),
+    p.join(home, '.local', 'bin', 'codex'),
     '/opt/homebrew/bin/codex',
     '/usr/local/bin/codex',
     ...fromPath,

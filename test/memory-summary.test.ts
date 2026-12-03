@@ -1,3 +1,4 @@
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   LARGE_PROCESS_BYTES,
@@ -114,8 +115,8 @@ describe('projectNames', () => {
   it('uses the folder name, and the parent folder when two share a name', () => {
     expect(projectNames(['/a/work/app', '/a/play/app', '/a/work/site'])).toEqual(
       new Map([
-        ['/a/work/app', 'work/app'],
-        ['/a/play/app', 'play/app'],
+        ['/a/work/app', path.join('work', 'app')],
+        ['/a/play/app', path.join('play', 'app')],
         ['/a/work/site', 'site'],
       ]),
     );
