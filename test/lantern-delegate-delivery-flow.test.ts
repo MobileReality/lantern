@@ -85,6 +85,19 @@ describe('the delegate PR flow end to end, with the credential variables unset a
     }
   }, 240_000);
 
+  it('a crucial file with an unlabelled relation is red under every delivery, naming the relation', async () => {
+    for (const delivery of ['pr', 'push', 'local']) {
+      const lines: string[] = [];
+      const out = { log: (...parts: unknown[]) => void lines.push(parts.join(' ')), err: () => {} };
+      const code = await main(['lantern-delegate', '--delivery', delivery, '--fake', 'no-label', '--json'], {}, out);
+      const report = JSON.parse(lines.find((line) => line.startsWith('{')) ?? 'null');
+      const run = report.slices.find((slice: Slice) => slice.name === 'delegate-run') as Slice;
+      expect(code, delivery).toBe(1);
+      expect(run.detail?.filter((line) => line.startsWith('FAIL')).map((line) => line.split(':')[0].replace('FAIL ', '')), delivery).toEqual(expect.arrayContaining(['crucial-labels']));
+      expect(run.detail?.find((line) => line.includes('crucial-labels')), delivery).toContain('unlabelled relation "< src.mjs#render"');
+    }
+  }, 240_000);
+
   it('a broken run still fails under every delivery, in the paid slice only', async () => {
     for (const delivery of ['pr', 'push', 'local']) {
       const lines: string[] = [];

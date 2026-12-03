@@ -1,4 +1,5 @@
 import { mountLanternView } from '../../../src/renderer/lib/lanternview';
+import { installTooltips } from '../../../src/renderer/tooltip';
 import { graphFixtures } from '../../fixtures/graph/graph-fixtures';
 import type { GraphFixtureName } from '../../fixtures/graph/graph-fixtures';
 import { AREAS_PR_ID, areasPrDemo, areasPrGuided, readAreasFile, readAreasPrDiff, readAreasPrFile } from '../../fixtures/graph/areas-pr-demo';
@@ -20,6 +21,8 @@ const MIN_STRONG_EDGE = Math.min(...macroView.edges.filter((edge) => edge.strong
 
 declare const __LANTERN_REAL_MAP__: import('../../../src/main/lantern').LanternMap | null;
 
+installTooltips();
+
 const params = new URLSearchParams(location.search);
 const fixtureName = (params.get('fixture') ?? 'overview') as GraphFixtureName | 'pr-review' | 'areas-pr' | 'macro-lab' | 'macro-lab-small' | 'macro-lab-large' | 'macro-sized' | 'real';
 const isPrReview = fixtureName === 'pr-review';
@@ -30,7 +33,7 @@ const sizeFixtures = { 'macro-lab-small': 'small', 'macro-lab-large': 'large' } 
 const macroSize = fixtureName in sizeFixtures ? macroSizeDemo(sizeFixtures[fixtureName as keyof typeof sizeFixtures]) : null;
 const sized = isMacroSized ? macroSized(Number(params.get('areas') ?? 4), Number(params.get('features') ?? 8)) : null;
 const withFlow = params.get('flow') === 'rich' ? { ...prReviewDemo, prs: prReviewDemo.prs.map((one) => ({ ...one, flow: richFlow })) } : prReviewDemo;
-const prReviewMap = params.get('guide') === 'demo' ? { ...withFlow, prs: withFlow.prs.map((one) => ({ ...one, guide: demoGuide, url: 'https://github.com/example/shop/pull/317' })) } : withFlow;
+const prReviewMap = params.get('guide') === 'demo' ? { ...withFlow, prs: withFlow.prs.map((one) => ({ ...one, guide: { ...demoGuide, crucial: [{ path: 'src/checkout/use-checkout.ts', why: 'The hook is where checkout takes its total and its currency from the shared pricing helper.' }] }, url: 'https://github.com/example/shop/pull/317' })) } : withFlow;
 const chosen = fixtureName === 'real' ? (__LANTERN_REAL_MAP__ ?? graphFixtures.overview) : isPrReview ? prReviewMap : isAreasPr ? (params.get('guide') === 'demo' ? areasPrGuided : areasPrDemo) : isMacroLab ? macroLabDemo : sized ? sized.map : macroSize ? macroSize.map : graphFixtures[fixtureName as GraphFixtureName];
 const fixture = params.get('sections') === 'demo' ? { ...chosen, sections: [STATES, RBAC] } : chosen;
 const root = document.querySelector('#graph-harness');

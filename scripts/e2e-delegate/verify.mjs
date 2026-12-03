@@ -2,6 +2,7 @@ import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import {
   checkCommandLint,
+  checkCrucialLabels,
   checkExtraReadInFull,
   checkOrchExtraNotInBrief,
   checkOrchExtraReadInFull,
@@ -57,10 +58,11 @@ async function branchChecks({ ws, project, branch, panel }) {
     clone = cloneBranch(ws, project, branch);
   } catch (e) {
     const reason = `could not clone ${branch}: ${e.message}`;
-    return ['sync-verify-green', 'validate-settled', 'panel-sees-pr'].map((name) => skipped(name, reason));
+    return ['sync-verify-green', 'crucial-labels', 'validate-settled', 'panel-sees-pr'].map((name) => skipped(name, reason));
   }
   const verifyArgs = [SYNC, 'verify', '--base', MAIN_BRANCH, '--require-pr', '--require-reason', '--require-order', '--require-flow', '--require-guide', '--branch', branch];
-  const checks = [checkSyncVerify(runNodeScript(verifyArgs, clone)), checkValidate(runNodeScript([VALIDATE, clone, '--settled'], clone))];
+  const verified = runNodeScript(verifyArgs, clone);
+  const checks = [checkSyncVerify(verified), checkCrucialLabels(verified), checkValidate(runNodeScript([VALIDATE, clone, '--settled'], clone))];
   try {
     const load = await readPanel(panel, clone);
     checks.push(checkPanel({ load, changedFiles: changedFilesOf(clone, MAIN_BRANCH) }));
@@ -110,7 +112,8 @@ const remoteBranches = (bare) =>
 
 async function branchRecordChecks({ root, branch, panel }) {
   const verifyArgs = [SYNC, 'verify', '--base', MAIN_BRANCH, '--require-pr', '--require-reason', '--require-order', '--require-flow', '--require-guide', '--branch', branch];
-  const checks = [checkSyncVerify(runNodeScript(verifyArgs, root)), checkValidate(runNodeScript([VALIDATE, root, '--settled'], root))];
+  const verified = runNodeScript(verifyArgs, root);
+  const checks = [checkSyncVerify(verified), checkCrucialLabels(verified), checkValidate(runNodeScript([VALIDATE, root, '--settled'], root))];
   try {
     checks.push(checkPanelRecord({ pr: await readLocalComparison(panel, root, MAIN_BRANCH, branch), changedFiles: changedFilesOf(root, MAIN_BRANCH) }));
   } catch (e) {

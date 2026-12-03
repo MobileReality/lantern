@@ -657,6 +657,27 @@ function guideCoverageProblems(file, hunks, guide) {
     ];
 }
 
+function crucialLabelProblems(root, record) {
+    const crucial = record.guide?.crucial ?? [];
+    if (crucial.length === 0) return [];
+    const listed = new Set(record.files.map((f) => f.path));
+    const primary = L.readLang(root);
+    const langs = T.loadLangs(root);
+    const byPath = new Map(L.loadMap(root).records.map((r) => [r.path, r]));
+    const problems = [];
+    for (const { path: crucialPath } of crucial) {
+        const mapped = byPath.get(crucialPath);
+        if (!mapped) continue;
+        for (const rel of mapped.relations) {
+            if (rel.path === null || rel.path === crucialPath || !listed.has(rel.path)) continue;
+            const key = `${T.keyName(mapped.path)} ${rel.arrow} ${rel.token}`;
+            if (T.primaryText(langs, primary, mapped.file, { key, inline: rel.label })) continue;
+            problems.push(`${record.file}: crucial file ${crucialPath} has an unlabelled relation "${rel.arrow} ${rel.token}" to ${rel.path}, which the record lists; add one sentence under "${key}" in ${T.langFileFor(mapped.file, primary)} (what flows or why it points there)`);
+        }
+    }
+    return problems;
+}
+
 function collectDescription(flags, existing) {
     if (flags['describe-file'] === undefined) return existing;
     let parsed;
@@ -1244,7 +1265,10 @@ function cmdVerify(root, flags) {
         if (!reasonRecord) problems.push(`--require-guide needs ${NO_RECORD_NEEDED} ${reasonBranch ?? '(detached HEAD: pass --branch)'}`);
         else if (!reasonRecord.guide) {
             if (reasonRecord.files.length > 0) problems.push(`${reasonRecord.file}: no guide (#guide, #risk, #gstep lines); re-run sync.mjs pr with --guide-file`);
-        } else problems.push(...guideCoverageProblems(reasonRecord.file, changeHunks(root, cs), reasonRecord.guide));
+        } else {
+            problems.push(...guideCoverageProblems(reasonRecord.file, changeHunks(root, cs), reasonRecord.guide));
+            problems.push(...crucialLabelProblems(root, reasonRecord));
+        }
     }
     if (reasonRecord && flowHasNoFiles(reasonRecord.flow)) warnings.push(`${reasonRecord.file}: no step of the flow points at a changed file (#file lines); add "files" to the steps in --flow-file where a file honestly implements one`);
     const ok = problems.length === 0;

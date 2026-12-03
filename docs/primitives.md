@@ -71,6 +71,7 @@ Not part of `pnpm test`.
 request review screen (comments, explain, layout, regions, the demo, the guide). Not part of `pnpm test`.
 The harness attaches the demo guide only with `?guide=demo` (`LANTERN_GRAPH_GUIDE=demo` in `test/e2e/app/main.cjs`),
 so other specs keep opening without one; `pnpm run demo:pr-review` opens the demo with it for a look by hand.
+The demo guide has a crucial file, and the spec covers its diagram, hover and jump.
 
 ### `pnpm run test:text-select:e2e`
 `test/e2e/text-select.spec.ts`. Use when a change touches text selection in the renderer. Skips without a
@@ -95,7 +96,8 @@ Every delivery ends with a record and `verify --require-pr --require-reason --re
 --require-guide` green; the fake delegate writes `.ai/tmp/guide.json` and no reasons, as a real one does.
 `push` and `local` leave it as the branch's local record (`.lantern/local/`). `--fake no-reason` drops the
 guide afterwards so the record has neither, and `--fake no-guide` writes reasons but no guide: both prove the
-gate goes red.
+gate goes red. `--fake no-label` marks a crucial file but leaves one of its relations unlabelled, which proves
+the `verify --require-guide` label gate.
 `--live` spends real usage and is a human's call, never a delegate's.
 
 ### `pnpm run e2e:delegate`

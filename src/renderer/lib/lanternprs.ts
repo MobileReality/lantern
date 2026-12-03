@@ -3,6 +3,7 @@ import PLUS_ICON from '@renderer/assets/icons/plus.svg';
 import type { LanternPr } from '@main/lantern';
 import { localCard, prCard, stateClass } from '@renderer/pr-info';
 import { setTipCard } from '@renderer/tooltip';
+import { mountDragScroll } from './dragscroll';
 import { esc } from './lanternctx';
 import { plural } from './util';
 
@@ -172,6 +173,8 @@ function mountPrStrip(host: PrStripHost): PrStrip {
       host.onRestore?.();
     } else if (t.hasAttribute('data-pr')) host.onSelect(t.getAttribute('data-pr'));
   });
+
+  mountDragScroll(el, '.pr-chips');
 
   let all: LanternPr[] = [];
 
