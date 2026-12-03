@@ -1,6 +1,6 @@
 {
  "text": {
-  "ci.yml": "Runs the install, typecheck, lint and unit tests, the headless Playwright e2e suites and a unit-test coverage run that is uploaded as an artifact, plus builds and packaging on Ubuntu, macOS and Windows runners, where the Ubuntu leg also zips the Linux package and checks what is in it, on every push and pull request with SHA-pinned actions",
+  "ci.yml": "Runs the install, typecheck, lint and unit tests, the unit tests again on a Windows runner, the headless Playwright e2e suites and a unit-test coverage run that is uploaded as an artifact, plus builds and packaging on Ubuntu, macOS and Windows runners, where the Ubuntu leg also zips the Linux package and checks what is in it, on every push and pull request with SHA-pinned actions",
   "ci.yml gotcha": "Runs on pull requests and on pushes to main only; a new push to a pull request cancels its older run.",
   "codeql.yml": "Scans the JavaScript and TypeScript sources with CodeQL on pushes to main, on pull requests and weekly, with read-only contents access, write access to security events only and SHA-pinned actions",
   "deploy-docs.yml": "Builds the documentation site on every change to its sources and on pull requests, and publishes it to GitHub Pages from main with SHA-pinned actions, defaulting the site URL to docs.thelantern.dev",
