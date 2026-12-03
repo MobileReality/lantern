@@ -2,6 +2,7 @@ import { execFile, execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 // @ts-expect-error plain ES module, no declarations
@@ -20,7 +21,8 @@ const SCRIPTS = path.join(SKILLS, 'lantern-delegate', 'scripts');
 const PREFLIGHT = path.join(SCRIPTS, 'preflight.mjs');
 const PR_CREATE = path.join(SCRIPTS, 'pr-create.mjs');
 const PR_APPEND_COST = path.join(SCRIPTS, 'pr-append-cost.mjs');
-const REDIRECT = path.join(__dirname, 'helpers', 'redirect-fetch.mjs');
+// --import takes a module URL: Node reads the drive letter of a bare Windows path as a URL scheme.
+const REDIRECT = pathToFileURL(path.join(__dirname, 'helpers', 'redirect-fetch.mjs')).href;
 const BUNDLED = BUNDLE_SKILLS.map((skill: { name: string }) => skill.name) as string[];
 const ORCHESTRATOR = ['my-extra', 'second-extra'];
 const HOST_SKILLS = Object.values(HOST_SKILL).map((host) => (host as { skill: string }).skill);

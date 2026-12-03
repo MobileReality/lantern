@@ -2,6 +2,7 @@ import { execFile, spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as checks from '../scripts/e2e-delegate/checks.mjs';
@@ -20,7 +21,8 @@ import { createIsolatedHome, createWorkspace, disposeWorkspace, removeTranscript
 const run = promisify(execFile);
 const HARNESS = path.join(__dirname, '..', 'scripts', 'e2e-delegate');
 const FAKE_SSH = path.join(HARNESS, 'fake-ssh.sh');
-const REDIRECT = path.join(HARNESS, 'redirect-fetch.mjs');
+// --import takes a module URL: Node reads the drive letter of a bare Windows path as a URL scheme.
+const REDIRECT = pathToFileURL(path.join(HARNESS, 'redirect-fetch.mjs')).href;
 
 const dirs: string[] = [];
 const cleanups: Array<() => unknown> = [];
