@@ -3,7 +3,7 @@ import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createRouter, fakeFetch } from './helpers/fake-host';
 import type { Route } from './helpers/fake-host';
-import { shortFolder, startFakeLantern } from './helpers/fake-lantern';
+import { shortFolder, socketPathIn, startFakeLantern } from './helpers/fake-lantern';
 import { git, makeHostedRepo, runSkill } from './helpers/skill-runner';
 import type { HostedRepo } from './helpers/skill-runner';
 
@@ -142,7 +142,7 @@ describe.each(HOSTS)('$skill check', (host) => {
   });
 
   it('takes the account from the Lantern socket when the environment has none and says so', async () => {
-    const socket = path.join(folder, 'l.sock');
+    const socket = socketPathIn(folder, 'l.sock');
     const lantern = await startFakeLantern(socket, { ok: true, env: host.granted });
     const { code, out, err, router } = await skill(host, host.check, ['check', '--json'], { env: {}, lantern: { paths: [socket] } });
     expect(code).toBe(0);
