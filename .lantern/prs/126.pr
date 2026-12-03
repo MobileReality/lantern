@@ -5,8 +5,7 @@ lantern-pr 1
 #branch fix/fake-ssh-windows-path
 #base main
 #opened 2026-12-03
-#head 5e46e0c9c9b209754a8abd4fa0749bb815ae209b
-#summary Pass fake ssh paths to sh with forward slashes
+#head abd27c70b8c101a39f7f59411da652ba73171dad
 #describe what The fake ssh path and the remotes folder are given to sh with forward slashes.
 #describe before On Windows sh dropped the backslashes of the fake ssh path, so every fake push failed (91 tests in CI).
 #describe after Fake pushes and ls-remote reach the local bare repositories on Windows; Linux and macOS are unchanged.
