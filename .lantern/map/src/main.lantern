@@ -731,11 +731,11 @@ src/main/prockill.ts . util 330af0492743
 src/main/proctree.ts . pure fde7a8aeace4
 #feature serve-web
 
-src/main/projectroot.ts . service 26ab035f1ebc
+src/main/projectroot.ts . service ae522ce228c4
 #feature projects-hub
   = src/main/subagent.ts
 
-src/main/projects.ts . service ec471cb994e8
+src/main/projects.ts . service e49a7fddc564
 #feature projects-hub
   = src/main/metadir.ts#writeDataFile
   = src/main/state.ts
