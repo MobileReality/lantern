@@ -15,7 +15,7 @@
     "report.mjs": "parses result lines, sums cost, derives call budgets, fingerprints the real extensions config before and after the run and renders the pass or fail report",
     "run.mjs": "entry point that refuses to spend money without --yes, runs the live test and cleans up",
     "run.mjs gotcha": "spends real money: only --dry-run is free",
-    "session.mjs": "builds the headless claude invocation, runs it with the project's isolated home, strips GitHub, Bitbucket, Atlassian and Lantern-injected credentials from its environment and enforces its timeout",
+    "session.mjs": "builds the headless claude invocation, runs it with the project's isolated home, strips GitHub, Bitbucket, Atlassian and Lantern-injected credentials from its environment and enforces its timeout; a .mjs stand-in for claude runs through node",
     "verify.mjs": "runs the per-project checks the stored delivery calls for on the branch, whose PR record or local branch record is gated by the same verify flags, and, unless told to skip them, the session transcripts",
     "workspace.mjs": "creates the temp workspace with the mock host, the fake Lantern socket, each project's stored delivery and an isolated home with its own extensions config and delegate permissions, and removes them with the test transcripts",
     "workspace.mjs gotcha": "deletes session transcript folders under the projects home, only those named after the temp project path"
