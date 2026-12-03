@@ -1,0 +1,32 @@
+lantern-pr 1
+# 133
+#title ci: run once per pull request and cancel superseded runs
+#url https://github.com/MobileReality/lantern/pull/133
+#branch ci/run-once-per-change
+#base main
+#opened 2026-12-03
+#head f32a541bb7af3cff6539f7af56e4ab497477f863
+#summary CI runs once per pull request push
+#describe what CI runs push builds only on main and cancels a pull request run superseded by a newer push.
+#describe before Every push to a branch with a pull request ran the whole workflow twice, and earlier runs were never stopped.
+#describe after A pull request push runs once and replaces its older run; each commit on main keeps its own run.
+#describe verified Typecheck and lint clean; the two new ci-workflow tests fail on the old workflow and pass on this one.
+~ .github/workflows/ci.yml
+~ CONTRIBUTING.md
+~ test/ci-workflow.test.ts
+#order .github/workflows/ci.yml
+#order test/ci-workflow.test.ts
+#order CONTRIBUTING.md
+#reason .github/workflows/ci.yml Push runs only on main, and a new push to a pull request cancels its older run
+#reason CONTRIBUTING.md Says CI runs on pull requests and pushes to main, and cancels a superseded run
+#reason test/ci-workflow.test.ts Pins the push-to-main trigger and the per-pull-request cancel
+#story Each pull request change runs CI once
+#step actor A contributor pushes to a branch with an open pull request
+#file CONTRIBUTING.md
+#step action CI starts once, through pull_request, and cancels the older run
+#file .github/workflows/ci.yml
+#step subject The workflow runs on GitHub Actions
+#file test/ci-workflow.test.ts
+#below interaction The pull request shows one current result
+#below consequence Two identical runs per push, older runs kept going => One run per push; a newer push cancels the older
+#file .github/workflows/ci.yml
