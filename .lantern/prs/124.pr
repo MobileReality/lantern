@@ -5,8 +5,7 @@ lantern-pr 1
 #branch feat/marking-crucial-files
 #base origin/main
 #opened 2026-12-03
-#head c685058a2a36db2e7349c0900c451de2cf4a7a99
-#summary Crucial files in the PR guide, their diagram in the review, Full view and a draggable PR strip
+#head d57af790060d87021301a2aa067914ef5be921ac
 #describe what A PR guide can name its crucial files: where the PR's parts join up and a closer look is needed.
 #describe what The review screen marks them in the guide list and draws a collapsible diagram of what joins there.
 #describe what A Full view button gives the review the whole window, and the PR strip scrolls by drag or wheel.
