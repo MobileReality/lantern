@@ -3,6 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { MAX_OUTPUT_BYTES, parseSessions, scan, scannedFromFiles } from '../src/main/scanner';
+import { installNodeBin } from './helpers/fake-bin';
 
 const originalOverride = process.env.LANTERN_CLAUDE_BIN;
 let temp = '';
@@ -102,10 +103,11 @@ describe('parseSessions', () => {
 describe('scan', () => {
   function fixture(output: string, exitCode = 0, delayMs = 0) {
     temp = fs.mkdtempSync(path.join(os.tmpdir(), 'lantern-agents-'));
-    const file = path.join(temp, 'claude');
-    fs.writeFileSync(file, `#!/usr/bin/env node\nif(process.argv.slice(2).join(' ')!=='agents --json --all')process.exit(9);setTimeout(()=>{process.stdout.write(${JSON.stringify(output)});process.exit(${exitCode});},${delayMs});\n`);
-    fs.chmodSync(file, 0o755);
-    process.env.LANTERN_CLAUDE_BIN = file;
+    process.env.LANTERN_CLAUDE_BIN = installNodeBin(
+      temp,
+      'claude',
+      `#!/usr/bin/env node\nif(process.argv.slice(2).join(' ')!=='agents --json --all')process.exit(9);setTimeout(()=>{process.stdout.write(${JSON.stringify(output)});process.exit(${exitCode});},${delayMs});\n`,
+    );
   }
 
   it('runs the configured CLI fixture with real subprocess I/O', async () => {

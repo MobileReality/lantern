@@ -1,6 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { DELIVERY, storedPreference } from '../../skills/lantern-delegate/scripts/preferences.mjs';
 import { REPO_ROOT } from '../e2e-delegate/workspace.mjs';
 import { BASE_BRANCH, git, mapProject, parseJson, snapshotSources, SYNC_MODEL, syncCommand, validateSettled } from './fixtures.mjs';
@@ -167,7 +168,7 @@ export function runFakeAgent(argv, { scenario = 'good', costUsd = FAKE_COST_USD 
 
 export function writeFakeClaude(file, config) {
   const module = path.join(REPO_ROOT, 'scripts', 'skill-test', 'fake-agent.mjs');
-  const source = `#!/usr/bin/env node\nimport { runFakeAgent } from ${JSON.stringify(`file://${module}`)};\nprocess.exitCode = runFakeAgent(process.argv.slice(2), ${JSON.stringify(config)});\n`;
+  const source = `#!/usr/bin/env node\nimport { runFakeAgent } from ${JSON.stringify(pathToFileURL(module).href)};\nprocess.exitCode = runFakeAgent(process.argv.slice(2), ${JSON.stringify(config)});\n`;
   fs.writeFileSync(file, source, { mode: 0o755 });
   return file;
 }

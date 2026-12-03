@@ -90,8 +90,9 @@ async function importScript<T = Record<string, unknown>>(name: string): Promise<
   return (await import(pathToFileURL(path.join(PLAN_SCRIPTS, name)).href)) as T;
 }
 
+// Windows refuses to remove a folder a just-finished CLI process still has as its working directory.
 function removeDir(dir: string) {
-  fs.rmSync(dir, { recursive: true, force: true });
+  fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
 }
 
 export { DRAFT, EXAMPLE, FIXTURES, PLAN_SCRIPT, PLAN_SCRIPTS, REPO, SKILLS, SYNC_SCRIPT, fixtureText, importScript, makeProject, makeRemoteProject, planJson, removeDir, runNode, runPlan, runSync };

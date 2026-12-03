@@ -58,7 +58,7 @@ scripts/e2e-delegate/run.mjs . script 844e0378ba34
   < scripts/e2e-delegate/report.mjs#withConfigGuard
   < scripts/e2e-delegate/workspace.mjs#createWorkspace
   < skills/lantern-delegate/scripts/extensions.mjs#extensionsPath
-scripts/e2e-delegate/session.mjs . util 89a3ea4350f8
+scripts/e2e-delegate/session.mjs . util 8ce56a2a9cd7
 #feature skill-checks
   < scripts/e2e-delegate/child.mjs#stopChild
   < scripts/e2e-delegate/report.mjs#parseResultLines

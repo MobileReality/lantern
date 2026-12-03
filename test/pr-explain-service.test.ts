@@ -30,7 +30,7 @@ function service(overrides: { timeoutMs?: number; missing?: boolean; enabled?: b
     userData,
     language: () => 'Polish',
     run: {
-      prepareLaunch: (args) => (overrides.missing ? { error: NO_BINARY } : { command: fake.bin, args }),
+      prepareLaunch: (args) => (overrides.missing ? { error: NO_BINARY } : fake.launch(args)),
       scratchDir: path.join(tools, 'scratch'),
       timeoutMs: overrides.timeoutMs,
     },
@@ -98,7 +98,7 @@ describe('the explainer switch', () => {
   });
 
   it('refuses by default, without being told', async () => {
-    const svc = createPrExplainService({ projectPaths: () => [world.project], userData, language: () => 'English', run: { prepareLaunch: (args) => ({ command: fake.bin, args }), scratchDir: path.join(tools, 'scratch') }, log: () => {} });
+    const svc = createPrExplainService({ projectPaths: () => [world.project], userData, language: () => 'English', run: { prepareLaunch: (args) => fake.launch(args), scratchDir: path.join(tools, 'scratch') }, log: () => {} });
     expect(await svc.start(request(), () => {})).toEqual({ ok: false, error: EXPLAINER_OFF });
     expect(fake.calls()).toEqual([]);
   });
