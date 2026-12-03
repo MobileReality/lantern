@@ -62,6 +62,9 @@ src/renderer/lib/diffview.ts . component 83edf06256e0
   < src/shared/code-highlighting.ts
   < src/shared/code-preview.ts
 
+src/renderer/lib/dragscroll.ts . component 91a50c9f6f9e
+#feature pull-requests
+
 src/renderer/lib/editorload.ts . pure 1a135e4756e2
 #feature serve-web
 
@@ -469,9 +472,10 @@ src/renderer/lib/lanternprpanel.ts . component cd7a783d5211
   < src/shared/providers.ts#providerOfRecordUrl
   = src/renderer/lib/provider-logo.ts#providerLogo
 
-src/renderer/lib/lanternprs.ts . component d84d24fb9f2b
+src/renderer/lib/lanternprs.ts . component 07682081aa2f
 #feature pull-requests
   < src/main/lantern.ts
+  = src/renderer/lib/dragscroll.ts#mountDragScroll
   = src/renderer/lib/lanternctx.ts#esc
   = src/renderer/lib/util.ts#plural
   = src/renderer/pr-info/index.ts#prCard

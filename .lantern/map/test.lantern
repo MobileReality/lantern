@@ -1443,6 +1443,10 @@ test/lantern-pr-steps.test.ts . test dce589d0cb40
   = test/helpers/lantern-map.ts
   = test/helpers/pr-rows.ts#openPrFile
 
+test/lantern-pr-strip-drag.test.ts . test 3282306fa941
+#feature pull-requests
+  = src/renderer/lib/lanternprs.ts#mountPrStrip
+
 test/lantern-pr-visibility.test.ts . test c0fa92be7615
 #feature pull-requests
   < src/main/lantern.ts
