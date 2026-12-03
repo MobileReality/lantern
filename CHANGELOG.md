@@ -6,6 +6,23 @@ All notable changes to Lantern are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-03
+
+### Added
+
+- Crucial files. A pull request guide can name the files where the parts of the pull request
+  join up. The review marks them in the guide list and shows a collapsible diagram above their
+  code: the parts, their functions and who uses them, with one sentence on each and the details
+  on hover. Click a function to jump to the line that calls it.
+- A Full view button beside Editor and Lantern while a pull request is reviewed.
+- The pull request strip can be scrolled by dragging it or with the mouse wheel.
+
+### Changed
+
+- Lantern delegates mark the crucial files of their pull request and label the connections
+  between its parts, and the map check fails a connection with no label.
+- A guide step's highlight in the diff is one frame per block of changes.
+
 ### Security
 
 - The packaging tooling's cross-spawn (7.1.2) and glob (14.0.7) were updated for
