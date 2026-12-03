@@ -23,14 +23,14 @@ const nodeRule = (home: string) => `Bash(node ${path.join(home, '.claude', 'skil
 const linkRule = (linker: string) => `Bash(${linker} --list)`;
 
 function missingFor(home: string, linker: string | null) {
-  const skillRoots = [path.join(fs.realpathSync(project), '.claude', 'skills'), path.join(home, '.claude', 'skills')];
+  const skillRoots = [path.join(fs.realpathSync.native(project), '.claude', 'skills'), path.join(home, '.claude', 'skills')];
   return missingPermissions([settingsFile()], requiredAllow(skillRoots, linker ?? undefined));
 }
 
 beforeEach(() => {
   vi.stubEnv('SKILL_LINKER', '');
   forgetAttempts();
-  tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lantern-triggers-'));
+  tmp = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'lantern-triggers-')));
   project = makeRepo(path.join(tmp, 'project'));
 });
 

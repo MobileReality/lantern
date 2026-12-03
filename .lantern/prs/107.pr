@@ -1,0 +1,38 @@
+lantern-pr 1
+# 107
+#title Frame each run of guide-marked diff rows as one block
+#url https://github.com/MobileReality/lantern/pull/107
+#branch fix/guide-run-frame
+#base feat/marking-crucial-files
+#opened 2026-12-02
+#head d16022dfa44386f29b7fa580cb8999e01e8854b0
+#describe what The guide step highlight is one frame around each contiguous block of marked rows.
+#describe before Every marked row had its own outline.
+#describe after Left and right edges on each row, top on the first, bottom on the last.
+#describe verified typecheck, lint, pnpm test green
+~ src/renderer/lantern-guide.css
+~ src/renderer/lib/lanternguide.ts
+~ test/lantern-guide-view.test.ts
+#order src/renderer/lib/lanternguide.ts
+#order src/renderer/lantern-guide.css
+#order test/lantern-guide-view.test.ts
+#story A guide step's lines show as one block
+#step actor A reviewer
+#file src/renderer/lib/lanternguide.ts
+#step action opens a guide step on
+#step subject the diff
+#below actor The reviewer
+#below interaction sees one frame around each block
+#file src/renderer/lantern-guide.css
+#below consequence Every line had its own box => One frame wraps a block
+#guide A guide step's highlight is drawn as one frame around each block of marked rows.
+#risk low Presentation only; which rows are marked is unchanged.
+#gstep careful Mark the ends of each run
+#gwhy The frame needs to know where a run of marked rows starts and stops. A row with an unmarked neighbour ends the run.
+#ghunk src/renderer/lib/lanternguide.ts
+#gstep skim Draw one frame per run
+#gwhy Replaces the per-row outline with edges on the run, keeping the add/del change bar and the same colour.
+#ghunk src/renderer/lantern-guide.css
+#gstep skim Tests for the run edges
+#gwhy Prove first/last placement, a single row, two runs and clearing.
+#ghunk test/lantern-guide-view.test.ts

@@ -1,12 +1,13 @@
 import { decodePath, encodePath, hasControlCharacter } from './lib.mjs';
 
-export const GUIDE_TAGS = ['guide', 'risk', 'gstep', 'gwhy', 'ghunk'];
+export const GUIDE_TAGS = ['guide', 'risk', 'crucial', 'gstep', 'gwhy', 'ghunk'];
 export const GUIDE_RISK_LEVELS = ['low', 'medium', 'high'];
 export const GUIDE_STEP_MODES = ['careful', 'skim'];
 export const GUIDE_MAX_STEPS = 8;
 export const GUIDE_MAX_HUNKS_PER_STEP = 60;
 export const GUIDE_SUMMARY_MAX = 160;
 export const GUIDE_RISK_WHY_MAX = 160;
+export const GUIDE_CRUCIAL_WHY_MAX = 160;
 export const GUIDE_TITLE_MAX = 60;
 export const GUIDE_WHY_MAX = 240;
 export const GUIDE_WHY_MAX_SENTENCES = 2;
@@ -73,6 +74,7 @@ export function parseGuideLines(lines, listed = null) {
     let summary = null;
     let risk = null;
     const steps = [];
+    const crucial = [];
     let step = null;
     const finishStep = () => {
         if (!step) return;
@@ -95,6 +97,21 @@ export function parseGuideLines(lines, listed = null) {
             if (risk !== null) errors.push(`${where}: #risk appears more than once`);
             else if (problem) errors.push(`${where}: #risk ${problem}`);
             else risk = { level, why };
+            continue;
+        }
+        if (tag === 'crucial') {
+            const cut = raw.search(/\s/);
+            const rawPath = cut === -1 ? raw : raw.slice(0, cut);
+            const why = cut === -1 ? '' : raw.slice(cut).trim();
+            const path = rawPath === '' ? '' : decodePath(rawPath);
+            let problem = null;
+            if (steps.length > 0) problem = 'comes after a #gstep, it belongs before the first one';
+            else if (rawPath === '') problem = 'must be "#crucial <path> <one sentence>"';
+            else if (listed && !listed.has(path)) problem = `names ${rawPath}, which is not a file line of this record`;
+            else if (crucial.some((entry) => entry.path === path)) problem = `names ${rawPath} twice`;
+            else problem = lineProblem(why, 'the sentence', GUIDE_CRUCIAL_WHY_MAX);
+            if (problem) errors.push(`${where}: #crucial ${problem}`);
+            else crucial.push({ path, why });
             continue;
         }
         if (tag === 'gstep') {
@@ -140,6 +157,7 @@ export function parseGuideLines(lines, listed = null) {
         guide: {
             summary,
             risk,
+            ...(crucial.length > 0 ? { crucial } : {}),
             steps: steps.map(({ title, why, careful, hunks }) => ({ title, why, careful, hunks })),
         },
         errors,
@@ -150,6 +168,7 @@ export function guideRecordLines(guide) {
     return [
         `#guide ${guide.summary}`,
         `#risk ${guide.risk.level} ${guide.risk.why}`,
+        ...(guide.crucial ?? []).map((entry) => `#crucial ${encodePath(entry.path)} ${entry.why}`),
         ...guide.steps.flatMap((step) => [
             `#gstep ${step.careful ? 'careful' : 'skim'} ${step.title}`,
             `#gwhy ${step.why}`,
@@ -179,6 +198,14 @@ export function guideFromJson(value, listed = null) {
     if (!isObject(value.risk) || typeof value.risk.level !== 'string' || typeof value.risk.why !== 'string') errors.push('the guide needs "risk": {"level": "low|medium|high", "why": "<one line>"}');
     else if (!GUIDE_RISK_LEVELS.includes(value.risk.level)) errors.push(`the risk level must be one of ${GUIDE_RISK_LEVELS.join(', ')}, got "${value.risk.level}"`);
     else lines.push({ tag: 'risk', raw: `${value.risk.level} ${fold(value.risk.why)}`.trim(), where });
+    if (value.crucial !== undefined) {
+        if (!Array.isArray(value.crucial)) errors.push('"crucial" is an array of {"path", "why"}');
+        else
+            value.crucial.forEach((entry, index) => {
+                if (!isObject(entry) || typeof entry.path !== 'string' || entry.path.trim() === '' || typeof entry.why !== 'string') errors.push(`crucial ${index + 1}: must be {"path": string, "why": string}`);
+                else lines.push({ tag: 'crucial', raw: `${encodePath(entry.path.trim())} ${fold(entry.why)}`.trim(), where: `crucial ${index + 1}` });
+            });
+    }
     if (!Array.isArray(value.steps)) errors.push('the guide needs a "steps" array');
     else
         value.steps.forEach((step, index) => {

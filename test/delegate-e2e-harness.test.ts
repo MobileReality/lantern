@@ -217,6 +217,12 @@ describe('checks: mock PR, scripts and panel', () => {
     expect(checks.checkValidate({ status: 1, stdout: 'in progress (not allowed with --settled): x\n', stderr: '' }).ok).toBe(false);
   });
 
+  it('crucial-labels fails on the unlabelled-relation problem verify prints', () => {
+    expect(checks.checkCrucialLabels({ status: 0, stdout: 'lantern-sync verify (base main): GREEN', stderr: '' }).ok).toBe(true);
+    const red = 'RED, 1 problem(s)\n  .lantern/prs/1.pr: crucial file cli.mjs has an unlabelled relation "< src.mjs" to src.mjs, which the record lists';
+    expect(checks.checkCrucialLabels({ status: 1, stdout: red, stderr: '' })).toMatchObject({ ok: false, reason: expect.stringContaining('unlabelled relation') });
+  });
+
   it('runNodeScript captures status and output', () => {
     const dir = tmp();
     fs.writeFileSync(path.join(dir, 's.mjs'), 'console.log("OK"); process.exit(3);');

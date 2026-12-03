@@ -1,0 +1,29 @@
+lantern-pr 1
+# 114
+#title docs: name the no-label fake and the demo crucial file in primitives
+#url https://github.com/MobileReality/lantern/pull/114
+#branch docs/primitives-crucial
+#base feat/marking-crucial-files
+#opened 2026-12-02
+#head 7d4927285d68e0b5eebb526a09adfd2fb24336a0
+#describe what The testing map names the no-label fake mode and the demo guide's crucial file.
+#describe before Only no-reason and no-guide were named; the e2e entry said nothing of a crucial file.
+#describe after no-label is named as proving the require-guide label gate; the demo crucial file and its spec coverage are stated.
+#describe verified pnpm run lint and pnpm test, all green.
+~ docs/primitives.md
+#order docs/primitives.md
+#story Finding the checks for crucial files
+#step actor A contributor changing the review screen
+#step action reads the testing map
+#step subject the checks that cover crucial files
+#file docs/primitives.md
+#below interaction Can find the no-label mode and the demo crucial file spec
+#below consequence Both were missing from the map => Both are named in it
+#guide The testing map names the new fake mode and the demo guide's crucial file.
+#risk low Two sentences in a docs file; no code changes.
+#gstep skim The e2e entry mentions the crucial file
+#gwhy Tells a reader the demo guide now has a crucial file that the spec checks.
+#ghunk docs/primitives.md +74
+#gstep skim The skill-test entry names no-label
+#gwhy Lists the third fake mode next to the other two so its purpose is findable.
+#ghunk docs/primitives.md +99-100

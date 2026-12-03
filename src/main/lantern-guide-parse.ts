@@ -1,6 +1,6 @@
 import { hasControlCharacter } from '../shared/control-characters';
 import { decodePath } from './lantern-parse';
-import type { LanternGuide, LanternGuideHunk, LanternGuideRisk, LanternGuideStep } from './lantern-types';
+import type { LanternGuide, LanternGuideCrucial, LanternGuideHunk, LanternGuideRisk, LanternGuideStep } from './lantern-types';
 
 const GUIDE_RISK_LEVELS: readonly LanternGuideRisk['level'][] = ['low', 'medium', 'high'];
 const GUIDE_STEP_MODES = ['careful', 'skim'] as const;
@@ -8,13 +8,14 @@ const GUIDE_MAX_STEPS = 8;
 const GUIDE_MAX_HUNKS_PER_STEP = 60;
 const GUIDE_SUMMARY_MAX = 160;
 const GUIDE_RISK_WHY_MAX = 160;
+const GUIDE_CRUCIAL_WHY_MAX = 160;
 const GUIDE_TITLE_MAX = 60;
 const GUIDE_WHY_MAX = 240;
 const GUIDE_WHY_MAX_SENTENCES = 2;
-const GUIDE_LINE = /^#(guide|risk|gstep|gwhy|ghunk)(?:[ \t]+(.*?))?[ \t]*$/;
+const GUIDE_LINE = /^#(guide|risk|crucial|gstep|gwhy|ghunk)(?:[ \t]+(.*?))?[ \t]*$/;
 const RANGE = /^([+-])(\d+)(?:-(\d+))?$/;
 
-type GuideTag = 'guide' | 'risk' | 'gstep' | 'gwhy' | 'ghunk';
+type GuideTag = 'guide' | 'risk' | 'crucial' | 'gstep' | 'gwhy' | 'ghunk';
 
 interface GuideLine {
   tag: GuideTag;
@@ -91,6 +92,7 @@ function parseGuideLines(lines: readonly GuideLine[], listed: ReadonlySet<string
   let summary: string | null = null;
   let risk: LanternGuideRisk | null = null;
   const steps: DraftStep[] = [];
+  const crucial: LanternGuideCrucial[] = [];
   let step: DraftStep | null = null;
   const finishStep = () => {
     if (!step) return;
@@ -112,6 +114,19 @@ function parseGuideLines(lines: readonly GuideLine[], listed: ReadonlySet<string
       if (risk !== null) errors.push(`${at}: #risk appears more than once`);
       else if (problem) errors.push(`${at}: #risk ${problem}`);
       else risk = { level: level as LanternGuideRisk['level'], why };
+      continue;
+    }
+    if (tag === 'crucial') {
+      const { word: rawPath, rest: why } = splitFirstWord(raw);
+      const path = rawPath === '' ? '' : decodePath(rawPath);
+      let problem: string | null;
+      if (steps.length > 0) problem = 'comes after a #gstep, it belongs before the first one';
+      else if (rawPath === '') problem = 'must be "#crucial <path> <one sentence>"';
+      else if (!listed.has(path)) problem = `names ${rawPath}, which is not a file line of this record`;
+      else if (crucial.some((entry) => entry.path === path)) problem = `names ${rawPath} twice`;
+      else problem = lineProblem(why, 'the sentence', GUIDE_CRUCIAL_WHY_MAX);
+      if (problem) errors.push(`${at}: #crucial ${problem}`);
+      else crucial.push({ path, why });
       continue;
     }
     if (tag === 'gstep') {
@@ -153,10 +168,11 @@ function parseGuideLines(lines: readonly GuideLine[], listed: ReadonlySet<string
   if (steps.length === 0) errors.push(`${first}: a guide needs at least one #gstep`);
   if (errors.length > 0 || summary === null || risk === null) return { guide: null, error: errors[0] };
   const made: LanternGuideStep[] = steps.map(({ title, why, careful, hunks }) => ({ title, why: why ?? '', careful, hunks }));
-  return { guide: { summary, risk, steps: made }, error: null };
+  return { guide: { summary, risk, ...(crucial.length > 0 ? { crucial } : {}), steps: made }, error: null };
 }
 
 export {
+  GUIDE_CRUCIAL_WHY_MAX,
   GUIDE_MAX_HUNKS_PER_STEP,
   GUIDE_MAX_STEPS,
   GUIDE_RISK_WHY_MAX,

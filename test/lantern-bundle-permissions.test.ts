@@ -18,13 +18,13 @@ const readSettings = (at = project) => JSON.parse(fs.readFileSync(settingsFile(a
 const install = (root = REAL_ROOT, provider: 'claude' | 'codex' = 'claude') => installBundleGuarded({ project, root, home, provider });
 
 function neededFor(at: string, forHome = home) {
-  const skillRoots = [path.join(fs.realpathSync(at), '.claude', 'skills'), path.join(forHome, '.claude', 'skills')];
+  const skillRoots = [path.join(fs.realpathSync.native(at), '.claude', 'skills'), path.join(forHome, '.claude', 'skills')];
   return requiredAllow(skillRoots, resolveSkillLinker({ home: forHome }).path ?? undefined);
 }
 
 beforeEach(() => {
   vi.stubEnv('SKILL_LINKER', '');
-  tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lantern-perms-'));
+  tmp = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'lantern-perms-')));
   home = path.join(tmp, 'home');
   fs.mkdirSync(home);
   project = makeRepo(path.join(tmp, 'project'));
@@ -43,7 +43,7 @@ describe('delegate permissions written on open', () => {
     expect(missingPermissions([settingsFile()], neededFor(project))).toEqual([]);
     expect(fs.existsSync(path.join(project, '.claude', 'settings.json'))).toBe(false);
     expect(fs.existsSync(path.join(home, '.claude', 'settings.json'))).toBe(false);
-    const wanted = JSON.parse(settingsSnippet({ skillRoots: [path.join(fs.realpathSync(project), '.claude', 'skills'), path.join(home, '.claude', 'skills')], skillLinker: resolveSkillLinker({ home }).path ?? undefined })).permissions;
+    const wanted = JSON.parse(settingsSnippet({ skillRoots: [path.join(fs.realpathSync.native(project), '.claude', 'skills'), path.join(home, '.claude', 'skills')], skillLinker: resolveSkillLinker({ home }).path ?? undefined })).permissions;
     expect(readSettings().permissions.deny).toEqual(wanted.deny);
     expect(readSettings().permissions.allow).toEqual(wanted.allow);
   });

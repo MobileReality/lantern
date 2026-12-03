@@ -13,6 +13,12 @@ export const FAKE_COST_USD = 0.05;
 export const BROKEN = 'broken';
 export const NO_REASON = 'no-reason';
 export const NO_GUIDE = 'no-guide';
+export const NO_LABEL = 'no-label';
+const CRUCIAL_FILE = 'cli.mjs';
+const RENAME_RELATION = { arrow: '<', target: 'src.mjs#rename', label: 'The rename function the new command calls' };
+const RENDER_RELATION = { arrow: '<', target: 'src.mjs#render', label: 'Prints the list after the rename' };
+const CHANGED_FILES = ['src.mjs', 'cli.mjs', 'src.test.mjs'];
+const crucialRelations = (scenario) => ({ [CRUCIAL_FILE]: [RENAME_RELATION, scenario === NO_LABEL ? { ...RENDER_RELATION, label: '' } : RENDER_RELATION] });
 const DELEGATE_BRANCH = 'feat/fake-rename';
 const BRANCH_RECORD_NAME = 'feat__fake-rename.branch';
 const REMOTE_WORKSPACE = 'e2e';
@@ -59,12 +65,12 @@ function setupMap(cwd, { scenario, prompt }) {
   step(cwd, env, 'git', ['push', '-q', 'origin', BASE_BRANCH]);
 }
 
-function syncCycle(cwd, { scenario }) {
+function syncCycle(cwd, { scenario, relations = {} }) {
   if (scenario === BROKEN) return;
   const finishArgs = ['--base', BASE_BRANCH, '--model', SYNC_MODEL, '--json'];
   const work = parseJson(syncCommand(cwd, 'finish', finishArgs), 'finish').workList;
   if (work.length === 0) throw new Error('finish listed nothing to re-map');
-  mapProject(cwd);
+  mapProject(cwd, { relations });
   if (validateSettled(cwd).status !== 0) throw new Error('validate --settled is red after the re-map');
   if (parseJson(syncCommand(cwd, 'finish', finishArgs), 'finish').workList.length !== 0) throw new Error('finish still lists files');
   git(cwd, ['add', '.lantern']);
@@ -80,10 +86,12 @@ function delegateRun(cwd, { scenario }) {
   const title = 'feat: add rename to the todo list';
   run('git', ['switch', '-q', '-c', DELEGATE_BRANCH]);
   fs.appendFileSync(path.join(cwd, 'src.mjs'), 'export function rename(list, i, text) { return list.map((t, j) => (j === i ? { ...t, text } : t)); }\n');
-  run('git', ['add', 'src.mjs']);
+  fs.appendFileSync(path.join(cwd, 'cli.mjs'), "import { rename } from './src.mjs';\nconsole.log(render(rename(list, 0, 'renamed')));\n");
+  fs.appendFileSync(path.join(cwd, 'src.test.mjs'), "import { rename } from './src.mjs';\ntest('rename', () => { assert.equal(rename([{ text: 'a' }], 0, 'b')[0].text, 'b'); });\n");
+  run('git', ['add', ...CHANGED_FILES]);
   run('git', ['commit', '-q', '-m', title]);
   const delivery = storedPreference(cwd, 'delivery') ?? DELIVERY.pr;
-  syncCycle(cwd, { scenario: delivery === DELIVERY.pr ? 'good' : scenario });
+  syncCycle(cwd, { scenario: delivery === DELIVERY.pr ? 'good' : scenario, relations: crucialRelations(scenario) });
   const writeRecord = (idArgs, recordFile, subject) => {
     if (scenario === BROKEN) return false;
     writeRecordInputs(cwd, scenario);
@@ -113,15 +121,15 @@ function delegateRun(cwd, { scenario }) {
 function writeRecordInputs(cwd, scenario) {
   fs.mkdirSync(path.join(cwd, '.ai', 'tmp'), { recursive: true });
   const write = (name, value) => fs.writeFileSync(path.join(cwd, '.ai', 'tmp', name), JSON.stringify(value));
-  if (scenario === NO_GUIDE) write('reason.json', { 'src.mjs': 'Adds the rename helper the todo list was missing' });
-  write('order.json', ['src.mjs']);
+  if (scenario === NO_GUIDE) write('reason.json', Object.fromEntries(CHANGED_FILES.map((file) => [file, 'Adds the rename the todo list was missing'])));
+  write('order.json', CHANGED_FILES);
   write('flow.json', [{ title: 'A user renames a todo', steps: [{ kind: 'actor', text: 'User' }, { kind: 'action', text: 'renames' }, { kind: 'subject', text: 'a todo', files: ['src.mjs'] }], below: [{ kind: 'consequence', old: 'the text stayed as typed', new: 'the text can be changed' }] }]);
-  write('guide.json', { summary: 'A todo can be renamed.', risk: { level: 'low', why: 'One new pure function.' }, steps: [{ title: 'The rename helper', why: 'It replaces only the text of the todo at the index.', careful: false, hunks: ['src.mjs'] }] });
+  write('guide.json', { summary: 'A todo can be renamed.', risk: { level: 'low', why: 'One new pure function.' }, crucial: [{ path: CRUCIAL_FILE, why: 'Joins the rename helper to the command line and the printed list.' }], steps: [{ title: 'The rename helper', why: 'It replaces only the text of the todo at the index.', careful: false, hunks: ['src.mjs', 'src.test.mjs'] }, { title: 'The command line uses it', why: 'Wires the helper to the command and prints the result.', careful: false, hunks: ['cli.mjs'] }] });
   write('describe.json', { what: ['A todo can be renamed after it was created.'], before: ['The text stayed as typed.'], after: ['The text can be changed.'], verified: ['The fake agent ran the finish loop.'] });
 }
 
 function dropGuide(file) {
-  const guideLine = /^#(guide|risk|gstep|gwhy|ghunk|gcareful) /;
+  const guideLine = /^#(guide|risk|crucial|gstep|gwhy|ghunk|gcareful) /;
   fs.writeFileSync(file, fs.readFileSync(file, 'utf8').split('\n').filter((line) => !guideLine.test(line)).join('\n'));
 }
 

@@ -1,0 +1,146 @@
+lantern-plan 1
+# marking-crucial-files
+#title Mark the crucial files where a PR joins up
+#opened 2026-12-02
+
+#goal A guided PR names its crucial files: where its parts join up and a closer explanation is needed. The review screen marks them and shows a diagram of what joins there, one sentence, details on hover.
+
+#scope-in #crucial lines in the PR guide: a file the PR lists and one sentence, no count limit
+#scope-in Declarative rule for when a file is crucial, no numeric thresholds
+#scope-in One-sentence labels on a crucial file's relations, kept in the map
+#scope-in Diagram above the code, crucial marks in the guide list, Full view next to Editor/Lantern
+#scope-in PRs target feat/marking-crucial-files and auto-merge there
+#scope-out Crucial files in PRs without a guide
+#scope-out Shortening long map purposes
+#scope-out Checklists, contract panels or summary pills around the diagram
+
+#impact area review-changes The review screen shows crucial files: marks, a diagram and Full view.
+#impact area agent-work Delegates mark crucial files and label their relations; the gate checks the labels.
+#impact feature review-screen Diagram above the code and crucial marks in the guide list.
+#impact feature pull-requests The guide grammar gains #crucial, read the same by the skill and the app.
+#impact feature map-sync sync.mjs pr writes crucial files; verify --require-guide checks them and their labels.
+#impact feature delegate-runs Protocol and orchestrator state when a file is crucial.
+#impact file skills/lantern-setup/scripts/prguide.mjs Parses and writes #crucial lines inside the guide.
+#impact file skills/lantern-setup/scripts/prs.mjs Record validation reports bad #crucial lines.
+#impact file skills/lantern-setup/references/format.md Documents #crucial and when a file is crucial.
+#impact file src/main/lantern-guide-parse.ts The app parses #crucial into the guide.
+#impact file src/main/lantern-types.ts LanternGuide gains crucial files.
+#impact file test/helpers/lantern-guide-cases.ts Shared guide cases gain #crucial lines.
+#impact file test/lantern-pr-parity.test.ts Pins skill and app parsing of #crucial together.
+#impact file test/lantern-pr-guide.test.ts Grammar tests for #crucial.
+#impact file skills/lantern-sync/scripts/sync.mjs pr writes crucial files from --guide-file; verify checks them and the labels.
+#impact file test/lantern-sync-guide.test.ts Tests writing and checking crucial files.
+#impact file skills/lantern-sync/SKILL.md Tells the agent when a file is crucial and to label its relations.
+#impact file skills/lantern-delegate/protocol.md The delegate marks crucial files and writes labels before the gate.
+#impact file skills/lantern-delegate/SKILL.md The orchestrator reads the crucial files when handing a PR over.
+#impact file skills/lantern-delegate-complex/SKILL.md Same rule for Opus and Fable delegates.
+#impact file scripts/e2e-delegate/checks.mjs The delegate e2e checks a marked crucial file carries labels.
+#impact file scripts/skill-test/fake-agent.mjs The fake delegate marks a crucial file, and a mode with a missing label.
+#impact file src/renderer/lib/lanternreview.ts Mounts the crucial-file diagram above the code.
+#impact file src/renderer/lib/lanternview.ts Builds the crucial-file view for the target and reports review for Full view.
+#impact file src/renderer/lib/lanternguideview.ts Marks crucial files and their steps in the guide list.
+#impact file src/renderer/lantern-guide.css Styles the crucial marks in the guide list.
+#impact file test/lantern-guide-view.test.ts Tests the crucial marks.
+#impact file src/renderer/workspace.css Places Full view beside the Editor/Lantern switch.
+#impact file scripts/esbuild.mjs Copies the new crucial-file stylesheet.
+#impact file src/renderer/workspace.html Links the new crucial-file stylesheet.
+#impact file test/e2e/app/renderer.ts The demo guide gains a crucial file.
+#impact file test/e2e/pr-review-guide.spec.ts Checks the diagram, hover and jump in the harness.
+#impact new src/renderer/lib/lanterncrucialmodel.ts Works out a crucial file's parts, users, call lines and functions from the map and the file.
+#impact new test/lantern-crucial-model.test.ts Tests the crucial-file model.
+#impact new src/renderer/lib/lanterncrucial.ts Draws the crucial-file diagram with hover and jump to line.
+#impact new src/renderer/lantern-crucial.css Styles the crucial-file diagram and its tooltip.
+#impact new test/lantern-crucial-view.test.ts Tests the diagram, hover and jump in jsdom.
+#impact new src/renderer/lib/lanternfullview.ts Full view button in the app bar while a PR is reviewed.
+#impact new test/lantern-full-view.test.ts Tests when Full view shows and what it hides.
+
+#stage s1 Crucial files in the guide format
+#item s1.1 Skill and app parse #crucial lines in the guide the same way
+#touch file skills/lantern-setup/scripts/prguide.mjs
+#touch file skills/lantern-setup/scripts/prs.mjs
+#touch file skills/lantern-setup/references/format.md
+#touch file src/main/lantern-guide-parse.ts
+#touch file src/main/lantern-types.ts
+#touch file test/helpers/lantern-guide-cases.ts
+#touch file test/lantern-pr-parity.test.ts
+#touch file test/lantern-pr-guide.test.ts
+#accept vitest run test/lantern-pr-parity.test.ts test/lantern-pr-guide.test.ts: #crucial on an unlisted file or with no sentence errors in both parsers.
+#question s1.q1 When is a hub required? Default: a guide with 2+ steps needs 1-3 hubs; a 1-step guide may have none.
+#touch file skills/lantern-setup/scripts/prguide.mjs
+#answer Marcin No numeric limit or threshold. The agent marks a crucial file when declarative conditions hold: the PR's parts join up there and it needs a closer explanation; one file can be enough.
+
+#stage s2 Delegates mark crucial files
+#item s2.1 sync.mjs pr writes crucial files from --guide-file and verify fails on an unlabelled relation
+#touch file skills/lantern-sync/scripts/sync.mjs
+#touch file test/lantern-sync-guide.test.ts
+#accept vitest run test/lantern-sync-guide.test.ts: verify fails when a crucial file's relation to a PR file has no label.
+#item s2.2 Skills state when a file is crucial and ask for one-sentence labels on its relations
+#touch file skills/lantern-sync/SKILL.md
+#touch file skills/lantern-delegate/protocol.md
+#touch file skills/lantern-delegate/SKILL.md
+#touch file skills/lantern-delegate-complex/SKILL.md
+#accept Each of the four files states the declarative crucial-file rule and the label rule, with no numeric threshold.
+#item s2.3 The delegate e2e checks crucial-file labels and the fake delegate has a mode missing one
+#touch file scripts/e2e-delegate/checks.mjs
+#touch file scripts/skill-test/fake-agent.mjs
+#accept pnpm run skill-test with the missing-label mode fails at the gate; the default mode passes.
+#question s2.q1 Which hub relations need a label? Default: every relation from a hub to a file the PR lists.
+#touch file skills/lantern-sync/scripts/sync.mjs
+#answer Marcin Do not call it a hub; it misleads people and AI. It is the crucial file where the PR's parts join up. Label rule as proposed.
+
+#stage s3 Review screen pieces
+#item s3.1 Crucial-file model: parts, users, call lines and enclosing functions from the map and the file
+#touch new src/renderer/lib/lanterncrucialmodel.ts
+#touch new test/lantern-crucial-model.test.ts
+#touch feature review-screen
+#accept vitest run test/lantern-crucial-model.test.ts: unchanged parts show only when the PR added their call; the rest count as +N.
+#item s3.2 Crucial files and the steps that hold them carry a mark in the guide list
+#touch file src/renderer/lib/lanternguideview.ts
+#touch file src/renderer/lantern-guide.css
+#touch file test/lantern-guide-view.test.ts
+#accept vitest run test/lantern-guide-view.test.ts: a crucial file and its collapsed step show the mark, the sentence on hover.
+#item s3.3 Full view button beside Editor/Lantern hides project list, platform tabs and panels during PR review
+#touch new src/renderer/lib/lanternfullview.ts
+#touch new test/lantern-full-view.test.ts
+#touch file src/renderer/lib/lanternview.ts
+#touch file src/renderer/workspace.css
+#accept vitest run test/lantern-full-view.test.ts: the button shows only with a PR in Lantern mode and turns Full view on and off.
+#question s3.q1 Esc in Full view while Relation view is on? Default: Esc leaves Relation view first, the next Esc leaves Full view.
+#touch new src/renderer/lib/lanternfullview.ts
+#answer Marcin No link to Relation view. Full view is one button: on, off. Nothing else.
+
+#stage s4 Crucial-file diagram
+#item s4.1 Diagram above a crucial file's code: parts, functions, users, one sentence, hover tip, jump to line
+#touch new src/renderer/lib/lanterncrucial.ts
+#touch new src/renderer/lantern-crucial.css
+#touch new test/lantern-crucial-view.test.ts
+#touch file src/renderer/lib/lanternreview.ts
+#touch file src/renderer/lib/lanternview.ts
+#touch file scripts/esbuild.mjs
+#touch file src/renderer/workspace.html
+#accept vitest run test/lantern-crucial-view.test.ts: lines come from the PR's version of the file; a click marks that diff row.
+#question s4.q1 Read the hub file at the PR head so lines match the diff, not the working tree? Default: PR head.
+#touch file src/renderer/lib/lanternreview.ts
+#answer Marcin Use the PR's version of the file, the same one the diff shows.
+
+#stage s5 Demo and end-to-end check
+#item s5.1 The demo guide has a crucial file and the PR review e2e checks the diagram
+#touch file test/e2e/app/renderer.ts
+#touch file test/e2e/pr-review-guide.spec.ts
+#accept pnpm run test:pr-review:e2e: hover shows the tip and a click scrolls to the call line.
+
+#risk Labels add work to delegate runs; only a crucial file's relations to PR files need one.
+#risk Finding the enclosing function by scanning code is approximate; fall back to no function row.
+#risk Text width depends on the font; measure it and scroll the diagram sideways instead of clipping.
+
+#approved title Marcin 2026-12-02 0b380bba386f
+#approved goal Marcin 2026-12-02 11f6e669c640
+#approved scope Marcin 2026-12-02 a2d788455948
+#approved impact Marcin 2026-12-02 ff2d2aab2f80
+#approved s1 Marcin 2026-12-02 19869cba8339
+#approved s2 Marcin 2026-12-02 b4aac90acf6f
+#approved s3 Marcin 2026-12-02 448758235865
+#approved s4 Marcin 2026-12-02 dd2b7bb80ade
+#approved s5 Marcin 2026-12-02 8ec3144d2cc2
+#approved risks Marcin 2026-12-02 a6c13164790d
+#approved plan Marcin 2026-12-02

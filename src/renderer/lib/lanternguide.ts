@@ -16,6 +16,8 @@ interface GuideNote {
 
 const NO_STEP = -1;
 const MARK_CLASS = 'guide-hit';
+const FIRST_CLASS = 'guide-hit-first';
+const LAST_CLASS = 'guide-hit-last';
 const GUIDE_ERROR_PREFIX = 'The guide in this record could not be read: ';
 
 function guideOf(pr: Pick<LanternPr, 'guide'> | undefined): LanternGuide | null {
@@ -69,7 +71,7 @@ function lineOf(row: Element, side: 'old' | 'new') {
 }
 
 function markRows(root: ParentNode, refs: readonly LanternGuideHunk[]) {
-  root.querySelectorAll(`.cl.${MARK_CLASS}`).forEach((row) => { row.classList.remove(MARK_CLASS); });
+  root.querySelectorAll(`.cl.${MARK_CLASS}`).forEach((row) => { row.classList.remove(MARK_CLASS, FIRST_CLASS, LAST_CLASS); });
   if (!refs.length || refs.some(wholeFile)) return [];
   const marked: HTMLElement[] = [];
   root.querySelectorAll<HTMLElement>('.cl.add, .cl.del').forEach((row) => {
@@ -78,6 +80,11 @@ function markRows(root: ParentNode, refs: readonly LanternGuideHunk[]) {
     if (!line || !refs.some((ref) => covers(ref, side, line))) return;
     row.classList.add(MARK_CLASS);
     marked.push(row);
+  });
+  const isMarked = (row: Element | null) => !!row?.classList.contains(MARK_CLASS);
+  marked.forEach((row) => {
+    if (!isMarked(row.previousElementSibling)) row.classList.add(FIRST_CLASS);
+    if (!isMarked(row.nextElementSibling)) row.classList.add(LAST_CLASS);
   });
   return marked;
 }

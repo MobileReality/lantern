@@ -1,0 +1,37 @@
+lantern-pr 1
+# 118
+#title Make the crucial file diagram collapsible
+#url https://github.com/MobileReality/lantern/pull/118
+#branch feat/collapse-crucial-diagram
+#base feat/marking-crucial-files
+#opened 2026-12-03
+#head 6d95ccba403deea9e786f047767fdd5ab9958eda
+#describe what The crucial-file diagram gets a header row with a chevron, the diamond and the file name. Clicking it hides or shows the diagram and its sentence, and the choice is remembered across files, pull requests and restarts.
+#describe before The diagram always took its room above the code.
+#describe after Collapsed, one header row remains and nothing is read or drawn; expanding draws it and its tooltips and jump work as before.
+#describe verified typecheck, lint, vitest for the crucial view and the pr-review e2e, all green.
+~ src/renderer/lantern-crucial.css
+~ src/renderer/lib/lanterncrucial.ts
+~ test/lantern-crucial-view.test.ts
+#order src/renderer/lib/lanterncrucial.ts
+#order src/renderer/lantern-crucial.css
+#order test/lantern-crucial-view.test.ts
+#story A reviewer hides the diagram to read the code
+#step actor A reviewer
+#step action clicks the header of the diagram
+#step subject the crucial file's diagram above the code
+#file src/renderer/lib/lanterncrucial.ts
+#file test/lantern-crucial-view.test.ts
+#below interaction Open it again at any time, on this file or the next
+#below consequence The diagram always took its room above the code => Only one slim header row stays when it is hidden
+#guide A reviewer can fold the crucial-file diagram to one header row, and the choice sticks.
+#risk low Renderer-only; the diagram itself is drawn exactly as before.
+#gstep careful The header, the remembered choice and the lazy draw
+#gwhy Collapsed means nothing is read or drawn; expanding does both once. The saved choice is read at creation, so the next file starts the same way.
+#ghunk src/renderer/lib/lanterncrucial.ts
+#gstep skim The header styles
+#gwhy A slim row with a turning chevron, using the existing tokens.
+#ghunk src/renderer/lantern-crucial.css
+#gstep skim Collapse, remember and expand are tested
+#gwhy Pins the collapsed state, the saved choice across a recreate and the jump after expanding.
+#ghunk test/lantern-crucial-view.test.ts
