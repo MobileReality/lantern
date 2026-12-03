@@ -9,7 +9,7 @@ import { stopChild } from '../scripts/e2e-delegate/child.mjs';
 import { executeAll } from '../scripts/e2e-delegate/execute.mjs';
 import { main, runLive } from '../scripts/e2e-delegate/run.mjs';
 import { parseArgs, renderPlan, selectProjects } from '../scripts/e2e-delegate/plan.mjs';
-import { createProject, EXTRA_SKILL, extrasOf, GITIGNORE, offOf, ORCH_EXTRA_SKILL, orchestratorExtrasOf, PROJECTS, remoteUrl, writeExtraSkills } from '../scripts/e2e-delegate/projects.mjs';
+import { createProject, EXTRA_SKILL, extrasOf, fakeSshEnv, GITIGNORE, offOf, ORCH_EXTRA_SKILL, orchestratorExtrasOf, PROJECTS, remoteUrl, writeExtraSkills } from '../scripts/e2e-delegate/projects.mjs';
 import { startMock } from '../scripts/e2e-delegate/mock-bitbucket.mjs';
 import { readExtensions, readSkillLinker, readSwitchedOff } from '../skills/lantern-delegate/scripts/extensions.mjs';
 import { defaultSkillRoots, missingPermissions, requiredAllow, settingsFiles } from '../skills/lantern-delegate/scripts/permissions.mjs';
@@ -130,7 +130,7 @@ describe('fake ssh and the project fixtures', () => {
     const made = createProject({ root, project, remotesDir, fakeSsh: FAKE_SSH });
     return { root, remotesDir, ...made, project };
   }
-  const sshEnv = (remotesDir: string) => ({ ...process.env, GIT_SSH_COMMAND: FAKE_SSH, E2E_REMOTES: remotesDir });
+  const sshEnv = (remotesDir: string) => ({ ...process.env, ...fakeSshEnv(FAKE_SSH, remotesDir) });
 
   it('maps git@bitbucket.org:e2e/<name>.git to the local bare repo for ls-remote and push', () => {
     const { dir, remotesDir, bare } = setup();
@@ -252,7 +252,7 @@ describe('panel check against a real git remote', () => {
     const remotesDir = path.join(root, 'remotes');
     fs.mkdirSync(remotesDir);
     const { dir, bare } = createProject({ root, project: PROJECTS[0], remotesDir, fakeSsh: FAKE_SSH });
-    const env = { ...process.env, GIT_SSH_COMMAND: FAKE_SSH, E2E_REMOTES: remotesDir };
+    const env = { ...process.env, ...fakeSshEnv(FAKE_SSH, remotesDir) };
     const git = (cwd: string, ...args: string[]) => {
       const res = spawnSync('git', args, { cwd, env, encoding: 'utf8' });
       expect(res.status, res.stderr).toBe(0);

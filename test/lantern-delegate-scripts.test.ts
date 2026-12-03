@@ -6,6 +6,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 // @ts-expect-error plain ES module, no declarations
 import { BUNDLE_SKILLS } from '../scripts/lantern-bundle.mjs';
 // @ts-expect-error plain ES module, no declarations
+import { shellPath } from '../scripts/e2e-delegate/shell-path.mjs';
+// @ts-expect-error plain ES module, no declarations
 import { COST_BLOCK_NAME, costContent } from '../skills/lantern-delegate/scripts/cost-block.mjs';
 // @ts-expect-error plain ES module, no declarations
 import { classifyRemote, listRemotes, pickRemote } from '../skills/lantern-delegate/scripts/host.mjs';
@@ -67,7 +69,7 @@ function makeRepo({ name, branches, remoteUrl = REMOTE_URL, rewrite = false }: R
   } else {
     const fakeSsh = path.join(tmp, `${name}-ssh.sh`);
     fs.writeFileSync(fakeSsh, `#!/bin/sh\ncase "$2" in\n  git-receive-pack*) exec git-receive-pack '${bare}' ;;\n  *) exec git-upload-pack '${bare}' ;;\nesac\n`, { mode: 0o755 });
-    git(work, 'config', 'core.sshCommand', fakeSsh);
+    git(work, 'config', 'core.sshCommand', shellPath(fakeSsh));
   }
   for (const branch of branches) git(work, 'push', '-q', 'origin', `HEAD:refs/heads/${branch}`);
   return work;

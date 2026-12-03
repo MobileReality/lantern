@@ -1,0 +1,41 @@
+lantern-pr 1
+# 126
+#title fix: pass fake ssh paths to sh with forward slashes
+#url https://github.com/MobileReality/lantern/pull/126
+#branch fix/fake-ssh-windows-path
+#base main
+#opened 2026-12-03
+#head abd27c70b8c101a39f7f59411da652ba73171dad
+#describe what The fake ssh path and the remotes folder are given to sh with forward slashes.
+#describe before On Windows sh dropped the backslashes of the fake ssh path, so every fake push failed (91 tests in CI).
+#describe after Fake pushes and ls-remote reach the local bare repositories on Windows; Linux and macOS are unchanged.
+#describe verified Typecheck and lint clean; on Windows the three test files drop from 118 to 65 failures, none of them ssh.
++ scripts/e2e-delegate/shell-path.mjs
+~ scripts/e2e-delegate/projects.mjs
+~ scripts/skill-test/slices.mjs
+~ test/delegate-e2e-harness.test.ts
+~ test/lantern-delegate-host-skills.test.ts
+~ test/lantern-delegate-scripts.test.ts
+#order scripts/e2e-delegate/shell-path.mjs
+#order scripts/e2e-delegate/projects.mjs
+#order scripts/skill-test/slices.mjs
+#order test/lantern-delegate-scripts.test.ts
+#order test/lantern-delegate-host-skills.test.ts
+#order test/delegate-e2e-harness.test.ts
+#reason scripts/e2e-delegate/shell-path.mjs Writes a path with forward slashes so sh keeps it when git runs the fake ssh
+#reason scripts/e2e-delegate/projects.mjs Sets GIT_SSH_COMMAND and E2E_REMOTES through fakeSshEnv, so fixtures push on Windows
+#reason scripts/skill-test/slices.mjs Uses fakeSshEnv for the ls-remote check of the delegate rig
+#reason test/delegate-e2e-harness.test.ts Builds the fake ssh environment with fakeSshEnv
+#reason test/lantern-delegate-host-skills.test.ts Points core.sshCommand at the fake ssh with forward slashes
+#reason test/lantern-delegate-scripts.test.ts Points core.sshCommand at the fake ssh with forward slashes
+#story Fake pushes in the delegate tests work on Windows
+#step actor A test pushes a fixture repo to its fake remote
+#file test/lantern-delegate-scripts.test.ts
+#file test/lantern-delegate-host-skills.test.ts
+#step action Git runs the fake ssh command through sh
+#file scripts/e2e-delegate/projects.mjs
+#step subject The fake ssh path, now written with forward slashes
+#file scripts/e2e-delegate/shell-path.mjs
+#below interaction The push reaches the local bare repository
+#below consequence sh dropped the backslashes: command not found => The fake ssh runs and the push succeeds
+#file test/delegate-e2e-harness.test.ts
