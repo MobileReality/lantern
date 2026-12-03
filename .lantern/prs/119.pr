@@ -1,0 +1,36 @@
+lantern-pr 1
+# 119
+#title Make the crucial file row stand out in the guide list
+#url https://github.com/MobileReality/lantern/pull/119
+#branch fix/crucial-mark-visible
+#base feat/marking-crucial-files
+#opened 2026-12-03
+#head 3eb8caa8128a6c4e23e5f4587fac157ceeb2f700
+#describe what The crucial file row in a guide step is tinted with a left accent bar and a bold name; its mark is centred.
+#describe before A small purple square before the file icon, off-centre.
+#describe after The whole row stands out and the mark is centred in the row and in the step header.
+#describe verified typecheck, lint, tests and the review e2e are green.
+~ src/renderer/lantern-guide.css
+~ src/renderer/lib/lanternguideview.ts
+~ test/lantern-guide-view.test.ts
+#order src/renderer/lantern-guide.css
+#order src/renderer/lib/lanternguideview.ts
+#order test/lantern-guide-view.test.ts
+#story Spotting the crucial file
+#step actor A reviewer
+#step action scans the steps of the guide
+#file src/renderer/lantern-guide.css
+#step subject the crucial file's row
+#file src/renderer/lib/lanternguideview.ts
+#file test/lantern-guide-view.test.ts
+#below interaction Sees the row tinted with a bar at once
+#below consequence A small mark easy to miss => The whole row stands out
+#guide The crucial file row in a guide step is tinted, barred and bold, and its mark is centred.
+#risk low Styling and one DOM order change; no data or logic moves.
+#gstep skim The crucial row stands out
+#gwhy A reviewer scanning a step spots the crucial file at once, from the tint and bar and not only a small glyph.
+#ghunk src/renderer/lantern-guide.css
+#ghunk src/renderer/lib/lanternguideview.ts +168
+#gstep skim Test covers the row marking
+#gwhy Proves only the crucial row carries the marking and the mark sits last.
+#ghunk test/lantern-guide-view.test.ts

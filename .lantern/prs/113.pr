@@ -1,0 +1,39 @@
+lantern-pr 1
+# 113
+#title Cover the crucial file diagram in the PR review e2e
+#url https://github.com/MobileReality/lantern/pull/113
+#branch chore/crucial-diagram-e2e
+#base feat/marking-crucial-files
+#opened 2026-12-02
+#head 536fab8ea5be3819600fd868489e7cee30241dcc
+#describe what The PR review e2e opens a crucial file of the demo pull request and checks its diagram, the tip on a part, the jump to the call line and the crucial mark in the guide list.
+#describe before No demo file was crucial, so nothing exercised the diagram.
+#describe after use-checkout.ts shows two parts and one user; clicking a part flashes line 4 of the diff.
+#describe verified typecheck, test graph typecheck, lint, pnpm test and the PR review e2e (24 passed) are green.
+#plan marking-crucial-files s5.1
+~ test/e2e/app/renderer.ts
+~ test/e2e/pr-review-guide.spec.ts
+~ test/fixtures/graph/pr-review-demo.ts
+#order test/fixtures/graph/pr-review-demo.ts
+#order test/e2e/app/renderer.ts
+#order test/e2e/pr-review-guide.spec.ts
+#story A reviewer sees how the crucial file joins up
+#step actor Reviewer
+#step action opens the crucial file in Diff mode in
+#step subject the demo pull request
+#file test/e2e/app/renderer.ts
+#below interaction sees its parts, hovers one for its label and line, clicks it to land on the call
+#file test/e2e/pr-review-guide.spec.ts
+#below consequence the diagram was never exercised by a test => a broken diagram, tip or jump fails the review e2e
+#file test/fixtures/graph/pr-review-demo.ts
+#guide The PR review demo has a crucial file, and the e2e checks its diagram, tip, jump and mark.
+#risk low Test harness and fixture only; no product code changes.
+#gstep skim The demo gives the diagram something to draw
+#gwhy The hook now calls two symbols of the pricing helper and the overlay relations name them, since a relation without a symbol is not drawn.
+#ghunk test/fixtures/graph/pr-review-demo.ts
+#gstep skim The demo guide marks the hook as crucial
+#gwhy Only the harness's demo guide carries the entry, so other specs keep opening without a diagram.
+#ghunk test/e2e/app/renderer.ts
+#gstep careful The e2e checks the diagram end to end
+#gwhy A regression in the diagram, its tip, the jump to the call line or the list mark now fails the review e2e.
+#ghunk test/e2e/pr-review-guide.spec.ts

@@ -423,6 +423,8 @@ the map records no model) and `## Procedure` step 3 first.
     - `hunks`: a changed path (the whole file, the only way to cover a rename or a binary file) or
       `{"path", "side": "new", "start", "end"}` for a range of new lines (`"side": "old"` for a pure deletion).
       A hunk you list twice, or one that matches nothing, fails `verify`. `risk.level` is `low`, `medium` or `high`.
+    - `crucial` (optional): `[{"path", "why"}]`, each `why` one sentence saying what joins up there (`#crucial` lines; `lantern-setup`'s `references/format.md`). A crucial file is one where the PR's parts join up (it wires together the services, utilities or components the PR adds or changes) and that needs a closer explanation than the rest; one is enough, none is fine, and never decide by counting files or lines.
+    - Every map relation from a crucial file to another file the PR lists carries a one-sentence label (the relation label text in `.lantern/lang/<primary>/`) saying what that part does for the crucial file; `verify --require-guide` checks it.
     Example:
     ```json
     {"summary": "A todo can be renamed, and the list shows the new text at once.",

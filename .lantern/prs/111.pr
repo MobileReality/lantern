@@ -1,0 +1,43 @@
+lantern-pr 1
+# 111
+#title Mark crucial files and their steps in the review guide list
+#url https://github.com/MobileReality/lantern/pull/111
+#branch feat/crucial-marks-in-guide-list
+#base feat/marking-crucial-files
+#opened 2026-12-02
+#head 47e09dbb229face6605d551d9961334207e48358
+#describe what Crucial files in the guide list get a purple diamond, a bolder name and their sentence as the tooltip; their steps show the diamond too.
+#describe before Every file in the guide list looked alike and the tooltip was its path.
+#describe after Crucial files stand out, and a collapsed step still shows that it holds one.
+#describe verified typecheck, lint, test, test:pr-review:e2e all green
+#plan marking-crucial-files s3.2
+~ src/renderer/lantern-guide.css
+~ src/renderer/lantern.css
+~ src/renderer/lib/lanternguideview.ts
+~ test/lantern-guide-view.test.ts
+#order src/renderer/lib/lanternguideview.ts
+#order src/renderer/lantern.css
+#order src/renderer/lantern-guide.css
+#order test/lantern-guide-view.test.ts
+#story A reviewer sees the crucial files
+#step actor A reviewer
+#step action opens the guide of a pull request
+#step subject its list of steps and files
+#file src/renderer/lib/lanternguideview.ts
+#file src/renderer/lantern-guide.css
+#below interaction Spots the crucial files, even in closed steps
+#file test/lantern-guide-view.test.ts
+#below consequence Every file looked alike => Crucial files carry a mark and their reason
+#guide The guide list marks the crucial files and the steps that hold them.
+#risk low Display only: it adds elements after the list is drawn and changes no data.
+#gstep careful Marking crucial files in the list
+#gwhy Reads the guide's crucial files once the list is drawn and decorates the file and its step header. Collapsed steps must still show it.
+#ghunk src/renderer/lib/lanternguideview.ts +160-183
+#ghunk src/renderer/lib/lanternguideview.ts +224
+#gstep skim How the mark looks
+#gwhy A purple square diamond on theme tokens, and a bolder name, kept apart from the step number and checkbox.
+#ghunk src/renderer/lantern-guide.css
+#ghunk src/renderer/lantern.css
+#gstep skim Tests for the mark
+#gwhy Pin the mark with its tip and label, the mark on a collapsed step, and no mark without crucial files.
+#ghunk test/lantern-guide-view.test.ts

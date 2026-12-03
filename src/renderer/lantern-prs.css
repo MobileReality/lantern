@@ -9,6 +9,9 @@
 .lt-prs[hidden] { display: none; }
 .pr-chips { flex: 0 1 auto; min-width: 0; display: flex; align-items: stretch; gap: 0; height: 34px; padding: 2px 0; overflow-x: auto; scrollbar-width: none; }
 .pr-chips::-webkit-scrollbar { display: none; }
+.pr-chips.can-scroll { cursor: grab; }
+.pr-chips.is-dragging { cursor: grabbing; user-select: none; }
+.pr-chips.is-dragging .pr-chip { pointer-events: none; }
 .pr-item { position: relative; flex: none; display: inline-flex; align-items: center; max-width: 216px; border-radius: 6px; }
 .pr-item:has(.pr-dismiss) { max-width: 232px; }
 .pr-item + .pr-item::before { content: ""; position: absolute; left: 0; top: 4px; bottom: 4px; width: 1px; background: color-mix(in srgb, var(--lt-ink-3) 50%, transparent); }
