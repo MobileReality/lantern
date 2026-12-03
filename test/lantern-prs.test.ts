@@ -3,7 +3,7 @@ import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fetchPrs, load } from '../src/main/lantern';
 import { MAX_BRANCHES, remoteCacheSize } from '../src/main/lantern-pr-remote';
-import { branchOff, commitFile, commitRecord, git, makeTmp, makeWorld, mergeNoFf, prRecord, write } from './helpers/git-repo';
+import { branchOff, commitFile, commitRecord, git, makeTmp, makeWorld, mergeNoFf, prRecord, removeTmp, write } from './helpers/git-repo';
 import type { World } from './helpers/git-repo';
 import { FLOW_STORY, FLOW_STORY_VALUE } from './helpers/lantern-flow-cases';
 
@@ -16,8 +16,8 @@ beforeEach(() => {
   world = makeWorld();
 });
 
-afterEach(() => {
-  fs.rmSync(world.dir, { recursive: true, force: true });
+afterEach(async () => {
+  await removeTmp(world.dir);
 });
 
 function pushBranchWithRecord(branch: string, id: number, extra: Partial<Parameters<typeof prRecord>[0]> = {}, date?: string) {
@@ -259,7 +259,7 @@ describe('lantern.load pull requests from git', () => {
       expect(map.prs).toEqual([]);
       expect(map.warnings).toEqual([]);
     } finally {
-      fs.rmSync(dir, { recursive: true, force: true });
+      await removeTmp(dir);
     }
   });
 
@@ -363,7 +363,7 @@ describe('fetchPrs', () => {
     try {
       expect((await fetchPrs(dir)).ok).toBe(false);
     } finally {
-      fs.rmSync(dir, { recursive: true, force: true });
+      await removeTmp(dir);
     }
     expect((await fetchPrs(path.join(world.dir, 'does-not-exist'))).ok).toBe(false);
     expect((await fetchPrs(42)).ok).toBe(false);

@@ -13,6 +13,8 @@ import { SKILLS_ROOT, git, makeHostedRepo } from './helpers/skill-runner';
 import type { HostedRepo } from './helpers/skill-runner';
 
 const run = promisify(execFile);
+// Git for Windows opens '/dev/null' as the null device but cannot open os.devNull, which is \\.\nul there.
+const NO_GIT_CONFIG = '/dev/null';
 const REDIRECT = path.join(__dirname, 'helpers', 'redirect-fetch.mjs');
 const SCRIPT = { 'lantern-jira': 'jira.mjs', 'lantern-bitbucket': 'bitbucket.mjs', 'lantern-github': 'github.mjs' } as const;
 type SkillName = keyof typeof SCRIPT;
@@ -66,7 +68,7 @@ async function script(skill: SkillName, argv: string[], env: Record<string, stri
   }
 }
 
-const hermetic = () => ({ GIT_CONFIG_GLOBAL: os.devNull, GIT_CONFIG_NOSYSTEM: '1', HOME: path.join(tmp, 'home'), XDG_CONFIG_HOME: path.join(tmp, 'home', '.config') });
+const hermetic = () => ({ GIT_CONFIG_GLOBAL: NO_GIT_CONFIG, GIT_CONFIG_NOSYSTEM: '1', HOME: path.join(tmp, 'home'), XDG_CONFIG_HOME: path.join(tmp, 'home', '.config') });
 let savedEnv: Record<string, string | undefined> = {};
 
 beforeAll(async () => {
