@@ -205,7 +205,7 @@ test/delegate-edit-permissions.test.ts . test 9956416c8863
   = skills/lantern-delegate/scripts/preflight.mjs
   = test/support/bundle-fixtures.ts
 
-test/lantern-full-view.test.ts . test 2e9f61d47d0b
+test/lantern-full-view.test.ts . test 2435a33d8adf
 #feature review-screen
   = src/renderer/lib/lanternfullview.ts#reportReviewing
 
