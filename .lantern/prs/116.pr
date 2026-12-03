@@ -1,0 +1,9 @@
+lantern-pr 1
+# 116
+#title chore: mark the crucial file of pull requests 110, 112 and 115
+#url https://github.com/MobileReality/lantern/pull/116
+#branch chore/crucial-files-in-real-prs
+#base feat/marking-crucial-files
+#opened 2026-12-03
+#head 7bef0861c201415030545c8aab09710b6fcff453
+#summary Lantern map only: no source file changed
