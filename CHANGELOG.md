@@ -6,6 +6,12 @@ All notable changes to Lantern are listed here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- On Windows the sidebar shows a working Claude session on its project again when the session's
+  folder and the saved project spell the drive letter in different case (`c:\` and `C:\`), and a
+  project saved in both spellings no longer stays hidden ([#120](https://github.com/MobileReality/lantern/issues/120)).
+
 ### Security
 
 - The packaging tooling's cross-spawn (7.1.2) and glob (14.0.7) were updated for

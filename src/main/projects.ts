@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { app } from 'electron';
 import * as state from './state';
-import { resolveRoot } from './projectroot';
+import { resolveRoot, samePath } from './projectroot';
 import type { Provider } from './provider';
 import * as settings from './settings';
 import { writeDataFile } from './metadir';
@@ -47,6 +47,8 @@ function load() {
       manual = raw.manual || [];
       hidden = raw.hidden || [];
     }
+    manual = manual.filter((p, i) => manual.findIndex((q) => samePath(p, q)) === i);
+    hidden = hidden.filter((p) => !manual.some((m) => samePath(m, p)));
   } catch {
     manual = [];
     hidden = [];
@@ -61,8 +63,8 @@ function save() {
 
 function add(dir: string) {
   if (!dir) return;
-  hidden = hidden.filter((p) => p !== dir);
-  if (!manual.includes(dir)) manual.push(dir);
+  hidden = hidden.filter((p) => !samePath(p, dir));
+  if (!manual.some((p) => samePath(p, dir))) manual.push(dir);
   save();
 }
 
@@ -80,8 +82,8 @@ function known() {
 
 function hide(dir: string) {
   if (!dir) return;
-  manual = manual.filter((p) => p !== dir);
-  if (!hidden.includes(dir)) hidden.push(dir);
+  manual = manual.filter((p) => !samePath(p, dir));
+  if (!hidden.some((p) => samePath(p, dir))) hidden.push(dir);
   save();
 }
 
@@ -117,7 +119,7 @@ function groups() {
   }
   for (const g of byPath.values()) g.sessions.sort((a, b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id));
   return [...byPath.values()]
-    .filter((g) => windowed.has(g.path) || !hidden.includes(g.path))
+    .filter((g) => windowed.has(g.path) || !hidden.some((p) => samePath(p, g.path)))
     .sort((a, b) => a.name.localeCompare(b.name) || a.path.localeCompare(b.path));
 }
 

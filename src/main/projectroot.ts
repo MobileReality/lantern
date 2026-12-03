@@ -11,9 +11,19 @@ function trimSep(p: string) {
   return p.length > 1 ? p.replace(/[\\/]+$/, '') : p;
 }
 
+// Windows paths are case-insensitive, and Claude Code reports `c:\…` where a folder picker gives `C:\…`.
+function pathKey(p: string) {
+  const trimmed = trimSep(p);
+  return /^[a-zA-Z]:([\\/]|$)/.test(trimmed) ? trimmed.toLowerCase() : trimmed;
+}
+
+function samePath(a: string, b: string) {
+  return pathKey(a) === pathKey(b);
+}
+
 function isWithin(child: string, parent: string) {
-  const c = trimSep(child);
-  const p = trimSep(parent);
+  const c = pathKey(child);
+  const p = pathKey(parent);
   return c === p || c.startsWith(`${p}/`) || c.startsWith(`${p}\\`);
 }
 
@@ -94,4 +104,4 @@ function resolveRoot(cwd: string, opened: string[]) {
   return closest(opened, base) || base;
 }
 
-export { checkoutRoot, checkoutTop, gitDirOf, linkedWorktreeName, readBranch, resolveRoot, isWithin };
+export { checkoutRoot, checkoutTop, gitDirOf, linkedWorktreeName, readBranch, resolveRoot, isWithin, samePath };

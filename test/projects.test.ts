@@ -109,6 +109,27 @@ describe('groups', () => {
     projects.hide('/Users/me/alpha');
     expect(projects.groups()).toHaveLength(0);
   });
+
+  it('puts a session whose Windows drive letter differs in case on the saved project', () => {
+    projects.add('C:\\Users\\me\\flaree');
+    startIn('s1', 'c:\\Users\\me\\flaree');
+    const list = projects.groups();
+    expect(list.map((x) => x.path)).toEqual(['C:\\Users\\me\\flaree']);
+    expect(list[0].sessions.map((x) => x.state)).toEqual(['running']);
+  });
+
+  it('keeps a saved project listed when the hidden list names it in another case', () => {
+    fs.writeFileSync(path.join(userData, 'ccm-projects.json'), JSON.stringify({ manual: ['C:\\Users\\me\\flaree'], hidden: ['c:\\Users\\me\\flaree'] }));
+    projects.load();
+    startIn('s1', 'c:\\Users\\me\\flaree');
+    expect(projects.groups().map((x) => [x.path, x.sessions.length])).toEqual([['C:\\Users\\me\\flaree', 1]]);
+  });
+
+  it('hides a Windows project whatever case its drive letter is given in', () => {
+    projects.add('C:\\Users\\me\\alpha');
+    projects.hide('c:\\Users\\me\\alpha');
+    expect(projects.groups()).toHaveLength(0);
+  });
 });
 
 describe('groups — status placeholder', () => {
