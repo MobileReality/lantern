@@ -84,7 +84,7 @@ test/cli-user-install.test.ts . test 34ee99250d3a
   = src/main/cli-user-install.ts
   = src/cli/lantern.cmd
 
-test/cli.test.ts . test d66e33f72b51
+test/cli.test.ts . test 8cb1f57cb3cb
 #feature projects-hub
   = src/main/cli.ts
 
@@ -531,7 +531,7 @@ test/lantern-arrowheads.test.ts . test c7b5b6c31b4f
   = src/renderer/lib/lantern-pixi/edge-graphics.ts
   < src/renderer/lib/lanternlayout.ts
 
-test/lantern-bundle-permissions.test.ts . test 3684a5f327e5
+test/lantern-bundle-permissions.test.ts . test ea48391d2900
 #feature skill-installer
   = scripts/lantern-bundle.mjs#installBundleGuarded
   = scripts/lantern-bundle.mjs#syncDelegatePermissions
@@ -1058,7 +1058,7 @@ test/lantern-panel.test.ts . test 2e3ec75e2ee0
   > src/renderer/lib/providers.ts
   = test/helpers/lantern-map.ts
 
-test/lantern-permissions-triggers.test.ts . test 74de70063f74
+test/lantern-permissions-triggers.test.ts . test ba73eb86b7d8
 #feature skill-installer
   = src/main/bundle.ts
   = src/main/extensions.ts#saveSkillLinker
@@ -2383,7 +2383,7 @@ test/extensions-panel.test.ts . test b991342dccae
   = src/main/skills.ts#installedNames
   = src/renderer/features/skills-state.ts#pickerSkills
 
-test/extensions-project.test.ts . test 072a15ff261f
+test/extensions-project.test.ts . test 1708df7622b4
 #feature skill-installer
   = skills/lantern-delegate/scripts/extension-skills.mjs#configuredExtras
   = skills/lantern-delegate/scripts/extensions.mjs
@@ -2509,7 +2509,7 @@ test/window-icon.test.ts . test 3c8059ce8dad
 #feature projects-hub
   = src/main/window-icon.ts#windowIconPath
 
-test/windows.test.ts . test c0d23a103dab
+test/windows.test.ts . test 745da4376d83
 #feature projects-hub
   = src/main/popout.ts
   = src/main/projects.ts
