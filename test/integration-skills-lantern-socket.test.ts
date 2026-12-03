@@ -6,7 +6,7 @@ import { CREDENTIAL_REFUSAL } from '@shared/auth-kinds';
 import { credentialSocketPath } from '@main/auth/credential-socket';
 import { createRouter, fakeFetch } from './helpers/fake-host';
 import type { Route } from './helpers/fake-host';
-import { shortFolder, startFakeLantern } from './helpers/fake-lantern';
+import { shortFolder, socketPathIn, startFakeLantern } from './helpers/fake-lantern';
 import { SKILLS_ROOT, runSkill } from './helpers/skill-runner';
 
 const SITE = 'https://example.atlassian.net';
@@ -70,6 +70,9 @@ const REASON_TEXT = [
 ] as const;
 
 const NOT_RUNNING_TEXT = 'Lantern is not running or does not answer; start it.';
+// These rebuild a Linux user-data folder and listen on socket files in it, which Windows cannot do;
+// its named pipe is checked in 'the well-known location is the one the app derives'.
+const POSIX = process.platform !== 'win32';
 
 it('covers every refusal the server can send', () => {
   expect(REASON_TEXT.map(([reason]) => reason).sort()).toEqual(Object.values(CREDENTIAL_REFUSAL).sort());
@@ -84,7 +87,7 @@ async function runCase(entry: Case, deps: Parameters<typeof runSkill>[2]) {
 describe.each(CASES)('$skill asks Lantern when its variables are missing', (entry) => {
   it('uses the environment and never contacts the socket when the variables are set', async () => {
     const folder = shortFolder();
-    const socket = path.join(folder, 'lantern.sock');
+    const socket = socketPathIn(folder, 'lantern.sock');
     const lantern = await startFakeLantern(socket, { ok: true, env: { ...entry.granted, [Object.keys(entry.granted)[0]]: 'from-the-socket' } });
     const result = await runCase(entry, { env: entry.granted, cwd: folder, lantern: { paths: [socket] } });
     expect(result.code).toBe(0);
@@ -94,7 +97,7 @@ describe.each(CASES)('$skill asks Lantern when its variables are missing', (entr
 
   it('uses the answer of the socket in memory when the environment has none', async () => {
     const folder = shortFolder();
-    const socket = path.join(folder, 'lantern.sock');
+    const socket = socketPathIn(folder, 'lantern.sock');
     const lantern = await startFakeLantern(socket, { ok: true, env: entry.granted });
     const result = await runCase(entry, { env: {}, cwd: folder, lantern: { paths: [socket] } });
     expect(result.code).toBe(0);
@@ -108,7 +111,7 @@ describe.each(CASES)('$skill asks Lantern when its variables are missing', (entr
 
   it('prints the existing message and the reason when nothing listens', async () => {
     const folder = shortFolder();
-    const result = await runCase(entry, { env: {}, cwd: folder, lantern: { paths: [path.join(folder, 'absent.sock')] } });
+    const result = await runCase(entry, { env: {}, cwd: folder, lantern: { paths: [socketPathIn(folder, 'absent.sock')] } });
     expect(result.code).toBe(1);
     expect(result.out).toBe('');
     expect(result.err.trim().split('\n')).toHaveLength(1);
@@ -120,7 +123,7 @@ describe.each(CASES)('$skill asks Lantern when its variables are missing', (entr
 
   it.each(REASON_TEXT)('prints the reason for the refusal %s', async (reason, text) => {
     const folder = shortFolder();
-    const socket = path.join(folder, 'lantern.sock');
+    const socket = socketPathIn(folder, 'lantern.sock');
     await startFakeLantern(socket, { ok: false, reason });
     const result = await runCase(entry, { env: {}, cwd: folder, lantern: { paths: [socket] } });
     expect(result.code).toBe(1);
@@ -133,7 +136,7 @@ describe.each(CASES)('$skill asks Lantern when its variables are missing', (entr
 
   it.each([CREDENTIAL_REFUSAL.noAccount, CREDENTIAL_REFUSAL.chooseAccount])('names the fix when no account resolves for the project (%s), and never asks for a token', async (reason) => {
     const folder = shortFolder();
-    const socket = path.join(folder, 'lantern.sock');
+    const socket = socketPathIn(folder, 'lantern.sock');
     await startFakeLantern(socket, { ok: false, reason });
     const result = await runCase(entry, { env: {}, cwd: folder, lantern: { paths: [socket] } });
     expect(result.code).toBe(1);
@@ -143,8 +146,8 @@ describe.each(CASES)('$skill asks Lantern when its variables are missing', (entr
 
   it('treats an answer that is not a reply as a refusal and an unknown reason as a generic one', async () => {
     const folder = shortFolder();
-    const garbage = path.join(folder, 'a.sock');
-    const unknown = path.join(folder, 'b.sock');
+    const garbage = socketPathIn(folder, 'a.sock');
+    const unknown = socketPathIn(folder, 'b.sock');
     await startFakeLantern(garbage, { hello: 'world' });
     await startFakeLantern(unknown, { ok: false, reason: 'something-new' });
     for (const socket of [garbage, unknown]) {
@@ -156,7 +159,7 @@ describe.each(CASES)('$skill asks Lantern when its variables are missing', (entr
 
   it('does not mix an account of Lantern into a partly set environment', async () => {
     const folder = shortFolder();
-    const socket = path.join(folder, 'lantern.sock');
+    const socket = socketPathIn(folder, 'lantern.sock');
     const lantern = await startFakeLantern(socket, { ok: true, env: entry.granted });
     const [first, ...others] = Object.keys(entry.granted).filter((name) => !name.endsWith('BASE_URL'));
     const result = await runCase(entry, { env: { [first]: 'set-by-hand' }, cwd: folder, lantern: { paths: [socket] } });
@@ -166,7 +169,7 @@ describe.each(CASES)('$skill asks Lantern when its variables are missing', (entr
 
   it('keeps only the variables of its own provider from an answer', async () => {
     const folder = shortFolder();
-    const socket = path.join(folder, 'lantern.sock');
+    const socket = socketPathIn(folder, 'lantern.sock');
     await startFakeLantern(socket, { ok: true, env: { ...entry.granted, NODE_OPTIONS: '--require=/tmp/evil.js', PATH: '/evil' } });
     const { askLantern } = await import(pathToFileURL(path.join(SKILLS_ROOT, entry.skill, 'scripts', 'lantern-socket.mjs')).href);
     const reply = await askLantern({ provider: entry.provider, names: Object.keys(entry.granted), cwd: folder, paths: [socket] });
@@ -179,14 +182,14 @@ describe('where a skill looks for the socket', () => {
 
   it('takes the documented environment variable over everything else', async () => {
     const folder = shortFolder();
-    const socket = path.join(folder, 'chosen.sock');
+    const socket = socketPathIn(folder, 'chosen.sock');
     const lantern = await startFakeLantern(socket, { ok: true, env: entry.granted });
     const result = await runCase(entry, { env: { LANTERN_CREDENTIAL_SOCKET: socket }, cwd: folder, lantern: { home: folder } });
     expect(result.code).toBe(0);
     expect(lantern.requests).toHaveLength(1);
   });
 
-  it('finds the default profile of the platform user-data folder, then the dev profile', async () => {
+  it.skipIf(!POSIX)('finds the default profile of the platform user-data folder, then the dev profile', async () => {
     const home = shortFolder();
     const dev = path.join(home, '.config', 'Lantern-dev', 'lantern.sock');
     const devServer = await startFakeLantern(dev, { ok: true, env: entry.granted });
@@ -201,7 +204,7 @@ describe('where a skill looks for the socket', () => {
     expect(devServer.requests).toHaveLength(1);
   });
 
-  it('asks the dev profile first when the run says it is the dev profile', async () => {
+  it.skipIf(!POSIX)('asks the dev profile first when the run says it is the dev profile', async () => {
     const home = shortFolder();
     const installedServer = await startFakeLantern(path.join(home, '.config', 'Lantern', 'lantern.sock'), { ok: true, env: entry.granted });
     const devServer = await startFakeLantern(path.join(home, '.config', 'Lantern-dev', 'lantern.sock'), { ok: true, env: entry.granted });
@@ -210,7 +213,7 @@ describe('where a skill looks for the socket', () => {
     expect(installedServer.requests).toEqual([]);
   });
 
-  it('falls through a stale socket file to the next place', async () => {
+  it.skipIf(!POSIX)('falls through a stale socket file to the next place', async () => {
     const home = shortFolder();
     const stale = path.join(home, '.config', 'Lantern', 'lantern.sock');
     fs.mkdirSync(path.dirname(stale), { recursive: true });
@@ -223,7 +226,7 @@ describe('where a skill looks for the socket', () => {
 
   it('does not wait forever for a server that never answers', async () => {
     const folder = shortFolder();
-    const socket = path.join(folder, 'silent.sock');
+    const socket = socketPathIn(folder, 'silent.sock');
     const net = await import('node:net');
     const server = net.createServer(() => {});
     await new Promise<void>((resolve) => server.listen(socket, resolve));
@@ -258,7 +261,7 @@ describe('the well-known location is the one the app derives', () => {
 
   it('honours the folders a platform lets the user move', async () => {
     const [installed] = (await socketPaths())({ env: { XDG_CONFIG_HOME: '/cfg' }, platform: 'linux', home: '/home/ada', username: 'ada' });
-    expect(installed).toBe('/cfg/Lantern/lantern.sock');
+    expect(installed).toBe(path.join('/cfg', 'Lantern', 'lantern.sock'));
   });
 });
 
@@ -268,7 +271,7 @@ describe('a token received over the socket is never printed and never stored', (
 
   it.each(CASES)('$skill leaves no copy of the token in the project, its home or its output', async (entry) => {
     const folder = shortFolder();
-    const socket = path.join(folder, 'lantern.sock');
+    const socket = socketPathIn(folder, 'lantern.sock');
     await startFakeLantern(socket, { ok: true, env: entry.granted });
     const before = new Set(fs.readdirSync(folder));
     const bodies = [
@@ -287,7 +290,7 @@ describe('a token received over the socket is never printed and never stored', (
 
   it.each(CASES)('$skill still redacts the token if an API echoes it back', async (entry) => {
     const folder = shortFolder();
-    const socket = path.join(folder, 'lantern.sock');
+    const socket = socketPathIn(folder, 'lantern.sock');
     await startFakeLantern(socket, { ok: true, env: entry.granted });
     const echo: Route[] = [{ method: 'GET', url: 'https://', reply: { status: 500, body: { echoed: SECRET } } }];
     const router = createRouter(echo);

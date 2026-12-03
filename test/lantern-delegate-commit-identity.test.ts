@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { shortFolder, startFakeLantern } from './helpers/fake-lantern';
+import { shortFolder, socketPathIn, startFakeLantern } from './helpers/fake-lantern';
 
 vi.setConfig({ testTimeout: 30_000 });
 
@@ -73,7 +73,7 @@ async function node(script: string, args: string[], cwd: string, env: NodeJS.Pro
 const line = (out: string, prefix: string) => out.split('\n').find((candidate) => candidate.startsWith(prefix));
 
 async function lantern(host: string, granted: Record<string, string>, email: string | null) {
-  const socket = path.join(shortFolder('dli-'), 'l.sock');
+  const socket = socketPathIn(shortFolder('dli-'), 'l.sock');
   const reply = { ok: true, env: { ...granted, ...(email ? { GIT_COMMIT_EMAIL: email } : {}) } };
   await startFakeLantern(socket, (request) => (request.provider === host ? reply : { ok: false, reason: 'no-account' }));
   return socket;

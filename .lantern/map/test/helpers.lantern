@@ -42,7 +42,7 @@ test/helpers/fake-github.ts . test c8d91501a98e
 test/helpers/fake-claude.ts . test 1de20dedb2eb
 #feature pr-explain
 
-test/helpers/credential-world.ts . test a350e21f5379
+test/helpers/credential-world.ts . test fdf595ca7262
 #feature integrations
   = src/main/auth/credential-server.ts#createCredentialServer
   = src/main/auth/known-project.ts#knownProject
@@ -57,8 +57,10 @@ test/helpers/fake-lantern-agent.mjs . test e57b62b085de
   = skills/lantern-setup/scripts/areas.mjs
   = skills/lantern-setup/scripts/validate.mjs
 
-test/helpers/fake-lantern.ts . test d6cb4f5e013d
+test/helpers/fake-lantern.ts . test df40eb3d043c
 #feature integrations
+  < scripts/e2e-delegate/fake-lantern.mjs#isPipePath
+  < scripts/e2e-delegate/fake-lantern.mjs#socketPathIn
 
 test/helpers/fake-providers.ts . test 8b09b0534518
 #feature integrations

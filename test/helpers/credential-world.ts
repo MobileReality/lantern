@@ -55,7 +55,8 @@ async function createCredentialWorld(options: CredentialWorldOptions = {}) {
   fs.mkdirSync(userData);
   const world = createAuthWorld({ host: options.host === undefined ? GITHUB_HOST : options.host, ...options.authWorld });
   const opened = options.opened ?? [project];
-  const socketPath = credentialSocketPath({ userData, platform: process.platform, username: 'tester', dev: false });
+  // On Windows the pipe is named after the user, not the folder, so each world needs a user of its own.
+  const socketPath = credentialSocketPath({ userData, platform: process.platform, username: `tester-${path.basename(root)}`, dev: false });
   const server = createCredentialServer({
     socketPath,
     auth: options.auth ?? world.auth,

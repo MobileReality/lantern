@@ -12,7 +12,7 @@ import { shellPath } from '../scripts/e2e-delegate/shell-path.mjs';
 import { HOST_SKILL, hostScript, runHostSkill, skillRoots } from '../skills/lantern-delegate/scripts/host-skill.mjs';
 import { createRouter, startFakeHost } from './helpers/fake-host';
 import type { Route } from './helpers/fake-host';
-import { shortFolder, startFakeLantern } from './helpers/fake-lantern';
+import { shortFolder, socketPathIn, startFakeLantern } from './helpers/fake-lantern';
 
 vi.setConfig({ testTimeout: 30_000 });
 
@@ -265,7 +265,7 @@ describe.each(CASES)('preflight with the $host host skill', (c) => {
   it('takes the credentials from the running Lantern when the environment has none, and says so without printing them', async () => {
     registry();
     const { work } = makeRepo('r', c.origin);
-    const socket = path.join(shortFolder('dlh-'), 'l.sock');
+    const socket = socketPathIn(shortFolder('dlh-'), 'l.sock');
     const lantern = await startFakeLantern(socket, { ok: true, env: c.granted });
     const res = await node(PREFLIGHT, ['--target', 'main', '--repo-dir', work, '--no-api'], session(), env({ LANTERN_CREDENTIAL_SOCKET: socket }));
     expect(line(res.out, 'ok   credentials')).toContain('(from the Lantern credential socket');
@@ -353,7 +353,7 @@ describe.each(CASES)('pr-create through the $host host skill, with no credential
     fs.writeFileSync(path.join(tmp, 'body.md'), 'Why it matters');
     const router = createRouter(options.routes ?? [c.lookup, c.create, ...c.scopes]);
     const host = await startFakeHost(router);
-    const socketPath = path.join(shortFolder('dlh-'), 'l.sock');
+    const socketPath = socketPathIn(shortFolder('dlh-'), 'l.sock');
     const lantern = await startFakeLantern(socketPath, { ok: true, env: c.granted });
     const env = cleanEnv({ LANTERN_TEST_HOST: host.origin, NODE_OPTIONS: `--import ${REDIRECT}`, ...(options.socket === false ? {} : { LANTERN_CREDENTIAL_SOCKET: socketPath }), ...options.env });
     const args = [c.slug.first, 'acme', c.slug.repo, 'widgets', '--target', 'main', '--branch', 'feat/delegate-x', '--title', 'Add the thing', '--body-file', path.join(tmp, 'body.md'), ...extra];
@@ -416,7 +416,7 @@ describe.each(CASES)('pr-append-cost through the $host host skill', (c) => {
     fs.writeFileSync(table, '| agent | cost |\n|---|---|\n| run | $1.23 |\n');
     const router = createRouter([c.readPr(description), { method: c.write, url: c.pr, reply: { body: {} } }]);
     const host = await startFakeHost(router);
-    const socketPath = path.join(shortFolder('dlh-'), 'l.sock');
+    const socketPath = socketPathIn(shortFolder('dlh-'), 'l.sock');
     await startFakeLantern(socketPath, { ok: true, env: c.granted });
     const env = cleanEnv({ LANTERN_TEST_HOST: host.origin, NODE_OPTIONS: `--import ${REDIRECT}`, LANTERN_CREDENTIAL_SOCKET: socketPath });
     const res = await node(PR_APPEND_COST, ['--pr', c.pr.split('/').at(-1) as string, '--table-file', table], work, env);
