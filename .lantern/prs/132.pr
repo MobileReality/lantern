@@ -5,8 +5,7 @@ lantern-pr 1
 #branch fix/test-posix-paths-windows
 #base main
 #opened 2026-12-03
-#head 385f3f554397737cdce65e3c5ee87f04925e7c29
-#summary Paths built with the rules of the platform asked about
+#head 370cd3f718390d3533f2347e09096817bafd2bd3
 #describe what Functions that take a platform build paths with that platform rules, and tests expect native paths where the code builds them.
 #describe before On Windows a macOS or Linux answer came back with backslashes and a macOS PATH was split on semicolons, so about 21 tests failed there.
 #describe after Each answer follows the rules of the platform asked about; in the app every caller passes its own platform, so nothing changes for users.
@@ -34,7 +33,7 @@ lantern-pr 1
 #order test/session-context.test.ts
 #order test/memory-summary.test.ts
 #reason src/main/platform-path.ts New: pathFor gives the path rules of a named platform, moved out of claude-bin.ts
-#reason src/main/agent-codex.ts codexBinCandidates joins and splits PATH with the rules of the platform it is given
+#reason src/main/agent-codex.ts The macOS and Linux candidates join and split PATH with POSIX rules; the Windows ones keep the host rules
 #reason src/main/claude-bin.ts Imports pathFor from platform-path.ts instead of defining it
 #reason src/main/cli.ts scriptPath joins with the rules of the platform it is given
 #reason src/main/serveweb-launch.ts Uses POSIX path rules: direct launch runs only on macOS and Linux
