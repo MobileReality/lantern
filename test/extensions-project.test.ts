@@ -29,7 +29,7 @@ const put = (file: string, data: object | string) => {
 const none = { delegate: [], orchestrator: [], reviewer: [] };
 
 beforeEach(() => {
-  tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'ext-project-')));
+  tmp = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'ext-project-')));
   home = path.join(tmp, 'home');
   project = path.join(tmp, 'northwind');
   fs.mkdirSync(home);
@@ -225,10 +225,10 @@ describe('a project inside a worktree', () => {
   let worktree: string;
 
   beforeEach(() => {
-    main = fs.realpathSync(makeRepo(path.join(tmp, 'main-checkout'), '.claude/*'));
+    main = fs.realpathSync.native(makeRepo(path.join(tmp, 'main-checkout'), '.claude/*'));
     worktree = path.join(main, '.claude', 'worktrees', 'agent-a1');
     git(main, 'worktree', 'add', '-q', '-b', 'agent-a1', worktree);
-    worktree = fs.realpathSync(worktree);
+    worktree = fs.realpathSync.native(worktree);
   });
 
   it('resolves to the main checkout, from the worktree root and from a folder inside it', () => {

@@ -103,7 +103,7 @@ beforeEach(async () => {
   fake.dock.hide.mockReset();
   trusted.clear();
   main = null;
-  tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'lantern-windows-')));
+  tmp = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'lantern-windows-')));
   windows = await import('../src/main/windows');
   popout = await import('../src/main/popout');
   projects = await import('../src/main/projects');
