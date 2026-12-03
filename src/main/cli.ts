@@ -4,6 +4,7 @@ import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { shellQuote } from '../shared/shell-quote';
 import { parseCompareSpec } from '../shared/local-review';
+import { pathFor } from './platform-path';
 
 type CliState = 'installed' | 'missing' | 'other';
 
@@ -41,7 +42,7 @@ function compareArg(argv: readonly string[]) {
 }
 
 function scriptPath(packaged: boolean, resourcesPath: string, mainDirectory: string, platform: NodeJS.Platform = 'darwin') {
-  return path.join(packaged ? resourcesPath : mainDirectory, 'cli', platform === 'win32' ? 'lantern.cmd' : 'lantern');
+  return pathFor(platform).join(packaged ? resourcesPath : mainDirectory, 'cli', platform === 'win32' ? 'lantern.cmd' : 'lantern');
 }
 
 function linkTarget(link: string) {

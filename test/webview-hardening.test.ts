@@ -1,3 +1,4 @@
+import { pathToFileURL } from 'node:url';
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('electron', () => ({ app: {}, BrowserWindow: class {} }));
@@ -43,7 +44,7 @@ describe('will-navigate', () => {
   }
 
   it('allows only the app pages', () => {
-    expect(blocked('file:///app/renderer/workspace.html?project=x')).toBe(false);
+    expect(blocked(`${pathToFileURL('/app/renderer').href}/workspace.html?project=x`)).toBe(false);
   });
 
   it('blocks the serve-web origin and anything else at the top level', () => {

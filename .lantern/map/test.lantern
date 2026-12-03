@@ -682,7 +682,7 @@ test/lantern-focus.test.ts . test 1e93d0c3439e
   = src/renderer/lib/lanternview.ts
   = test/helpers/lantern-map.ts
 
-test/lantern-headless-permissions.test.ts . test 5670925862a3
+test/lantern-headless-permissions.test.ts . test 22b56803c324
 #feature agent-runs
   = skills/lantern-setup/SKILL.md
   = skills/lantern-setup/agents/lantern-mapper.md
@@ -1867,7 +1867,7 @@ test/memory-sampler.test.ts . test 7d5bfcf4f46c
 #feature process-memory
   > src/main/memory-sampler.ts#createSampler
 
-test/memory-summary.test.ts . test 8acde7200e3f
+test/memory-summary.test.ts . test 9b53cd556adc
 #feature process-memory
   > src/main/memory-summary.ts#summarize
   < test/helpers/memory-fixtures.ts
@@ -2171,7 +2171,7 @@ test/serveweb.test.ts . test 0e440df6b14e
 #feature serve-web
   = src/main/serveweb.ts
 
-test/session-context.test.ts . test 902c36055079
+test/session-context.test.ts . test cafaf3417f9c
 #feature notifications
   = src/main/session-context.ts
 
@@ -2484,7 +2484,7 @@ test/safe-markdown.test.ts . test d35a984126ce
 test/website-tags.test.ts . test af26ec0d0ee5
   = website/src/lib/tags.ts#withoutTags
 
-test/webview-hardening.test.ts . test 59dde6ea39bb
+test/webview-hardening.test.ts . test 245a7b4a0761
 #feature projects-hub
   = src/main/windows.ts#hardenWebContents
 
@@ -2492,7 +2492,7 @@ test/window-icon.test.ts . test 3c8059ce8dad
 #feature projects-hub
   = src/main/window-icon.ts#windowIconPath
 
-test/windows.test.ts . test c0d23a103dab
+test/windows.test.ts . test 204ba6d21536
 #feature projects-hub
   = src/main/popout.ts
   = src/main/projects.ts

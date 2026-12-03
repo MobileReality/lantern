@@ -25,7 +25,7 @@ describe('describeNotice', () => {
 
   it('names the edited file relative to the project', () => {
     const entries = [calls('t1', 'Edit', { file_path: '/work/lantern/src/a.ts', new_string: 'const a = 1;' })];
-    expect(describeNotice('permission', entries, ROOT)).toEqual({ title: 'Edit src/a.ts?', context: 'const a = 1;' });
+    expect(describeNotice('permission', entries, ROOT)).toEqual({ title: `Edit ${path.join('src', 'a.ts')}?`, context: 'const a = 1;' });
   });
 
   it('tells creating a file apart from overwriting one', () => {
@@ -62,7 +62,7 @@ describe('describeNotice', () => {
 
 describe('transcripts', () => {
   it('maps a working folder to the Claude projects path', () => {
-    expect(transcriptPath('/Users/me/my.app/src', 'abc', '/Users/me')).toBe('/Users/me/.claude/projects/-Users-me-my-app-src/abc.jsonl');
+    expect(transcriptPath('/Users/me/my.app/src', 'abc', '/Users/me')).toBe(path.join('/Users/me', '.claude', 'projects', '-Users-me-my-app-src', 'abc.jsonl'));
   });
 
   it('reads JSON lines, skipping broken ones, and a missing file as empty', () => {

@@ -1,4 +1,5 @@
-import path from 'node:path';
+// Direct launch runs only on macOS and Linux, so its paths follow POSIX rules wherever this code runs.
+import { posix as path } from 'node:path';
 
 export const RECONNECTION_GRACE_SECONDS = 60;
 
