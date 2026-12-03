@@ -5,7 +5,7 @@
     "child.mjs": "stops a spawned child by its own pid and waits for a line on its output",
     "child.mjs gotcha": "refuses pid 1 or lower and a child that already exited, so it can never signal a broadcast pid",
     "execute.mjs": "runs the map build and orchestrator phases under the cost cap, then checks every project and builds the report",
-    "fake-lantern.mjs": "serves the Bitbucket account over a local socket like the running Lantern, so a delegate run needs no token in a file or variable",
+    "fake-lantern.mjs": "serves the Bitbucket account over a local socket like the running Lantern, so a delegate run needs no token in a file or variable; on Windows the socket is a named pipe derived from the folder",
     "fake-ssh.sh":"serves git over ssh for git@bitbucket.org:e2e/<name>.git from a local bare repository",
     "mock-bitbucket.mjs": "mocks the Bitbucket repository and pull request REST routes with an in-memory store and a dump route",
     "panel.mjs": "bundles the pull request panel and local comparison logic with esbuild and loads the pull requests and the branch comparison of a clone",

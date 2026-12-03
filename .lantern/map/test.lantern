@@ -2633,8 +2633,9 @@ test/credential-socket-e2e.test.ts . test 652acbcf1062
   < test/helpers/redirect-fetch.mjs
   < test/helpers/skill-runner.ts#makeHostedRepo
 
-test/lantern-delegate-commit-identity.test.ts . test f4e0e76de264
+test/lantern-delegate-commit-identity.test.ts . test 34d026a5b98d
 #feature delegate-runs
+  < test/helpers/fake-lantern.ts#socketPathIn
   < test/helpers/fake-lantern.ts#startFakeLantern
   = skills/lantern-delegate/scripts/preflight.mjs
   = skills/lantern-delegate/scripts/github/identity.mjs
@@ -2651,10 +2652,11 @@ test/lantern-delegate-delivery.test.ts . test b65c16bfca54
   < skills/lantern-delegate/protocol.md
   < skills/lantern-delegate/scripts/preferences.mjs#DELIVERY
 
-test/lantern-delegate-host-skills.test.ts . test 0191145cf775
+test/lantern-delegate-host-skills.test.ts . test da9628d97652
 #feature delegate-runs
   < scripts/lantern-bundle.mjs#BUNDLE_SKILLS
   < test/helpers/fake-host.ts#startFakeHost
+  < test/helpers/fake-lantern.ts#socketPathIn
   < test/helpers/fake-lantern.ts#startFakeLantern
   < test/helpers/redirect-fetch.mjs
   = skills/lantern-delegate/scripts/host-skill.mjs
@@ -2702,11 +2704,12 @@ test/integration-skills-jira.test.ts . test 049acc2058eb
   < test/helpers/fake-tokens.ts#fakeAtlassianToken
   < test/helpers/skill-runner.ts#runSkill
 
-test/integration-skills-lantern-socket.test.ts . test 9fd7d8355497
+test/integration-skills-lantern-socket.test.ts . test 6a9236b5d7a2
 #feature integrations
   = skills/lantern-github/scripts/lantern-socket.mjs#askLantern
   = src/main/auth/credential-socket.ts#credentialSocketPath
   < test/helpers/fake-host.ts#createRouter
+  < test/helpers/fake-lantern.ts#socketPathIn
   < test/helpers/fake-lantern.ts#startFakeLantern
   < test/helpers/skill-runner.ts#runSkill
 
@@ -2715,9 +2718,10 @@ test/integration-skills-redaction.test.ts . test 56e75d78b0ce
   = skills/lantern-jira/scripts/redact.mjs#createRedactor
   < test/helpers/skill-runner.ts#makeHostedRepo
 
-test/integration-skills-pr-commands.test.ts . test bb3316f69c3a
+test/integration-skills-pr-commands.test.ts . test 9929753fccc4
 #feature integrations
   < test/helpers/fake-host.ts#fakeFetch
+  < test/helpers/fake-lantern.ts#socketPathIn
   < test/helpers/fake-lantern.ts#startFakeLantern
   < test/helpers/skill-runner.ts#runSkill
   = skills/lantern-bitbucket/scripts/commands.mjs
