@@ -1,0 +1,40 @@
+lantern-pr 1
+# 137
+#title test: remove temp repos without blocking and give git /dev/null on Windows
+#url https://github.com/MobileReality/lantern/pull/137
+#branch fix/test-cleanup-devnull-windows
+#base main
+#opened 2026-12-03
+#head 67e8e412d8b6e9ffd67509b828e7227d06876d51
+#summary Tests remove temp repos without blocking and give git /dev/null on Windows.
+#describe what Pull request tests remove temp repos without blocking, and skill tests give git /dev/null as global config.
+#describe before On Windows these tests failed with EBUSY on cleanup or with git unable to access \. ul.
+#describe after They pass on Windows; Linux and macOS are unchanged.
+#describe verified On Windows: lantern-pr-cache and lantern-prs 51/51 three times; integration-skills-standalone 25/25 together with #135.
+~ test/credential-socket-e2e.test.ts
+~ test/helpers/git-repo.ts
+~ test/integration-skills-standalone.test.ts
+~ test/lantern-pr-cache.test.ts
+~ test/lantern-prs.test.ts
+#order test/helpers/git-repo.ts
+#order test/lantern-pr-cache.test.ts
+#order test/lantern-prs.test.ts
+#order test/credential-socket-e2e.test.ts
+#order test/integration-skills-standalone.test.ts
+#reason test/credential-socket-e2e.test.ts Gives git /dev/null as its global config, since git on Windows cannot open os.devNull.
+#reason test/helpers/git-repo.ts Adds removeTmp: an async removal that retries, so background git work can finish on Windows.
+#reason test/integration-skills-standalone.test.ts Gives git /dev/null as its global config, since git on Windows cannot open os.devNull.
+#reason test/lantern-pr-cache.test.ts Removes temp repos with removeTmp, which retries without blocking while background git work ends.
+#reason test/lantern-prs.test.ts Removes temp repos with removeTmp, which retries without blocking while background git work ends.
+#story A pull request test removes its temp repo
+#step action The test ends while warming still runs git in the repo.
+#file test/lantern-pr-cache.test.ts
+#file test/lantern-prs.test.ts
+#step action removeTmp retries without blocking the event loop.
+#file test/helpers/git-repo.ts
+#step consequence Windows refused to delete the busy folder: EBUSY. => The background work ends and the folder goes.
+#story A skill test runs git with no global config
+#step action The hermetic env points GIT_CONFIG_GLOBAL at the null device.
+#file test/credential-socket-e2e.test.ts
+#file test/integration-skills-standalone.test.ts
+#step consequence Git on Windows could not open os.devNull and stopped. => Git opens /dev/null on every system.
