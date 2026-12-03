@@ -91,7 +91,8 @@
       "esbuild"
     ],
     "overrides": {
-      "@electron/asar>glob": "^14.0.2",
+      "@electron/asar>glob": "^14.0.6",
+      "@malept/cross-spawn-promise>cross-spawn": "^7.1.0",
       "@electron/asar>minimatch": "^11.0.1",
       "plist>@xmldom/xmldom": "^0.9.12",
       "postcss": "^8.5.23",

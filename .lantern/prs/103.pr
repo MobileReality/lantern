@@ -1,0 +1,36 @@
+lantern-pr 1
+# 103
+#title chore: update cross-spawn and glob for security advisories
+#url https://github.com/MobileReality/lantern/pull/103
+#branch chore/update-cross-spawn-glob
+#base main
+#opened 2026-12-01
+#head ea33b1c1857dfaec91e917e1dc38e408930a163f
+#describe what The lockfile resolves cross-spawn 7.1.2 and glob 14.0.7, clearing two security advisories.
+#describe before cross-spawn 7.0.6 and glob 14.0.4 under the packager.
+#describe after cross-spawn 7.1.2 and glob 14.0.7, via scoped pnpm overrides.
+#describe verified pnpm install --frozen-lockfile, typecheck, lint and test, all green.
+~ CHANGELOG.md
+~ package.json
+~ pnpm-lock.yaml
+#order package.json
+#order pnpm-lock.yaml
+#order CHANGELOG.md
+#reason pnpm-lock.yaml Lockfile, asset or generated file; nothing to reason about beyond its source.
+#story Packaging tooling is patched
+#step actor Maintainer
+#file package.json
+#file pnpm-lock.yaml
+#step action builds the app
+#step subject packaging tooling
+#below interaction packs with patched cross-spawn and glob
+#below consequence cross-spawn 7.0.6, glob 14.0.4 => cross-spawn 7.1.2, glob 14.0.7
+#guide The packaging tooling moves to patched cross-spawn and glob.
+#risk low Dev-only packages, patch-range bumps, lockfile limited to them.
+#gstep careful Override both packages to patched ranges
+#gwhy Scoped overrides keep the lockfile change to these two packages.
+#ghunk package.json
+#ghunk pnpm-lock.yaml
+#gstep skim Changelog entry
+#gwhy Records the security update for the next release.
+#ghunk CHANGELOG.md
