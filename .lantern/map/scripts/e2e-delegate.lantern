@@ -41,8 +41,9 @@ scripts/e2e-delegate/plan.mjs . util 3f35526fc653
   < scripts/e2e-delegate/projects.mjs#orchestratorExtrasOf
   < scripts/e2e-delegate/projects.mjs#PROJECTS
   < scripts/e2e-delegate/report.mjs#planBudgets
-scripts/e2e-delegate/projects.mjs . config 74073d488f47
+scripts/e2e-delegate/projects.mjs . config 1b7e3997749f
 #feature skill-checks
+  < scripts/e2e-delegate/shell-path.mjs#shellPath
 scripts/e2e-delegate/redirect-fetch.mjs . script 711e7d18b82f
 #feature skill-checks
   > ext:bitbucket-api
@@ -62,6 +63,8 @@ scripts/e2e-delegate/session.mjs . util 89a3ea4350f8
 #feature skill-checks
   < scripts/e2e-delegate/child.mjs#stopChild
   < scripts/e2e-delegate/report.mjs#parseResultLines
+scripts/e2e-delegate/shell-path.mjs . util 6314ee578a0a
+#feature skill-checks
 scripts/e2e-delegate/verify.mjs . service a5adec1c7632
 #feature skill-checks
   < scripts/e2e-delegate/checks.mjs#checkExtraReadInFull
