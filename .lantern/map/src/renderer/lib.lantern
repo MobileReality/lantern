@@ -90,7 +90,7 @@ src/renderer/lib/idle-tabs.ts . pure c38696bd40e5
 src/renderer/lib/lanterncollapse.ts . pure cf5bebec596e
 #feature file-graph
 
-src/renderer/lib/lanterncrucial.ts . component 576fd670ac52
+src/renderer/lib/lanterncrucial.ts . component 783277491a41
 #feature review-screen
   < src/main/lantern.ts
   = src/renderer/lib/lanterncrucialmodel.ts#crucialModelOf
