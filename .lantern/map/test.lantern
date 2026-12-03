@@ -1308,7 +1308,7 @@ test/lantern-pr-autofetch.test.ts . test adc752b60bc2
   > src/renderer/features/lantern.ts
   = test/helpers/lantern-map.ts
 
-test/lantern-pr-cache.test.ts . test 5ed39f7694e5
+test/lantern-pr-cache.test.ts . test 865979e596ba
 #feature pull-requests
   = src/main/lantern-pr-warm.ts
   = src/main/lantern-prdiff.ts
@@ -1478,7 +1478,7 @@ test/lantern-project-data-ignored.test.ts . test 653fdc742b00
   = src/main/lantern.ts
   = test/helpers/git-repo.ts
 
-test/lantern-prs.test.ts . test aa70c574e3d4
+test/lantern-prs.test.ts . test 1498fccd81a7
 #feature pull-requests
   = src/main/lantern-pr-remote.ts
   = src/main/lantern.ts
