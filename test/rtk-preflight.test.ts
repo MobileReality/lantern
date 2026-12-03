@@ -14,6 +14,9 @@ const SKILL_NAMES = [...BUNDLE_SKILLS.map((s) => s.name), 'my-extra', 'second-ex
 const NO_RTK_LINE = 'note rtk: not installed (optional)';
 const RTK_LINE = /^(ok {3}|note |WARN )rtk(-hook)?:/m;
 
+// On Windows the lookup takes only rtk.exe or rtk.com, as RTK ships, so the script fake cannot stand in there.
+const POSIX = process.platform !== 'win32';
+
 let tmp: string;
 let home: string;
 let bin: string;
@@ -90,7 +93,7 @@ describe('preflight without RTK', () => {
     expect(fs.existsSync(path.join(tmp, 'shell-ran'))).toBe(false);
   });
 
-  it('prints a note, not a failure, for an rtk that has no gain', () => {
+  it.skipIf(!POSIX)('prints a note, not a failure, for an rtk that has no gain', () => {
     fakeRtk(bin, { gain: false });
     const res = preflight();
     expect(lineOf(res.out, 'note rtk:')).toContain('is not RTK');
@@ -100,7 +103,7 @@ describe('preflight without RTK', () => {
 });
 
 describe('preflight with a fake RTK', () => {
-  it('prints ok with path, version and edition', () => {
+  it.skipIf(!POSIX)('prints ok with path, version and edition', () => {
     const file = fakeRtk(bin);
     const res = preflight();
     expect(lineOf(res.out, 'ok   rtk:')).toBe(`ok   rtk: ${file} 1.0.1 full`);
@@ -125,7 +128,7 @@ describe('preflight with a fake RTK', () => {
     expect(res.code).toBe(0);
   });
 
-  it('leaves every file under HOME unchanged and keeps the probe off the default database', () => {
+  it.skipIf(!POSIX)('leaves every file under HOME unchanged and keeps the probe off the default database', () => {
     fakeRtk(bin);
     writeSettings(home, 'settings.json', HOOK_SETTINGS);
     fs.writeFileSync(path.join(home, '.gitconfig'), '[user]\n\tname = T\n');
@@ -148,7 +151,7 @@ describe('preflight with a fake RTK', () => {
 });
 
 describe('install-skills RTK line', () => {
-  it('ends with the same status line as preflight', () => {
+  it.skipIf(!POSIX)('ends with the same status line as preflight', () => {
     const file = fakeRtk(bin);
     const { out } = install();
     expect(out.at(-1)).toBe(`ok   rtk: ${file} 1.0.1 full`);

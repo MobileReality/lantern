@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { installNodeBin, launchFor } from './fake-bin';
 
 const SCRIPT = `#!/usr/bin/env node
 const fs = require('node:fs');
@@ -64,15 +65,16 @@ interface FakeCall {
 
 interface FakeClaude {
   bin: string;
+  launch(args: string[]): { command: string; args: string[] };
   calls(): FakeCall[];
 }
 
 function installFakeClaude(dir: string): FakeClaude {
-  const bin = path.join(dir, 'claude');
-  fs.writeFileSync(bin, SCRIPT, { mode: 0o755 });
+  const bin = installNodeBin(dir, 'claude', SCRIPT);
   const log = path.join(dir, 'calls.jsonl');
   return {
     bin,
+    launch: (args) => launchFor(bin, args),
     calls: () => (fs.existsSync(log) ? fs.readFileSync(log, 'utf8').trim().split('\n').filter(Boolean).map((l) => JSON.parse(l) as FakeCall) : []),
   };
 }
