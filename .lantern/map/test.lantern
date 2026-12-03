@@ -1307,7 +1307,7 @@ test/lantern-pr-autofetch.test.ts . test adc752b60bc2
   > src/renderer/features/lantern.ts
   = test/helpers/lantern-map.ts
 
-test/lantern-pr-cache.test.ts . test 5ed39f7694e5
+test/lantern-pr-cache.test.ts . test 865979e596ba
 #feature pull-requests
   = src/main/lantern-pr-warm.ts
   = src/main/lantern-prdiff.ts
@@ -1477,7 +1477,7 @@ test/lantern-project-data-ignored.test.ts . test 653fdc742b00
   = src/main/lantern.ts
   = test/helpers/git-repo.ts
 
-test/lantern-prs.test.ts . test aa70c574e3d4
+test/lantern-prs.test.ts . test 1498fccd81a7
 #feature pull-requests
   = src/main/lantern-pr-remote.ts
   = src/main/lantern.ts
@@ -2642,7 +2642,7 @@ test/credential-server.test.ts . test b14c6db34bbc
   < test/helpers/auth-world.ts#createAuthWorld
   < test/helpers/credential-world.ts#createCredentialWorld
 
-test/credential-socket-e2e.test.ts . test 652acbcf1062
+test/credential-socket-e2e.test.ts . test c47ec91cef15
 #feature integrations
   = skills/lantern-bitbucket/scripts/bitbucket.mjs
   = skills/lantern-github/scripts/github.mjs
@@ -2742,7 +2742,7 @@ test/integration-skills-pr-commands.test.ts . test bb3316f69c3a
   = skills/lantern-bitbucket/scripts/commands.mjs
   = skills/lantern-github/scripts/commands.mjs
 
-test/integration-skills-standalone.test.ts . test 46910f381bd8
+test/integration-skills-standalone.test.ts . test 67c7cc38501f
 #feature integrations
   = scripts/lantern-bundle.mjs#installBundleGuarded
   = skills/lantern-bitbucket/scripts/bitbucket.mjs
