@@ -5,7 +5,7 @@ lantern-pr 1
 #branch chore/release-0.6.0
 #base main
 #opened 2026-12-03
-#head 3dc72258361173395f6dfd0f27dedd01c2f7f827
+#head a8f08a8af0e9e48d68b3a10a23c2e9bc5ec62e19
 #describe what Sets the app version to 0.6.0 and dates the changelog's 0.6.0 section.
 #describe before The app version was 0.5.1 and the changes sat under Unreleased.
 #describe after The app version is 0.6.0 and the changelog has a 0.6.0 section for 2026-12-03.
