@@ -39,8 +39,14 @@ test/helpers/fake-bitbucket.ts . test d7fa43f9088f
 test/helpers/fake-github.ts . test c8d91501a98e
 #feature pull-requests
 
-test/helpers/fake-claude.ts . test 1de20dedb2eb
+test/helpers/fake-bin.ts . test 7c14bdcc6718
+#feature agent-runs
+  < src/main/claude-bin.ts#planLaunch
+
+test/helpers/fake-claude.ts . test d7f8bedaa6a2
 #feature pr-explain
+  < test/helpers/fake-bin.ts#installNodeBin
+  < test/helpers/fake-bin.ts#launchFor
 
 test/helpers/credential-world.ts . test fdf595ca7262
 #feature integrations
@@ -118,7 +124,7 @@ test/helpers/lantern-map.ts . test fe6eda938da6
 #feature file-graph
   < src/main/lantern.ts#LanternMap
 
-test/helpers/lantern-plan-world.ts . test 54375e5e8633
+test/helpers/lantern-plan-world.ts . test 3b8496d785e0
 #feature planning
   = skills/lantern-plan/scripts/plan.mjs
   = skills/lantern-sync/scripts/sync.mjs

@@ -491,7 +491,7 @@ test/lantern-areas-lookup.test.ts . test 54164fb5cc26
   = test/helpers/lantern-areas-gate-fixtures.ts
   = test/helpers/lantern-vocab-project.ts
 
-test/lantern-areas-run.test.ts . test aad7da9b4da5
+test/lantern-areas-run.test.ts . test d0df8491ee7d
 #feature product-areas
   = skills/lantern-setup/scripts/areas.mjs
   = test/helpers/lantern-areas-fixtures.ts
@@ -1548,7 +1548,7 @@ test/lantern-review-version.test.ts . test 7a9f71e8da65
 #feature review-screen
   = src/renderer/lib/lanternreview.ts#createReviewPane
 
-test/lantern-run-flow.test.ts . test a6ba1875b976
+test/lantern-run-flow.test.ts . test 4d227a4754eb
 #feature agent-runs
   = scripts/skill-test/areas-fixtures.mjs
   = skills/lantern-setup/scripts/areas.mjs
@@ -1727,7 +1727,7 @@ test/licences.test.ts . test a644dfdc012a
   < package.json
   < scripts/esbuild.mjs
 
-test/local-reasons.test.ts . test 5fc5f39f4593
+test/local-reasons.test.ts . test 919c25d509ca
 #feature pull-requests
   = src/main/lantern-local.ts#localPrs
   = src/main/local-reasons.ts#createLocalReasonsService
@@ -1961,7 +1961,7 @@ test/pr-explain-sections-view.test.ts . test 4cedc85e2dac
   = test/helpers/lantern-map.ts#mapOf
   = test/helpers/pr-rows.ts#openPrFile
 
-test/pr-explain-sections.test.ts . test 47bf93d81ba1
+test/pr-explain-sections.test.ts . test 7cb3790eec42
 #feature pr-explain
   = src/main/pr-explain-prompt.ts
   = src/main/pr-explain-sections.ts#resolveExplanation
@@ -1971,7 +1971,7 @@ test/pr-explain-sections.test.ts . test 47bf93d81ba1
   = test/helpers/fake-claude.ts
   = test/helpers/git-repo.ts
 
-test/pr-explain-service.test.ts . test 43999aebef2b
+test/pr-explain-service.test.ts . test 723612b388b6
 #feature pr-explain
   = src/main/pr-explain.ts#createPrExplainService
   = src/main/pr-explain-prompt.ts#PR_EXPLAIN_MODEL
@@ -2076,7 +2076,7 @@ test/renderer-stylesheets.test.ts . test df6d913c3bdd
   < src/renderer/overlay.html
   < src/renderer/workspace.html
 
-test/rtk-detect.test.ts . test b8116473b6ec
+test/rtk-detect.test.ts . test 94a02a9ab5a3
   = skills/lantern-delegate/scripts/rtk-detect.mjs
   = skills/lantern-delegate/scripts/rtk-hook.mjs
   = skills/lantern-delegate/scripts/rtk-resolve.mjs
@@ -2087,7 +2087,7 @@ test/rtk-panel.test.ts . test 93dbca66b716
   < src/renderer/state.ts#app
   < src/shared/rtk.ts#RtkStatus
 
-test/rtk-preflight.test.ts . test 7d4092bc40de
+test/rtk-preflight.test.ts . test ea93a2de6dca
   < scripts/lantern-bundle.mjs#BUNDLE_SKILLS
   = scripts/install-skills.mjs
   < skills/lantern-delegate/scripts/permissions.mjs#settingsSnippet
@@ -2109,9 +2109,10 @@ test/run-cost.test.ts . test fe5914d7599d
   = scripts/run-cost/transcripts.mjs#readRunTree
   < test/helpers/run-cost-fixture.ts#writeRun
 
-test/scanner.test.ts . test 68e20fb94cb0
+test/scanner.test.ts . test 20fe19609f1f
 #feature session-monitoring
   = src/main/scanner.ts
+  < test/helpers/fake-bin.ts#installNodeBin
 
 test/semantic-highlight.test.ts . test f2fdeb455239
 #feature code-insight
@@ -2298,7 +2299,7 @@ test/skill-name-scan.test.ts . test d0bb834e6d78
 #feature skill-installer
   = scripts/lantern-bundle.mjs#OBSOLETE_SKILLS
 
-test/skill-test-harness.test.ts . test 80ceddeaf9e0
+test/skill-test-harness.test.ts . test 91c950507ba8
 #feature skill-checks
   = scripts/skill-test/agent.mjs
   = scripts/skill-test/fake-agent.mjs

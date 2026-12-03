@@ -1,0 +1,72 @@
+lantern-pr 1
+# 130
+#title fix: write fake executables Windows can start in the tests
+#url https://github.com/MobileReality/lantern/pull/130
+#branch fix/test-fake-executables-windows
+#base main
+#opened 2026-12-03
+#head c88e139301f65195955b8de67c5c5a78c939f9ed
+#summary Fake executables in the tests that Windows can start
+#describe what Fake claude and other fake programs in the tests are written so Windows can start them.
+#describe before Every fake was a script started by its shebang, which Windows ignores, so about 50 tests failed with spawn ENOENT or EFTYPE.
+#describe after The fake claude is an npm-style .cmd shim launched like the real one; tests that need a real .exe on Windows run only on POSIX, with the reason.
+#describe verified Typecheck and lint clean; on Windows the touched files pass except one shell-reader timeout that belongs to a later fix.
++ test/helpers/fake-bin.ts
+~ scripts/e2e-delegate/session.mjs
+~ scripts/skill-test/fake-agent.mjs
+~ scripts/skill-test/run.mjs
+~ test/helpers/fake-claude.ts
+~ test/helpers/lantern-plan-world.ts
+~ test/lantern-areas-run.test.ts
+~ test/lantern-run-flow.test.ts
+~ test/local-reasons.test.ts
+~ test/pr-explain-sections.test.ts
+~ test/pr-explain-service.test.ts
+~ test/rtk-detect.test.ts
+~ test/rtk-preflight.test.ts
+~ test/scanner.test.ts
+~ test/skill-test-harness.test.ts
+#order test/helpers/fake-bin.ts
+#order test/helpers/fake-claude.ts
+#order test/pr-explain-service.test.ts
+#order scripts/e2e-delegate/session.mjs
+#order scripts/skill-test/run.mjs
+#order scripts/skill-test/fake-agent.mjs
+#order test/skill-test-harness.test.ts
+#order test/lantern-run-flow.test.ts
+#order test/lantern-areas-run.test.ts
+#order test/rtk-detect.test.ts
+#order test/rtk-preflight.test.ts
+#order test/scanner.test.ts
+#order test/pr-explain-sections.test.ts
+#order test/local-reasons.test.ts
+#order test/helpers/lantern-plan-world.ts
+#reason test/helpers/fake-bin.ts New: writes a node script as a startable program, a .cmd shim plus .js on Windows, and plans its launch
+#reason scripts/e2e-delegate/session.mjs Adds binLaunch: a .mjs stand-in for claude runs through node, as Windows ignores shebangs
+#reason scripts/skill-test/fake-agent.mjs Imports the fake agent through pathToFileURL, as file:// plus a Windows path is no valid URL
+#reason scripts/skill-test/run.mjs Writes the fake as fake-claude.mjs and runs it and the --version probe through binLaunch
+#reason test/helpers/fake-claude.ts Installs the fake claude with installNodeBin and offers launch(args) through the app's launcher
+#reason test/helpers/lantern-plan-world.ts Retries folder removal: Windows refuses to remove one a just-finished CLI still holds
+#reason test/lantern-areas-run.test.ts The claude-call tests run only on POSIX: the script needs a real .exe on Windows
+#reason test/lantern-run-flow.test.ts Runs that reach the areas blind lookup run only on POSIX, where CLAUDE_BIN names the fake
+#reason test/local-reasons.test.ts Starts the fake claude through fake.launch, the same launcher the app uses
+#reason test/pr-explain-sections.test.ts Starts the fake claude through fake.launch, the same launcher the app uses
+#reason test/pr-explain-service.test.ts Starts the fake claude through fake.launch, the same launcher the app uses
+#reason test/rtk-detect.test.ts Tests that run a fake rtk or sh run only on POSIX: Windows takes only rtk.exe or rtk.com
+#reason test/rtk-preflight.test.ts Tests that run a fake rtk run only on POSIX: Windows takes only rtk.exe or rtk.com
+#reason test/scanner.test.ts Writes the agents-listing fixture CLI with installNodeBin so Windows can start it
+#reason test/skill-test-harness.test.ts Writes .mjs stand-ins with file URLs; the execute-bit check runs only on POSIX
+#story Tests start a fake claude on Windows
+#step actor A test installs the fake claude
+#file test/helpers/fake-claude.ts
+#file test/helpers/fake-bin.ts
+#step action On Windows it is a .cmd shim the app's launcher runs with node
+#file test/helpers/fake-bin.ts
+#file test/pr-explain-service.test.ts
+#step subject The app or harness code under test, which starts claude
+#file scripts/e2e-delegate/session.mjs
+#file scripts/skill-test/run.mjs
+#below interaction The fake records its call and answers as the test chose
+#below consequence spawn ENOENT or EFTYPE on every fake => The fake starts; tests needing a real .exe run only on POSIX
+#file test/rtk-detect.test.ts
+#file test/lantern-run-flow.test.ts

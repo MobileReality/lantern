@@ -165,7 +165,7 @@ describe('through the service', () => {
       projectPaths: () => [world.project],
       userData,
       language: () => 'English',
-      run: { prepareLaunch: (args) => ({ command: fake.bin, args }), scratchDir: path.join(tools, 'scratch') },
+      run: { prepareLaunch: (args) => fake.launch(args), scratchDir: path.join(tools, 'scratch') },
       log: () => {},
       enabled: true,
     });

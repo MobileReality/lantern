@@ -7,6 +7,7 @@ import { pathToFileURL } from 'node:url';
 import { DELIVERY } from '../../skills/lantern-delegate/scripts/preferences.mjs';
 import { stopChild } from '../e2e-delegate/child.mjs';
 import { PROJECTS_HOME } from '../e2e-delegate/execute.mjs';
+import { binLaunch } from '../e2e-delegate/session.mjs';
 import { AGENT_TIMEOUT_MS, usd } from './agent.mjs';
 import { BROKEN, FAKE_COST_USD, NO_GUIDE, NO_REASON, writeFakeClaude } from './fake-agent.mjs';
 import { buildReport, exitCodeFor, renderReport } from './report.mjs';
@@ -116,7 +117,7 @@ export async function runSkill(opts, { bin, log = console.log, projectsHome } = 
   process.once('SIGINT', onSignal);
   process.once('SIGTERM', onSignal);
   try {
-    const agentBin = opts.live ? bin : writeFakeClaude(path.join(tmp, 'fake-claude'), { scenario: opts.fake, costUsd: opts.fakeCost });
+    const agentBin = opts.live ? bin : writeFakeClaude(path.join(tmp, 'fake-claude.mjs'), { scenario: opts.fake, costUsd: opts.fakeCost });
     const ctx = {
       tmp,
       logsDir,
@@ -166,7 +167,8 @@ export async function main(argv, env, { log = console.log, err = console.error }
     return 0;
   }
   if (opts.live) {
-    const probe = spawnSync(bin, ['--version'], { encoding: 'utf8' });
+    const version = binLaunch(bin, ['--version']);
+    const probe = spawnSync(version.command, version.args, { encoding: 'utf8' });
     if (probe.status !== 0) {
       err(`cannot run "${bin} --version": ${probe.error?.message ?? probe.stderr}`);
       return 2;
