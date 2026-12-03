@@ -267,7 +267,7 @@ test/lantern-delegate-required-skills.test.ts . test e514add15be6
   < skills/lantern-delegate/agents/reviewer.md
   < skills/lantern-delegate/protocol.md
 
-test/lantern-delegate-skill-reads.test.ts . test 7ec978bdd63d
+test/lantern-delegate-skill-reads.test.ts . test 41d7a12920d6
 #feature delegate-runs
   = skills/lantern-delegate/scripts/lint-skill-reads.mjs
 
@@ -1676,7 +1676,7 @@ test/lantern-sync-describe.test.ts . test 0f26c391911f
   = src/main/lantern-pr-parse.ts
   = test/helpers/git-repo.ts
 
-test/lantern-sync-guide.test.ts . test 6c28cede8e09
+test/lantern-sync-guide.test.ts . test e4621e2d6d70
 #feature pull-requests
   = skills/lantern-setup/scripts/prguide.mjs
   = skills/lantern-sync/scripts/sync.mjs
