@@ -187,7 +187,7 @@ test/comments-tools.test.ts . test e52e7fc6b79d
   = src/renderer/lib/comments/tools.ts
   < src/renderer/lib/fixrequests/intent.ts#CopyChoice
 
-test/delegate-e2e-harness.test.ts . test f57ff65e9ef1
+test/delegate-e2e-harness.test.ts . test ed852dfdfbff
 #feature skill-checks
   = scripts/e2e-delegate/checks.mjs
   = scripts/e2e-delegate/execute.mjs
@@ -204,6 +204,10 @@ test/delegate-edit-permissions.test.ts . test 9956416c8863
   < skills/lantern-delegate/scripts/permissions.mjs#EDIT_TARGETS
   = skills/lantern-delegate/scripts/preflight.mjs
   = test/support/bundle-fixtures.ts
+
+test/lantern-full-view.test.ts . test 2435a33d8adf
+#feature review-screen
+  = src/renderer/lib/lanternfullview.ts#reportReviewing
 
 test/lantern-delegate-lint-transcript.test.ts . test f3ae16011a46
 #feature delegate-runs
@@ -590,6 +594,17 @@ test/lantern-cross-platform.test.ts . test 4a94519896e5
   = test/helpers/lantern-vocab-fixtures.ts
   = test/helpers/lantern-vocab-project.ts
 
+test/lantern-crucial-model.test.ts . test ab2f1cf6dbe2
+#feature review-screen
+  = src/renderer/lib/lanterncrucialmodel.ts#crucialModelOf
+
+test/lantern-crucial-view.test.ts . test 9c8069bbca59
+#feature review-screen
+  = src/renderer/lib/lanterncrucial.ts#createCrucialView
+  = src/renderer/lib/lanterncrucial.ts#newSideText
+  = src/renderer/lib/lanternreview.ts#createReviewPane
+  = src/renderer/tooltip/index.ts#installTooltips
+
 test/lantern-data.test.ts . test 3dad837953ec
 #feature file-graph
   = skills/lantern-setup/scripts/lib.mjs
@@ -650,7 +665,7 @@ test/lantern-flow-reading.test.ts . test 07b583124b3f
   = src/renderer/lib/lanternview.ts#mountLanternView
   = test/helpers/lantern-map.ts#mapOf
 
-test/lantern-guide-view.test.ts . test e6d7f75bb583
+test/lantern-guide-view.test.ts . test ed8dae1af45d
 #feature review-screen
   = src/renderer/lib/lanternguide.ts#guideStops
   = src/renderer/lib/lanternguideview.ts#createGuidePane
@@ -1343,7 +1358,7 @@ test/lantern-pr-flow-parse.test.ts . test b5a5e7f62cd5
   = src/main/lantern-pr-parse.ts#parsePrRecord
   = test/helpers/lantern-flow-cases.ts#REJECTED_FLOWS
 
-test/lantern-pr-guide.test.ts . test 07aa435053f2
+test/lantern-pr-guide.test.ts . test 0f3d74501141
 #feature pull-requests
   = skills/lantern-setup/scripts/prguide.mjs
   = skills/lantern-setup/scripts/prs.mjs
@@ -1395,7 +1410,7 @@ test/lantern-pr-panel.test.ts . test 46c92f79264f
   = test/helpers/lantern-map.ts
   = test/helpers/pr-rows.ts#openPrFile
 
-test/lantern-pr-parity.test.ts . test 96e9c5e910a2
+test/lantern-pr-parity.test.ts . test c79dbaa76373
 #feature pull-requests
   = skills/lantern-setup/scripts/prguide.mjs
   = skills/lantern-setup/scripts/prs.mjs
@@ -1428,6 +1443,10 @@ test/lantern-pr-steps.test.ts . test dce589d0cb40
   < src/shared/code-highlighting.ts
   = test/helpers/lantern-map.ts
   = test/helpers/pr-rows.ts#openPrFile
+
+test/lantern-pr-strip-drag.test.ts . test 3282306fa941
+#feature pull-requests
+  = src/renderer/lib/lanternprs.ts#mountPrStrip
 
 test/lantern-pr-visibility.test.ts . test c0fa92be7615
 #feature pull-requests
@@ -1658,7 +1677,7 @@ test/lantern-sync-describe.test.ts . test 0f26c391911f
   = src/main/lantern-pr-parse.ts
   = test/helpers/git-repo.ts
 
-test/lantern-sync-guide.test.ts . test 955024fbd30d
+test/lantern-sync-guide.test.ts . test 6c28cede8e09
 #feature pull-requests
   = skills/lantern-setup/scripts/prguide.mjs
   = skills/lantern-sync/scripts/sync.mjs
@@ -2640,7 +2659,7 @@ test/lantern-delegate-commit-identity.test.ts . test f4e0e76de264
   = skills/lantern-delegate/scripts/preflight.mjs
   = skills/lantern-delegate/scripts/github/identity.mjs
 
-test/lantern-delegate-delivery-flow.test.ts . test 9665cadf807f
+test/lantern-delegate-delivery-flow.test.ts . test b3a6d10b6527
 #feature delegate-runs
   = scripts/e2e-delegate/checks.mjs
   = scripts/e2e-delegate/fake-lantern.mjs

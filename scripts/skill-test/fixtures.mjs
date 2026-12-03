@@ -74,12 +74,16 @@ function textFileFor(root, mapFile) {
   return path.join(root, '.lantern', 'lang', readLang(root), `${below}.json`);
 }
 
-function writeMapFile(root, mapFile, paths) {
+function writeMapFile(root, mapFile, paths, relations) {
   const lines = [FORMAT_HEADER, `# ${dirForMapFile(mapFile)}`, ''];
   const text = {};
   for (const rel of [...paths].sort()) {
     lines.push(`${rel} . ${roleOf(rel)} ${hashFile(root, rel)}`);
     text[path.basename(rel)] = purposeOf(rel);
+    for (const { arrow, target, label } of relations[rel] ?? []) {
+      lines.push(`  ${arrow} ${target}`);
+      if (label) text[`${path.basename(rel)} ${arrow} ${target}`] = label;
+    }
   }
   fs.mkdirSync(path.dirname(path.join(root, mapFile)), { recursive: true });
   fs.writeFileSync(path.join(root, mapFile), `${lines.join('\n')}\n`);
@@ -88,14 +92,14 @@ function writeMapFile(root, mapFile, paths) {
   fs.writeFileSync(textFile, `${JSON.stringify({ text }, null, 1)}\n`);
 }
 
-export function mapProject(root, { skip = [] } = {}) {
+export function mapProject(root, { skip = [], relations = {} } = {}) {
   const byMapFile = new Map();
   for (const { path: rel } of enumerate(root)) {
     if (skip.includes(rel)) continue;
     const mapFile = mapFileFor(rel);
     byMapFile.set(mapFile, [...(byMapFile.get(mapFile) ?? []), rel]);
   }
-  for (const [mapFile, paths] of byMapFile) writeMapFile(root, mapFile, paths);
+  for (const [mapFile, paths] of byMapFile) writeMapFile(root, mapFile, paths, relations);
   return [...byMapFile.values()].flat().sort();
 }
 

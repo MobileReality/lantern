@@ -14,6 +14,7 @@ export const CHECK_DOCS = {
   'map-pushed': 'the headless map build committed and pushed .lantern/map to main',
   'one-open-pr': 'the mock Bitbucket holds exactly one open PR, feature branch into main',
   'sync-verify-green': 'sync.mjs verify --require-pr --require-reason --require-order --require-flow --require-guide is GREEN on the delegate branch, whether its record is a PR record or a branch record',
+  'crucial-labels': 'the output of that same verify shows no crucial file of the record with an unlabelled relation to a file the record lists (the rule is sync.mjs verify --require-guide, not a second copy of it)',
   'no-pr': 'under Delivery push and local the mock Bitbucket holds no pull request for the project',
   'branch-pushed': 'under Delivery push the remote holds the delegate branch besides main',
   'nothing-pushed': 'under Delivery local the remote holds only main',
@@ -88,6 +89,14 @@ const VERIFY_WITH_RECORD = 'verify --require-pr --require-reason --require-order
 export function checkSyncVerify(res, label = VERIFY_WITH_RECORD) {
   const ok = res.status === 0 && /\bGREEN\b/.test(res.stdout);
   return result('sync-verify-green', ok, ok ? `${label} is GREEN` : `exit ${res.status}: ${lastLine(res.stdout) || lastLine(res.stderr)}`);
+}
+
+const UNLABELLED_RELATION = /has an unlabelled relation/;
+
+export function checkCrucialLabels(res) {
+  const problems = res.stdout.split('\n').filter((line) => UNLABELLED_RELATION.test(line));
+  const ok = problems.length === 0;
+  return result('crucial-labels', ok, ok ? 'no crucial file of the record has an unlabelled relation to a listed file' : problems.map((line) => line.trim()).join(' | '));
 }
 
 

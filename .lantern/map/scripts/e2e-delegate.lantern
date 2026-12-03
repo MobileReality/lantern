@@ -1,7 +1,7 @@
 lantern 1
 # scripts/e2e-delegate
 
-scripts/e2e-delegate/checks.mjs . util 94c08f639214
+scripts/e2e-delegate/checks.mjs . util 8f4795c24af7
 #feature skill-checks
   < scripts/lantern-bundle.mjs#BUNDLE_SKILLS
   < skills/lantern-delegate/scripts/bundled-skills.mjs#offEverywhere
@@ -65,8 +65,9 @@ scripts/e2e-delegate/session.mjs . util 89a3ea4350f8
   < scripts/e2e-delegate/report.mjs#parseResultLines
 scripts/e2e-delegate/shell-path.mjs . util 6314ee578a0a
 #feature skill-checks
-scripts/e2e-delegate/verify.mjs . service a5adec1c7632
+scripts/e2e-delegate/verify.mjs . service 7994b2fbf3b2
 #feature skill-checks
+  < scripts/e2e-delegate/checks.mjs#checkCrucialLabels
   < scripts/e2e-delegate/checks.mjs#checkExtraReadInFull
   < scripts/e2e-delegate/checks.mjs#checkNoPr
   < scripts/e2e-delegate/checks.mjs#checkOffSkillNotRead

@@ -41,4 +41,17 @@
 .lt-guide-note-why { flex: 1 0 100%; color: var(--lt-ink-2); font-size: var(--fs-base); line-height: 1.45; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
 .lt-guide-note.open .lt-guide-note-why { display: block; -webkit-line-clamp: unset; max-height: 30vh; overflow-y: auto; }
 
-.lt-review .cl.guide-hit { background-image: linear-gradient(color-mix(in srgb, var(--lt-glow) 14%, transparent), color-mix(in srgb, var(--lt-glow) 14%, transparent)); outline: 1px solid color-mix(in srgb, var(--lt-glow) 55%, transparent); outline-offset: -1px; }
+.lt-review .cl.add.guide-hit { --guide-bar: inset 3px 0 0 var(--df-add-bar); }
+.lt-review .cl.del.guide-hit { --guide-bar: inset 3px 0 0 var(--df-del-bar); }
+.lt-review .cl.guide-hit { --guide-edge: color-mix(in srgb, var(--lt-glow) 55%, transparent); background-image: linear-gradient(color-mix(in srgb, var(--lt-glow) 14%, transparent), color-mix(in srgb, var(--lt-glow) 14%, transparent)); box-shadow: var(--guide-bar), inset 1px 0 0 var(--guide-edge), inset -1px 0 0 var(--guide-edge); }
+.lt-review .cl.guide-hit.guide-hit-first { box-shadow: var(--guide-bar), inset 1px 0 0 var(--guide-edge), inset -1px 0 0 var(--guide-edge), inset 0 1px 0 var(--guide-edge); }
+.lt-review .cl.guide-hit.guide-hit-last { box-shadow: var(--guide-bar), inset 1px 0 0 var(--guide-edge), inset -1px 0 0 var(--guide-edge), inset 0 -1px 0 var(--guide-edge); }
+.lt-review .cl.guide-hit.guide-hit-first.guide-hit-last { box-shadow: var(--guide-bar), inset 0 0 0 1px var(--guide-edge); }
+
+.lt-guide-file[data-crucial="true"] { background: color-mix(in srgb, var(--lt-crucial) 16%, transparent); box-shadow: inset 3px 0 0 var(--lt-crucial); }
+.lt-guide-file[data-crucial="true"][data-flow="true"] { background: color-mix(in srgb, var(--lt-crucial) 16%, var(--lt-glow-soft)); }
+.lt-guide-file[data-crucial="true"] .lt-guide-file-name { display: flex; align-items: center; gap: 6px; color: var(--lt-ink); font-weight: 700; }
+.lt-guide-file[data-crucial="true"] .lt-guide-file-name:hover { background: color-mix(in srgb, var(--lt-crucial) 24%, transparent); }
+.lt-guide-crucial { display: inline-grid; place-items: center; flex: none; width: 16px; height: 16px; margin-left: auto; border-radius: 4px; background: var(--lt-crucial); color: var(--lt-crucial-ink); font: 700 10px/1 var(--lt-mono); }
+.lt-guide-meta { display: inline-flex; align-items: center; gap: 6px; }
+.lt-guide-meta .lt-guide-crucial { margin: 0; }

@@ -45,6 +45,39 @@ function parseRecord(...guideLines: string[]) {
   return parsePr(`${[...RECORD, ...guideLines].join('\n')}\n`, '7.pr');
 }
 
+describe('crucial files in a guide', () => {
+  const withCrucial = { ...GUIDE, crucial: [{ path: 'src/a.ts', why: 'The parts join up here.' }, { path: 'src/my file.ts', why: 'Needs a closer read.' }] };
+
+  it('go JSON -> record lines -> parsed guide unchanged, after the risk and before the first step', () => {
+    const made = guideFromJson(withCrucial);
+    expect(made.errors).toEqual([]);
+    const lines = guideRecordLines(made.guide);
+    expect(lines.slice(2, 4)).toEqual(['#crucial src/a.ts The parts join up here.', '#crucial src/my%20file.ts Needs a closer read.']);
+    expect(lines[4]).toMatch(/^#gstep /);
+    const parsed = parseGuideLines(asLines(lines));
+    expect(parsed.errors).toEqual([]);
+    expect(parsed.guide).toEqual(withCrucial);
+  });
+
+  it('leave a guide with none unchanged', () => {
+    expect(guideFromJson(GUIDE).guide).not.toHaveProperty('crucial');
+  });
+
+  it.each([
+    ['a file the record does not list', 'src/zzz.ts Joins.', /names src\/zzz\.ts, which is not a file line/],
+    ['no sentence', 'src/a.ts', /the sentence is empty/],
+  ])('refuse %s in the record', (_label, line, pattern) => {
+    const { errors } = parseRecord('#guide s', '#risk low w', `#crucial ${line}`, '#gstep skim t', '#gwhy w', '#ghunk src/a.ts');
+    expect(errors.join('\n')).toMatch(pattern);
+  });
+
+  it('refuse a duplicate path and a malformed JSON entry', () => {
+    const twice = parseRecord('#guide s', '#risk low w', '#crucial src/a.ts One.', '#crucial src/a.ts Two.', '#gstep skim t', '#gwhy w', '#ghunk src/a.ts');
+    expect(twice.errors.join('\n')).toMatch(/names src\/a\.ts twice/);
+    expect(guideFromJson({ ...GUIDE, crucial: [{ path: 'src/a.ts' }] }).errors.join('\n')).toMatch(/crucial 1: must be/);
+  });
+});
+
 describe('a guide round trip', () => {
   it('goes JSON -> record lines -> parsed guide unchanged', () => {
     const made = guideFromJson(GUIDE);

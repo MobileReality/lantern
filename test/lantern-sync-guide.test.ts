@@ -194,6 +194,42 @@ describe('sync.mjs verify --require-guide', () => {
   });
 });
 
+describe('crucial files in the guide', () => {
+  const withCrucial = { ...FULL, crucial: [{ path: 'src/a.ts', why: 'Where the defaults and the helper meet.' }] };
+  const mapA = (label: string) => {
+    const records = ['src/a.ts', 'src/b.ts', 'src/moved.ts'].map((file) => `${file} . util ${lib.hashFile(root, file)}\n#feature core\n${file === 'src/a.ts' ? '  < src/b.ts\n  > src/moved.ts\n  > ext:mail-relay\n' : ''}`).join('');
+    write(root, '.lantern/map/src.lantern', `lantern 1\n# src\n\n${records}`);
+    write(root, '.lantern/lang/en/src.lantern.json', JSON.stringify({ text: { 'a.ts': 'entry', 'b.ts': 'defaults', 'moved.ts': 'helper', ...(label ? { 'a.ts < src/b.ts': label, 'a.ts > src/moved.ts': label } : {}) } }));
+    commitAll('chore: map relations', '.lantern');
+  };
+
+  it('round-trips the crucial array into #crucial lines', () => {
+    const run = writeRecord('--guide-file', guideFile(withCrucial));
+    expect(run.status, run.stderr).toBe(0);
+    expect(record()).toContain('#crucial src/a.ts Where the defaults and the helper meet.');
+  });
+
+  it('is red on an unlabelled relation to a listed file and green once it is labelled', () => {
+    mapA('');
+    expect(writeRecord('--guide-file', guideFile(withCrucial)).status).toBe(0);
+    const red = verifyGuide();
+    expect(red.status).toBe(1);
+    expect(red.stdout).toContain('crucial file src/a.ts has an unlabelled relation "< src/b.ts"');
+    expect(red.stdout).toContain('"a.ts > src/moved.ts"');
+    expect(red.stdout).not.toContain('mail-relay');
+    mapA('Reads the defaults and hands them on.');
+    expect(writeRecord('--guide-file', guideFile(withCrucial)).status).toBe(0);
+    const green = verifyGuide();
+    expect(green.status, green.stdout).toBe(0);
+  });
+
+  it('is not affected when the record names no crucial file', () => {
+    mapA('');
+    expect(writeRecord('--guide-file', guideFile(FULL)).status).toBe(0);
+    expect(verifyGuide().status).toBe(0);
+  });
+});
+
 describe('a guide in place of the reasons', () => {
   const prNoReasons = (...extra: string[]) => {
     write(root, '.ai/tmp/order.json', JSON.stringify(ORDER));

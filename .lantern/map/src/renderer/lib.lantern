@@ -53,7 +53,7 @@ src/renderer/lib/diffcollapse.ts . pure 2938067b7e60
 #feature code-insight
   < src/renderer/lib/codeview.ts#DiffRow
 
-src/renderer/lib/diffview.ts . component 87c9e4be62d3
+src/renderer/lib/diffview.ts . component 83edf06256e0
 #feature code-insight
   = src/renderer/lib/codeview.ts
   < src/renderer/lib/diffcollapse.ts
@@ -61,6 +61,9 @@ src/renderer/lib/diffview.ts . component 87c9e4be62d3
   = src/renderer/lib/syntax-client.ts#highlightBatch
   < src/shared/code-highlighting.ts
   < src/shared/code-preview.ts
+
+src/renderer/lib/dragscroll.ts . component 91a50c9f6f9e
+#feature pull-requests
 
 src/renderer/lib/editorload.ts . pure 1a135e4756e2
 #feature serve-web
@@ -87,6 +90,17 @@ src/renderer/lib/idle-tabs.ts . pure c38696bd40e5
 src/renderer/lib/lanterncollapse.ts . pure cf5bebec596e
 #feature file-graph
 
+src/renderer/lib/lanterncrucial.ts . component 783277491a41
+#feature review-screen
+  < src/main/lantern.ts
+  = src/renderer/lib/lanterncrucialmodel.ts#crucialModelOf
+  < src/renderer/lib/prdiffmodal.ts#ReadDiff
+  > src/renderer/tooltip/index.ts#setTipCard
+
+src/renderer/lib/lanterncrucialmodel.ts . pure d2bc29717b2d
+#feature review-screen
+  < src/main/lantern.ts
+
 src/renderer/lib/lanternctx.ts . component 878d66715247
 #feature file-graph
   < src/main/lantern.ts
@@ -110,7 +124,10 @@ src/renderer/lib/lanternflow.ts . component d9c2f4b3bd2b
   = src/renderer/lib/lanternctx.ts#esc
   < src/renderer/lib/lanterntoolbar.ts#ViewSegment
 
-src/renderer/lib/lanternguide.ts . pure ea8f6c778a52
+src/renderer/lib/lanternfullview.ts . component 2814d10a15fb
+#feature review-screen
+
+src/renderer/lib/lanternguide.ts . pure 4930f8686621
 #feature review-screen
   < src/main/lantern.ts
 
@@ -119,7 +136,7 @@ src/renderer/lib/lanternguidenote.ts . component 02b514f7e3ee
   < src/renderer/lib/lanternguide.ts#GuideNote
   = src/renderer/lib/textselection.ts#isSelectingWithin
 
-src/renderer/lib/lanternguideview.ts . component 78d591c37d95
+src/renderer/lib/lanternguideview.ts . component 613f17be221d
 #feature review-screen
   < src/main/lantern.ts
   = src/renderer/lib/file-label.ts#fileLabelHtml
@@ -455,9 +472,10 @@ src/renderer/lib/lanternprpanel.ts . component cd7a783d5211
   < src/shared/providers.ts#providerOfRecordUrl
   = src/renderer/lib/provider-logo.ts#providerLogo
 
-src/renderer/lib/lanternprs.ts . component d84d24fb9f2b
+src/renderer/lib/lanternprs.ts . component 07682081aa2f
 #feature pull-requests
   < src/main/lantern.ts
+  = src/renderer/lib/dragscroll.ts#mountDragScroll
   = src/renderer/lib/lanternctx.ts#esc
   = src/renderer/lib/util.ts#plural
   = src/renderer/pr-info/index.ts#prCard
@@ -468,8 +486,9 @@ src/renderer/lib/lanternrelview.ts . pure 9cc7d752f475
   < src/main/lantern.ts
   < src/renderer/lib/lanternlayout.ts
 
-src/renderer/lib/lanternreview.ts . component 36b8a78dc8bc
+src/renderer/lib/lanternreview.ts . component 5854df9b9f82
 #feature review-screen
+  = src/renderer/lib/lanterncrucial.ts#createCrucialView
   = src/renderer/lib/codemodal.ts#createCodeView
   = src/renderer/lib/modalsteps.ts#createStepper
   = src/renderer/lib/modalreason.ts#reasonBlock
@@ -511,9 +530,10 @@ src/renderer/lib/lanterntoolbar.ts . component 76f76ed2899f
 #feature file-graph
   = src/renderer/lib/lanternctx.ts#esc
 
-src/renderer/lib/lanternview.ts . component 20c5101d622d
+src/renderer/lib/lanternview.ts . component eee6c495da75
 #feature file-graph
   < src/main/lantern.ts
+  = src/renderer/lib/lanternfullview.ts#reportReviewing
   < src/main/local-reasons.ts#LocalReasonsResult
   > src/renderer/lib/codemodal.ts#openCodeModal
   = src/renderer/lib/graph-navigation.ts#mountGraphNavigation

@@ -1,0 +1,208 @@
+lantern-pr 1
+# 124
+#title Mark the crucial files where a PR joins up
+#url https://github.com/MobileReality/lantern/pull/124
+#branch feat/marking-crucial-files
+#base origin/main
+#opened 2026-12-03
+#head d57af790060d87021301a2aa067914ef5be921ac
+#describe what A PR guide can name its crucial files: where the PR's parts join up and a closer look is needed.
+#describe what The review screen marks them in the guide list and draws a collapsible diagram of what joins there.
+#describe what A Full view button gives the review the whole window, and the PR strip scrolls by drag or wheel.
+#describe before Nothing in a PR record said which file holds the PR together; a reviewer had to read every file to find it.
+#describe after Delegates mark crucial files and label their connections, and the gate refuses a connection without a label.
+#describe after Opening a crucial file shows its parts, functions and users in one diagram, with labels on hover and a jump to each call.
+#describe verified Typecheck and lint green on the branch; every merged PR (#104 to #119) ran the full test suite and the PR review e2e.
++ src/renderer/lantern-crucial.css
++ src/renderer/lib/dragscroll.ts
++ src/renderer/lib/lanterncrucial.ts
++ src/renderer/lib/lanterncrucialmodel.ts
++ src/renderer/lib/lanternfullview.ts
++ test/lantern-crucial-model.test.ts
++ test/lantern-crucial-view.test.ts
++ test/lantern-full-view.test.ts
++ test/lantern-pr-strip-drag.test.ts
+~ docs/primitives.md
+~ scripts/e2e-delegate/README.md
+~ scripts/e2e-delegate/checks.mjs
+~ scripts/e2e-delegate/verify.mjs
+~ scripts/esbuild.mjs
+~ scripts/skill-test/fake-agent.mjs
+~ scripts/skill-test/fixtures.mjs
+~ scripts/skill-test/run.mjs
+~ skills/lantern-delegate-complex/SKILL.md
+~ skills/lantern-delegate/SKILL.md
+~ skills/lantern-delegate/protocol.md
+~ skills/lantern-setup/references/format.md
+~ skills/lantern-setup/scripts/prguide.mjs
+~ skills/lantern-sync/SKILL.md
+~ skills/lantern-sync/scripts/sync.mjs
+~ src/main/lantern-guide-parse.ts
+~ src/main/lantern-types.ts
+~ src/renderer/lantern-guide.css
+~ src/renderer/lantern-prs.css
+~ src/renderer/lantern.css
+~ src/renderer/lib/diffview.ts
+~ src/renderer/lib/lanternguide.ts
+~ src/renderer/lib/lanternguideview.ts
+~ src/renderer/lib/lanternprs.ts
+~ src/renderer/lib/lanternreview.ts
+~ src/renderer/lib/lanternview.ts
+~ src/renderer/workspace.css
+~ src/renderer/workspace.html
+~ test/delegate-e2e-harness.test.ts
+~ test/e2e/app/index.html
+~ test/e2e/app/renderer.ts
+~ test/e2e/pr-review-guide.spec.ts
+~ test/fixtures/graph/pr-review-demo.ts
+~ test/helpers/lantern-guide-cases.ts
+~ test/lantern-delegate-delivery-flow.test.ts
+~ test/lantern-guide-view.test.ts
+~ test/lantern-pr-guide.test.ts
+~ test/lantern-pr-parity.test.ts
+~ test/lantern-sync-guide.test.ts
+#order skills/lantern-setup/scripts/prguide.mjs
+#order src/main/lantern-guide-parse.ts
+#order src/main/lantern-types.ts
+#order skills/lantern-setup/references/format.md
+#order test/helpers/lantern-guide-cases.ts
+#order test/lantern-pr-parity.test.ts
+#order test/lantern-pr-guide.test.ts
+#order skills/lantern-sync/scripts/sync.mjs
+#order test/lantern-sync-guide.test.ts
+#order skills/lantern-sync/SKILL.md
+#order skills/lantern-delegate/protocol.md
+#order skills/lantern-delegate/SKILL.md
+#order skills/lantern-delegate-complex/SKILL.md
+#order scripts/e2e-delegate/checks.mjs
+#order scripts/e2e-delegate/verify.mjs
+#order scripts/e2e-delegate/README.md
+#order scripts/skill-test/fake-agent.mjs
+#order scripts/skill-test/fixtures.mjs
+#order scripts/skill-test/run.mjs
+#order test/delegate-e2e-harness.test.ts
+#order test/lantern-delegate-delivery-flow.test.ts
+#order docs/primitives.md
+#order src/renderer/lib/lanterncrucialmodel.ts
+#order test/lantern-crucial-model.test.ts
+#order src/renderer/lib/lanternreview.ts
+#order src/renderer/lib/lanterncrucial.ts
+#order src/renderer/lantern-crucial.css
+#order src/renderer/lib/lanternview.ts
+#order src/renderer/lib/diffview.ts
+#order src/renderer/lantern.css
+#order scripts/esbuild.mjs
+#order src/renderer/workspace.html
+#order test/lantern-crucial-view.test.ts
+#order src/renderer/lib/lanternguideview.ts
+#order src/renderer/lantern-guide.css
+#order src/renderer/lib/lanternguide.ts
+#order test/lantern-guide-view.test.ts
+#order src/renderer/lib/lanternfullview.ts
+#order src/renderer/workspace.css
+#order test/lantern-full-view.test.ts
+#order src/renderer/lib/dragscroll.ts
+#order src/renderer/lib/lanternprs.ts
+#order src/renderer/lantern-prs.css
+#order test/lantern-pr-strip-drag.test.ts
+#order test/e2e/app/index.html
+#order test/e2e/app/renderer.ts
+#order test/e2e/pr-review-guide.spec.ts
+#order test/fixtures/graph/pr-review-demo.ts
+#story A delegate marks where its PR joins up
+#step actor Delegate
+#step action names its crucial file and labels its connections
+#file skills/lantern-delegate/protocol.md
+#file skills/lantern-setup/scripts/prguide.mjs
+#step subject the PR record
+#file skills/lantern-sync/scripts/sync.mjs
+#below actor Orchestrator
+#below interaction gets a red gate when a connection has no label
+#below consequence no crucial files in records => crucial files with labelled connections
+#story A reviewer sees where the PR joins up
+#step actor Reviewer
+#step action opens the crucial file marked in the guide
+#file src/renderer/lib/lanternguideview.ts
+#step subject a diagram of its parts above the code
+#file src/renderer/lib/lanternreview.ts
+#file src/renderer/lib/lanterncrucial.ts
+#file src/renderer/lib/lanterncrucialmodel.ts
+#below actor Reviewer
+#below interaction hovers a part for its label and clicks to jump to the call
+#below consequence reads every file to find the join => sees the join in one diagram
+#story A reviewer on a small screen
+#step actor Reviewer
+#step action turns on Full view and drags the PR strip
+#file src/renderer/lib/lanternfullview.ts
+#file src/renderer/lib/dragscroll.ts
+#step subject the review screen
+#below actor Reviewer
+#below interaction gets the room of the project list
+#below consequence three panes squeezed beside projects => the whole window for the review
+#guide A PR guide can name its crucial files; the review marks them and draws how the PR joins up there.
+#risk medium Adds a rule to the delegate gate and changes the review screen, the app bar and the PR strip.
+#crucial src/renderer/lib/lanternreview.ts Joins the diagram to the review: it mounts the crucial-file diagram above the code and turns a part's click into a jump to its diff line.
+#gstep careful The crucial line in the guide
+#gwhy The record format every later step builds on. The skill and the app parse #crucial the same way, pinned by the parity test.
+#ghunk skills/lantern-setup/scripts/prguide.mjs
+#ghunk src/main/lantern-guide-parse.ts
+#ghunk src/main/lantern-types.ts
+#ghunk skills/lantern-setup/references/format.md
+#ghunk test/helpers/lantern-guide-cases.ts
+#ghunk test/lantern-pr-parity.test.ts
+#ghunk test/lantern-pr-guide.test.ts
+#gstep careful The label gate
+#gwhy verify --require-guide now fails when a crucial file's relation to another file of the PR has no one-sentence label.
+#ghunk skills/lantern-sync/scripts/sync.mjs
+#ghunk test/lantern-sync-guide.test.ts
+#gstep skim Delegates mark crucial files
+#gwhy The skills say when a file is crucial without any count, and the e2e harness and fake delegate prove the gate catches a missing label.
+#ghunk skills/lantern-sync/SKILL.md
+#ghunk skills/lantern-delegate/protocol.md
+#ghunk skills/lantern-delegate/SKILL.md
+#ghunk skills/lantern-delegate-complex/SKILL.md
+#ghunk scripts/e2e-delegate/checks.mjs
+#ghunk scripts/e2e-delegate/verify.mjs
+#ghunk scripts/e2e-delegate/README.md
+#ghunk scripts/skill-test/fake-agent.mjs
+#ghunk scripts/skill-test/fixtures.mjs
+#ghunk scripts/skill-test/run.mjs
+#ghunk test/delegate-e2e-harness.test.ts
+#ghunk test/lantern-delegate-delivery-flow.test.ts
+#ghunk docs/primitives.md
+#gstep careful What the diagram shows
+#gwhy A pure model picks the parts, users, call lines and functions from the map and the PR's version of the file.
+#ghunk src/renderer/lib/lanterncrucialmodel.ts
+#ghunk test/lantern-crucial-model.test.ts
+#gstep careful The diagram in the review screen
+#gwhy The collapsible diagram above a crucial file's code, with hover tips and a jump that unfolds the diff. This is where the PR joins up.
+#ghunk src/renderer/lib/lanternreview.ts
+#ghunk src/renderer/lib/lanterncrucial.ts
+#ghunk src/renderer/lantern-crucial.css
+#ghunk src/renderer/lib/lanternview.ts
+#ghunk src/renderer/lib/diffview.ts
+#ghunk src/renderer/lantern.css
+#ghunk scripts/esbuild.mjs
+#ghunk src/renderer/workspace.html
+#ghunk test/lantern-crucial-view.test.ts
+#gstep skim Marks in the guide list
+#gwhy Crucial files and their steps stand out in the list, and a step's highlight is one frame per block.
+#ghunk src/renderer/lib/lanternguideview.ts
+#ghunk src/renderer/lantern-guide.css
+#ghunk src/renderer/lib/lanternguide.ts
+#ghunk test/lantern-guide-view.test.ts
+#gstep skim Full view and the PR strip
+#gwhy A Full view button beside Editor/Lantern gives the review the whole window, and the PR strip scrolls by drag or wheel.
+#ghunk src/renderer/lib/lanternfullview.ts
+#ghunk src/renderer/workspace.css
+#ghunk test/lantern-full-view.test.ts
+#ghunk src/renderer/lib/dragscroll.ts
+#ghunk src/renderer/lib/lanternprs.ts
+#ghunk src/renderer/lantern-prs.css
+#ghunk test/lantern-pr-strip-drag.test.ts
+#gstep skim Demo and end-to-end
+#gwhy The demo guide has a crucial file, and the PR review e2e checks its diagram, tip, jump and list mark.
+#ghunk test/e2e/app/index.html
+#ghunk test/e2e/app/renderer.ts
+#ghunk test/e2e/pr-review-guide.spec.ts
+#ghunk test/fixtures/graph/pr-review-demo.ts

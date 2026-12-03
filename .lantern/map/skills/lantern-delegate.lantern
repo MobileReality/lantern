@@ -4,7 +4,7 @@ lantern 1
 skills/lantern-delegate/README.md . skill 994498c26e7c
 #feature delegate-runs
 
-skills/lantern-delegate/SKILL.md . skill a9d8dc4a9291
+skills/lantern-delegate/SKILL.md . skill 6313bd63985a
 #feature delegate-runs
   @ skills/lantern-delegate-complex/SKILL.md
   @ skills/lantern-delegate/agents/lantern-delegate-high.md
@@ -32,7 +32,7 @@ skills/lantern-delegate/SKILL.md . skill a9d8dc4a9291
   @ skills/lantern-sync/SKILL.md
   @ skills/lantern-sync/scripts/sync.mjs
 
-skills/lantern-delegate/protocol.md . skill 8f31f3f68ad3
+skills/lantern-delegate/protocol.md . skill 946b677a0a9c
 #feature delegate-runs
   @ skills/lantern-delegate-complex/agents/reviewer-complex.md
   @ skills/lantern-delegate/agents/reviewer.md
