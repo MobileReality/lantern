@@ -26,9 +26,14 @@ afterEach(() => {
 describe('full view button', () => {
   it('shares the first app bar row with the mode switch, so neither is pushed to a second row', () => {
     const css = readFileSync('src/renderer/workspace.css', 'utf8');
-    const rule = (selector: string) => css.match(new RegExp(`${selector.replace(/[.]/g, '\\.')} \\{([^}]*)\\}`))?.[1] ?? '';
-    expect(rule('.appbar .pr-full-btn')).toMatch(/grid-row: 1;/);
-    expect(rule('.appbar .mode-switch')).toMatch(/grid-row: 1;/);
+    const rule = (selector: string) => {
+      const open = css.indexOf(`${selector} {`);
+      if (open < 0) return '';
+      const close = css.indexOf('}', open);
+      return css.slice(open, close);
+    };
+    expect(rule('.appbar .pr-full-btn')).toContain('grid-row: 1;');
+    expect(rule('.appbar .mode-switch')).toContain('grid-row: 1;');
   });
 
   it('is hidden while no pull request is being reviewed', () => {
