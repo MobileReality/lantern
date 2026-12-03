@@ -1,0 +1,39 @@
+lantern-pr 1
+# 121
+#title fix: match Windows project paths regardless of drive-letter case
+#url https://github.com/MobileReality/lantern/pull/121
+#branch fix/windows-path-case
+#base main
+#opened 2026-12-03
+#head f96ca7c2cb3d1102ac5dd86c0d11c6c562bbb8e5
+#summary Match Windows project paths regardless of drive-letter case
+#describe what Windows project paths are compared without regard to drive-letter case.
+#describe before A session on drive c: never reached a project saved on drive C:, so the sidebar showed no green dot.
+#describe after The session counts on the saved project's row, and a project listed in both spellings stays visible.
+#describe verified Typecheck and lint clean; the 4 new tests fail on main and pass on this branch.
+~ CHANGELOG.md
+~ src/main/projectroot.ts
+~ src/main/projects.ts
+~ test/projectroot.test.ts
+~ test/projects.test.ts
+#order src/main/projectroot.ts
+#order src/main/projects.ts
+#order test/projectroot.test.ts
+#order test/projects.test.ts
+#order CHANGELOG.md
+#reason CHANGELOG.md Notes the Windows sidebar fix under Unreleased, linking issue 120
+#reason src/main/projectroot.ts Matches Windows drive paths regardless of case, so a session in c: lands on its project saved as C:
+#reason src/main/projects.ts Adds, hides and filters projects case-insensitively on Windows; a saved project beats a hidden spelling
+#reason test/projectroot.test.ts Pins case-insensitive drive paths while POSIX paths stay case-sensitive
+#reason test/projects.test.ts Pins a c: session on a C: project, a saved project over a hidden spelling, and hiding across cases
+#story A working Claude session shows on its project on Windows
+#step actor Claude Code reports the session folder on drive c: (lowercase)
+#file src/main/projectroot.ts
+#step action Lantern matches it to the project saved on drive C:
+#file src/main/projectroot.ts
+#file src/main/projects.ts
+#step subject The project row in the sidebar
+#file src/main/projects.ts
+#below interaction The user sees the green dot while the agent works
+#below consequence Session dropped into a hidden c: group, no dot => Session counted on the C: project row
+#file test/projects.test.ts
