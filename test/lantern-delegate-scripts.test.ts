@@ -95,7 +95,8 @@ function pathWithoutSkillLinker() {
 }
 
 function sessionEnv(home: string, extra: NodeJS.ProcessEnv = {}) {
-  const env: NodeJS.ProcessEnv = { ...process.env, HOME: home, PATH: pathWithoutSkillLinker(), SKILL_LINKER: linkerStub };
+  // os.homedir() reads USERPROFILE on Windows and HOME elsewhere, so the test home needs both.
+  const env: NodeJS.ProcessEnv = { ...process.env, HOME: home, USERPROFILE: home, PATH: pathWithoutSkillLinker(), SKILL_LINKER: linkerStub };
   delete env.SKILLS_REPO;
   for (const name of ['BITBUCKET_EMAIL', 'BITBUCKET_API_TOKEN', 'GITHUB_TOKEN', 'LANTERN_CREDENTIAL_SOURCE', 'LANTERN_CREDENTIAL_PROVIDERS', 'LANTERN_CREDENTIAL_SOCKET', 'LANTERN_PROFILE', 'GIT_COMMIT_NAME', 'GIT_COMMIT_EMAIL', 'GIT_CONFIG_GLOBAL', 'GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE']) delete env[name];
   return { ...env, ...extra };
