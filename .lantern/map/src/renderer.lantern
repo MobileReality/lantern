@@ -51,7 +51,7 @@ src/renderer/lantern-macroview.css . style 14604f7b1dc4
 src/renderer/lantern-plans.css . style 3889555ff700
 #feature planning
 
-src/renderer/lantern-prs.css . style 5d1d222b6dcb
+src/renderer/lantern-prs.css . style 6e3553447752
 #feature pull-requests
 
 src/renderer/lantern-relation.css . style 22c56f6957c8
