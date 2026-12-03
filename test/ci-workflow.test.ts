@@ -22,9 +22,14 @@ const E2E_XVFB = 'xvfb-run -a --server-args="-screen 0 1920x1080x24"';
 const E2E_ALLOWED_RUN = [/^pnpm install --frozen-lockfile$/, /^sudo apt-get (update|install -y --no-install-recommends [\w .+-]+)$/, /^sudo sysctl -w kernel\.apparmor_restrict_unprivileged_userns=0$/];
 
 describe('ci workflow', () => {
-  it('runs on push and pull_request', () => {
-    expect(WORKFLOW).toMatch(/^on:\s*\n\s+push:/m);
+  it('runs on push to main and on pull_request, so a branch with a pull request runs once', () => {
+    expect(WORKFLOW).toMatch(/^on:\s*\n\s+push:\s*\n\s+branches:\s*\[main\]\s*$/m);
     expect(WORKFLOW).toMatch(/^\s+pull_request:/m);
+  });
+
+  it('cancels an older run of the same pull request and never a run on main', () => {
+    expect(WORKFLOW).toContain('group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}');
+    expect(WORKFLOW).toContain("cancel-in-progress: ${{ github.event_name == 'pull_request' }}");
   });
 
   it('grants read-only contents permission', () => {
