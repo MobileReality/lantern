@@ -2,6 +2,7 @@ import { execFile } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 import { afterEach, describe, expect, it } from 'vitest';
 import { createRouter, startFakeHost } from './helpers/fake-host';
@@ -11,7 +12,8 @@ import { SKILLS_ROOT, makeHostedRepo } from './helpers/skill-runner';
 import type { HostedRepo } from './helpers/skill-runner';
 
 const run = promisify(execFile);
-const REDIRECT = path.join(__dirname, 'helpers', 'redirect-fetch.mjs');
+// --import takes a module URL: Node reads the drive letter of a bare Windows path as a URL scheme.
+const REDIRECT = pathToFileURL(path.join(__dirname, 'helpers', 'redirect-fetch.mjs')).href;
 const SITE = 'https://example.atlassian.net';
 const TOKENS = { github: 'ghp_lantern_store_token_1', bitbucket: 'bb_lantern_store_token_2', jira: 'jira_lantern_store_token_3' };
 const EMAIL = 'dev@example.com';

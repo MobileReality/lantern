@@ -2625,7 +2625,7 @@ test/credential-server.test.ts . test b14c6db34bbc
   < test/helpers/auth-world.ts#createAuthWorld
   < test/helpers/credential-world.ts#createCredentialWorld
 
-test/credential-socket-e2e.test.ts . test 652acbcf1062
+test/credential-socket-e2e.test.ts . test c85ffbdad1bd
 #feature integrations
   = skills/lantern-bitbucket/scripts/bitbucket.mjs
   = skills/lantern-github/scripts/github.mjs
@@ -2730,7 +2730,7 @@ test/integration-skills-pr-commands.test.ts . test 9929753fccc4
   = skills/lantern-bitbucket/scripts/commands.mjs
   = skills/lantern-github/scripts/commands.mjs
 
-test/integration-skills-standalone.test.ts . test 46910f381bd8
+test/integration-skills-standalone.test.ts . test bf085a25c5d3
 #feature integrations
   = scripts/lantern-bundle.mjs#installBundleGuarded
   = skills/lantern-bitbucket/scripts/bitbucket.mjs
