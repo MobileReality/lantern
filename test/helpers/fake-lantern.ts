@@ -3,6 +3,7 @@ import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach } from 'vitest';
+import { isPipePath, socketPathIn } from '../../scripts/e2e-delegate/fake-lantern.mjs';
 
 type Answer = object | ((request: { project: string; provider: string }) => object);
 
@@ -38,8 +39,11 @@ async function startFakeLantern(socketPath: string, answer: Answer) {
       socket.end(`${JSON.stringify(typeof answer === 'function' ? answer(request) : answer)}\n`);
     });
   });
-  fs.mkdirSync(path.dirname(socketPath), { recursive: true });
-  await new Promise<void>((resolve) => server.listen(socketPath, resolve));
+  if (!isPipePath(socketPath)) fs.mkdirSync(path.dirname(socketPath), { recursive: true });
+  await new Promise<void>((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(socketPath, resolve);
+  });
   open.push(
     () =>
       new Promise<void>((resolve) => {
@@ -50,4 +54,4 @@ async function startFakeLantern(socketPath: string, answer: Answer) {
   return { requests };
 }
 
-export { shortFolder, startFakeLantern };
+export { shortFolder, socketPathIn, startFakeLantern };

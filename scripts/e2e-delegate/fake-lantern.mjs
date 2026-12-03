@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import net from 'node:net';
 import path from 'node:path';
@@ -5,6 +6,17 @@ import path from 'node:path';
 export const FAKE_ACCOUNT = Object.freeze({ BITBUCKET_EMAIL: 'e2e@example.test', BITBUCKET_API_TOKEN: 'dummy-token' });
 export const SOCKET_FILE = 'lantern.sock';
 export const REFUSAL = Object.freeze({ ok: false, reason: 'no-account' });
+const PIPE_PREFIX = '\\\\.\\pipe\\lantern-test-';
+const PIPE_ID_LENGTH = 16;
+
+// Windows listens only on named pipes, never on a socket file, so each folder gets a pipe of its own there.
+export function socketPathIn(folder, name = SOCKET_FILE, platform = process.platform) {
+    const file = path.join(folder, name);
+    if (platform !== 'win32') return file;
+    return `${PIPE_PREFIX}${createHash('sha256').update(file).digest('hex').slice(0, PIPE_ID_LENGTH)}`;
+}
+
+export const isPipePath = (socketPath) => socketPath.startsWith('\\\\.\\pipe\\');
 
 const GRANTS = Object.freeze({ bitbucket: FAKE_ACCOUNT });
 
@@ -19,7 +31,7 @@ function parseRequest(line) {
 }
 
 export async function startFakeLantern(folder) {
-    const socketPath = path.join(folder, SOCKET_FILE);
+    const socketPath = socketPathIn(folder);
     const sockets = new Set();
     const requests = [];
     const server = net.createServer((socket) => {

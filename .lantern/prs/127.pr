@@ -1,0 +1,45 @@
+lantern-pr 1
+# 127
+#title fix: give each test credential server a named pipe of its own on Windows
+#url https://github.com/MobileReality/lantern/pull/127
+#branch fix/test-credential-pipe-windows
+#base main
+#opened 2026-12-03
+#head 74d712df75a0660d2f22c2f2dba52dabebb2950d
+#summary Give each test credential server a named pipe of its own on Windows
+#describe what Fake Lantern servers in tests listen on a named pipe per folder on Windows, and each credential world uses its own pipe.
+#describe before On Windows listen on a socket file failed and each test waited out its 30 s timeout; credential worlds collided on one pipe.
+#describe after The socket suite runs on Windows in under a second; Linux and macOS keep their socket files.
+#describe verified Typecheck and lint clean; on Windows the socket suite drops from 51 failures in 25 minutes to 3 that only fail with tokens set locally.
+~ scripts/e2e-delegate/fake-lantern.mjs
+~ test/helpers/credential-world.ts
+~ test/helpers/fake-lantern.ts
+~ test/integration-skills-lantern-socket.test.ts
+~ test/integration-skills-pr-commands.test.ts
+~ test/lantern-delegate-commit-identity.test.ts
+~ test/lantern-delegate-host-skills.test.ts
+#order scripts/e2e-delegate/fake-lantern.mjs
+#order test/helpers/fake-lantern.ts
+#order test/helpers/credential-world.ts
+#order test/integration-skills-lantern-socket.test.ts
+#order test/integration-skills-pr-commands.test.ts
+#order test/lantern-delegate-commit-identity.test.ts
+#order test/lantern-delegate-host-skills.test.ts
+#reason scripts/e2e-delegate/fake-lantern.mjs Adds socketPathIn: a socket file on POSIX, a named pipe per folder on Windows
+#reason test/helpers/credential-world.ts Gives each world its own user, because the Windows pipe is named after the user
+#reason test/helpers/fake-lantern.ts Listens on socketPathIn paths, skips mkdir for a pipe and fails at once when listen fails
+#reason test/integration-skills-lantern-socket.test.ts Builds socket paths with socketPathIn; the Linux user-data tests run only on POSIX
+#reason test/integration-skills-pr-commands.test.ts Builds the fake Lantern socket path with socketPathIn
+#reason test/lantern-delegate-commit-identity.test.ts Builds the fake Lantern socket path with socketPathIn
+#reason test/lantern-delegate-host-skills.test.ts Builds the fake Lantern socket paths with socketPathIn
+#story Test credential servers listen on Windows
+#step actor A test starts a fake Lantern or a credential world
+#file test/integration-skills-lantern-socket.test.ts
+#file test/helpers/credential-world.ts
+#step action It listens on a named pipe of its own on Windows
+#file scripts/e2e-delegate/fake-lantern.mjs
+#file test/helpers/fake-lantern.ts
+#step subject The skill under test, which asks that socket for an account
+#below interaction The skill gets its answer and the test checks it
+#below consequence listen EACCES, then a 30 s wait per test => The server listens, or the test fails at once
+#file test/helpers/fake-lantern.ts
