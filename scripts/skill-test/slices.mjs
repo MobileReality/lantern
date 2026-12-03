@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { DELIVERY, storedPreference } from '../../skills/lantern-delegate/scripts/preferences.mjs';
 import { executeAll } from '../e2e-delegate/execute.mjs';
-import { PROJECTS } from '../e2e-delegate/projects.mjs';
+import { fakeSshEnv, PROJECTS } from '../e2e-delegate/projects.mjs';
 import { planBudgets } from '../e2e-delegate/report.mjs';
 import { createWorkspace, disposeWorkspace, fetchMockPrs, REPO_ROOT } from '../e2e-delegate/workspace.mjs';
 import { runAgent, usd } from './agent.mjs';
@@ -105,7 +105,7 @@ async function delegateRig(ctx) {
   ctx.cleanups.push(() => disposeWorkspace(ctx.ws, { keep: ctx.keep, projectsHome: ctx.projectsHome }));
   const [ready] = ctx.ws.projects;
   const prs = await fetchMockPrs(ctx.ws.mock.port);
-  const remote = git(ready.dir, ['ls-remote', 'origin', BASE_BRANCH], { GIT_SSH_COMMAND: path.join(REPO_ROOT, 'scripts', 'e2e-delegate', 'fake-ssh.sh'), E2E_REMOTES: ctx.ws.remotesDir });
+  const remote = git(ready.dir, ['ls-remote', 'origin', BASE_BRANCH], fakeSshEnv(path.join(REPO_ROOT, 'scripts', 'e2e-delegate', 'fake-ssh.sh'), ctx.ws.remotesDir));
   if (!remote.startsWith(git(ready.dir, ['rev-parse', 'HEAD']).trim())) return FAIL('the fake ssh remote does not hold the fixture commit on main');
   if (prs.length !== 0) return FAIL(`the mock Bitbucket starts with ${prs.length} pull request(s), expected none`);
   if (storedPreference(ready.dir, 'delivery') !== ctx.delivery) return FAIL(`the project does not store delivery ${ctx.delivery}`);

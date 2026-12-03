@@ -110,9 +110,10 @@ scripts/skill-test/run.mjs . script f0f181d2514d
   < scripts/skill-test/slices.mjs#SKILLS
   < skills/lantern-delegate/scripts/preferences.mjs#DELIVERY
   > ext:claude-code-cli
-scripts/skill-test/slices.mjs . service f2b89ffa559a
+scripts/skill-test/slices.mjs . service 74ed36643784
 #feature skill-checks
   < scripts/e2e-delegate/execute.mjs#executeAll
+  < scripts/e2e-delegate/projects.mjs#fakeSshEnv
   < scripts/e2e-delegate/projects.mjs#PROJECTS
   < scripts/e2e-delegate/report.mjs#planBudgets
   < scripts/e2e-delegate/workspace.mjs#createWorkspace

@@ -187,7 +187,7 @@ test/comments-tools.test.ts . test e52e7fc6b79d
   = src/renderer/lib/comments/tools.ts
   < src/renderer/lib/fixrequests/intent.ts#CopyChoice
 
-test/delegate-e2e-harness.test.ts . test 59633ae36122
+test/delegate-e2e-harness.test.ts . test f57ff65e9ef1
 #feature skill-checks
   = scripts/e2e-delegate/checks.mjs
   = scripts/e2e-delegate/execute.mjs
@@ -211,8 +211,9 @@ test/lantern-delegate-lint-transcript.test.ts . test f3ae16011a46
   < skills/lantern-code-reviewer/README.md
   < skills/lantern-code-reviewer/SKILL.md
 
-test/lantern-delegate-scripts.test.ts . test 6c8745766f1c
+test/lantern-delegate-scripts.test.ts . test ec76aa1b6b3a
 #feature delegate-runs
+  < scripts/e2e-delegate/shell-path.mjs#shellPath
   < scripts/lantern-bundle.mjs#BUNDLE_SKILLS
   = skills/lantern-delegate/scripts/bundled-skills.mjs
   = skills/lantern-delegate/scripts/cost-block.mjs
@@ -2651,8 +2652,9 @@ test/lantern-delegate-delivery.test.ts . test b65c16bfca54
   < skills/lantern-delegate/protocol.md
   < skills/lantern-delegate/scripts/preferences.mjs#DELIVERY
 
-test/lantern-delegate-host-skills.test.ts . test 0191145cf775
+test/lantern-delegate-host-skills.test.ts . test 658d76a2c527
 #feature delegate-runs
+  < scripts/e2e-delegate/shell-path.mjs#shellPath
   < scripts/lantern-bundle.mjs#BUNDLE_SKILLS
   < test/helpers/fake-host.ts#startFakeHost
   < test/helpers/fake-lantern.ts#startFakeLantern
