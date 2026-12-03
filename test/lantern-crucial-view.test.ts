@@ -61,6 +61,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  localStorage.clear();
   vi.useRealTimers();
   vi.restoreAllMocks();
   for (const child of [...document.body.children]) if (child.id !== 'lt-tip') child.remove();
@@ -81,7 +82,7 @@ describe('the crucial file diagram', () => {
     const view = createCrucialView(wide, { pr: PR, readDiff: vi.fn(async () => ok), jump: vi.fn() });
     document.body.append(view.el);
     await flush();
-    const svg = view.el.querySelector('svg');
+    const svg = view.el.querySelector('.lt-crucial-map svg');
     expect(svg).not.toBeNull();
     const part = view.el.querySelector('.lt-crucial-part rect.part');
     expect(Number(part?.getAttribute('width'))).toBeGreaterThanOrEqual(`${'x'.repeat(30)}.ts`.length * GLYPH);
@@ -156,6 +157,73 @@ describe('the crucial file diagram', () => {
     document.body.append(view.el);
     view.dispose();
     expect(document.querySelector('.lt-crucial')).toBeNull();
+  });
+});
+
+describe('collapsing the diagram', () => {
+  const headOf = (root: Element) => root.querySelector('.lt-crucial-head') as HTMLButtonElement;
+  const mount = (readDiff = vi.fn(async () => ok), jump = vi.fn()) => {
+    const view = createCrucialView(entry(), { pr: PR, readDiff, jump });
+    document.body.append(view.el);
+    return view;
+  };
+
+  it('starts expanded, with the header naming the file and labelling the region', async () => {
+    const view = mount();
+    await flush();
+    const head = headOf(view.el);
+    expect(head.getAttribute('aria-expanded')).toBe('true');
+    expect(head.textContent).toContain('\u25c6');
+    expect(head.textContent).toContain('run.ts');
+    const region = view.el.querySelector('[role="region"]') as HTMLElement;
+    expect(region.getAttribute('aria-labelledby')).toBe(head.id);
+    expect(view.el.querySelector('.lt-crucial-map svg')).not.toBeNull();
+  });
+
+  it('hides the diagram and the sentence on collapse and keeps the header', async () => {
+    const view = mount();
+    await flush();
+    headOf(view.el).click();
+    expect(headOf(view.el).getAttribute('aria-expanded')).toBe('false');
+    expect((view.el.querySelector('.lt-crucial-body') as HTMLElement).hidden).toBe(true);
+    expect(view.el.querySelector('.lt-crucial-head')).not.toBeNull();
+  });
+
+  it('remembers the choice for the next file, and draws nothing while collapsed', async () => {
+    const first = mount();
+    await flush();
+    headOf(first.el).click();
+    first.dispose();
+    const readDiff = vi.fn(async () => ok);
+    const second = mount(readDiff);
+    await flush();
+    expect(headOf(second.el).getAttribute('aria-expanded')).toBe('false');
+    expect(second.el.querySelector('.lt-crucial-map svg')).toBeNull();
+    expect(readDiff).not.toHaveBeenCalled();
+  });
+
+  it('draws it on expand, and a part click still jumps', async () => {
+    localStorage.setItem('lantern.crucialOpen', '0');
+    const jump = vi.fn();
+    const view = mount(vi.fn(async () => ok), jump);
+    await flush();
+    headOf(view.el).click();
+    await flush();
+    expect(headOf(view.el).getAttribute('aria-expanded')).toBe('true');
+    const part = view.el.querySelector('.lt-crucial-part') as SVGGElement;
+    expect(part).not.toBeNull();
+    part.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect(jump).toHaveBeenCalledWith(6);
+    expect(localStorage.getItem('lantern.crucialOpen')).toBe('1');
+  });
+
+  it('opens by default when storage cannot be read', async () => {
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new Error('blocked');
+    });
+    const view = mount();
+    await flush();
+    expect(headOf(view.el).getAttribute('aria-expanded')).toBe('true');
   });
 });
 
