@@ -48,6 +48,10 @@
 .lt-review .cl.guide-hit.guide-hit-last { box-shadow: var(--guide-bar), inset 1px 0 0 var(--guide-edge), inset -1px 0 0 var(--guide-edge), inset 0 -1px 0 var(--guide-edge); }
 .lt-review .cl.guide-hit.guide-hit-first.guide-hit-last { box-shadow: var(--guide-bar), inset 0 0 0 1px var(--guide-edge); }
 
-.lt-guide-file[data-crucial="true"] .lt-guide-file-name { color: var(--lt-ink); font-weight: 600; }
-.lt-guide-crucial { display: inline-grid; place-items: center; flex: none; width: 14px; height: 14px; margin-right: 6px; border-radius: 4px; background: var(--lt-crucial); color: var(--lt-crucial-ink); font: 700 9px var(--lt-mono); vertical-align: -2px; }
-.lt-guide-meta .lt-guide-crucial { margin: 0 6px 0 0; }
+.lt-guide-file[data-crucial="true"] { background: color-mix(in srgb, var(--lt-crucial) 16%, transparent); box-shadow: inset 3px 0 0 var(--lt-crucial); }
+.lt-guide-file[data-crucial="true"][data-flow="true"] { background: color-mix(in srgb, var(--lt-crucial) 16%, var(--lt-glow-soft)); }
+.lt-guide-file[data-crucial="true"] .lt-guide-file-name { display: flex; align-items: center; gap: 6px; color: var(--lt-ink); font-weight: 700; }
+.lt-guide-file[data-crucial="true"] .lt-guide-file-name:hover { background: color-mix(in srgb, var(--lt-crucial) 24%, transparent); }
+.lt-guide-crucial { display: inline-grid; place-items: center; flex: none; width: 16px; height: 16px; margin-left: auto; border-radius: 4px; background: var(--lt-crucial); color: var(--lt-crucial-ink); font: 700 10px/1 var(--lt-mono); }
+.lt-guide-meta { display: inline-flex; align-items: center; gap: 6px; }
+.lt-guide-meta .lt-guide-crucial { margin: 0; }

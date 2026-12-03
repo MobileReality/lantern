@@ -234,6 +234,9 @@ describe('the guide pane', () => {
       const name = item(pane, 'src/b.ts', 0).querySelector<HTMLElement>('.lt-guide-file-name') as HTMLElement;
       expect(name.querySelector('.lt-guide-crucial')?.getAttribute('aria-label')).toBe('crucial file');
       expect(name.dataset.tip).toBe(WHY);
+      expect(item(pane, 'src/b.ts', 0).dataset.crucial).toBe('true');
+      expect(item(pane, 'src/a.ts', 1).dataset.crucial).toBeUndefined();
+      expect(name.lastElementChild?.classList.contains('lt-guide-crucial')).toBe(true);
       expect(name.getAttribute('aria-label')).toBe('Open src/b.ts, crucial file');
       expect(item(pane, 'src/a.ts', 1).querySelector('.lt-guide-crucial')).toBeNull();
     });

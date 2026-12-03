@@ -165,7 +165,7 @@ function createGuidePane(opts: GuidePaneOptions): GuidePane {
       const open = item.querySelector<HTMLElement>('.lt-guide-file-name');
       if (!why || !open) return;
       item.dataset.crucial = 'true';
-      open.prepend(crucialMark());
+      open.append(crucialMark());
       open.dataset.tip = why;
       open.setAttribute('aria-label', `Open ${item.dataset.path}, crucial file`);
     });
