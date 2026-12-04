@@ -81,7 +81,6 @@ lantern-pr 1
 #file src/renderer/lantern-ledger.css
 #guide A dev-only Ledger view lists a pull request's behaviour facts, and in Ledger mode it takes the whole review area.
 #risk low Dev profile only and only with a facts file; other views change only by one class toggle.
-#crucial src/renderer/lib/lanternview.ts Joins the ledger host to the view bar and hides the guide and diff panes in Ledger mode.
 #gstep careful The facts format and its reader
 #gwhy Everything else draws what this parses; a malformed file must give one clear error.
 #ghunk src/shared/lantern-facts.ts
