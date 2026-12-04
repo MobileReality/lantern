@@ -1,0 +1,65 @@
+lantern-pr 1
+# 144
+#title Remove the plan world's temp folders asynchronously with retries
+#url https://github.com/MobileReality/lantern/pull/144
+#branch fix/plan-world-async-remove-dir
+#base main
+#opened 2026-12-04
+#head 43446e2c23b176d3fccbc5f965ea06774ff3f551
+#describe what The plan test world removes its temp folders asynchronously with retries; every caller awaits it.
+#describe before removeDir used a blocking rmSync and an EBUSY escaped.
+#describe after removeDir returns fs.promises.rm with 20 retries at 100 ms.
+#describe verified typecheck, lint and the test suite; the windows-2022 job on the PR is the goal-level check.
+~ test/helpers/lantern-plan-world.ts
+~ test/lantern-plan-args.test.ts
+~ test/lantern-plan-check.test.ts
+~ test/lantern-plan-commands.test.ts
+~ test/lantern-plan-fix.test.ts
+~ test/lantern-plan-preflight.test.ts
+~ test/lantern-plan-question-help.test.ts
+~ test/lantern-plan-status.test.ts
+~ test/lantern-plan-sync.test.ts
+~ test/lantern-plan-view.test.ts
+~ test/lantern-skill-lang.test.ts
+~ test/lantern-sync-branch-record.test.ts
+~ test/lantern-sync-record-mirror.test.ts
+#order test/helpers/lantern-plan-world.ts
+#order test/lantern-plan-fix.test.ts
+#order test/lantern-plan-args.test.ts
+#order test/lantern-plan-check.test.ts
+#order test/lantern-plan-commands.test.ts
+#order test/lantern-plan-preflight.test.ts
+#order test/lantern-plan-question-help.test.ts
+#order test/lantern-plan-status.test.ts
+#order test/lantern-plan-sync.test.ts
+#order test/lantern-plan-view.test.ts
+#order test/lantern-skill-lang.test.ts
+#order test/lantern-sync-branch-record.test.ts
+#order test/lantern-sync-record-mirror.test.ts
+#story A busy test folder is retried
+#step actor A maintainer
+#step action runs the plan tests, which clean up after
+#file test/helpers/lantern-plan-world.ts
+#step subject their temp folders
+#file test/lantern-plan-fix.test.ts
+#below interaction can rely on cleanup retrying a busy folder
+#below consequence one busy folder failed the suite => cleanup retries until free
+#guide The plan test world removes temp folders asynchronously with retries, and every teardown awaits it.
+#risk low Test helpers only; no source or stored data changes.
+#gstep careful Removal retries without blocking
+#gwhy Every plan test teardown goes through this helper; a busy folder must be retried, not thrown.
+#ghunk test/helpers/lantern-plan-world.ts
+#gstep skim Teardowns wait for the removal
+#gwhy The helper now returns a promise, so each hook and test that calls it awaits it.
+#ghunk test/lantern-plan-fix.test.ts
+#ghunk test/lantern-plan-args.test.ts
+#ghunk test/lantern-plan-check.test.ts
+#ghunk test/lantern-plan-commands.test.ts
+#ghunk test/lantern-plan-preflight.test.ts
+#ghunk test/lantern-plan-question-help.test.ts
+#ghunk test/lantern-plan-status.test.ts
+#ghunk test/lantern-plan-sync.test.ts
+#ghunk test/lantern-plan-view.test.ts
+#ghunk test/lantern-skill-lang.test.ts
+#ghunk test/lantern-sync-branch-record.test.ts
+#ghunk test/lantern-sync-record-mirror.test.ts
