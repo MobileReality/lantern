@@ -166,7 +166,6 @@ function mountLanternView(root: HTMLElement, initial: LanternMap, opts: ViewOpti
   let prMarking = true;
   let flowOn = false;
   let ledgerOn = false;
-  let ledgerHeld: { side: boolean; review: boolean } | null = null;
   let guideAt = -1;
   let flowPick: string | null = null;
   let planSlug: string | null = null;
@@ -737,16 +736,8 @@ function mountLanternView(root: HTMLElement, initial: LanternMap, opts: ViewOpti
   }
 
   function holdPanesForLedger(ledgerShown: boolean) {
-    if (ledgerShown === !!ledgerHeld) return;
-    if (ledgerShown) {
-      ledgerHeld = { side: !!side.hidden,review: !!review.el.hidden };
-      side.hidden = true;
-      review.el.hidden = true;
-      return;
-    }
-    side.hidden = ledgerHeld?.side ?? false;
-    review.el.hidden = ledgerHeld?.review ?? false;
-    ledgerHeld = null;
+    side.hidden = ledgerShown || grid.classList.contains('sec-open');
+    review.el.hidden = ledgerShown;
   }
 
   function paintLedger() {
