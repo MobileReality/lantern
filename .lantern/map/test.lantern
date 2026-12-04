@@ -17,7 +17,7 @@ test/agent-language.test.ts . test e4fe049afb74
   = src/main/agent.ts
   = src/main/lantern-texts.ts
 
-test/agent-start.test.ts . test eaf8cad4c8cd
+test/agent-start.test.ts . test 988ab2de466a
 #feature agent-runs
   = src/main/agent.ts
 
@@ -46,7 +46,7 @@ test/built-bundle.test.ts . test 4be9db1bfd8e
 test/bundle-id.test.ts . test 21fa36f534e1
   < src/main/main.ts
 
-test/bundled-skills-standalone.test.ts . test 7f259a31ff6c
+test/bundled-skills-standalone.test.ts . test e813acd12fbf
 #feature skill-installer
   < scripts/lantern-bundle.mjs#BUNDLE_SKILLS
 
@@ -97,10 +97,11 @@ test/codex-event.test.ts . test ec31c00cfaee
 #feature session-monitoring
   = src/main/codex-event.ts
 
-test/codex-hooks.test.ts . test e30c04217e13
+test/codex-hooks.test.ts . test 2e6d4da61f55
 #feature notifications
   < src/main/codex-event.ts#CODEX_EVENTS
   = src/main/codex-hooks.ts
+  < test/helpers/platform.ts#POSIX
 
 test/codex-scanner.test.ts . test da05f8281e9b
 #feature session-monitoring
@@ -187,7 +188,7 @@ test/comments-tools.test.ts . test e52e7fc6b79d
   = src/renderer/lib/comments/tools.ts
   < src/renderer/lib/fixrequests/intent.ts#CopyChoice
 
-test/delegate-e2e-harness.test.ts . test 76073cbab68c
+test/delegate-e2e-harness.test.ts . test 083f90565f38
 #feature skill-checks
   = scripts/e2e-delegate/checks.mjs
   = scripts/e2e-delegate/execute.mjs
@@ -198,7 +199,7 @@ test/delegate-e2e-harness.test.ts . test 76073cbab68c
   = scripts/e2e-delegate/session.mjs
   = scripts/e2e-delegate/workspace.mjs
 
-test/delegate-edit-permissions.test.ts . test e9fa4f54e65b
+test/delegate-edit-permissions.test.ts . test 2ece29a94eab
 #feature delegate-runs
   < scripts/lantern-bundle.mjs#installBundleGuarded
   < skills/lantern-delegate/scripts/permissions.mjs#EDIT_TARGETS
@@ -209,13 +210,13 @@ test/lantern-full-view.test.ts . test 2435a33d8adf
 #feature review-screen
   = src/renderer/lib/lanternfullview.ts#reportReviewing
 
-test/lantern-delegate-lint-transcript.test.ts . test 3dd54cbe2b1e
+test/lantern-delegate-lint-transcript.test.ts . test 604538123a1d
 #feature delegate-runs
   = skills/lantern-delegate/scripts/lint-transcript.mjs
   < skills/lantern-code-reviewer/README.md
   < skills/lantern-code-reviewer/SKILL.md
 
-test/lantern-delegate-scripts.test.ts . test c8a6ca8406c2
+test/lantern-delegate-scripts.test.ts . test beee21e838c1
 #feature delegate-runs
   < scripts/e2e-delegate/shell-path.mjs#shellPath
   < scripts/lantern-bundle.mjs#BUNDLE_SKILLS
@@ -232,7 +233,7 @@ test/lantern-delegate-lint-reviewer.test.ts . test b98b884bab07
 #feature delegate-runs
   = skills/lantern-delegate/scripts/lint-reviewer.mjs
 
-test/lantern-delegate-check-skill-use.test.ts . test 3c4f34d16540
+test/lantern-delegate-check-skill-use.test.ts . test 1770ba66bc9e
 #feature delegate-runs
   < skills/lantern-delegate/scripts/bundled-skills.mjs
   = skills/lantern-delegate/scripts/check-skill-use.mjs
@@ -268,7 +269,7 @@ test/lantern-delegate-required-skills.test.ts . test e514add15be6
   < skills/lantern-delegate/agents/reviewer.md
   < skills/lantern-delegate/protocol.md
 
-test/lantern-delegate-skill-reads.test.ts . test 41d7a12920d6
+test/lantern-delegate-skill-reads.test.ts . test d99972c8d231
 #feature delegate-runs
   = skills/lantern-delegate/scripts/lint-skill-reads.mjs
 
@@ -439,11 +440,12 @@ test/graph-navigation.test.ts . test 176f7013ab30
 #feature file-graph
   = src/renderer/lib/graph-navigation.ts
 
-test/hook-cleanup.test.ts . test 3d22433e8be8
+test/hook-cleanup.test.ts . test a010b288b34a
 #feature notifications
   = src/main/hook-cleanup.ts#runCleanups
   = src/main/hooks.ts#uninstallFrom
   = src/main/notifier.ts#uninstallFrom
+  < test/helpers/platform.ts#POSIX
 
 test/idle-tabs-workspace.test.ts . test 86b121d708e7
 #feature serve-web
@@ -455,7 +457,7 @@ test/idle-tabs.test.ts . test 7dece3b876fc
 #feature serve-web
   = src/renderer/lib/idle-tabs.ts
 
-test/install-skills.test.ts . test 781430f4bb1a
+test/install-skills.test.ts . test a43b9a39ee1d
 #feature skill-installer
   = scripts/install-skills.mjs
   = scripts/lantern-bundle.mjs
@@ -495,11 +497,12 @@ test/lantern-areas-lookup.test.ts . test 54164fb5cc26
   = test/helpers/lantern-areas-gate-fixtures.ts
   = test/helpers/lantern-vocab-project.ts
 
-test/lantern-areas-run.test.ts . test d0df8491ee7d
+test/lantern-areas-run.test.ts . test be42e56ff26f
 #feature product-areas
   = skills/lantern-setup/scripts/areas.mjs
   = test/helpers/lantern-areas-fixtures.ts
   = test/helpers/lantern-vocab-project.ts
+  < test/helpers/platform.ts#POSIX
 
 test/lantern-areas-parity.test.ts . test 07755363617f
 #feature product-areas
@@ -1284,7 +1287,7 @@ test/lantern-plan-status.test.ts . test 9e51f3deb17c
   = test/helpers/git-repo.ts
   = test/helpers/lantern-plan-world.ts
 
-test/lantern-plan-sync.test.ts . test 9f246819b745
+test/lantern-plan-sync.test.ts . test 560825cf21cb
 #feature planning
   = skills/lantern-plan/scripts/plan.mjs
   = skills/lantern-setup/scripts/lib.mjs
@@ -1567,7 +1570,7 @@ test/lantern-review-version.test.ts . test 7a9f71e8da65
 #feature review-screen
   = src/renderer/lib/lanternreview.ts#createReviewPane
 
-test/lantern-run-flow.test.ts . test 4d227a4754eb
+test/lantern-run-flow.test.ts . test c0648bf70b22
 #feature agent-runs
   = scripts/skill-test/areas-fixtures.mjs
   = skills/lantern-setup/scripts/areas.mjs
@@ -1575,6 +1578,7 @@ test/lantern-run-flow.test.ts . test 4d227a4754eb
   = src/main/agent.ts
   = test/helpers/fake-claude.ts
   = test/helpers/fake-lantern-agent.mjs
+  < test/helpers/platform.ts#POSIX
 
 test/lantern-search.test.ts . test 0a18c6ed4f78
 #feature file-graph
@@ -1658,7 +1662,7 @@ test/lantern-sync-local.test.ts . test 4e162e15a8bd
   < src/shared/local-review.ts#compareId
   = test/helpers/git-repo.ts
 
-test/lantern-sync-record-mirror.test.ts . test fa072b7cdc4d
+test/lantern-sync-record-mirror.test.ts . test 80fd71baf01f
 #feature pull-requests
   = skills/lantern-sync/scripts/sync.mjs
   = test/helpers/git-repo.ts
@@ -1677,7 +1681,7 @@ test/lantern-sync-describe.test.ts . test 0f26c391911f
   = src/main/lantern-pr-parse.ts
   = test/helpers/git-repo.ts
 
-test/lantern-sync-guide.test.ts . test e4621e2d6d70
+test/lantern-sync-guide.test.ts . test a902881fea4a
 #feature pull-requests
   = skills/lantern-setup/scripts/prguide.mjs
   = skills/lantern-sync/scripts/sync.mjs
@@ -2030,7 +2034,7 @@ test/process-guard.test.ts . test b5db20b03988
 #feature serve-web
   > test/support/process-guard.ts
 
-test/prockill-scope.test.ts . test 5f17e66dd8db
+test/prockill-scope.test.ts . test f907a45661ed
 #feature process-memory
   > src/main/prockill.ts#terminatePids
   < test/helpers/memory-fixtures.ts
@@ -2085,34 +2089,37 @@ test/reason-definition.test.ts . test 550e8f81a437
   = src/shared/reason.ts
   < skills/lantern-setup/scripts/prs.mjs#REASON_MAX_CHARS
 
-test/release-workflow.test.ts . test 80816ecaaa5e
+test/release-workflow.test.ts . test 3381ca7c4874
   < .github/workflows/release.yml
   < scripts/mac-sign-notarize.sh
   < scripts/release-checksums.sh
+  < test/helpers/platform.ts#POSIX
 
 test/renderer-stylesheets.test.ts . test df6d913c3bdd
   < scripts/esbuild.mjs
   < src/renderer/overlay.html
   < src/renderer/workspace.html
 
-test/rtk-detect.test.ts . test 94a02a9ab5a3
+test/rtk-detect.test.ts . test f33e5f2ec792
   = skills/lantern-delegate/scripts/rtk-detect.mjs
   = skills/lantern-delegate/scripts/rtk-hook.mjs
   = skills/lantern-delegate/scripts/rtk-resolve.mjs
   = test/support/rtk-fixtures.ts
+  < test/helpers/platform.ts#POSIX
 
 test/rtk-panel.test.ts . test 93dbca66b716
   = src/renderer/features/rtk-panel.ts#rtkPanel
   < src/renderer/state.ts#app
   < src/shared/rtk.ts#RtkStatus
 
-test/rtk-preflight.test.ts . test ea93a2de6dca
+test/rtk-preflight.test.ts . test 502ed236acd2
   < scripts/lantern-bundle.mjs#BUNDLE_SKILLS
   = scripts/install-skills.mjs
   < skills/lantern-delegate/scripts/permissions.mjs#settingsSnippet
   = skills/lantern-delegate/scripts/preflight.mjs
   = test/support/bundle-fixtures.ts#makeRepo
   = test/support/rtk-fixtures.ts
+  < test/helpers/platform.ts#POSIX
 
 test/rtk-status.test.ts . test 27153596c61d
   = src/main/rtk-status.ts#rtkStatus
@@ -2318,7 +2325,7 @@ test/skill-name-scan.test.ts . test d0bb834e6d78
 #feature skill-installer
   = scripts/lantern-bundle.mjs#OBSOLETE_SKILLS
 
-test/skill-test-harness.test.ts . test 91c950507ba8
+test/skill-test-harness.test.ts . test 69466483da97
 #feature skill-checks
   = scripts/skill-test/agent.mjs
   = scripts/skill-test/fake-agent.mjs
@@ -2326,6 +2333,7 @@ test/skill-test-harness.test.ts . test 91c950507ba8
   = scripts/skill-test/report.mjs
   = scripts/skill-test/run.mjs
   = scripts/skill-test/slices.mjs
+  < test/helpers/platform.ts#POSIX
 
 test/skill-test-lantern-areas.test.ts . test cd42e7a63227
 #feature skill-checks
@@ -2378,14 +2386,15 @@ test/skills-unconfigured.test.ts . test 664ce2aa4ace
   = src/main/skills.ts
   = src/renderer/features/skills.ts
 
-test/extensions-panel.test.ts . test 978087bc9f85
+test/extensions-panel.test.ts . test b642e0d87d48
 #feature skill-installer
   < skills/lantern-delegate/scripts/bundled-skills.mjs
   = src/main/extensions.ts
   = src/main/skills.ts#installedNames
   = src/renderer/features/skills-state.ts#pickerSkills
+  < test/helpers/platform.ts#POSIX
 
-test/extensions-project.test.ts . test f5e4091fda1d
+test/extensions-project.test.ts . test 0b0d86811faa
 #feature skill-installer
   = skills/lantern-delegate/scripts/extension-skills.mjs#configuredExtras
   = skills/lantern-delegate/scripts/extensions.mjs
@@ -2638,21 +2647,23 @@ test/bare-literals.test.ts . test 387e7937720b
 #feature integrations
   > src/shared/providers.ts#PROVIDERS
 
-test/credential-server.test.ts . test b14c6db34bbc
+test/credential-server.test.ts . test fcaa4b861b48
 #feature integrations
   = src/main/auth/credential-socket.ts#credentialSocketPath
   < test/helpers/auth-world.ts#createAuthWorld
   < test/helpers/credential-world.ts#createCredentialWorld
+  < test/helpers/platform.ts#POSIX
 
-test/credential-socket-e2e.test.ts . test 07ef04268249
+test/credential-socket-e2e.test.ts . test 9f5355453b1f
 #feature integrations
   = skills/lantern-bitbucket/scripts/bitbucket.mjs
   = skills/lantern-github/scripts/github.mjs
   = skills/lantern-jira/scripts/jira.mjs
   < test/helpers/credential-world.ts#createCredentialWorld
   < test/helpers/fake-host.ts#startFakeHost
-  < test/helpers/redirect-fetch.mjs
   < test/helpers/skill-runner.ts#makeHostedRepo
+  < test/helpers/platform.ts#NO_GIT_CONFIG
+  < test/helpers/platform.ts#REDIRECT
 
 test/lantern-delegate-commit-identity.test.ts . test 34d026a5b98d
 #feature delegate-runs
@@ -2673,18 +2684,18 @@ test/lantern-delegate-delivery.test.ts . test b65c16bfca54
   < skills/lantern-delegate/protocol.md
   < skills/lantern-delegate/scripts/preferences.mjs#DELIVERY
 
-test/lantern-delegate-host-skills.test.ts . test 2aaf09a00572
+test/lantern-delegate-host-skills.test.ts . test 46dba8be45a6
 #feature delegate-runs
   < scripts/e2e-delegate/shell-path.mjs#shellPath
   < scripts/lantern-bundle.mjs#BUNDLE_SKILLS
   < test/helpers/fake-host.ts#startFakeHost
   < test/helpers/fake-lantern.ts#socketPathIn
   < test/helpers/fake-lantern.ts#startFakeLantern
-  < test/helpers/redirect-fetch.mjs
   = skills/lantern-delegate/scripts/host-skill.mjs
   = skills/lantern-delegate/scripts/pr-append-cost.mjs
   = skills/lantern-delegate/scripts/pr-create.mjs
   = skills/lantern-delegate/scripts/preflight.mjs
+  < test/helpers/platform.ts#REDIRECT
 
 test/lantern-delegate-messages.test.ts . test de9b8b1c042a
 #feature integrations
@@ -2726,7 +2737,7 @@ test/integration-skills-jira.test.ts . test 049acc2058eb
   < test/helpers/fake-tokens.ts#fakeAtlassianToken
   < test/helpers/skill-runner.ts#runSkill
 
-test/integration-skills-lantern-socket.test.ts . test 811901755699
+test/integration-skills-lantern-socket.test.ts . test 57c52ad0e60a
 #feature integrations
   = skills/lantern-github/scripts/lantern-socket.mjs#askLantern
   = src/main/auth/credential-socket.ts#credentialSocketPath
@@ -2734,6 +2745,7 @@ test/integration-skills-lantern-socket.test.ts . test 811901755699
   < test/helpers/fake-lantern.ts#socketPathIn
   < test/helpers/fake-lantern.ts#startFakeLantern
   < test/helpers/skill-runner.ts#runSkill
+  < test/helpers/platform.ts#POSIX
 
 test/integration-skills-redaction.test.ts . test 56e75d78b0ce
 #feature integrations
@@ -2749,7 +2761,7 @@ test/integration-skills-pr-commands.test.ts . test 9929753fccc4
   = skills/lantern-bitbucket/scripts/commands.mjs
   = skills/lantern-github/scripts/commands.mjs
 
-test/integration-skills-standalone.test.ts . test 059718166d0b
+test/integration-skills-standalone.test.ts . test 5b3762144b3f
 #feature integrations
   = scripts/lantern-bundle.mjs#installBundleGuarded
   = skills/lantern-bitbucket/scripts/bitbucket.mjs
@@ -2757,8 +2769,9 @@ test/integration-skills-standalone.test.ts . test 059718166d0b
   = skills/lantern-jira/scripts/jira.mjs
   < test/helpers/fake-host.ts#startFakeHost
   < test/helpers/fake-tokens.ts#fakeAtlassianToken
-  < test/helpers/redirect-fetch.mjs
   < test/helpers/skill-runner.ts#makeHostedRepo
+  < test/helpers/platform.ts#NO_GIT_CONFIG
+  < test/helpers/platform.ts#REDIRECT
 
 test/icons.test.ts . test 154af9d54d6e
 #feature integrations

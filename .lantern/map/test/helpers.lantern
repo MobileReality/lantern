@@ -39,7 +39,7 @@ test/helpers/fake-bitbucket.ts . test d7fa43f9088f
 test/helpers/fake-github.ts . test c8d91501a98e
 #feature pull-requests
 
-test/helpers/fake-bin.ts . test 7c14bdcc6718
+test/helpers/fake-bin.ts . test db99e713fc9d
 #feature agent-runs
   < src/main/claude-bin.ts#planLaunch
 
@@ -48,7 +48,7 @@ test/helpers/fake-claude.ts . test d7f8bedaa6a2
   < test/helpers/fake-bin.ts#installNodeBin
   < test/helpers/fake-bin.ts#launchFor
 
-test/helpers/credential-world.ts . test fdf595ca7262
+test/helpers/credential-world.ts . test 41751308dc59
 #feature integrations
   = src/main/auth/credential-server.ts#createCredentialServer
   = src/main/auth/known-project.ts#knownProject
@@ -76,7 +76,7 @@ test/helpers/fake-providers.ts . test 8b09b0534518
 test/helpers/fake-tokens.ts . test 437198c2f495
 #feature integrations
 
-test/helpers/git-repo.ts . test ecdafe3bb525
+test/helpers/git-repo.ts . test 944efe9f3d4a
 #feature pull-requests
   > ext:git
 
@@ -124,7 +124,7 @@ test/helpers/lantern-map.ts . test fe6eda938da6
 #feature file-graph
   < src/main/lantern.ts#LanternMap
 
-test/helpers/lantern-plan-world.ts . test 3b8496d785e0
+test/helpers/lantern-plan-world.ts . test 3233260517a1
 #feature planning
   = skills/lantern-plan/scripts/plan.mjs
   = skills/lantern-sync/scripts/sync.mjs
@@ -186,6 +186,10 @@ test/helpers/memory-fixtures.ts . test c9f1439f3697
 
 test/helpers/run-cost-fixture.ts . test 6b38703d2730
 #feature run-cost
+
+test/helpers/platform.ts . test 35c2c74d39b8
+#plumbing
+  < test/helpers/redirect-fetch.mjs
 
 test/helpers/redirect-fetch.mjs . test 60d9e81ea3f0
 #feature integrations

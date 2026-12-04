@@ -1,7 +1,7 @@
 lantern 1
 # src/main
 
-src/main/agent-codex.ts . ai 213ebb607642
+src/main/agent-codex.ts . ai d3ebcb665c28
 #feature agent-runs
   < src/main/agent.ts#AgentEvent
   < src/main/platform-path.ts#pathFor
@@ -684,7 +684,7 @@ src/main/overlay.ts . service 56ac8a99105f
 src/main/permission-consent.ts . service 9c6dcc47eafe
 #feature skill-installer
 
-src/main/platform-path.ts . pure c8340df4476f
+src/main/platform-path.ts . pure 5f1b64425c28
 #feature agent-runs
 
 src/main/popout.ts . service 62de6a344953
@@ -775,7 +775,7 @@ src/main/serveweb-code-paths.ts . pure e97c99e06c88
 src/main/serveweb-failure.ts . pure 012f37ae6ce7
 #feature serve-web
 
-src/main/serveweb-launch.ts . pure 0982c69b087d
+src/main/serveweb-launch.ts . pure 91a61d8b2815
 #feature serve-web
 
 src/main/serveweb-license.ts . service 38a85a457793

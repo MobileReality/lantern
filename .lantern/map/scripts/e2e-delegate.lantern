@@ -23,7 +23,7 @@ scripts/e2e-delegate/execute.mjs . service f13e95ca1d14
   < scripts/e2e-delegate/verify.mjs#verifyProject
   < scripts/e2e-delegate/workspace.mjs#REPO_ROOT
   < scripts/e2e-delegate/workspace.mjs#transcriptsHome
-scripts/e2e-delegate/fake-lantern.mjs . util 9ced79d6aa1a
+scripts/e2e-delegate/fake-lantern.mjs . util 1cb424232c4f
 #feature skill-checks
 scripts/e2e-delegate/fake-ssh.sh . script eeedda37ee66
 #feature skill-checks
@@ -59,11 +59,11 @@ scripts/e2e-delegate/run.mjs . script 844e0378ba34
   < scripts/e2e-delegate/report.mjs#withConfigGuard
   < scripts/e2e-delegate/workspace.mjs#createWorkspace
   < skills/lantern-delegate/scripts/extensions.mjs#extensionsPath
-scripts/e2e-delegate/session.mjs . util 8ce56a2a9cd7
+scripts/e2e-delegate/session.mjs . util d555237e270b
 #feature skill-checks
   < scripts/e2e-delegate/child.mjs#stopChild
   < scripts/e2e-delegate/report.mjs#parseResultLines
-scripts/e2e-delegate/shell-path.mjs . util 6314ee578a0a
+scripts/e2e-delegate/shell-path.mjs . util c24cab7b2af8
 #feature skill-checks
 scripts/e2e-delegate/verify.mjs . service 7994b2fbf3b2
 #feature skill-checks

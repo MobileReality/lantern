@@ -10,6 +10,7 @@
   "fake-lantern.ts": "serves a scripted JSON reply on a real socket, a named pipe on Windows, and records each request, standing in for the running app; a socket that cannot listen fails at once",
   "fake-host.ts": "scripted router that answers requests by method and URL prefix and records each call, served as an in-process fetch or as a local HTTP server keyed by host, with optional reply headers",
   "fake-host.ts gotcha": "The server form takes the host from the first path segment, so a redirecting preload must put it there.",
+  "platform.ts": "the platform constants tests share: whether the host has POSIX semantics, the null git config path and the fetch redirect preload as a module URL",
   "redirect-fetch.mjs": "preload that sends every fetch of a spawned script to the local fake host, keeping the original host in the path",
   "skill-linker-repo.ts": "Builds a skills repo with role folders and an executable linker, and writes the skill linker path into a home's extensions file",
   "skill-runner.ts":"runs an integration skill's CLI in-process with injected environment, fetch and folder, never contacting a real Lantern, and returns its exit code and output, and builds a git repo with a bare origin for its pull request commands",
