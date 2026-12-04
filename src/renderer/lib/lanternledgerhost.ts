@@ -90,7 +90,7 @@ function createLedgerHost(opts: LedgerHostOptions): LedgerHost {
       const read = pr ? reads.get(pr.id) : undefined;
       if (!pr || !read?.present) return el.replaceChildren();
       const view = viewFor(pr);
-      view.show(read);
+      view.show(read, { state: pr.state, title: pr.title });
       el.replaceChildren(view.el);
     },
     bar: (pr, on) => (available(pr) ? { on } : null),

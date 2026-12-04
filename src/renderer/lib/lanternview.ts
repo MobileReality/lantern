@@ -731,6 +731,9 @@ function mountLanternView(root: HTMLElement, initial: LanternMap, opts: ViewOpti
     ledger.el.hidden = !ledgerShown;
     main.classList.toggle('lt-flow-on', flow);
     main.classList.toggle('lt-ledger-on', ledgerShown);
+    grid.classList.toggle('lt-ledger-only', ledgerShown);
+    side.hidden = ledgerShown;
+    review.el.hidden = ledgerShown;
   }
 
   function paintLedger() {

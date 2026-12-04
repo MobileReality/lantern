@@ -182,6 +182,35 @@ describe('the Ledger entry in the pull request view', () => {
     expect((root.querySelector('.lt-pixi-host') as HTMLElement).hidden).toBe(false);
   });
 
+  it('takes the whole review area in Ledger mode and gives the guide panel and the diff pane back on Files', async () => {
+    const root = open(present('117'));
+    await vi.waitFor(() => expect(root.querySelector('[data-view="ledger"]')).not.toBeNull());
+    const side = root.querySelector('.lt-side:not(.lt-overview)') as HTMLElement;
+    const pane = root.querySelector('.lt-review') as HTMLElement;
+    const grid = root.querySelector('.lt-grid') as HTMLElement;
+    expect(side.hidden).toBe(false);
+    expect(pane.hidden).toBe(false);
+    click(root, '[data-view="ledger"]');
+    expect(side.hidden).toBe(true);
+    expect(pane.hidden).toBe(true);
+    expect(grid.classList.contains('lt-ledger-only')).toBe(true);
+    expect((root.querySelector('.lt-ledger-host') as HTMLElement).hidden).toBe(false);
+    click(root, '[data-view="files"]');
+    expect(side.hidden).toBe(false);
+    expect(pane.hidden).toBe(false);
+    expect(grid.classList.contains('lt-ledger-only')).toBe(false);
+  });
+
+  it('keeps the pull request number, state, title and purpose in the ledger itself', async () => {
+    const root = open(present('117'));
+    await vi.waitFor(() => expect(root.querySelector('[data-view="ledger"]')).not.toBeNull());
+    click(root, '[data-view="ledger"]');
+    expect(root.querySelector('.lt-ledger-number')?.textContent).toBe('#117');
+    expect(root.querySelector('.lt-ledger-state')?.textContent).toBe('open');
+    expect(root.querySelector('.lt-ledger-title')?.textContent).toBeTruthy();
+    expect(root.querySelector('.lt-ledger-purpose')?.textContent).toBeTruthy();
+  });
+
   it('shows no Ledger view when the profile is not dev, so the facts file is not read', async () => {
     const root = open({ present: false });
     await new Promise((resolve) => setTimeout(resolve, 20));

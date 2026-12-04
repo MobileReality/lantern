@@ -14,9 +14,14 @@ interface LedgerViewOptions extends LedgerReaders {
   store?: VerifyStore;
 }
 
+interface LedgerIdentity {
+  state: string;
+  title: string;
+}
+
 interface LedgerView {
   el: HTMLElement;
-  show(read: LedgerRead): void;
+  show(read: LedgerRead, identity?: LedgerIdentity): void;
   dispose(): void;
 }
 
@@ -109,6 +114,7 @@ function createLedgerView(opts: LedgerViewOptions): LedgerView {
   const drawer = createLedgerDrawer(source, () => root.classList.remove('has-drawer'));
   root.append(page, drawer.el);
   let doc: LedgerDoc | null = null;
+  let identity: LedgerIdentity | undefined;
   let grouping = savedGrouping();
   let verified = store.load();
   const active = new Set<FilterKey>();
@@ -195,7 +201,10 @@ function createLedgerView(opts: LedgerViewOptions): LedgerView {
     if (!doc) return;
     const visible = doc.facts.filter((f) => matches(f, active, verified));
     const head = el('header', 'lt-ledger-head');
-    head.append(el('h1', 'lt-ledger-title', doc.title || `#${doc.id}`));
+    const tag = el('p', 'lt-ledger-id');
+    tag.append(el('b', 'lt-ledger-number', `#${doc.id || opts.pr}`));
+    if (identity?.state) tag.append(el('span', `lt-ledger-state is-${identity.state}`, identity.state));
+    head.append(tag, el('h1', 'lt-ledger-title', doc.title || identity?.title || `#${opts.pr}`));
     if (doc.purpose) head.append(el('p', 'lt-ledger-purpose', doc.purpose));
     page.replaceChildren(head, summaryEl(doc));
     const groups = groupsOf(visible, grouping);
@@ -263,7 +272,8 @@ function createLedgerView(opts: LedgerViewOptions): LedgerView {
     }
   });
 
-  function show(read: LedgerRead) {
+  function show(read: LedgerRead, who?: LedgerIdentity) {
+    identity = who;
     if (!read.present) {
       doc = null;
       return page.replaceChildren();
@@ -290,4 +300,4 @@ function createLedgerView(opts: LedgerViewOptions): LedgerView {
 }
 
 export { createLedgerView };
-export type { LedgerView, LedgerViewOptions };
+export type { LedgerIdentity, LedgerView, LedgerViewOptions };
