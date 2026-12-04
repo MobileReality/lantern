@@ -74,6 +74,9 @@
 .lt-ledger-code-path { margin: 0; padding: 4px 10px; color: var(--lt-ink-3); font: var(--fs-sm) var(--lt-mono); }
 .lt-ledger-note, .lt-ledger-clip { margin: 0; padding: 4px 10px; color: var(--lt-ink-3); font-size: var(--fs-sm); }
 .lt-ledger-gap { padding: 0 10px; color: var(--lt-ink-3); font: var(--fs-sm) var(--lt-mono); }
+.lt-ledger-ln { padding-right: 8px; color: var(--lt-ink-3); text-align: right; user-select: none; }
+.lt-ledger-sign { color: var(--lt-ink-3); text-align: center; user-select: none; }
+.lt-ledger-src { font: inherit; white-space: pre; }
 .lt-ledger-line { display: grid; grid-template-columns: 40px 40px 16px minmax(max-content, 1fr); white-space: pre; font: var(--fs-sm) / 1.6 var(--lt-mono); }
 .lt-ledger-line.is-context .lt-ledger-src { color: var(--lt-ink-3); }
 .lt-ledger-line.is-context.is-anchored .lt-ledger-src { color: var(--lt-ink); }
@@ -93,9 +96,6 @@
 .lt-ledger-cell.is-removed .lt-ledger-ln, .lt-ledger-line.is-removed .lt-ledger-ln { color: var(--df-del-ln); }
 .lt-ledger-cell.is-added .lt-ledger-sign, .lt-ledger-line.is-added .lt-ledger-sign { color: var(--df-add-bar); font-weight: 700; }
 .lt-ledger-cell.is-removed .lt-ledger-sign, .lt-ledger-line.is-removed .lt-ledger-sign { color: var(--df-del-bar); font-weight: 700; }
-.lt-ledger-ln { padding-right: 8px; color: var(--lt-ink-3); text-align: right; user-select: none; }
-.lt-ledger-sign { color: var(--lt-ink-3); text-align: center; user-select: none; }
-.lt-ledger-src { font: inherit; white-space: pre; }
 .lt-ledger-line.is-added { background: var(--df-add-bg); box-shadow: inset 3px 0 0 var(--df-add-bar); }
 .lt-ledger-line.is-removed { background: var(--df-del-bg); box-shadow: inset 3px 0 0 var(--df-del-bar); }
 

@@ -86,19 +86,16 @@ function sideBySideEl(rows: readonly (LedgerRow | null)[]) {
   return box;
 }
 
-function onlyAdds(rows: readonly (LedgerRow | null)[]) {
-  return rows.every((row) => !row || row.kind === '+');
-}
-
-function segmentRowsEl(rows: readonly (LedgerRow | null)[], wide: boolean) {
+function segmentRowsEl(segment: LedgerSegment, rows: readonly (LedgerRow | null)[], wide: boolean) {
+  if (!rows.length) return [];
   if (!wide) return [unifiedEl(rows)];
-  if (onlyAdds(rows)) return [el('p', 'lt-ledger-note is-new-file', NEW_FILE_NOTE), unifiedEl(rows)];
+  if (segment.fresh) return [el('p', 'lt-ledger-note is-new-file', NEW_FILE_NOTE), unifiedEl(rows)];
   return [sideBySideEl(rows)];
 }
 
 function segmentEl(segment: LedgerSegment, rows: readonly (LedgerRow | null)[], wide: boolean) {
   const part = el('div', 'lt-ledger-diff-part');
-  part.append(el('p', 'lt-ledger-code-path', segment.file), ...segmentRowsEl(rows, wide));
+  part.append(el('p', 'lt-ledger-code-path', segment.file), ...segmentRowsEl(segment, rows, wide));
   return part;
 }
 

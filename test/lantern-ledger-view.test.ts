@@ -212,6 +212,26 @@ describe('the Ledger of pull request 117', () => {
     expect(view.el.contains(page)).toBe(true);
   });
 
+  it('keeps side by side for an existing file that only gains lines, with no new file note', async () => {
+    const gained = ['@@ -1,3 +1,6 @@', ' export function mountDragScroll(host) {', '   let startX = 0;', '+  function move(ev) {', '+    strip.scrollLeft = startLeft - (ev.clientX - startX);', '+  }', ' }'].join('\n');
+    const view = mount(present('117'), { readDiff: async () => ({ ok: true, diff: gained, truncated: false, binary: false }) });
+    Object.defineProperty(view.el, 'clientWidth', { value: 1300, configurable: true });
+    click(view.el, '[data-ledger-diff="drag.scrolls"]');
+    await vi.waitFor(() => expect(view.el.querySelector('[data-fact="drag.scrolls"] .lt-ledger-diff')).not.toBeNull());
+    const box = view.el.querySelector('[data-fact="drag.scrolls"] .lt-ledger-diff') as HTMLElement;
+    expect(box.querySelector('.lt-ledger-sbs')).not.toBeNull();
+    expect(box.querySelector('.is-new-file')).toBeNull();
+  });
+
+  it('shows lines removed at the end of a file in the drawer', async () => {
+    const trimmed = ['@@ -1,8 +1,7 @@', ...DRAG_TEXT.split('\n').map((line) => ` ${line}`), '-  removedAtTheEnd();'].join('\n');
+    const view = mount(present('117'), { readDiff: async () => ({ ok: true, diff: trimmed, truncated: false, binary: false }) });
+    click(view.el, '[data-ledger-code="drag.threshold"]');
+    const drawer = view.el.querySelector('.lt-ledger-drawer') as HTMLElement;
+    await vi.waitFor(() => expect(drawer.querySelector('.lt-ledger-line.is-removed')).not.toBeNull());
+    expect(drawer.querySelector('.lt-ledger-line.is-removed')?.textContent).toContain('removedAtTheEnd');
+  });
+
   it('starts the drawer below the view bar and closes it with Escape from the list', async () => {
     const grid = document.createElement('div');
     grid.className = 'lt-grid';

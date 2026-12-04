@@ -8,6 +8,7 @@ import type { Span } from './lanternledgerspans';
 interface CodeLine {
   row: LedgerRow;
   gone: LedgerRow[];
+  tail?: LedgerRow[];
 }
 
 interface LedgerDrawer {
@@ -41,6 +42,8 @@ function linesOf(state: LedgerFileState): CodeLine[] {
     lines.push({ row, gone });
     gone = [];
   }
+  const last = lines.at(-1);
+  if (last) last.tail = gone;
   return lines;
 }
 
@@ -55,7 +58,7 @@ function partEl(lines: readonly CodeLine[], span: Span) {
   const [from, to] = inside;
   for (const line of rows) {
     const now = line.row.now ?? 0;
-    part.append(...line.gone.map((row) => lineEl(row)), lineEl(line.row, now >= from && now <= to));
+    part.append(...line.gone.map((row) => lineEl(row)), lineEl(line.row, now >= from && now <= to), ...(line.tail ?? []).map((row) => lineEl(row)));
   }
   if (clipped) part.append(el('p', 'lt-ledger-clip', `Only the first ${MAX_SPAN_LINES} lines of this part are shown.`));
   return part;
