@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { POSIX } from './helpers/platform';
 
 vi.mock('electron', () => ({ app: { getPath: () => os.tmpdir() } }));
 
@@ -11,9 +12,6 @@ import { pickerSkills } from '../src/renderer/features/skills-state';
 import { msg } from '../src/shared/lang/messages';
 // @ts-expect-error plain ES module, no declarations
 import { alwaysOnSkills, BUNDLED_SKILLS, switchableSkills } from '../skills/lantern-delegate/scripts/bundled-skills.mjs';
-
-// Windows has no executable bit, so a plain file there passes as an executable skill linker.
-const POSIX_MODES = process.platform !== 'win32';
 
 let home: string;
 
@@ -205,7 +203,7 @@ describe('Skill linker state', () => {
     const plain = path.join(home, 'plain');
     fs.mkdirSync(path.join(home, 'core'));
     fs.writeFileSync(plain, '#!/bin/sh\n', { mode: 0o644 });
-    if (POSIX_MODES) expect(saveSkillLinker(plain, [], home).skillLinkerState).toBe('invalid');
+    if (POSIX) expect(saveSkillLinker(plain, [], home).skillLinkerState).toBe('invalid');
   });
 
   it('is initialized for an executable file with the skills repo beside it', () => {
@@ -236,7 +234,7 @@ describe('Skill linker folder', () => {
     expect(readSkillLinker(home)).toBe(path.join(dir, 'my-linker'));
   });
 
-  it.skipIf(!POSIX_MODES)('says the folder holds no executable', () => {
+  it.skipIf(!POSIX)('says the folder holds no executable', () => {
     const panel = saveSkillLinker(makeRepo('no-exec', { 'notes.txt': 0o644 }), [], home);
     expect(panel.skillLinkerState).toBe('invalid');
     expect(panel.skillLinkerProblem).toContain('holds no executable file');
@@ -265,7 +263,7 @@ describe('Skill linker folder', () => {
     const noCore = path.join(makeRepo('bare', { 'my-linker': 0o755 }, false), 'my-linker');
     const problems = [path.join(home, 'absent'), plain, noCore].map((value) => saveSkillLinker(value, [], home).skillLinkerProblem);
     expect(problems[0]).toContain('does not exist');
-    if (POSIX_MODES) expect(problems[1]).toContain('not executable');
+    if (POSIX) expect(problems[1]).toContain('not executable');
     expect(problems[2]).toContain('no "core" folder');
     expect(new Set(problems).size).toBe(3);
   });

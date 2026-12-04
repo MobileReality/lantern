@@ -11,7 +11,6 @@ const LINKER_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'skill-use-linker-'));
 fs.mkdirSync(path.join(LINKER_DIR, 'core'));
 const LINKER = path.join(LINKER_DIR, 'my-linker');
 fs.writeFileSync(LINKER, '#!/bin/sh\nexit 0\n', { mode: 0o755 });
-// A Bash command names a Windows path with forward slashes: an unquoted backslash is an escape there.
 const LINKER_IN_BASH = LINKER.split(path.sep).join('/');
 
 const bash = (command: string) => ({ type: 'tool_use', name: 'Bash', input: { command } });

@@ -11,12 +11,9 @@ import type { Router } from './helpers/fake-host';
 import { fakeAtlassianToken, fakeFineGrainedToken } from './helpers/fake-tokens';
 import { SKILLS_ROOT, git, makeHostedRepo } from './helpers/skill-runner';
 import type { HostedRepo } from './helpers/skill-runner';
+import { NO_GIT_CONFIG, REDIRECT } from './helpers/platform';
 
 const run = promisify(execFile);
-// Git for Windows opens '/dev/null' as the null device but cannot open os.devNull, which is \\.\nul there.
-const NO_GIT_CONFIG = '/dev/null';
-// --import takes a module URL: Node reads the drive letter of a bare Windows path as a URL scheme.
-const REDIRECT = pathToFileURL(path.join(__dirname, 'helpers', 'redirect-fetch.mjs')).href;
 const SCRIPT = { 'lantern-jira': 'jira.mjs', 'lantern-bitbucket': 'bitbucket.mjs', 'lantern-github': 'github.mjs' } as const;
 type SkillName = keyof typeof SCRIPT;
 const SKILLS = Object.keys(SCRIPT) as SkillName[];

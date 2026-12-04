@@ -83,7 +83,6 @@ describe('killTree with an injected kill function', () => {
     expect(snapshots).toBe(0);
   });
 
-  // On Windows killTree hands the whole tree to taskkill and walks no process table.
   it.skipIf(process.platform === 'win32')('signals the root and everything below it, and nothing else', async () => {
     const { pidsOf, deps } = recorder();
     await killTree(4020, 0, deps);

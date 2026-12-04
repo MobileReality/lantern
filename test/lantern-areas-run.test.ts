@@ -5,6 +5,7 @@ import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { areaSpec } from './helpers/lantern-areas-fixtures';
 import { makeVocabProject, removeVocabProjects } from './helpers/lantern-vocab-project';
+import { POSIX } from './helpers/platform';
 
 vi.setConfig({ testTimeout: 60_000 });
 
@@ -110,10 +111,6 @@ describe('areas.mjs lookup run with a --reader', () => {
     expect(r.stderr).toContain('no answer for payments: timed out');
   });
 });
-
-// The script starts CLAUDE_BIN without a shell, which on Windows runs only an .exe such as the native claude.exe,
-// so a script stand-in cannot be started there.
-const POSIX = process.platform !== 'win32';
 
 describe('areas.mjs lookup run with the claude call', () => {
   it.skipIf(!POSIX)('runs one tool-less call per packet, outside the project, without ELECTRON_RUN_AS_NODE', () => {

@@ -13,7 +13,6 @@ const MAX_DIAGNOSTIC = 16 * 1024;
 const LANTERN_CODEX_MODEL = 'gpt-6.1-sol';
 
 function codexBinCandidates(env: NodeJS.ProcessEnv = process.env, home = os.homedir(), platform = process.platform, arch = process.arch) {
-  // The Windows candidates join with the host's rules, the same as path.win32 on Windows, so they can name real files anywhere.
   const p = platform === 'win32' ? path : pathFor(platform);
   const pathName = platform === 'win32' ? 'codex.exe' : 'codex';
   const delimiter = platform === 'win32' ? ';' : p.delimiter;

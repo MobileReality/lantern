@@ -46,7 +46,6 @@ function buildWorld() {
   write(main, '.lantern/lang/en/src.lantern.json', '{"text":{"a.ts":"entry","b.ts":"helper","a.ts = src/b.ts":"calls"}}\n');
   writeMap(main);
   git(main, ['init', '-q', '-b', 'main']);
-  // Git for Windows turns autocrlf on system-wide; a checkout that rewrites a file with CRLF can leave git status briefly reporting it modified.
   git(main, ['config', 'core.autocrlf', 'false']);
   write(main, '.git/info/exclude', '.ai/tmp/\n.claude/worktrees/\n');
   commitAll(main, 'base', '.');

@@ -13,7 +13,6 @@ const makeLinker = (name: string) => {
   return file;
 };
 const LINKER = makeLinker('my-linker');
-// A Bash command names a Windows path with forward slashes: an unquoted backslash is an escape there.
 const LINKER_IN_BASH = LINKER.split(path.sep).join('/');
 
 const bash = (command: string) => ({ type: 'tool_use', name: 'Bash', input: { command } });

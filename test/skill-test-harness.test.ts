@@ -11,11 +11,10 @@ import { changedSources, createTinyProject, mapProject, snapshotSources, validat
 import { buildReport, exitCodeFor, renderReport } from '../scripts/skill-test/report.mjs';
 import { main, parseArgs, renderPlan, resolveCap, runSkill } from '../scripts/skill-test/run.mjs';
 import { SETUP_PROMPT, SKILLS, SYNC_PROMPT } from '../scripts/skill-test/slices.mjs';
+import { POSIX } from './helpers/platform';
 
 const exec = promisify(execFile);
 const RUN = path.join(__dirname, '..', 'scripts', 'skill-test', 'run.mjs');
-// Windows keeps no execute bit on a file.
-const POSIX = process.platform !== 'win32';
 const SKILL_NAMES = ['lantern-setup', 'lantern-sync', 'lantern-delegate', 'lantern-vocabulary', 'lantern-areas'];
 
 const dirs: string[] = [];

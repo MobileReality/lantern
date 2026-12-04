@@ -4,9 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { load } from 'js-yaml';
 import { afterEach, describe, expect, it } from 'vitest';
-
-// Windows has no POSIX permission bits: Node reports every file there as 0o666.
-const POSIX_MODES = process.platform !== 'win32';
+import { POSIX } from './helpers/platform';
 
 const ROOT = path.resolve(__dirname, '..');
 const read = (relative: string) => fs.readFileSync(path.join(ROOT, relative), 'utf8');
@@ -225,7 +223,7 @@ fi`,
     const { result, callLog, mode, keyFileLeft } = runNotarize('Accepted');
     expect(result.status, result.stderr).toBe(0);
     expect(callLog).toContain('stapler staple');
-    if (POSIX_MODES) expect(mode).toBe('600');
+    if (POSIX) expect(mode).toBe('600');
     expect(keyFileLeft).toBe(false);
   });
 
@@ -258,7 +256,6 @@ describe('release-checksums.sh', () => {
     const result = run(dir);
     expect(result.status, result.stderr).toBe(0);
     const lines = fs.readFileSync(path.join(dir, 'SHA256SUMS'), 'utf8').trim().split('\n');
-    // sha256sum marks a file read in binary mode with *, as it does on Windows; sha256sum -c reads both forms.
     expect(lines.map((line) => line.replace(/^[0-9a-f]{64} [ *]/, ''))).toEqual(zips);
   });
 

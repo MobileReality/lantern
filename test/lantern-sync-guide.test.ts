@@ -62,7 +62,6 @@ function buildProject() {
   git(root, ['checkout', '-q', '-b', BRANCH]);
   write(root, 'src/b.ts', withEdits);
   fs.chmodSync(path.join(root, 'src/a.ts'), 0o755);
-  // Git on Windows ignores the file's mode, so the index is told the executable bit itself.
   git(root, ['update-index', '--chmod=+x', 'src/a.ts']);
   git(root, ['mv', 'src/old.ts', 'src/moved.ts']);
   fs.mkdirSync(path.join(root, 'assets'));

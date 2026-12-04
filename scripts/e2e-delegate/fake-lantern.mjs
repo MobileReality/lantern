@@ -9,7 +9,6 @@ export const REFUSAL = Object.freeze({ ok: false, reason: 'no-account' });
 const PIPE_PREFIX = '\\\\.\\pipe\\lantern-test-';
 const PIPE_ID_LENGTH = 16;
 
-// Windows listens only on named pipes, never on a socket file, so each folder gets a pipe of its own there.
 export function socketPathIn(folder, name = SOCKET_FILE, platform = process.platform) {
     const file = path.join(folder, name);
     if (platform !== 'win32') return file;

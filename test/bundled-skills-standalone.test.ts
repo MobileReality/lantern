@@ -50,7 +50,6 @@ describe('bundled skills stand alone', () => {
   });
 
   it('keeps lantern-local-loop/scripts/loop.sh executable', () => {
-    // Git records the executable bit on every platform; Windows has none on the file itself.
     const entry = execFileSync('git', ['ls-files', '--stage', '--', 'skills/lantern-local-loop/scripts/loop.sh'], { cwd: path.join(SKILLS, '..'), encoding: 'utf8' });
     expect(entry).toMatch(/^100755 /);
   });

@@ -21,7 +21,6 @@ import { createIsolatedHome, createWorkspace, disposeWorkspace, removeTranscript
 const run = promisify(execFile);
 const HARNESS = path.join(__dirname, '..', 'scripts', 'e2e-delegate');
 const FAKE_SSH = path.join(HARNESS, 'fake-ssh.sh');
-// --import takes a module URL: Node reads the drive letter of a bare Windows path as a URL scheme.
 const REDIRECT = pathToFileURL(path.join(HARNESS, 'redirect-fetch.mjs')).href;
 
 const dirs: string[] = [];
@@ -152,7 +151,6 @@ describe('fake ssh and the project fixtures', () => {
   it('refuses to run without E2E_REMOTES', () => {
     const env = { ...process.env, GIT_SSH_COMMAND: FAKE_SSH };
     delete (env as Record<string, string | undefined>).E2E_REMOTES;
-    // Through sh, which git also uses for GIT_SSH_COMMAND: Windows cannot start a shebang script itself.
     const res = spawnSync('sh', [FAKE_SSH, 'git@bitbucket.org', "git-upload-pack 'e2e/a.git'"], { env, encoding: 'utf8' });
     expect(res.status).not.toBe(0);
     expect(res.stderr).toContain('E2E_REMOTES');

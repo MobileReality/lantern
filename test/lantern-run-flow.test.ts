@@ -7,6 +7,7 @@ import { createAreasProject } from '../scripts/skill-test/areas-fixtures.mjs';
 import * as agent from '../src/main/agent';
 import { installFakeClaude } from './helpers/fake-claude';
 import type { FakeClaude } from './helpers/fake-claude';
+import { POSIX } from './helpers/platform';
 
 vi.setConfig({ testTimeout: 60_000, hookTimeout: 30_000 });
 
@@ -18,10 +19,6 @@ const script = (name: string, project: string, ...args: string[]) => {
   const res = spawnSync(process.execPath, [path.join(SKILL, 'scripts', name), project, ...args], { encoding: 'utf8' });
   return { status: res.status, out: `${res.stdout}${res.stderr}` };
 };
-
-// On Windows the fake claude is an npm `.cmd` shim, which the app does not hand the skill scripts as CLAUDE_BIN
-// (they start it without a shell), so the blind lookup inside the areas loop cannot reach the fake there.
-const POSIX = process.platform !== 'win32';
 
 describe('a Lantern map run on a project over the Areas thresholds', () => {
   let tools: string;

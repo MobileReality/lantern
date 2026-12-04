@@ -65,7 +65,6 @@ function parseClaudeReply(stdout) {
 }
 
 function killGroup(proc) {
-    // Windows has no process groups: killing the shell would leave the reader it started running, so taskkill ends the tree.
     if (process.platform === 'win32' && proc.pid > 0) {
         spawnSync('taskkill', ['/PID', String(proc.pid), '/T', '/F'], { windowsHide: true, stdio: 'ignore' });
         return;

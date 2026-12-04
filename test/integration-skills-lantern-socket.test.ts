@@ -8,6 +8,7 @@ import { createRouter, fakeFetch } from './helpers/fake-host';
 import type { Route } from './helpers/fake-host';
 import { shortFolder, socketPathIn, startFakeLantern } from './helpers/fake-lantern';
 import { SKILLS_ROOT, runSkill } from './helpers/skill-runner';
+import { POSIX } from './helpers/platform';
 
 const SITE = 'https://example.atlassian.net';
 const SECRET = 'lantern-granted-secret-4f9a1c';
@@ -70,9 +71,6 @@ const REASON_TEXT = [
 ] as const;
 
 const NOT_RUNNING_TEXT = 'Lantern is not running or does not answer; start it.';
-// These rebuild a Linux user-data folder and listen on socket files in it, which Windows cannot do;
-// its named pipe is checked in 'the well-known location is the one the app derives'.
-const POSIX = process.platform !== 'win32';
 
 it('covers every refusal the server can send', () => {
   expect(REASON_TEXT.map(([reason]) => reason).sort()).toEqual(Object.values(CREDENTIAL_REFUSAL).sort());

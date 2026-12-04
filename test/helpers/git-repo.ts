@@ -59,8 +59,6 @@ function makeTmp(prefix: string) {
   return fs.mkdtempSync(path.join(os.tmpdir(), prefix));
 }
 
-// On Windows a folder stays busy while background git work started by the code under test still runs in it.
-// The removal retries without blocking, so that work can finish.
 function removeTmp(dir: string) {
   return fs.promises.rm(dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 });
 }

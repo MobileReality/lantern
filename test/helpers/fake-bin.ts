@@ -2,8 +2,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { planLaunch } from '../../src/main/claude-bin';
 
-// Windows starts no script by its shebang, so there the script goes beside an npm-style `.cmd` shim, the
-// shape `npm install -g` gives a CLI on Windows, which the app's launcher turns into `node <script>`.
 function installNodeBin(dir: string, name: string, script: string, platform = process.platform): string {
   if (platform !== 'win32') {
     const file = path.join(dir, name);

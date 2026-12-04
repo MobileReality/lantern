@@ -265,7 +265,6 @@ describe('a project inside a worktree', () => {
   it('follows a relative gitdir pointer', () => {
     const pointer = fs.readFileSync(path.join(worktree, '.git'), 'utf8').trim();
     const target = pointer.replace(/^gitdir:\s*/, '');
-    // Git for Windows hides a worktree's .git file, and Windows refuses to overwrite a hidden file, so it is replaced.
     fs.rmSync(path.join(worktree, '.git'));
     fs.writeFileSync(path.join(worktree, '.git'), `gitdir: ${path.relative(worktree, target)}\n`);
     expect(script.projectRootOf(worktree)).toBe(main);

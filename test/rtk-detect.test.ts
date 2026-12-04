@@ -9,10 +9,7 @@ import { findRtkHooks } from '../skills/lantern-delegate/scripts/rtk-hook.mjs';
 // @ts-expect-error plain ES module, no declarations
 import { knownLocations, resolveRtk, runShell } from '../skills/lantern-delegate/scripts/rtk-resolve.mjs';
 import { fakeRtk, HOOK_SETTINGS, treeHash, writeSettings } from './support/rtk-fixtures';
-
-// On Windows RTK is rtk.exe or rtk.com and the login-shell fallback is `sh`, so the POSIX locations, script
-// fakes and `#!/bin/sh` commands these tests use do not apply there.
-const POSIX = process.platform !== 'win32';
+import { POSIX } from './helpers/platform';
 
 let tmp: string;
 let home: string;

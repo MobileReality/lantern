@@ -7,15 +7,13 @@ import { BUNDLE_SKILLS } from '../scripts/lantern-bundle.mjs';
 import { settingsSnippet } from '../skills/lantern-delegate/scripts/permissions.mjs';
 import { makeRepo } from './support/bundle-fixtures';
 import { fakeRtk, HOOK_SETTINGS, treeHash, writeSettings } from './support/rtk-fixtures';
+import { POSIX } from './helpers/platform';
 
 const PREFLIGHT = path.join(__dirname, '..', 'skills', 'lantern-delegate', 'scripts', 'preflight.mjs');
 const INSTALLER = path.join(__dirname, '..', 'scripts', 'install-skills.mjs');
 const SKILL_NAMES = [...BUNDLE_SKILLS.map((s) => s.name), 'my-extra', 'second-extra'];
 const NO_RTK_LINE = 'note rtk: not installed (optional)';
 const RTK_LINE = /^(ok {3}|note |WARN )rtk(-hook)?:/m;
-
-// On Windows the lookup takes only rtk.exe or rtk.com, as RTK ships, so the script fake cannot stand in there.
-const POSIX = process.platform !== 'win32';
 
 let tmp: string;
 let home: string;
