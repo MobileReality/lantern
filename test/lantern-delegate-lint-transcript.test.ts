@@ -169,10 +169,12 @@ describe('lint-transcript', () => {
     const dir = path.join(tmp, 'big');
     fs.mkdirSync(dir);
     fs.writeFileSync(path.join(dir, 'agent-1.jsonl'), transcript(Array.from({ length: 800 }, (_, i) => `ls a${i}; pwd | head`)));
-    const json = spawnSync('sh', ['-c', `node ${LINT} --json ${dir} | cat`], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+    // sh reads an unquoted backslash as an escape, so the Windows paths go in with forward slashes.
+    const [lint, folder] = [LINT, dir].map((p) => p.split(path.sep).join('/'));
+    const json = spawnSync('sh', ['-c', `node ${lint} --json ${folder} | cat`], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
     expect(json.stdout.length).toBeGreaterThan(70000);
     expect(JSON.parse(json.stdout).violatingCommands).toBe(800);
-    const text = spawnSync('sh', ['-c', `node ${LINT} ${dir} | cat`], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+    const text = spawnSync('sh', ['-c', `node ${lint} ${folder} | cat`], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
     expect(text.stdout.trimEnd().split('\n').pop()).toBe('800 command(s) with violations out of 800');
   });
 

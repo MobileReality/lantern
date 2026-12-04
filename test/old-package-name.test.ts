@@ -15,7 +15,7 @@ function trackedFiles(): string[] {
 
 function mentionsOldName(file: string): boolean {
   if (file.includes(OLD_NAME)) return true;
-  const absolute = path.join(ROOT, file);
+  const absolute = path.resolve(ROOT, file);
   if (!fs.existsSync(absolute) || !fs.statSync(absolute).isFile()) return false;
   const content = fs.readFileSync(absolute);
   if (content.includes(0)) return false;

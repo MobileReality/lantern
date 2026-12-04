@@ -182,7 +182,7 @@ describe('preflight --repo-dir', () => {
     expect(res.code).toBe(1);
     const failure = line(res.out, 'FAIL host');
     expect(failure).toContain('git@bitbucket.org:ws/repo.git');
-    expect(failure).toContain(`${tmp}/repo.git`);
+    expect(failure).toContain(path.join(tmp, 'repo.git'));
     expect(failure).toMatch(/host is unknown/);
   });
 

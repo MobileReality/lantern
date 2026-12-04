@@ -182,7 +182,7 @@ describe('finding and running the host skill', () => {
   it('looks beside the delegate skill first, then in the project .claude/skills and .agents/skills and the home ones', () => {
     const roots = skillRoots({ cwd: '/work/project', home: '/home/me' });
     expect(roots[0]).toBe(SKILLS);
-    expect(roots.slice(1)).toEqual(['/work/project/.claude/skills', '/work/project/.agents/skills', '/home/me/.claude/skills', '/home/me/.agents/skills']);
+    expect(roots.slice(1)).toEqual([path.join('/work/project', '.claude/skills'), path.join('/work/project', '.agents/skills'), path.join('/home/me', '.claude/skills'), path.join('/home/me', '.agents/skills')]);
   });
 
   it.each([['.claude'], ['.agents']])('finds the script in a project %s/skills folder', (folder) => {
