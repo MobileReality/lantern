@@ -4,7 +4,7 @@ import { pathToFileURL } from 'node:url';
 import { beforeAll, describe, expect, it } from 'vitest';
 import * as appGuide from '../src/main/lantern-guide-parse';
 import { parsePrRecord } from '../src/main/lantern-pr-parse';
-import { GUIDE_FILE_LINES, GUIDE_LINES, GUIDE_VALUE, LEGACY_PSEUDO_GUIDE, LEGACY_PSEUDO_LINES, REJECTED_GUIDES } from './helpers/lantern-guide-cases';
+import { CRUCIAL_LINES, CRUCIAL_VALUE, GUIDE_FILE_LINES, GUIDE_LINES, GUIDE_VALUE, LEGACY_PSEUDO_GUIDE, LEGACY_PSEUDO_LINES, REJECTED_CRUCIAL_GUIDES, REJECTED_GUIDES } from './helpers/lantern-guide-cases';
 import { FILES_MAX, FLOW_STORY, FLOW_STORY_VALUE, REF_FILE_LINES, REF_PATHS, REF_STORY, REF_STORY_VALUE, REJECTED_FLOWS, REJECTED_REFERENCES, refLines } from './helpers/lantern-flow-cases';
 
 const SKILL = path.join(__dirname, '..', 'skills', 'lantern-setup');
@@ -384,7 +384,17 @@ describe('guide (#guide, #risk, #gstep, #gwhy, #ghunk): both parsers agree', () 
     expect(app.pr!.guide!.steps).toHaveLength(8);
   });
 
-  it.each(REJECTED_GUIDES)('both refuse %s: the skill errors, the app drops the guide and still shows the record', (_label, lines, pattern) => {
+  it('read the same crucial files, in order, from a guide that names them', () => {
+    const lines = [GUIDE_LINES[0], GUIDE_LINES[1], ...CRUCIAL_LINES, ...GUIDE_LINES.slice(2)];
+    const { skill, app, skillAccepts, appAccepts } = both(record([...VALID, ...GUIDE_FILE_LINES, ...lines]), '7.pr');
+    expect(skill.errors).toEqual([]);
+    expect(skillAccepts).toBe(true);
+    expect(appAccepts).toBe(true);
+    expect(skill.guide).toEqual({ ...GUIDE_VALUE, crucial: CRUCIAL_VALUE });
+    expect(app.pr!.guide).toEqual(skill.guide);
+  });
+
+  it.each([...REJECTED_GUIDES, ...REJECTED_CRUCIAL_GUIDES])('both refuse %s: the skill errors, the app drops the guide and still shows the record', (_label, lines, pattern) => {
     const { skill, app, skillAccepts, appAccepts } = both(record([...VALID, ...GUIDE_FILE_LINES, ...lines]), '7.pr');
     expect(skillAccepts).toBe(false);
     expect(skill.errors.join('\n')).toMatch(pattern);
@@ -417,6 +427,7 @@ describe('guide (#guide, #risk, #gstep, #gwhy, #ghunk): both parsers agree', () 
       GUIDE_MAX_HUNKS_PER_STEP: appGuide.GUIDE_MAX_HUNKS_PER_STEP,
       GUIDE_SUMMARY_MAX: appGuide.GUIDE_SUMMARY_MAX,
       GUIDE_RISK_WHY_MAX: appGuide.GUIDE_RISK_WHY_MAX,
+      GUIDE_CRUCIAL_WHY_MAX: appGuide.GUIDE_CRUCIAL_WHY_MAX,
       GUIDE_TITLE_MAX: appGuide.GUIDE_TITLE_MAX,
       GUIDE_WHY_MAX: appGuide.GUIDE_WHY_MAX,
       GUIDE_WHY_MAX_SENTENCES: appGuide.GUIDE_WHY_MAX_SENTENCES,

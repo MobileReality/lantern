@@ -37,6 +37,21 @@ const GUIDE_VALUE = {
   ],
 };
 
+const CRUCIAL_LINES = ['#crucial src/a.ts The refund limit and its callers meet here.', '#crucial docs/my%20notes%231.md Where the docs join the rule.'];
+
+const CRUCIAL_VALUE = [
+  { path: 'src/a.ts', why: 'The refund limit and its callers meet here.' },
+  { path: 'docs/my notes#1.md', why: 'Where the docs join the rule.' },
+];
+
+const REJECTED_CRUCIAL_GUIDES: [string, string[], RegExp][] = [
+  ['a crucial file the record does not list', [...OPENING, '#crucial src/zzz.ts It joins the parts.', ...STEP], /#crucial names src\/zzz\.ts, which is not a file line of this record/],
+  ['a crucial file with no sentence', [...OPENING, '#crucial src/a.ts', ...STEP], /#crucial the sentence is empty/],
+  ['a crucial file named twice', [...OPENING, '#crucial src/a.ts One.', '#crucial src/a.ts Two.', ...STEP], /#crucial names src\/a\.ts twice/],
+  ['a crucial line after a step', [...OPENING, ...STEP, '#crucial src/a.ts Late.'], /#crucial comes after a #gstep/],
+  ['an over-long crucial sentence', [...OPENING, `#crucial src/a.ts ${sentence(161)}`, ...STEP], /the sentence is 161 characters, the cap is 160/],
+];
+
 const REJECTED_GUIDES: [string, string[], RegExp][] = [
   ['a guide with no summary', ['#risk low w', ...STEP], /a guide needs a #guide summary line/],
   ['a guide with no risk', ['#guide s', ...STEP], /a guide needs a #risk line/],
@@ -92,4 +107,4 @@ const LEGACY_PSEUDO_GUIDE = {
   ],
 };
 
-export { GUIDE_FILE_LINES, GUIDE_LINES, GUIDE_VALUE, LEGACY_PSEUDO_GUIDE, LEGACY_PSEUDO_LINES, REJECTED_GUIDES };
+export { CRUCIAL_LINES, CRUCIAL_VALUE, GUIDE_FILE_LINES, GUIDE_LINES, GUIDE_VALUE, LEGACY_PSEUDO_GUIDE, LEGACY_PSEUDO_LINES, REJECTED_CRUCIAL_GUIDES, REJECTED_GUIDES };

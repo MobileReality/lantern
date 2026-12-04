@@ -1,0 +1,51 @@
+lantern-pr 1
+# 104
+#title Read #crucial lines in both guide parsers
+#url https://github.com/MobileReality/lantern/pull/104
+#branch feat/crucial-guide-line
+#base feat/marking-crucial-files
+#opened 2026-12-02
+#head ecc3c3d26b66346c78c2b9a465a265c65017d35d
+#describe what A guide can carry #crucial <path> <sentence> lines, read the same way by the skill parser and the app parser.
+#describe before A #crucial line was an unknown line and was ignored.
+#describe after It is parsed into guide.crucial; an unlisted file, a missing sentence, a repeated path or a line after the first step is an error in both parsers.
+#describe verified typecheck, lint, pnpm test and the parity and guide tests, all green.
+#plan marking-crucial-files s1.1
+~ skills/lantern-setup/references/format.md
+~ skills/lantern-setup/scripts/prguide.mjs
+~ src/main/lantern-guide-parse.ts
+~ src/main/lantern-types.ts
+~ test/helpers/lantern-guide-cases.ts
+~ test/lantern-pr-guide.test.ts
+~ test/lantern-pr-parity.test.ts
+#order src/main/lantern-types.ts
+#order skills/lantern-setup/scripts/prguide.mjs
+#order src/main/lantern-guide-parse.ts
+#order skills/lantern-setup/references/format.md
+#order test/helpers/lantern-guide-cases.ts
+#order test/lantern-pr-parity.test.ts
+#order test/lantern-pr-guide.test.ts
+#story A PR names its crucial files
+#step actor The author of a PR
+#step action marks the files where the parts join up
+#step subject the review guide
+#file skills/lantern-setup/scripts/prguide.mjs
+#file src/main/lantern-guide-parse.ts
+#below interaction Reviewers get a guide that points at the files needing a closer read
+#file test/lantern-pr-parity.test.ts
+#below consequence A guide only listed steps => A guide can also name crucial files with a reason
+#guide A guide can name crucial files, and the skill and the app read them the same way.
+#risk low A new optional guide line; records without it parse as before.
+#gstep careful The crucial line in the guide model
+#gwhy Types and the skill parser define what a crucial file is and when a line is refused. The app parser must mirror it exactly.
+#ghunk src/main/lantern-types.ts
+#ghunk skills/lantern-setup/scripts/prguide.mjs
+#ghunk src/main/lantern-guide-parse.ts
+#gstep skim Format documentation
+#gwhy Records the grammar and says when a file counts as crucial.
+#ghunk skills/lantern-setup/references/format.md
+#gstep skim Parity tests
+#gwhy Pin that both parsers accept the valid line and refuse the three bad ones alike.
+#ghunk test/helpers/lantern-guide-cases.ts
+#ghunk test/lantern-pr-parity.test.ts
+#ghunk test/lantern-pr-guide.test.ts

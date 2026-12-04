@@ -3,7 +3,8 @@ lantern 1
 
 test/e2e/app/harness.css . style 362b854f8fb3
 
-test/e2e/app/index.html . test 2b90295d68a9
+test/e2e/app/index.html . test ab425a2f8070
+  < src/renderer/floating.css
   < src/renderer/lantern-flow.css
   < src/renderer/lantern-guide.css
   < src/renderer/lantern-macroview.css
@@ -82,7 +83,7 @@ test/e2e/app/integrations.html . test c5ca8885c3a1
 test/e2e/app/main.cjs . test a84d2cd1a52a
   > test/e2e/app/index.html
 
-test/e2e/app/renderer.ts . test 011145c2805d
+test/e2e/app/renderer.ts . test acae8d48ac44
   < test/helpers/lantern-sections.ts#STATES
   < src/main/lantern-macro-load.ts#MacroLoad
   < src/main/lantern-macro.ts#MacroView
@@ -92,6 +93,7 @@ test/e2e/app/renderer.ts . test 011145c2805d
   < test/fixtures/graph/macro-lab-demo.ts
   < test/fixtures/graph/macro-sized-demo.ts
   = src/renderer/lib/lanternview.ts
+  = src/renderer/tooltip/index.ts#installTooltips
   = test/fixtures/graph/pr-review-demo.ts
   < test/fixtures/lantern-macro-areas-payload.json
   < test/fixtures/lantern-macro-own-view.json

@@ -28,6 +28,7 @@ import { createReviewPane, runFileStep } from './lanternreview';
 import { createDiffCache } from './prdiffcache';
 import type { ReviewMode, ReviewTarget } from './lanternreview';
 import type { LocalReasonsResult } from '../../main/local-reasons';
+import { reportReviewing } from './lanternfullview';
 import { mountPanes } from './lanternpanes';
 import { browserStore } from './lanternpanewidths';
 import { browserRegionStore, createRegions } from './lanternregions';
@@ -385,7 +386,8 @@ function mountLanternView(root: HTMLElement, initial: LanternMap, opts: ViewOpti
     const guide = guideOf(pr);
     const stop = stops && guide && nav ? stops[nav.index] : undefined;
     const order = stops ? [...new Set(stops.map((one) => one.path))] : reviewSequence(pr).map((f) => f.path);
-    return { pr: pr.id, path, title: pr.title, branch: pr.branch, order, reason: reasonOf(path), head: pr.head, version: pr.revision ?? pr.head, nav, stat: statsFor(pr)?.[path], ...(guide && stop ? { guide: noteOf(guide, stop) } : {}) };
+    const crucial = guide?.crucial?.find((one) => one.path === path);
+    return { pr: pr.id, path, title: pr.title, branch: pr.branch, order, reason: reasonOf(path), head: pr.head, version: pr.revision ?? pr.head, nav, stat: statsFor(pr)?.[path], ...(guide && stop ? { guide: noteOf(guide, stop) } : {}), ...(crucial ? { crucial: { entry: crucial, files: pr.files, relations: data.relations, incoming: incoming.get(path) ?? [] } } : {}) };
   }
 
   function applyFoundationHidden() {
@@ -401,6 +403,7 @@ function mountLanternView(root: HTMLElement, initial: LanternMap, opts: ViewOpti
   function syncReview() {
     const pr = currentPr();
     panes.setActive(!!pr);
+    reportReviewing(root, !!pr);
     regionTools.setActive(!!pr);
     applyFoundationHidden();
     const off = pr && peeked && !byPath.has(peeked) ? peeked : null;
@@ -1676,6 +1679,7 @@ function mountLanternView(root: HTMLElement, initial: LanternMap, opts: ViewOpti
     dispose() {
       if (disposed) return;
       disposed = true;
+      reportReviewing(root, false);
       holdPlanWindow(uid, null);
       planAsk.dispose();
       planTextCopy.dispose();

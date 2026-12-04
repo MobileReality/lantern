@@ -1,0 +1,34 @@
+lantern-pr 1
+# 106
+#title Require labels on a crucial file's relations to listed files
+#url https://github.com/MobileReality/lantern/pull/106
+#branch feat/crucial-relation-labels
+#base feat/marking-crucial-files
+#opened 2026-12-02
+#head 7ce79742a2540007756c84c9dee2a2d90acb91a5
+#describe what verify --require-guide fails when a crucial file has a map relation to a file the record lists and no primary-language label.
+#describe before A crucial file could name relations nobody explained.
+#describe after Each such relation is a failure line naming the file, the relation and the text key to add.
+#describe verified typecheck, lint, pnpm test, and the guide test file, all green.
+#plan marking-crucial-files s2.1
+~ skills/lantern-sync/scripts/sync.mjs
+~ test/lantern-sync-guide.test.ts
+#order skills/lantern-sync/scripts/sync.mjs
+#order test/lantern-sync-guide.test.ts
+#story A crucial file arrives explained
+#step actor An author marking a crucial file
+#step action runs the guide check
+#file skills/lantern-sync/scripts/sync.mjs
+#step subject The file's relations to the PR's files
+#below interaction Sees which relations still need a label
+#file test/lantern-sync-guide.test.ts
+#below consequence Relations could stay unexplained => Each one needs a sentence
+#guide verify --require-guide now fails when a crucial file has an unlabelled relation to a file the record lists.
+#risk low One new check, only reached when a record names crucial files.
+#gstep careful The label check
+#gwhy Reads the map and the primary-language texts, and names each missing label with the key to add.
+#ghunk skills/lantern-sync/scripts/sync.mjs +660-680
+#ghunk skills/lantern-sync/scripts/sync.mjs +1268-1271
+#gstep skim Tests for it
+#gwhy Proves the round-trip, the red-then-green case and that records without crucial files are unaffected.
+#ghunk test/lantern-sync-guide.test.ts

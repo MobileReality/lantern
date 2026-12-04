@@ -1,0 +1,42 @@
+lantern-pr 1
+# 117
+#title Scroll the PR chip strip by dragging or with the wheel
+#url https://github.com/MobileReality/lantern/pull/117
+#branch feat/pr-strip-drag-scroll
+#base feat/marking-crucial-files
+#opened 2026-12-03
+#head b2c9827dacff4138f4c51948c59ddd6620d67191
+#describe what The pull request chip strip scrolls when dragged sideways or when the wheel is turned over it.
+#describe what A drag does not open the chip under the pointer; a plain click still does.
+#describe before Only clicking chips or arrow keys moved the strip.
+#describe after Drag or wheel scrolls the strip, with a grab cursor while it can scroll.
+#describe verified Typecheck, lint and the full test run are green; the new tests fail without the helper.
++ src/renderer/lib/dragscroll.ts
++ test/lantern-pr-strip-drag.test.ts
+~ src/renderer/lantern-prs.css
+~ src/renderer/lib/lanternprs.ts
+#order src/renderer/lib/dragscroll.ts
+#order src/renderer/lib/lanternprs.ts
+#order src/renderer/lantern-prs.css
+#order test/lantern-pr-strip-drag.test.ts
+#story Reaching a pull request far along the strip
+#step actor A reviewer with many open pull requests
+#step action drags the chip strip sideways or turns the wheel
+#file src/renderer/lib/dragscroll.ts
+#step subject the strip of pull request chips
+#file src/renderer/lib/lanternprs.ts
+#below interaction Can reach earlier or later chips without clicking chip by chip
+#below consequence Only clicks and arrow keys moved the strip => Dragging and the wheel move it, and a drag opens nothing
+#guide The pull request strip can be scrolled by dragging it or turning the wheel, and a drag never opens a chip.
+#risk low Renderer-only pointer handling on one strip; no stored data or IPC changes.
+#gstep careful The drag and wheel behaviour
+#gwhy Holds the whole rule: where a drag starts, which click is swallowed afterwards and when the wheel is turned sideways.
+#ghunk src/renderer/lib/dragscroll.ts
+#gstep skim Wire it onto the strip and show the cursor
+#gwhy The helper is mounted once on the strip host so redraws keep it, and the cursor says the strip can be grabbed.
+#ghunk src/renderer/lib/lanternprs.ts +6
+#ghunk src/renderer/lib/lanternprs.ts +177-178
+#ghunk src/renderer/lantern-prs.css +12-14
+#gstep skim Tests for drag, click and wheel
+#gwhy Prove a 120px drag moves the strip and opens nothing, while a plain click still opens a chip.
+#ghunk test/lantern-pr-strip-drag.test.ts

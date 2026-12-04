@@ -1,0 +1,26 @@
+lantern-pr 1
+# 128
+#title fix: read the app bar CSS rule in the full-view test without a dynamic RegExp
+#url https://github.com/MobileReality/lantern/pull/128
+#branch fix/codeql-regexp-full-view-test
+#base feat/marking-crucial-files
+#opened 2026-12-03
+#head d57af790060d87021301a2aa067914ef5be921ac
+#describe what The full-view test reads the CSS rule body with indexOf and slice, so no RegExp is built from the selector and the CodeQL alert goes away.
+#describe before The rule was found with new RegExp built from a hand-escaped selector.
+#describe after The rule is found by plain string search; both app bar rules are still checked for grid-row: 1;.
+#describe verified typecheck, lint and the test file pass; removing grid-row from .appbar .mode-switch makes the test fail.
+~ test/lantern-full-view.test.ts
+#order test/lantern-full-view.test.ts
+#story The code scan stops flagging the test
+#step actor Code scanning
+#file test/lantern-full-view.test.ts
+#step action reads the full-view test
+#step subject the app bar CSS check
+#below interaction No longer sees a RegExp built from a selector
+#below consequence Alert on PR #124 => Check passes
+#guide The app bar CSS test finds a rule with plain string search, not a RegExp built from the selector.
+#risk low Test-only change; the same two assertions remain.
+#gstep skim Find the CSS rule without a RegExp
+#gwhy A selector was escaped by hand and fed to new RegExp, which CodeQL flags. indexOf and slice need no escaping.
+#ghunk test/lantern-full-view.test.ts

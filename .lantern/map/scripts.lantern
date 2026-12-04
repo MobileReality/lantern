@@ -3,7 +3,7 @@ lantern 1
 
 scripts/check-linux-package.sh . script 89a5078ad7f6
 
-scripts/esbuild.mjs . script 0f379d450e45
+scripts/esbuild.mjs . script 9094b5da4704
   < scripts/app-manifest.mjs#appManifest
   < scripts/node-bundle.mjs#nodeBundle
   < src/main/main.ts
@@ -12,6 +12,7 @@ scripts/esbuild.mjs . script 0f379d450e45
   < src/preload/workspace.ts
   < src/renderer/command-palette.css
   < src/renderer/floating.css
+  < src/renderer/lantern-crucial.css
   < src/renderer/lantern-flow.css
   < src/renderer/lantern-guide.css
   < src/renderer/lantern-macroview.css

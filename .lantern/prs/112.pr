@@ -1,0 +1,61 @@
+lantern-pr 1
+# 112
+#title feat: draw the crucial file's diagram above its code in the review screen
+#url https://github.com/MobileReality/lantern/pull/112
+#branch feat/crucial-diagram-in-review
+#base feat/marking-crucial-files
+#opened 2026-12-02
+#head 140d3a8f6455aac48e5e97e88a285467461aa47b
+#describe what The review screen draws a diagram above a crucial file: its parts on the left wired into its functions, the files that use it on the right, one sentence below. Hover shows label, path, status and line; a click jumps to that line in the diff.
+#describe before A crucial file showed only its code or diff.
+#describe after A crucial file shows the diagram above it; line numbers come from the PR version of the file, as the diff shows it.
+#describe verified typecheck, lint, pnpm test, the new view test and test:pr-review:e2e, all green. The visual check is left for the user.
+#plan marking-crucial-files s4.1
++ src/renderer/lantern-crucial.css
++ src/renderer/lib/lanterncrucial.ts
++ test/lantern-crucial-view.test.ts
+~ scripts/esbuild.mjs
+~ src/renderer/lib/lanternreview.ts
+~ src/renderer/lib/lanternview.ts
+~ src/renderer/workspace.html
+#order src/renderer/lib/lanterncrucial.ts
+#order src/renderer/lib/lanternreview.ts
+#order src/renderer/lib/lanternview.ts
+#order src/renderer/lantern-crucial.css
+#order src/renderer/workspace.html
+#order scripts/esbuild.mjs
+#order test/lantern-crucial-view.test.ts
+#story A reviewer sees how the PR joins up
+#step actor A reviewer opens a crucial file
+#file src/renderer/lib/lanternview.ts
+#file src/renderer/lib/lanternreview.ts
+#step action looks at the diagram above the code
+#file src/renderer/lib/lanterncrucial.ts
+#file src/renderer/lantern-crucial.css
+#step subject the parts wired into the file's functions
+#below interaction Hover a box for its label and line, click to jump to that diff line
+#file test/lantern-crucial-view.test.ts
+#below consequence The reader pieced the wiring together from the code => The wiring is drawn above the code
+#guide A crucial file's review screen now shows a diagram of how the PR's parts join up, above the code, with details on hover and a click that jumps to the diff line.
+#risk low Renderer-only and shown only for crucial files; nothing stored or sent changes.
+#crucial src/renderer/lib/lanternreview.ts Joins the diagram to the diff: it mounts the diagram above the code and turns a part's click into a jump to that diff line.
+#gstep careful The diagram itself
+#gwhy It draws the model's parts, functions and users, takes line numbers from the PR version of the file, and owns the tooltip and click.
+#ghunk src/renderer/lib/lanterncrucial.ts
+#gstep careful Mounting it above the code
+#gwhy The review pane shows it for the crucial file only, rebuilds it when the PR, file or entry changes, and flashes the jumped-to diff row.
+#ghunk src/renderer/lib/lanternreview.ts +13-14
+#ghunk src/renderer/lib/lanternreview.ts +34
+#ghunk src/renderer/lib/lanternreview.ts +116
+#ghunk src/renderer/lib/lanternreview.ts +184-185
+#ghunk src/renderer/lib/lanternreview.ts +221-250
+#ghunk src/renderer/lib/lanternreview.ts +275
+#ghunk src/renderer/lib/lanternreview.ts +308
+#ghunk src/renderer/lib/lanternreview.ts +364
+#ghunk src/renderer/lib/lanternview.ts +389-390
+#gstep skim Styles and the test
+#gwhy The sheet is copied and linked like the others; the test proves widths, tooltip and the PR-version jump.
+#ghunk src/renderer/lantern-crucial.css
+#ghunk scripts/esbuild.mjs
+#ghunk src/renderer/workspace.html
+#ghunk test/lantern-crucial-view.test.ts

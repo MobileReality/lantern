@@ -203,3 +203,68 @@ test('a pull request with no guide keeps the file list and offers no guide', asy
   await expect(page.locator('.pr-ordered .pr-file')).toHaveCount(5);
   await expect(page.locator('.lt-pixi-node-access.pr-new')).toContainText('calculate-order-total.ts');
 });
+
+const CRUCIAL_PATH = 'src/checkout/use-checkout.ts';
+const crucialCard = (page: Page) => page.locator('.lt-review .lt-crucial');
+const crucialParts = (page: Page) => crucialCard(page).locator('.lt-crucial-part');
+const crucialLabels = (page: Page) => crucialParts(page).locator('.lt-crucial-file');
+const crucialTip = (page: Page) => page.locator('#lt-tip');
+
+async function openCrucialDiff() {
+  await openGuide();
+  const page = harness.page;
+  await file(page, 1, CRUCIAL_PATH).click();
+  await page.locator('.lt-review [data-review-mode="diff"]').click();
+  await expect(reviewed(page)).toContainText('use-checkout.ts');
+  await expect(crucialParts(page)).toHaveCount(2);
+}
+
+test('a crucial file shows its diagram above the diff with the parts, a user and the one sentence', async () => {
+  await openCrucialDiff();
+  const page = harness.page;
+  await expect(crucialCard(page)).toBeVisible();
+  await expect(crucialCard(page).locator('.lt-crucial-why')).toHaveText('The hook is where checkout takes its total and its currency from the shared pricing helper.');
+  await expect(crucialCard(page).locator('.lt-crucial-core .lt-crucial-name')).toContainText('use-checkout.ts');
+  await expect(crucialCard(page).locator('.lt-crucial-part .lt-crucial-chip')).toHaveText(['calculateOrderTotal', 'DEFAULT_CURRENCY']);
+  await expect(crucialCard(page).locator('.lt-crucial-user')).toHaveCount(1);
+  await expect(crucialCard(page).locator('.lt-crucial-user .lt-crucial-file')).toHaveText('checkout-page.tsx');
+});
+
+test('hovering a part shows its label and line, and moving away hides it', async () => {
+  await openCrucialDiff();
+  const page = harness.page;
+  await expect(crucialTip(page)).toBeHidden();
+  await crucialLabels(page).first().hover();
+  await expect(crucialTip(page)).toBeVisible();
+  await expect(crucialTip(page)).toContainText('calculateOrderTotal');
+  await expect(crucialTip(page)).toContainText('adds up the item prices');
+  await expect(crucialTip(page)).toContainText('line 4');
+  await crucialCard(page).locator('.lt-crucial-why').hover();
+  await expect(crucialTip(page)).toBeHidden();
+});
+
+test('clicking a part scrolls the diff to its call line and flashes it', async () => {
+  await openCrucialDiff();
+  const page = harness.page;
+  const row = page.locator('.lt-review .cl:has(> .ln:nth-of-type(2):text-is("4"))');
+  await expect(row).toHaveCount(1);
+  await expect(row).toContainText('calculateOrderTotal([24, 18])');
+  await expect(page.locator('.lt-review .cl.lt-crucial-flash')).toHaveCount(0);
+  await crucialLabels(page).first().click();
+  await expect(row).toHaveClass(/lt-crucial-flash/);
+  await expect(page.locator('.lt-review .cl.lt-crucial-flash')).toHaveCount(1);
+  await expect(row).toBeInViewport();
+});
+
+test('a file that is not crucial shows no diagram, and the guide list marks only the crucial one', async () => {
+  await openCrucialDiff();
+  const page = harness.page;
+  const crucialFile = step(page, 1).locator(`.lt-guide-file[data-path="${CRUCIAL_PATH}"]`);
+  await expect(crucialFile).toHaveAttribute('data-crucial', 'true');
+  await expect(crucialFile.locator('.lt-guide-crucial')).toHaveCount(1);
+  await expect(page.locator('.lt-side .lt-guide-file[data-crucial="true"]')).toHaveCount(1);
+  await file(page, 3, 'src/checkout/order-summary.tsx').click();
+  await expect(reviewed(page)).toContainText('order-summary.tsx');
+  await expect(page.locator('.lt-review .lt-crucial')).toHaveCount(0);
+  await expect(step(page, 3).locator('.lt-guide-crucial')).toHaveCount(0);
+});

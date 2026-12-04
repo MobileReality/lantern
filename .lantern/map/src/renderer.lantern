@@ -36,10 +36,13 @@ src/renderer/command-palette.css . style b1ca77622d39
 src/renderer/diagnostics.css . style 73d6b7749286
 #feature app-diagnostics
 
+src/renderer/lantern-crucial.css . style 922f623c360e
+#feature review-screen
+
 src/renderer/lantern-flow.css . style 4fb9bdd6395b
 #feature pr-flow
 
-src/renderer/lantern-guide.css . style e2ec3cbdc32e
+src/renderer/lantern-guide.css . style 50284fedca9f
 #feature review-screen
 
 src/renderer/lantern-macroview.css . style 14604f7b1dc4
@@ -48,7 +51,7 @@ src/renderer/lantern-macroview.css . style 14604f7b1dc4
 src/renderer/lantern-plans.css . style 3889555ff700
 #feature planning
 
-src/renderer/lantern-prs.css . style 5d1d222b6dcb
+src/renderer/lantern-prs.css . style 6e3553447752
 #feature pull-requests
 
 src/renderer/lantern-relation.css . style 22c56f6957c8
@@ -66,7 +69,7 @@ src/renderer/lantern-select.css . style ac4591413807
 src/renderer/lantern-setup.css . style ee7ca9584ee0
 #feature map-setup
 
-src/renderer/lantern.css . style 9d88be072190
+src/renderer/lantern.css . style e57c10fcdbab
 #feature file-graph
 
 src/renderer/memory.css . style 63701ca4d113
@@ -113,13 +116,14 @@ src/renderer/tray-popover.ts . entry 1e4549e11faa
   < src/renderer/lib/util.ts#byId
   < src/shared/updates.ts#UpdateNotice
 
-src/renderer/workspace.css . style 5653fa566ef9
+src/renderer/workspace.css . style a8fae8e7ef89
   < src/renderer/theme.css
 
-src/renderer/workspace.html . entry a5077ad49f6d
+src/renderer/workspace.html . entry 9b946b98ebef
   < src/renderer/command-palette.css
   < src/renderer/diagnostics.css
   < src/renderer/floating.css
+  < src/renderer/lantern-crucial.css
   < src/renderer/lantern-flow.css
   < src/renderer/lantern-guide.css
   < src/renderer/lantern-macroview.css

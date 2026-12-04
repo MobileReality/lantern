@@ -41,7 +41,7 @@ scripts/skill-test/extra-skills.mjs . service b0276ba45b03
   > skills/lantern-delegate/agents/reviewer.md
   > skills/lantern-delegate/protocol.md
   > skills/lantern-delegate/scripts/required-skills.mjs
-scripts/skill-test/fake-agent.mjs . util 3e7c20721bba
+scripts/skill-test/fake-agent.mjs . util 915ab3dc9590
 #feature skill-checks
   < scripts/e2e-delegate/workspace.mjs#REPO_ROOT
   < scripts/skill-test/fixtures.mjs#mapProject
@@ -51,7 +51,7 @@ scripts/skill-test/fake-agent.mjs . util 3e7c20721bba
   > scripts/skill-test/vocab-fake.mjs#vocabRetag
   > skills/lantern-delegate/scripts/pr-create.mjs
   > skills/lantern-sync/scripts/sync.mjs
-scripts/skill-test/fixtures.mjs . util ce1ea7e9e8cd
+scripts/skill-test/fixtures.mjs . util 10a57c1ecd8a
 #feature skill-checks
   < scripts/e2e-delegate/workspace.mjs#REPO_ROOT
   < skills/lantern-setup/scripts/lib.mjs#enumerate
@@ -100,7 +100,7 @@ scripts/skill-test/prompts.mjs . pure 471806a7a71c
 scripts/skill-test/report.mjs . pure 19f73c55ec5b
 #feature skill-checks
   < scripts/skill-test/agent.mjs#usd
-scripts/skill-test/run.mjs . script f0f181d2514d
+scripts/skill-test/run.mjs . script c70067e2a995
 #feature skill-checks
   < scripts/e2e-delegate/child.mjs#stopChild
   < scripts/e2e-delegate/execute.mjs#PROJECTS_HOME
