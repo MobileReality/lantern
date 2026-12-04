@@ -62,8 +62,8 @@ beforeEach(async () => {
   buildProject();
 });
 
-afterEach(() => {
-  removeDir(repoDir);
+afterEach(async () => {
+  await removeDir(repoDir);
 });
 
 describe('sync.mjs pr --plan --item', () => {
@@ -156,8 +156,8 @@ describe('sync.mjs verify and plans', () => {
     expect(run.stdout).not.toMatch(/plan/i);
   });
 
-  it('fails for a touched plan when the project is a subfolder of the git repository', () => {
-    removeDir(repoDir);
+  it('fails for a touched plan when the project is a subfolder of the git repository', async () => {
+    await removeDir(repoDir);
     buildProject('app');
     pr('--plan', SLUG, '--item', 's1.1');
     commitRecord();

@@ -18,8 +18,8 @@ const track = (root: string) => {
   return root;
 };
 
-afterEach(() => {
-  for (const root of roots.splice(0)) removeDir(root);
+afterEach(async () => {
+  for (const root of roots.splice(0)) await removeDir(root);
 });
 
 async function plansOf(root: string): Promise<{ plans: LanternPlanView[]; map: LanternMap }> {

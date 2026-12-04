@@ -82,9 +82,9 @@ beforeEach(async () => {
   buildProject();
 });
 
-afterEach(() => {
-  removeDir(root);
-  if (other) removeDir(other);
+afterEach(async () => {
+  await removeDir(root);
+  if (other) await removeDir(other);
   other = '';
 });
 

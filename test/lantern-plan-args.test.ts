@@ -9,8 +9,8 @@ beforeEach(() => {
   root = makeProject([DRAFT]);
 });
 
-afterEach(() => {
-  removeDir(root);
+afterEach(async () => {
+  await removeDir(root);
 });
 
 const planText = () => fs.readFileSync(path.join(root, '.lantern', 'plans', `${DRAFT}.plan`), 'utf8');
