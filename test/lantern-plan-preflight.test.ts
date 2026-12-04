@@ -44,9 +44,9 @@ beforeEach(() => {
   installSkills(REAL);
 });
 
-afterEach(() => {
-  removeDir(tmp);
-  removeDir(repo);
+afterEach(async () => {
+  await removeDir(tmp);
+  await removeDir(repo);
 });
 
 describe('preflight --plan', () => {

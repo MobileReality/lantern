@@ -124,7 +124,7 @@ test/helpers/lantern-map.ts . test fe6eda938da6
 #feature file-graph
   < src/main/lantern.ts#LanternMap
 
-test/helpers/lantern-plan-world.ts . test 3233260517a1
+test/helpers/lantern-plan-world.ts . test ddeeb85825da
 #feature planning
   = skills/lantern-plan/scripts/plan.mjs
   = skills/lantern-sync/scripts/sync.mjs

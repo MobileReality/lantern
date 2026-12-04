@@ -71,8 +71,8 @@ beforeEach(async () => {
   buildWorld();
 });
 
-afterEach(() => {
-  removeDir(main);
+afterEach(async () => {
+  await removeDir(main);
 });
 
 describe('a branch record written in a linked worktree', () => {

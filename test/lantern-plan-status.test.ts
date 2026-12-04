@@ -27,8 +27,8 @@ beforeEach(() => {
   world = makeRemoteProject([EXAMPLE]);
 });
 
-afterEach(() => {
-  removeDir(world.dir);
+afterEach(async () => {
+  await removeDir(world.dir);
 });
 
 const status = () => planJson<StatusReport>(world.root, 'status', EXAMPLE);

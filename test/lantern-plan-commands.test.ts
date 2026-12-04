@@ -31,8 +31,8 @@ beforeEach(() => {
   root = makeProject([EXAMPLE, DRAFT]);
 });
 
-afterEach(() => {
-  removeDir(root);
+afterEach(async () => {
+  await removeDir(root);
 });
 
 const planPath = (slug: string) => path.join(root, '.lantern', 'plans', `${slug}.plan`);
@@ -269,7 +269,7 @@ describe('the planning skills check', () => {
     expect(lines.join('\n')).toMatch(/MISSING lantern-plan-review/);
     expect(lines.join('\n')).toMatch(/2 planning skill\(s\) missing: lantern-plan-review, lantern-plan-handoff\. Install them with `pnpm run install-skills/);
     expect(skills.checkPlanningSkills([]).every((r) => r.found === null)).toBe(true);
-    removeDir(dir);
+    await removeDir(dir);
   });
 
   it('resolves every planning skill from the repo and prints what to read at each step', () => {
@@ -294,12 +294,12 @@ describe('the map gate', () => {
     expect(run.stdout).toMatch(/GATE CLOSED/);
   });
 
-  it('stays closed on a project with no map at all', () => {
+  it('stays closed on a project with no map at all', async () => {
     const dir = settled();
     const run = runPlan(dir, 'gate');
     expect(run.status).toBe(1);
     expect(run.stdout).toMatch(/has no \.lantern\/map\. Planning needs a settled Lantern map/);
-    removeDir(dir);
+    await removeDir(dir);
   });
 
   it('opens on a settled map', async () => {
@@ -311,6 +311,6 @@ describe('the map gate', () => {
     expect(run.stdout).toMatch(/ok {3}map: validate\.mjs --settled passes/);
     expect(run.status).toBe(0);
     expect(run.stdout).toMatch(/GATE OPEN/);
-    removeDir(dir);
+    await removeDir(dir);
   });
 });
