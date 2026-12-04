@@ -171,13 +171,14 @@ src/renderer/lib/lanternledgerdiff.ts . util 2601e66ff7c6
   = src/renderer/lib/lanternledgerspans.ts#symbolSpans
   < src/shared/lantern-facts.ts#LedgerFact
 
-src/renderer/lib/lanternledgerhost.ts . state 019cd1caf355
+src/renderer/lib/lanternledgerhost.ts . state e4bb963b4d50
 #feature review-screen
   < src/main/lantern.ts
   = src/renderer/lib/lanternledgerview.ts#createLedgerView
   < src/renderer/lib/lanterntoolbar.ts#ViewSegment
   < src/renderer/lib/prdiffmodal.ts#ReadDiff
   < src/renderer/lib/prfilereader.ts#ReadPrFile
+  < src/renderer/pr-info/index.ts#stateLabel
   < src/shared/lantern-facts.ts#LedgerRead
 
 src/renderer/lib/lanternledgermodel.ts . pure 40492397aadd
@@ -190,7 +191,7 @@ src/renderer/lib/lanternledgerspans.ts . pure 5af2b125d8b7
 src/renderer/lib/lanternledgerstore.ts . util 8bc01108dae7
 #feature review-screen
 
-src/renderer/lib/lanternledgerview.ts . component 742171b87e96
+src/renderer/lib/lanternledgerview.ts . component 0d4e66fc8e72
 #feature review-screen
   = src/renderer/lib/lanternledgercode.ts#createLedgerDrawer
   = src/renderer/lib/lanternledgerdiff.ts#createLedgerSource
@@ -576,7 +577,7 @@ src/renderer/lib/lanterntoolbar.ts . component c4817efdcbc1
 #feature file-graph
   = src/renderer/lib/lanternctx.ts#esc
 
-src/renderer/lib/lanternview.ts . component 980716cf9748
+src/renderer/lib/lanternview.ts . component fe3b41e68979
 #feature file-graph
   < src/main/lantern.ts
   = src/renderer/lib/lanternledgerhost.ts#createLedgerHost
