@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -20,7 +21,7 @@ function files(dir: string): string[] {
 }
 
 const genericFiles = () => GENERIC_SKILLS.flatMap((name) => files(path.join(SKILLS, name)));
-const offending = (list: string[], pattern: RegExp) => list.filter((f) => pattern.test(fs.readFileSync(f, 'utf8'))).map((f) => path.relative(SKILLS, f));
+const offending = (list: string[], pattern: RegExp) => list.filter((f) => pattern.test(fs.readFileSync(f, 'utf8'))).map((f) => path.relative(SKILLS, f).split(path.sep).join('/'));
 
 describe('bundled skills stand alone', () => {
   it('ships the Lantern skills, the planning skills, the generic ones and the integration skills', () => {
@@ -49,6 +50,8 @@ describe('bundled skills stand alone', () => {
   });
 
   it('keeps lantern-local-loop/scripts/loop.sh executable', () => {
-    expect(fs.statSync(path.join(SKILLS, 'lantern-local-loop', 'scripts', 'loop.sh')).mode & 0o111).not.toBe(0);
+    // Git records the executable bit on every platform; Windows has none on the file itself.
+    const entry = execFileSync('git', ['ls-files', '--stage', '--', 'skills/lantern-local-loop/scripts/loop.sh'], { cwd: path.join(SKILLS, '..'), encoding: 'utf8' });
+    expect(entry).toMatch(/^100755 /);
   });
 });

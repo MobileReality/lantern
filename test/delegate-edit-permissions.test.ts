@@ -173,7 +173,8 @@ describe('the rules reach a project', () => {
   const skillNames = [...BUNDLE_SKILLS.map((s: { name: string }) => s.name), 'my-extra', 'second-extra'];
 
   beforeEach(() => {
-    tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'edit-perms-project-'));
+    // The long name: the installer writes rules for the real path, and Windows may hand out a short 8.3 temp path.
+    tmp = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'edit-perms-project-')));
     home = path.join(tmp, 'home');
     fs.mkdirSync(home);
     project = makeRepo(path.join(tmp, 'project'));

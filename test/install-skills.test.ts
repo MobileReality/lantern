@@ -74,7 +74,8 @@ describe('install-skills', () => {
     }
     const loop = path.join(skills, 'lantern-local-loop');
     expect(fs.readdirSync(path.join(loop, 'references')).length).toBeGreaterThan(0);
-    expect(fs.statSync(path.join(loop, 'scripts', 'loop.sh')).mode & 0o111).not.toBe(0);
+    // Windows has no executable bit on a file; the copy keeps it where there is one.
+    if (process.platform !== 'win32') expect(fs.statSync(path.join(loop, 'scripts', 'loop.sh')).mode & 0o111).not.toBe(0);
     expect(git(project, 'status', '--short')).toBe('');
   });
 

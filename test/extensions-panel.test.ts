@@ -12,6 +12,9 @@ import { msg } from '../src/shared/lang/messages';
 // @ts-expect-error plain ES module, no declarations
 import { alwaysOnSkills, BUNDLED_SKILLS, switchableSkills } from '../skills/lantern-delegate/scripts/bundled-skills.mjs';
 
+// Windows has no executable bit, so a plain file there passes as an executable skill linker.
+const POSIX_MODES = process.platform !== 'win32';
+
 let home: string;
 
 beforeEach(() => {
@@ -202,7 +205,7 @@ describe('Skill linker state', () => {
     const plain = path.join(home, 'plain');
     fs.mkdirSync(path.join(home, 'core'));
     fs.writeFileSync(plain, '#!/bin/sh\n', { mode: 0o644 });
-    expect(saveSkillLinker(plain, [], home).skillLinkerState).toBe('invalid');
+    if (POSIX_MODES) expect(saveSkillLinker(plain, [], home).skillLinkerState).toBe('invalid');
   });
 
   it('is initialized for an executable file with the skills repo beside it', () => {
@@ -233,7 +236,7 @@ describe('Skill linker folder', () => {
     expect(readSkillLinker(home)).toBe(path.join(dir, 'my-linker'));
   });
 
-  it('says the folder holds no executable', () => {
+  it.skipIf(!POSIX_MODES)('says the folder holds no executable', () => {
     const panel = saveSkillLinker(makeRepo('no-exec', { 'notes.txt': 0o644 }), [], home);
     expect(panel.skillLinkerState).toBe('invalid');
     expect(panel.skillLinkerProblem).toContain('holds no executable file');
@@ -262,7 +265,7 @@ describe('Skill linker folder', () => {
     const noCore = path.join(makeRepo('bare', { 'my-linker': 0o755 }, false), 'my-linker');
     const problems = [path.join(home, 'absent'), plain, noCore].map((value) => saveSkillLinker(value, [], home).skillLinkerProblem);
     expect(problems[0]).toContain('does not exist');
-    expect(problems[1]).toContain('not executable');
+    if (POSIX_MODES) expect(problems[1]).toContain('not executable');
     expect(problems[2]).toContain('no "core" folder');
     expect(new Set(problems).size).toBe(3);
   });
