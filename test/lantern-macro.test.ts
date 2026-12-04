@@ -25,7 +25,7 @@ function mapFiles(dir: string): string[] {
 
 function loadFixture() {
   const records = mapFiles(path.join(FIXTURE_ROOT, MAP_DIR)).flatMap((file) => {
-    const parsed = parseMapFile(fs.readFileSync(file, 'utf8'), path.relative(FIXTURE_ROOT, file));
+    const parsed = parseMapFile(fs.readFileSync(file, 'utf8'), path.relative(FIXTURE_ROOT, file).split(path.sep).join('/'));
     expect(parsed.errors).toEqual([]);
     return parsed.records;
   });

@@ -35,6 +35,8 @@ function buildProject(subfolder = '') {
   write(root, '.lantern/lang/en/src.lantern.json', '{"text":{"a.ts":"entry","b.ts":"helper","a.ts = src/b.ts":"calls"}}\n');
   writeMap(lib.hashFile(root, 'src/b.ts'));
   git(repoDir, ['init', '-q', '-b', 'main']);
+  // Git for Windows turns autocrlf on system-wide; a checkout that rewrites a file with CRLF can leave git status briefly reporting it modified.
+  git(repoDir, ['config', 'core.autocrlf', 'false']);
   commitAll('base', '.');
   expect(runPlan(root, 'new', SLUG, '--title', 'Change b', '--goal', 'b changes.').status).toBe(0);
   for (const args of [
