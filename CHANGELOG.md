@@ -6,6 +6,8 @@ All notable changes to Lantern are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-04
+
 ### Fixed
 
 - On Windows the sidebar shows a working Claude session on its project again when the session's
@@ -13,6 +15,14 @@ All notable changes to Lantern are listed here. The format follows
   project saved in both spellings no longer stays hidden or is listed twice. "Resume latest" and
   agent runs find the project's session and folder the same way
   ([#120](https://github.com/MobileReality/lantern/issues/120)).
+- On Windows a map setup or refresh whose areas reader timed out no longer leaves that reader
+  running, which made the areas step fail when it cleaned up its scratch folder.
+- On Windows the plan check names plan files with forward slashes, as on macOS and Linux.
+
+### Changed
+
+- The unit tests run on Windows too, and every pull request runs them there
+  ([#125](https://github.com/MobileReality/lantern/issues/125)).
 
 ## [0.6.0] - 2026-12-03
 
@@ -234,7 +244,8 @@ All notable changes to Lantern are listed here. The format follows
 - Issue templates and a pull request template.
 - GitHub pull request state in the review view.
 
-[Unreleased]: https://github.com/MobileReality/lantern/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/MobileReality/lantern/compare/v0.6.1...HEAD
+[0.6.1]: https://github.com/MobileReality/lantern/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/MobileReality/lantern/compare/v0.5.1...v0.6.0
 [0.5.1]: https://github.com/MobileReality/lantern/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/MobileReality/lantern/compare/v0.4.5...v0.5.0
