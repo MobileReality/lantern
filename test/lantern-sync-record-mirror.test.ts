@@ -46,6 +46,8 @@ function buildWorld() {
   write(main, '.lantern/lang/en/src.lantern.json', '{"text":{"a.ts":"entry","b.ts":"helper","a.ts = src/b.ts":"calls"}}\n');
   writeMap(main);
   git(main, ['init', '-q', '-b', 'main']);
+  // Git for Windows turns autocrlf on system-wide; a checkout that rewrites a file with CRLF can leave git status briefly reporting it modified.
+  git(main, ['config', 'core.autocrlf', 'false']);
   write(main, '.git/info/exclude', '.ai/tmp/\n.claude/worktrees/\n');
   commitAll(main, 'base', '.');
   worktree = path.join(main, '.claude', 'worktrees', 'agent-1');
@@ -94,7 +96,8 @@ describe('a branch record written in a linked worktree', () => {
 
   it('makes verify red until the project holds an identical copy', () => {
     expect(writeRecord().status).toBe(0);
-    expect(verifyAll().status).toBe(0);
+    const green = verifyAll();
+    expect(green.status, green.stdout + green.stderr).toBe(0);
     fs.unlinkSync(path.join(main, RECORD));
     const missing = verifyAll();
     expect(missing.status).toBe(1);
