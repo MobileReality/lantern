@@ -1,0 +1,109 @@
+lantern-facts 1
+# 109
+#title Add the pure model behind the crucial-file diagram
+#url https://github.com/MobileReality/lantern/pull/109
+#branch feat/crucial-model
+#base b55f980adaf069d1692e061493ff3cd377a4b9bc
+#head 0434b3ed2d55ab5a0fe8217de731f68a54e15bbb
+#purpose Dla jednego kluczowego pliku pull requesta model wylicza, które jego części pokazać na diagramie (z linią wywołania i funkcją), ile tylko policzyć i kto z tego pliku korzysta.
+
+fact + model.contract contract decision ticket app
+#say Model dostaje pliki PR-a, kluczowy plik (ścieżka i „dlaczego”), relacje wychodzące i przychodzące z mapy oraz tekst i diff tego pliku; zwraca części do pokazania, liczbę pominiętych i listę użytkowników.
+#was Nie było modelu kluczowego pliku; lanterncrucialmodel.ts powstaje w tym PR-ze.
+#why Wejście to same dane, bez czytania dysku i bez DOM, więc model da się testować w Node; ten kształt wybrano pod diagram z poprzedniego PR-a w stosie.
+@ src/renderer/lib/lanterncrucialmodel.ts#CrucialModelInput
+@ src/renderer/lib/lanterncrucialmodel.ts#CrucialModel
+@ src/renderer/lib/lanterncrucialmodel.ts#CrucialPart
+@ src/renderer/lib/lanterncrucialmodel.ts#CrucialUser
+@ src/renderer/lib/lanterncrucialmodel.ts#CrucialPartStatus
+
+fact + model.not-wired dependencies decision ticket? app partial
+#say W tym PR-ze nic w aplikacji jeszcze nie woła modelu; korzysta z niego tylko nowy test.
+#was —
+#why Tytuł PR-a mówi „pure model behind the diagram”: podpięcie do widoku przychodzi osobno.
+#gap Braku użycia nie da się zakotwiczyć path#symbol; sprawdzone grepem na head (crucialModelOf występuje tylko w tym pliku i w teście).
+@ src/renderer/lib/lanterncrucialmodel.ts#"export { addedLines, callLine, crucialModelOf, enclosingFunction }"
+
+fact + parts.which rules domain ticket app
+#say Częścią jest każda relacja z kluczowego pliku do innego pliku, która ma nazwany symbol i nie jest relacją „czyta dane z” (strzałka <).
+#was —
+#why W mapie < znaczy „ten plik bierze dane z celu (odczyt, typy, stałe)”, więc na diagramie zostają tylko wywołania i zapisy.
+@ src/renderer/lib/lanterncrucialmodel.ts#"r.arrow !== '<'"
+@test test/lantern-crucial-model.test.ts#"shows new and changed parts, counts the unchanged one as rest, and drops type-only relations"
+
+fact + parts.shown rules domain ticket app
+#say Pokazane są części, których plik docelowy PR dodał lub zmienił, oraz te, których linię wywołania PR dopisał; resztę model tylko liczy.
+#was —
+@ src/renderer/lib/lanterncrucialmodel.ts#"const shown = all.filter"
+@ src/renderer/lib/lanterncrucialmodel.ts#statusOf
+@test test/lantern-crucial-model.test.ts#"shows an unchanged part when the diff adds its call line"
+@test test/lantern-crucial-model.test.ts#"does not show an unchanged part when the added line is another line"
+
+fact + parts.status state decision agent app partial
+#say Część jest „nowa”, gdy jej plik PR dodał, „zmieniona” przy każdym innym rodzaju zmiany, a „bez zmian”, gdy plik nie należy do PR-a.
+#was —
+#why Plik usunięty albo przemianowany przez PR też wychodzi jako „zmieniona”; osobnego stanu dla nich nie ma.
+#gap Testy używają tylko added i modified; zachowania dla usuniętego lub przemianowanego pliku nic nie sprawdza.
+@ src/renderer/lib/lanterncrucialmodel.ts#statusOf
+
+fact + call.line rules decision agent app
+#say Linia wywołania to pierwsza linia pliku, w której pada nazwa symbolu jako samodzielne słowo; linie importów, list eksportu, typów i interfejsów (także importy wielolinijkowe) są pomijane, a gdy nic nie pasuje, linia to 0.
+#was —
+#why Wywołanie przez kropkę (obj.symbol) się nie liczy, a kolejne użycia tego samego symbolu w pliku nie są pokazywane.
+@ src/renderer/lib/lanterncrucialmodel.ts#callLine
+@ src/renderer/lib/lanterncrucialmodel.ts#OPEN_LIST
+@ src/renderer/lib/lanterncrucialmodel.ts#NON_CALL_LINE
+@test test/lantern-crucial-model.test.ts#"skips the lines of a multi-line import"
+@test test/lantern-crucial-model.test.ts#"finds a call on a line that starts like an import"
+
+fact + call.escape errors safety agent app partial
+#say Nazwa symbolu jest wstawiana do wyszukiwania jako zwykły tekst, więc znaki takie jak $ czy . w nazwie nie psują wyszukiwania.
+#was —
+#gap Żaden test nie używa symbolu ze znakiem specjalnym; dla nazwy kończącej się na $ końcowe \b nadal może nie trafić (wniosek z czytania regexu, niesprawdzony).
+@ src/renderer/lib/lanterncrucialmodel.ts#"symbol.replace("
+
+fact + call.function rules decision agent app
+#say Funkcja otaczająca to najbliższa mniej wcięta linia powyżej wywołania, jeśli jest deklaracją function albo strzałką przypisaną do const/let; metoda klasy, callback i wywołanie na najwyższym poziomie dają „brak funkcji”.
+#was —
+#why Rekord PR: „a call outside any function had no honest answer” — agent wolał nie zgadywać niż podpisać złą funkcję.
+@ src/renderer/lib/lanterncrucialmodel.ts#enclosingFunction
+@ src/renderer/lib/lanterncrucialmodel.ts#FUNCTION_LINE
+@test test/lantern-crucial-model.test.ts#"finds the enclosing function and its arrow form"
+@test test/lantern-crucial-model.test.ts#"gives no function for a call at top level"
+@test test/lantern-crucial-model.test.ts#"gives no function for a callback after an unrelated function"
+@test test/lantern-crucial-model.test.ts#"gives no function for a class method after an unrelated function"
+@test test/lantern-crucial-model.test.ts#"finds an arrow function with a return type"
+
+fact + diff.added data decision agent app partial
+#say Dopisane linie są czytane z nagłówków @@ diffu po stronie nowej wersji; model zakłada, że diff dotyczy tylko kluczowego pliku.
+#was —
+#gap Parser nie patrzy na nagłówki plików, więc diff wielu plików pomieszałby numery linii; czy wywołujący zawsze podaje diff jednego pliku, tego PR-a nie da się sprawdzić (nie ma wywołującego).
+@ src/renderer/lib/lanterncrucialmodel.ts#addedLines
+
+fact + parts.order data decision agent app
+#say Pokazane części są ułożone według linii funkcji otaczającej, potem linii wywołania, i dostają kolejne kolory 1–6, w kółko.
+#was —
+@ src/renderer/lib/lanterncrucialmodel.ts#"shown.sort"
+@ src/renderer/lib/lanterncrucialmodel.ts#"shown.forEach"
+@ src/renderer/lib/lanterncrucialmodel.ts#COLOR_COUNT
+@test test/lantern-crucial-model.test.ts#"sorts shown parts by function then call line and numbers their colours"
+
+fact + users.grouped data domain ticket app
+#say Użytkownicy kluczowego pliku to pliki z relacją przychodzącą (bez samego siebie), każdy raz, z listą użytych symboli bez powtórzeń i opisem pierwszej relacji.
+#was —
+@ src/renderer/lib/lanterncrucialmodel.ts#usersOf
+@test test/lantern-crucial-model.test.ts#"groups users by file with their symbols and the first label"
+
+fact + model.assemble rules domain ticket app
+#say Wynik składa ścieżkę i „dlaczego” kluczowego pliku, pokazane części, liczbę pozostałych (wszystkie minus pokazane) i użytkowników.
+#was —
+@ src/renderer/lib/lanterncrucialmodel.ts#crucialModelOf
+
+ceremony test-fixtures
+#say Fikcyjny plik źródłowy, fabryki relacji i plików, domyślne wejście testu.
+@ test/lantern-crucial-model.test.ts#CRUCIAL
+@ test/lantern-crucial-model.test.ts#SOURCE
+@ test/lantern-crucial-model.test.ts#rel
+@ test/lantern-crucial-model.test.ts#file
+@ test/lantern-crucial-model.test.ts#input
+@ test/lantern-crucial-model.test.ts#"describe('crucialModelOf'"

@@ -1,0 +1,247 @@
+// @vitest-environment jsdom
+import fs from 'node:fs';
+import path from 'node:path';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { parseFacts } from '../src/main/lantern-facts-parse';
+import type { PrFileDiff } from '../src/main/lantern-prdiff';
+import type { PrFile } from '../src/main/lantern-prfile';
+import type { LedgerDoc, LedgerRead } from '../src/shared/lantern-facts';
+import { createLedgerView } from '../src/renderer/lib/lanternledgerview';
+import type { LedgerView } from '../src/renderer/lib/lanternledgerview';
+import { mountLanternView } from '../src/renderer/lib/lanternview';
+import { mapOf, node, pr } from './helpers/lantern-map';
+
+const DRAG = 'src/renderer/lib/dragscroll.ts';
+const DRAG_DIFF = ['@@ -1,5 +1,7 @@', ' export function mountDragScroll(host) {', '   let startX = 0;', '-  scrollBy(1);', '+  function move(ev) {', '+    strip.scrollLeft = startLeft - (ev.clientX - startX);', '+  }', ' }', ' export const DRAG_THRESHOLD = 4;'].join('\n');
+const DRAG_TEXT = ['export function mountDragScroll(host) {', '  let startX = 0;', '  function move(ev) {', '    strip.scrollLeft = startLeft - (ev.clientX - startX);', '  }', '}', 'export const DRAG_THRESHOLD = 4;'].join('\n');
+const mounted: LedgerView[] = [];
+const views: ReturnType<typeof mountLanternView>[] = [];
+
+function docOf(id: string): LedgerDoc {
+  const res = parseFacts(fs.readFileSync(path.join(__dirname, 'fixtures', `${id}.facts`), 'utf8'));
+  if (!res.doc) throw new Error(res.error);
+  return res.doc;
+}
+
+const present = (id: string): LedgerRead => ({ present: true, ok: true, doc: docOf(id) });
+const diffOf = async (_pr: string, file: string): Promise<PrFileDiff> => ({ ok: true, diff: file === DRAG ? DRAG_DIFF : '', truncated: false, binary: false });
+const fileOf = async (): Promise<PrFile> => ({ ok: true, text: DRAG_TEXT, truncated: false, binary: false, version: 'branch' });
+
+function mount(read: LedgerRead, extra: Partial<Parameters<typeof createLedgerView>[0]> = {}) {
+  const view = createLedgerView({ pr: '117', project: '/demo', readDiff: diffOf, readFile: fileOf, ...extra });
+  mounted.push(view);
+  document.body.append(view.el);
+  view.show(read);
+  return view;
+}
+
+const click = (root: ParentNode, selector: string) => (root.querySelector(selector) as HTMLElement).click();
+const rows = (root: ParentNode) => [...root.querySelectorAll<HTMLElement>('.lt-ledger-fact')];
+
+beforeEach(() => {
+  localStorage.clear();
+});
+
+afterEach(() => {
+  mounted.splice(0).forEach((v) => { v.dispose(); });
+  views.splice(0).forEach((v) => { v.dispose(); });
+  document.body.replaceChildren();
+});
+
+describe('the Ledger of pull request 117', () => {
+  it('draws one row per fact, each with a Before to After line and a verify mark', () => {
+    const view = mount(present('117'));
+    const list = rows(view.el);
+    expect(list).toHaveLength(11);
+    for (const row of list) {
+      expect(row.querySelector('.lt-ledger-was .lt-ledger-label')?.textContent).toBe('Before');
+      expect(row.querySelector('.lt-ledger-arrow')?.textContent).toBe('→');
+      expect(row.querySelector('.lt-ledger-now .lt-ledger-label')?.textContent).toBe('After');
+      expect(row.querySelector('.lt-ledger-verify')?.textContent).toBe('?');
+    }
+    expect(view.el.querySelector('.lt-ledger-verified')?.textContent).toBe('0/11 verified');
+    expect(list[0].querySelector('.lt-ledger-was')?.textContent).toContain('Przeciąganie nie przewijało paska');
+    expect(list[0].querySelector('.lt-ledger-now')?.textContent).toContain('Przeciągnięcie paska');
+  });
+
+  it('groups the facts by block and by where, and shows the reason, decider, gap and test chips', () => {
+    const view = mount(present('117'));
+    const names = () => [...view.el.querySelectorAll('.lt-ledger-group-name')].map((n) => n.textContent);
+    expect(names()).toEqual(['Rules', 'State', 'Effects', 'Dependencies']);
+    const threshold = view.el.querySelector('[data-fact="drag.threshold"]') as HTMLElement;
+    expect(threshold.querySelector('.is-reason')?.textContent).toBe('Decision');
+    expect(threshold.querySelector('.is-agent')?.textContent).toBe('Decided by agent');
+    expect(threshold.querySelector('.is-partial')?.textContent).toBe('Partly evidenced');
+    expect((threshold.querySelector('.is-partial') as HTMLElement).dataset.tip).toContain('1–4 px');
+    expect(threshold.querySelector('.is-test')?.textContent).toBe('Test');
+    expect((view.el.querySelector('[data-fact="wheel.vertical"]') as HTMLElement).querySelector('.is-notest')).toBeNull();
+    expect(view.el.querySelector('[data-fact="drag.chips-inert"] .is-notest')?.textContent).toBe('No test');
+    click(view.el, '[data-ledger-group="where"]');
+    expect(names()).toEqual(['App']);
+    click(view.el, '[data-ledger-group="block"]');
+    expect(names()).toHaveLength(4);
+  });
+
+  it('counts the filters and narrows the list with them', () => {
+    const view = mount(present('117'));
+    const count = (key: string) => view.el.querySelector(`[data-ledger-filter="${key}"] .lt-ledger-filter-n`)?.textContent;
+    expect([count('agent'), count('partial'), count('notest'), count('todo')]).toEqual(['8', '5', '4', '11']);
+    click(view.el, '[data-ledger-filter="agent"]');
+    expect(rows(view.el)).toHaveLength(8);
+    click(view.el, '[data-ledger-filter="partial"]');
+    expect(rows(view.el)).toHaveLength(5);
+    click(view.el, '[data-ledger-clear]');
+    expect(rows(view.el)).toHaveLength(11);
+  });
+
+  it('keeps the verified facts per project and pull request', () => {
+    const view = mount(present('117'));
+    click(view.el, '[data-ledger-verify="drag.scrolls"]');
+    expect(view.el.querySelector('.lt-ledger-verified')?.textContent).toBe('1/11 verified');
+    expect(view.el.querySelector('[data-ledger-verify="drag.scrolls"]')?.textContent).toBe('✓');
+    expect(view.el.querySelector('[data-ledger-filter="todo"] .lt-ledger-filter-n')?.textContent).toBe('10');
+    const again = mount(present('117'));
+    expect(again.el.querySelector('.lt-ledger-verified')?.textContent).toBe('1/11 verified');
+    const other = mount(present('117'), { project: '/elsewhere' });
+    expect(other.el.querySelector('.lt-ledger-verified')?.textContent).toBe('0/11 verified');
+    click(view.el, '[data-ledger-verify="drag.scrolls"]');
+    expect(view.el.querySelector('.lt-ledger-verified')?.textContent).toBe('0/11 verified');
+    expect(mount(present('117')).el.querySelector('.lt-ledger-verified')?.textContent).toBe('0/11 verified');
+  });
+
+  it('shows only the diff of the anchors of one fact, taken from the diff of its file', async () => {
+    const readDiff = vi.fn(diffOf);
+    const view = mount(present('117'), { readDiff });
+    click(view.el, '[data-ledger-diff="drag.scrolls"]');
+    await vi.waitFor(() => expect(view.el.querySelector('[data-fact="drag.scrolls"] .lt-ledger-diff')).not.toBeNull());
+    const box = view.el.querySelector('[data-fact="drag.scrolls"] .lt-ledger-diff') as HTMLElement;
+    expect(box.querySelectorAll('.lt-ledger-line.is-added')).toHaveLength(3);
+    expect(box.querySelectorAll('.lt-ledger-line.is-removed')).toHaveLength(1);
+    expect(box.textContent).toContain(DRAG);
+    expect(box.textContent).toContain('Evidence outside the code');
+    expect(readDiff).toHaveBeenCalledWith('117', DRAG);
+    click(view.el, '[data-ledger-diff="drag.scrolls"]');
+    expect(view.el.querySelector('.lt-ledger-diff')).toBeNull();
+  });
+
+  it('opens the anchored code in a drawer', async () => {
+    const view = mount(present('117'));
+    click(view.el, '[data-ledger-code="drag.threshold"]');
+    const drawer = view.el.querySelector('.lt-ledger-drawer') as HTMLElement;
+    expect(drawer.hidden).toBe(false);
+    expect(view.el.classList.contains('has-drawer')).toBe(true);
+    expect(drawer.querySelectorAll('.lt-ledger-anchor-btn')).toHaveLength(2);
+    await vi.waitFor(() => expect(drawer.querySelector('.lt-ledger-line.is-anchored')).not.toBeNull());
+    expect(drawer.querySelector('.lt-ledger-line.is-anchored')?.textContent).toContain('DRAG_THRESHOLD');
+    click(view.el, '[data-ledger-close]');
+    expect(drawer.hidden).toBe(true);
+    expect(view.el.classList.contains('has-drawer')).toBe(false);
+  });
+
+  it('shows one error line for a file that cannot be read, and draws nothing else', () => {
+    const view = mount({ present: true, ok: false, error: 'line 2: cannot read "x"' });
+    expect(view.el.querySelectorAll('.lt-ledger-error')).toHaveLength(1);
+    expect(view.el.querySelector('.lt-ledger-error')?.textContent).toContain('cannot read "x"');
+    expect(rows(view.el)).toHaveLength(0);
+  });
+
+  it('draws nothing when the pull request has no facts', () => {
+    const view = mount({ present: false });
+    expect(view.el.querySelector('.lt-ledger-page')?.children).toHaveLength(0);
+  });
+});
+
+describe('the Ledger entry in the pull request view', () => {
+  const NODES = [node('src/a.ts', 'service')];
+
+  function open(read: LedgerRead) {
+    const root = document.createElement('div');
+    document.body.appendChild(root);
+    const view = mountLanternView(root, mapOf({ nodes: NODES, prs: [pr('117', { files: [{ path: 'src/a.ts', kind: 'modified', mapped: true }] })] }), {
+      pr: '117',
+      project: '/demo',
+      readPrFacts: async () => read,
+      readPrDiff: diffOf,
+      readPrFile: fileOf,
+    });
+    views.push(view);
+    return root;
+  }
+
+  it('adds a Ledger view next to Flow when the profile gave facts, and opens it', async () => {
+    const root = open(present('117'));
+    await vi.waitFor(() => expect(root.querySelector('[data-view="ledger"]')).not.toBeNull());
+    click(root, '[data-view="ledger"]');
+    expect(root.querySelectorAll('.lt-ledger-fact')).toHaveLength(11);
+    expect((root.querySelector('.lt-ledger-host') as HTMLElement).hidden).toBe(false);
+    expect((root.querySelector('.lt-pixi-host') as HTMLElement).hidden).toBe(true);
+    expect(root.querySelector('[data-view="ledger"]')?.getAttribute('aria-pressed')).toBe('true');
+    expect(root.querySelector('[data-view="files"]')?.getAttribute('aria-pressed')).toBe('false');
+    click(root, '[data-view="files"]');
+    expect((root.querySelector('.lt-ledger-host') as HTMLElement).hidden).toBe(true);
+    expect((root.querySelector('.lt-pixi-host') as HTMLElement).hidden).toBe(false);
+  });
+
+  it('takes the whole review area in Ledger mode and gives the guide panel and the diff pane back on Files', async () => {
+    const root = open(present('117'));
+    await vi.waitFor(() => expect(root.querySelector('[data-view="ledger"]')).not.toBeNull());
+    const side = root.querySelector('.lt-side:not(.lt-overview)') as HTMLElement;
+    const pane = root.querySelector('.lt-review') as HTMLElement;
+    const grid = root.querySelector('.lt-grid') as HTMLElement;
+    expect(side.hidden).toBe(false);
+    expect(pane.hidden).toBe(false);
+    click(root, '[data-view="ledger"]');
+    expect(side.hidden).toBe(true);
+    expect(pane.hidden).toBe(true);
+    expect(grid.classList.contains('lt-ledger-only')).toBe(true);
+    expect((root.querySelector('.lt-ledger-host') as HTMLElement).hidden).toBe(false);
+    click(root, '[data-view="files"]');
+    expect(side.hidden).toBe(false);
+    expect(pane.hidden).toBe(false);
+    expect(grid.classList.contains('lt-ledger-only')).toBe(false);
+  });
+
+  it('shows the ledger even when the person hid the graph region', () => {
+    const css = fs.readFileSync(path.join(__dirname, '..', 'src', 'renderer', 'lantern-ledger.css'), 'utf8');
+    expect(css).toMatch(/\.lt-ledger-only > \.lt-main\.lt-region-off \{ display: flex !important; \}/);
+  });
+
+  it('keeps the pull request number, state, title and purpose in the ledger itself', async () => {
+    const root = open(present('117'));
+    await vi.waitFor(() => expect(root.querySelector('[data-view="ledger"]')).not.toBeNull());
+    click(root, '[data-view="ledger"]');
+    expect(root.querySelector('.lt-ledger-number')?.textContent).toBe('#117');
+    expect(root.querySelector('.lt-ledger-id .pr-badge')?.textContent).toBe('open');
+    expect(root.querySelector('.lt-ledger-title')?.textContent).toBeTruthy();
+    expect(root.querySelector('.lt-ledger-purpose')?.textContent).toBeTruthy();
+  });
+
+  it('shows no Ledger view when the profile is not dev, so the facts file is not read', async () => {
+    const root = open({ present: false });
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(root.querySelector('[data-view="ledger"]')).toBeNull();
+    expect(root.querySelector('.lt-ledger-fact')).toBeNull();
+  });
+
+  it('still draws the review screen when the facts reader throws at once', async () => {
+    const root = document.createElement('div');
+    document.body.appendChild(root);
+    const view = mountLanternView(root, mapOf({ nodes: NODES, prs: [pr('117', { files: [{ path: 'src/a.ts', kind: 'modified', mapped: true }] })] }), {
+      pr: '117',
+      readPrFacts: () => {
+        throw new TypeError('not a function');
+      },
+    });
+    views.push(view);
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(root.querySelector('[data-view="files"]')).not.toBeNull();
+    expect(root.querySelector('[data-view="ledger"]')).toBeNull();
+  });
+
+  it('shows the one error line inside the view for a malformed file', async () => {
+    const root = open({ present: true, ok: false, error: 'line 3: unknown block "x"' });
+    await vi.waitFor(() => expect(root.querySelector('[data-view="ledger"]')).not.toBeNull());
+    click(root, '[data-view="ledger"]');
+    expect(root.querySelector('.lt-ledger-error')?.textContent).toContain('unknown block');
+  });
+});

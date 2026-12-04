@@ -2,6 +2,8 @@ import type { MacroLoad } from '../../main/lantern-macro-load';
 import type { LanternMap } from '../../main/lantern';
 import { flowAsideHtml, flowSegment } from './lanternflow';
 import type { FlowBar } from './lanternflow';
+import { ledgerSegment } from './lanternledgerhost';
+import type { LedgerBar } from './lanternledgerhost';
 import { FOUNDATION_KEY, blockKey, macroAvailable } from './lanternmacro';
 import type { MacroGraph } from './lanternmacro';
 import { crumbsHtml } from './lanternmacrocrumbs';
@@ -37,6 +39,7 @@ interface BarOptions {
   files: number;
   marking: { pr: string; on: boolean } | null;
   flow?: FlowBar | null;
+  ledger?: LedgerBar | null;
   uid?: string;
 }
 
@@ -207,11 +210,12 @@ function createMacroMode(read: ReadMacro | undefined, redraw: () => void): Macro
       return new Set([...(shape ? foundationUsesNear(shape.graph, selected) : [])].filter((key) => !strong.has(key)));
     },
     frame: () => ({ shape, rest, loaded, minStrongEdge, loading, error, warning, hint, payload }),
-    barHtml(source, { files, marking, flow = null, uid = '' }) {
-      if (!available(source) && !flow) return '';
-      const segments: ViewSegment[] = [{ view: 'files', label: 'Files', count: files, on: !on && !flow?.on, tip: FILES_TITLE }];
+    barHtml(source, { files, marking, flow = null, ledger = null, uid = '' }) {
+      if (!available(source) && !flow && !ledger) return '';
+      const segments: ViewSegment[] = [{ view: 'files', label: 'Files', count: files, on: !on && !flow?.on && !ledger?.on, tip: FILES_TITLE }];
       if (available(source)) segments.push({ view: 'macro', label: 'Macro', on, tip: graph && graph.level !== 'flat' ? MACRO_AREAS_TITLE : MACRO_TITLE, ...(rest ? { count: topCards } : {}) });
       if (flow) segments.push(flowSegment(flow, uid));
+      if (ledger) segments.push(ledgerSegment(ledger));
       const prContext = on && marking ? prMarkingHtml(marking.pr, marking.on) : '';
       const crumbs = on && graph ? crumbsHtml(graph) : '';
       return `${viewSwitchHtml(segments, flow ? flowAsideHtml(flow, uid) : '')}${prContext}${crumbs}`;
