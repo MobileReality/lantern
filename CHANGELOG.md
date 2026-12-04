@@ -6,6 +6,14 @@ All notable changes to Lantern are listed here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- On Windows the sidebar shows a working Claude session on its project again when the session's
+  folder and the saved project spell the path in different case (such as `c:\` and `C:\`), and a
+  project saved in both spellings no longer stays hidden or is listed twice. "Resume latest" and
+  agent runs find the project's session and folder the same way
+  ([#120](https://github.com/MobileReality/lantern/issues/120)).
+
 ## [0.6.0] - 2026-12-03
 
 ### Added

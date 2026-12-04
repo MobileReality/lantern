@@ -32,6 +32,16 @@ describe('isWithin', () => {
     expect(isWithin('/repo/src', '/repo/')).toBe(true);
     expect(isWithin('/repo-two', '/repo')).toBe(false);
   });
+
+  it('ignores case in Windows drive paths only', () => {
+    expect(isWithin('c:\\Users\\me\\repo\\src', 'C:\\Users\\me\\Repo')).toBe(true);
+    expect(isWithin('c:\\Users\\me\\repo-two', 'C:\\Users\\me\\repo')).toBe(false);
+    expect(isWithin('/Repo', '/repo')).toBe(false);
+  });
+
+  it('ignores case in Windows network share paths', () => {
+    expect(isWithin('\\\\Server\\Share\\repo\\src', '\\\\server\\share\\Repo')).toBe(true);
+  });
 });
 
 describe('checkoutRoot', () => {
