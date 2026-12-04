@@ -11,10 +11,9 @@ function trimSep(p: string) {
   return p.length > 1 ? p.replace(/[\\/]+$/, '') : p;
 }
 
-// Windows paths are case-insensitive, and Claude Code reports `c:\…` where a folder picker gives `C:\…`.
 function pathKey(p: string) {
   const trimmed = trimSep(p);
-  return /^[a-zA-Z]:([\\/]|$)/.test(trimmed) ? trimmed.toLowerCase() : trimmed;
+  return /^([a-zA-Z]:([\\/]|$)|\\\\)/.test(trimmed) ? trimmed.toLowerCase() : trimmed;
 }
 
 function samePath(a: string, b: string) {

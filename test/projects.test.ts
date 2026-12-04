@@ -188,6 +188,21 @@ describe('a project with its own window', () => {
     expect(projects.groups()).toHaveLength(0);
   });
 
+  it('is listed once when the window spells the saved Windows project in another case', () => {
+    projects.add('C:\\Users\\me\\flaree');
+    projects.attach('c:\\Users\\me\\flaree');
+    expect(projects.groups().map((g) => g.path)).toEqual(['C:\\Users\\me\\flaree']);
+    projects.detach('c:\\Users\\me\\flaree');
+  });
+
+  it('stays listed when the hidden list names it in another case', () => {
+    projects.add('C:\\Users\\me\\flaree');
+    projects.hide('C:\\Users\\me\\flaree');
+    projects.attach('c:\\Users\\me\\flaree');
+    expect(projects.groups().map((g) => g.path)).toEqual(['c:\\Users\\me\\flaree']);
+    projects.detach('c:\\Users\\me\\flaree');
+  });
+
   it('collects the sessions started below it', () => {
     projects.attach(tmp);
     startIn('s1', path.join(tmp, 'sub'));

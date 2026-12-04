@@ -90,7 +90,7 @@ import { knownProject } from './auth/known-project';
 import { accountLookup } from './lantern-host-account';
 import { codeHostOf } from './lantern-host-origin';
 import { hostStatus } from './lantern-host-status';
-import { readBranch, resolveRoot } from './projectroot';
+import { readBranch, resolveRoot, samePath } from './projectroot';
 import { devInstance, hslToRgb, recordDebugHandle, recordInstance, seedUserData, shortName, tintBitmap } from './dev-instance';
 import { currentDiagnostics, reportDiagnostic, startDiagnostics } from './diagnostics';
 import { guardIpc } from './diagnostics/ipc-guard';
@@ -934,7 +934,7 @@ ipcMain.handle('agent:run', fromWorkspace(async (e, { project, kind, target }: {
   // A fix or a map build reads files directly, so a fresh session is cleaner than
   // resuming the conversation that produced the mistake.
   const fresh = kind === 'plan-fix' || kind === 'lantern' || kind === 'lantern-refresh';
-  const latest = fresh ? null : provider === 'codex' ? state.latest(project, provider, projects.rootForCwd) : state.all().find((s) => s.provider === 'claude' && s.cwd === project && s.sessionId);
+  const latest = fresh ? null : provider === 'codex' ? state.latest(project, provider, projects.rootForCwd) : state.all().find((s) => s.provider === 'claude' && samePath(s.cwd, project) && s.sessionId);
   const isLanternKind = kind === 'lantern' || kind === 'lantern-refresh';
   const sender = e.sender; // stream back to the window that started the run (main or a pop-out)
   let runnerSessionId = '';

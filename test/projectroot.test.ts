@@ -38,6 +38,10 @@ describe('isWithin', () => {
     expect(isWithin('c:\\Users\\me\\repo-two', 'C:\\Users\\me\\repo')).toBe(false);
     expect(isWithin('/Repo', '/repo')).toBe(false);
   });
+
+  it('ignores case in Windows network share paths', () => {
+    expect(isWithin('\\\\Server\\Share\\repo\\src', '\\\\server\\share\\Repo')).toBe(true);
+  });
 });
 
 describe('checkoutRoot', () => {

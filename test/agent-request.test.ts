@@ -15,6 +15,11 @@ describe('safeAgentRequest', () => {
     expect(safeAgentRequest({ project: `${project}${path.sep}`, kind: 'lantern-refresh' }, registered)?.project).toBe(project);
   });
 
+  it.runIf(process.platform === 'win32')('accepts a registered project whose drive letter is given in another case', () => {
+    const flipped = project[0] === project[0].toUpperCase() ? project[0].toLowerCase() + project.slice(1) : project[0].toUpperCase() + project.slice(1);
+    expect(safeAgentRequest({ project: flipped, kind: 'lantern' }, registered)?.project).toBe(project);
+  });
+
   it.each([
     ['not an object', 'lantern'],
     ['an unregistered project', { project: other, kind: 'lantern' }],

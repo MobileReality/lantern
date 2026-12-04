@@ -77,7 +77,8 @@ function detach(dir: string) {
 }
 
 function known() {
-  return [...new Set([...manual, ...windowed])];
+  const all = [...manual, ...windowed];
+  return all.filter((p, i) => all.findIndex((q) => samePath(p, q)) === i);
 }
 
 function hide(dir: string) {
@@ -119,7 +120,7 @@ function groups() {
   }
   for (const g of byPath.values()) g.sessions.sort((a, b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id));
   return [...byPath.values()]
-    .filter((g) => windowed.has(g.path) || !hidden.some((p) => samePath(p, g.path)))
+    .filter((g) => [...windowed].some((p) => samePath(p, g.path)) ||!hidden.some((p) => samePath(p, g.path)))
     .sort((a, b) => a.name.localeCompare(b.name) || a.path.localeCompare(b.path));
 }
 
