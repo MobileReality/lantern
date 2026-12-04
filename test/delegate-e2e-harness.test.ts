@@ -152,7 +152,8 @@ describe('fake ssh and the project fixtures', () => {
   it('refuses to run without E2E_REMOTES', () => {
     const env = { ...process.env, GIT_SSH_COMMAND: FAKE_SSH };
     delete (env as Record<string, string | undefined>).E2E_REMOTES;
-    const res = spawnSync(FAKE_SSH, ['git@bitbucket.org', "git-upload-pack 'e2e/a.git'"], { env, encoding: 'utf8' });
+    // Through sh, which git also uses for GIT_SSH_COMMAND: Windows cannot start a shebang script itself.
+    const res = spawnSync('sh', [FAKE_SSH, 'git@bitbucket.org', "git-upload-pack 'e2e/a.git'"], { env, encoding: 'utf8' });
     expect(res.status).not.toBe(0);
     expect(res.stderr).toContain('E2E_REMOTES');
   });
@@ -837,7 +838,7 @@ describe('claude invocation and the runner entry', () => {
 
   it('answers a timeout with SIGTERM then SIGKILL on its own child and reports an unknown cost', async () => {
     const dir = tmp('fake-claude-');
-    const bin = path.join(dir, 'claude');
+    const bin = path.join(dir, 'claude.mjs');
     fs.writeFileSync(bin, "#!/usr/bin/env node\nprocess.on('SIGTERM', () => {});\nsetInterval(() => {}, 1000);\n", { mode: 0o755 });
     const started = Date.now();
     const session = await runClaude({ bin, cwd: dir, prompt: 'p', budgetUsd: 1, logFile: path.join(dir, 'log.jsonl'), timeoutMs: 300, killGraceMs: 300, children: new Set() });
@@ -847,7 +848,7 @@ describe('claude invocation and the runner entry', () => {
 
   it('knows the cost of a session that printed its result line', async () => {
     const dir = tmp('fake-claude-');
-    const bin = path.join(dir, 'claude');
+    const bin = path.join(dir, 'claude.mjs');
     fs.writeFileSync(bin, `#!/usr/bin/env node\nconsole.log(JSON.stringify({ type: 'result', total_cost_usd: 0.5 }));\n`, { mode: 0o755 });
     const session = await runClaude({ bin, cwd: dir, prompt: 'p', budgetUsd: 1, logFile: path.join(dir, 'log.jsonl'), timeoutMs: 10000, children: new Set() });
     expect(session).toMatchObject({ timedOut: false, costKnown: true });
@@ -944,7 +945,7 @@ describe('a failing workspace setup', () => {
 
 describe('the runner against a fake claude', () => {
   function fakeClaude(costUsd: number) {
-    const file = path.join(tmp('fake-claude-'), 'claude');
+    const file = path.join(tmp('fake-claude-'), 'claude.mjs');
     fs.writeFileSync(
       file,
       `#!/usr/bin/env node\nconsole.log(JSON.stringify({ type: 'result', subtype: 'success', is_error: false, total_cost_usd: ${costUsd}, permission_denials: [], result: 'done' }));\n`,
