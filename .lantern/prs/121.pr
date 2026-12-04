@@ -1,31 +1,39 @@
 lantern-pr 1
 # 121
-#title fix: match Windows project paths regardless of drive-letter case
+#title fix: match Windows project paths regardless of case
 #url https://github.com/MobileReality/lantern/pull/121
 #branch fix/windows-path-case
 #base main
 #opened 2026-12-03
-#head f96ca7c2cb3d1102ac5dd86c0d11c6c562bbb8e5
-#summary Match Windows project paths regardless of drive-letter case
+#head 755b9acd34e4c56c986e96cf0c84feba02f297e7
 #describe what Windows project paths are compared without regard to drive-letter case.
 #describe before A session on drive c: never reached a project saved on drive C:, so the sidebar showed no green dot.
 #describe after The session counts on the saved project's row, and a project listed in both spellings stays visible.
 #describe verified Typecheck and lint clean; the 4 new tests fail on main and pass on this branch.
 ~ CHANGELOG.md
+~ src/main/agent-request.ts
+~ src/main/main.ts
 ~ src/main/projectroot.ts
 ~ src/main/projects.ts
+~ test/agent-request.test.ts
 ~ test/projectroot.test.ts
 ~ test/projects.test.ts
 #order src/main/projectroot.ts
 #order src/main/projects.ts
+#order src/main/main.ts
+#order src/main/agent-request.ts
 #order test/projectroot.test.ts
 #order test/projects.test.ts
+#order test/agent-request.test.ts
 #order CHANGELOG.md
-#reason CHANGELOG.md Notes the Windows sidebar fix under Unreleased, linking issue 120
-#reason src/main/projectroot.ts Matches Windows drive paths regardless of case, so a session in c: lands on its project saved as C:
-#reason src/main/projects.ts Adds, hides and filters projects case-insensitively on Windows; a saved project beats a hidden spelling
-#reason test/projectroot.test.ts Pins case-insensitive drive paths while POSIX paths stay case-sensitive
-#reason test/projects.test.ts Pins a c: session on a C: project, a saved project over a hidden spelling, and hiding across cases
+#reason CHANGELOG.md Notes the Windows sidebar, resume and agent run fix under Unreleased, linking issue 120
+#reason src/main/agent-request.ts Accepts an agent request for a registered project whose path differs only in case on Windows
+#reason src/main/main.ts Finds the latest Claude session to resume with a case-insensitive path match, so a session in c: resumes on a C: project
+#reason src/main/projectroot.ts Compares Windows drive and network share paths regardless of case, so a session in c: lands on its project saved as C:
+#reason src/main/projects.ts Adds, hides, lists and filters projects case-insensitively on Windows, so a window in another spelling is not a second row
+#reason test/agent-request.test.ts Pins that a registered project given with its drive letter in another case is accepted on Windows
+#reason test/projectroot.test.ts Pins case-insensitive drive and share paths while POSIX paths stay case-sensitive
+#reason test/projects.test.ts Pins a c: session on a C: project, hiding across cases, and one row for a window that spells the saved project in another case
 #story A working Claude session shows on its project on Windows
 #step actor Claude Code reports the session folder on drive c: (lowercase)
 #file src/main/projectroot.ts
