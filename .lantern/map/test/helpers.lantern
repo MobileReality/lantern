@@ -140,7 +140,7 @@ test/helpers/lantern-vocab-fixtures.ts . test 59d61e935ed8
 #feature map-vocabulary
   < test/helpers/lantern-vocab-project.ts#FixtureSpec
 
-test/helpers/lantern-vocab-project.ts . test a7e5e87edf58
+test/helpers/lantern-vocab-project.ts . test c0da4bf07ea9
 #feature map-vocabulary
   < skills/lantern-setup/scripts/lib.mjs#hashContent
 
