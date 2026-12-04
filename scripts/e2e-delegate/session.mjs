@@ -50,8 +50,7 @@ export const sessionEnv = (env, home) => (home ? { ...claudeEnv(env), HOME: home
 
 export const KILL_GRACE_MS = 15000;
 
-// Windows starts no script by its shebang, so a `.mjs` stand-in for claude runs through this node.
-export const binLaunch = (bin, args) => (/.[cm]?js$/i.test(bin) ? { command: process.execPath, args: [bin, ...args] } : { command: bin, args });
+export const binLaunch = (bin, args) => (/\.[cm]?js$/i.test(bin) ? { command: process.execPath, args: [bin, ...args] } : { command: bin, args });
 
 export function runClaude({ bin, cwd, prompt, budgetUsd, logFile, timeoutMs, children, home, killGraceMs = KILL_GRACE_MS }) {
   return new Promise((resolve) => {
