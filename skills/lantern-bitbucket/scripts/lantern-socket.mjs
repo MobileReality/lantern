@@ -18,7 +18,6 @@ const MAX_REPLY_BYTES = 16384;
 const BAD_REPLY = 'bad-reply';
 
 const USER_DATA_ROOT = Object.freeze({
-  // macOS and Linux paths follow POSIX rules wherever this runs, as the app derives them.
   darwin: ({ home }) => path.posix.join(home, 'Library', 'Application Support'),
   win32: ({ home, env }) => env.APPDATA || path.join(home, 'AppData', 'Roaming'),
   linux: ({ home, env }) => env.XDG_CONFIG_HOME || path.posix.join(home, '.config'),
