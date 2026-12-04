@@ -1,5 +1,6 @@
 import type { LanternPr } from '../../main/lantern';
 import type { LedgerRead } from '../../shared/lantern-facts';
+import { stateClass, stateLabel } from '@renderer/pr-info';
 import { createLedgerView } from './lanternledgerview';
 import type { LedgerView } from './lanternledgerview';
 import type { ReadDiff } from './prdiffmodal';
@@ -90,7 +91,7 @@ function createLedgerHost(opts: LedgerHostOptions): LedgerHost {
       const read = pr ? reads.get(pr.id) : undefined;
       if (!pr || !read?.present) return el.replaceChildren();
       const view = viewFor(pr);
-      view.show(read, { state: pr.state, title: pr.title });
+      view.show(read, { state: stateLabel(pr), stateClass: stateClass(pr), title: pr.title });
       el.replaceChildren(view.el);
     },
     bar: (pr, on) => (available(pr) ? { on } : null),

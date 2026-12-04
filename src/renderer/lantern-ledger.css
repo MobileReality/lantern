@@ -6,8 +6,6 @@
 .lt-ledger-page { min-width: 0; }
 .lt-ledger-id { display: flex; align-items: baseline; gap: 8px; margin: 0 0 4px; font-size: var(--fs-sm); }
 .lt-ledger-number { color: var(--lt-ink-2); font-family: var(--lt-mono); }
-.lt-ledger-state { padding: 0 8px; border: 1px solid var(--lt-rule); border-radius: 10px; color: var(--lt-ink-3); text-transform: capitalize; }
-.lt-ledger-state.is-open { border-color: var(--success); color: var(--success); }
 .lt-ledger-title { margin: 0 0 4px; font-size: var(--fs-lg); font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
 .lt-ledger-purpose { margin: 0 0 12px; max-width: 80ch; color: var(--lt-ink-2); font-size: var(--fs-md); line-height: 1.5; }
 .lt-ledger-error { margin: 0; padding: 10px 12px; background: var(--lt-panel); border: 1px solid var(--lt-rule); border-left: 3px solid var(--primary); border-radius: var(--radius-sm); color: var(--lt-ink); font-size: var(--fs-base); overflow-wrap: anywhere; }
@@ -108,4 +106,5 @@
 .lt-ledger-fact :is(button:focus-visible), .lt-ledger-summary :is(button:focus-visible), .lt-ledger-drawer :is(button:focus-visible) { outline: 2px solid var(--primary); outline-offset: 1px; }
 
 .lt-grid.lt-ledger-only, .lt-grid.lt-review-on.lt-ledger-only { grid-template-columns: minmax(0, 1fr) !important; }
-.lt-grid.lt-ledger-only > :is(.lt-side:not(.lt-overview), .lt-review, .lt-split, .lt-rail) { display: none !important; }
+.lt-grid.lt-ledger-only > :is(.lt-side:not(.lt-overview), .lt-review, .lt-split, .lt-rail) { display: none; }
+.lt-grid.lt-ledger-only > .lt-main.lt-region-off { display: flex !important; }

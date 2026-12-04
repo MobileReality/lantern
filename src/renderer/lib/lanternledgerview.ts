@@ -16,6 +16,7 @@ interface LedgerViewOptions extends LedgerReaders {
 
 interface LedgerIdentity {
   state: string;
+  stateClass: string;
   title: string;
 }
 
@@ -203,7 +204,7 @@ function createLedgerView(opts: LedgerViewOptions): LedgerView {
     const head = el('header', 'lt-ledger-head');
     const tag = el('p', 'lt-ledger-id');
     tag.append(el('b', 'lt-ledger-number', `#${doc.id || opts.pr}`));
-    if (identity?.state) tag.append(el('span', `lt-ledger-state is-${identity.state}`, identity.state));
+    if (identity?.state) tag.append(el('span', `pr-badge ${identity.stateClass}`, identity.state));
     head.append(tag, el('h1', 'lt-ledger-title', doc.title || identity?.title || `#${opts.pr}`));
     if (doc.purpose) head.append(el('p', 'lt-ledger-purpose', doc.purpose));
     page.replaceChildren(head, summaryEl(doc));
