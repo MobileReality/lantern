@@ -5,8 +5,7 @@ lantern-pr 1
 #branch ci/windows-fixes-all
 #base main
 #opened 2026-12-04
-#head 420e95f842c7229e13c9f5db27ad6d6c6e7319a9
-#summary Unit tests pass on Windows, and CI runs them there.
+#head 85a5c407f01df88d01eedb44a3ee8dfdb54c11f7
 #describe what Brings the unit tests to green on Windows and adds a test (windows-2022) job to CI.
 #describe what Folds in the closed pull requests #122, #126, #127, #130 to #137, and fixes the failures left after them.
 #describe before The unit tests ran only on Linux and macOS; on windows-2022, 362 of them failed.
@@ -17,6 +16,7 @@ lantern-pr 1
 + scripts/e2e-delegate/shell-path.mjs
 + src/main/platform-path.ts
 + test/helpers/fake-bin.ts
++ test/helpers/platform.ts
 ~ .gitattributes
 ~ .github/workflows/ci.yml
 ~ CONTRIBUTING.md
@@ -42,6 +42,7 @@ lantern-pr 1
 ~ test/ci-workflow.test.ts
 ~ test/cli.test.ts
 ~ test/codex-hooks.test.ts
+~ test/credential-server.test.ts
 ~ test/credential-socket-e2e.test.ts
 ~ test/delegate-e2e-harness.test.ts
 ~ test/delegate-edit-permissions.test.ts
@@ -118,11 +119,13 @@ lantern-pr 1
 #order test/helpers/git-repo.ts
 #order test/helpers/lantern-plan-world.ts
 #order test/helpers/lantern-vocab-project.ts
+#order test/helpers/platform.ts
 #order test/agent-start.test.ts
 #order test/bundled-skills-standalone.test.ts
 #order test/ci-workflow.test.ts
 #order test/cli.test.ts
 #order test/codex-hooks.test.ts
+#order test/credential-server.test.ts
 #order test/credential-socket-e2e.test.ts
 #order test/delegate-e2e-harness.test.ts
 #order test/delegate-edit-permissions.test.ts
@@ -169,6 +172,7 @@ lantern-pr 1
 #reason scripts/e2e-delegate/shell-path.mjs Writes a path with forward slashes so sh keeps it when git runs the fake ssh
 #reason src/main/platform-path.ts New: pathFor gives the path rules of a named platform, moved out of claude-bin.ts
 #reason test/helpers/fake-bin.ts New: writes a node script as a startable program, a .cmd shim plus .js on Windows, and plans its launch
+#reason test/helpers/platform.ts Holds the POSIX check, the null git config path and the fetch redirect URL that several tests defined each on their own
 #reason .gitattributes Checks out text files with LF everywhere so a shebang never ends in CR on Windows
 #reason .github/workflows/ci.yml Push runs only on main, and a new push to a pull request cancels its older run
 #reason CONTRIBUTING.md Says CI runs on pull requests and pushes to main, and cancels a superseded run
@@ -194,6 +198,7 @@ lantern-pr 1
 #reason test/ci-workflow.test.ts Pins the push-to-main trigger and the per-pull-request cancel
 #reason test/cli.test.ts Builds its temp folder with realpathSync.native, as the app resolves the project argument
 #reason test/codex-hooks.test.ts Checks POSIX permission bits on macOS and Linux only, and runs the quoting check with sh from PATH instead of /bin/sh.
+#reason test/credential-server.test.ts Takes its POSIX check from the shared test helper instead of defining it again
 #reason test/credential-socket-e2e.test.ts Passes the fetch redirect to --import as a file URL and gives git /dev/null as its global config, both of which Windows needs.
 #reason test/delegate-e2e-harness.test.ts Builds the fake ssh env with fakeSshEnv, imports the redirect by file URL, runs fake ssh through sh and names fake claude .mjs.
 #reason test/delegate-edit-permissions.test.ts Uses the long temp folder name, since the installer writes rules for the real path and Windows may hand out a short 8.3 one.
