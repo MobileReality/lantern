@@ -1658,7 +1658,7 @@ test/lantern-sync-local.test.ts . test 4e162e15a8bd
   < src/shared/local-review.ts#compareId
   = test/helpers/git-repo.ts
 
-test/lantern-sync-record-mirror.test.ts . test 6ade1aeb2746
+test/lantern-sync-record-mirror.test.ts . test fa072b7cdc4d
 #feature pull-requests
   = skills/lantern-sync/scripts/sync.mjs
   = test/helpers/git-repo.ts
@@ -2726,7 +2726,7 @@ test/integration-skills-jira.test.ts . test 049acc2058eb
   < test/helpers/fake-tokens.ts#fakeAtlassianToken
   < test/helpers/skill-runner.ts#runSkill
 
-test/integration-skills-lantern-socket.test.ts . test 6a9236b5d7a2
+test/integration-skills-lantern-socket.test.ts . test 811901755699
 #feature integrations
   = skills/lantern-github/scripts/lantern-socket.mjs#askLantern
   = src/main/auth/credential-socket.ts#credentialSocketPath
