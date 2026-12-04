@@ -56,7 +56,7 @@ skills/lantern-jira/scripts/jira.mjs . script c692763744ad
 #feature integrations
   = skills/lantern-jira/scripts/cli.mjs#run
 
-skills/lantern-jira/scripts/lantern-socket.mjs . gateway 9ab73d219ec9
+skills/lantern-jira/scripts/lantern-socket.mjs . gateway 9a7141afaa32
 #feature integrations
 #see-also skills/lantern-bitbucket/scripts/lantern-socket.mjs skills/lantern-github/scripts/lantern-socket.mjs
   = src/main/auth/credential-server.ts#createCredentialServer

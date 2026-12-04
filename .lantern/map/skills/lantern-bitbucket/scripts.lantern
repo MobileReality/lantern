@@ -69,7 +69,7 @@ skills/lantern-bitbucket/scripts/http.mjs . util 6682287c04fe
 #see-also skills/lantern-github/scripts/http.mjs skills/lantern-jira/scripts/http.mjs
   < skills/lantern-bitbucket/scripts/messages.mjs#message
 
-skills/lantern-bitbucket/scripts/lantern-socket.mjs . gateway 9ab73d219ec9
+skills/lantern-bitbucket/scripts/lantern-socket.mjs . gateway 9a7141afaa32
 #feature integrations
 #see-also skills/lantern-github/scripts/lantern-socket.mjs skills/lantern-jira/scripts/lantern-socket.mjs
   = src/main/auth/credential-server.ts#createCredentialServer
