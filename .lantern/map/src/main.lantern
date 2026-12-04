@@ -7,10 +7,11 @@ src/main/agent-codex.ts . ai 5b036441d81b
   < src/main/provider.ts#isSessionId
   = ext:codex-cli
 
-src/main/agent-request.ts . middleware b637e59060f6
+src/main/agent-request.ts . middleware b627bc966b04
 #feature agent-runs
   < src/main/agent.ts#AgentKind
   < src/shared/lantern-plan-fix.ts#isPlanFixTarget
+  < src/main/projectroot.ts#samePath
 
 src/main/agent.ts . ai 1d87dd0a869d
 #feature agent-runs
@@ -485,7 +486,7 @@ src/main/lantern.ts . service ce57c170d070
 src/main/last-window.ts . util 4467717adf73
 #feature projects-hub
 
-src/main/main.ts . entry 83231ca9ce79
+src/main/main.ts . entry b124ff2f1631
   = src/main/cli-user-install.ts
   < src/main/cli-user-port.ts#cliPort
   = src/main/last-window.ts#createLastWindowHandler
@@ -506,6 +507,7 @@ src/main/main.ts . entry 83231ca9ce79
   = src/main/auth/ipc.ts#registerAuthIpc
   = src/main/lantern-host-origin.ts#codeHostOf
   < src/main/projectroot.ts#resolveRoot
+  < src/main/projectroot.ts#samePath
   = src/main/agent-request.ts#registeredProject
   = src/main/agent-request.ts#safeAgentRequest
   = src/main/cli.ts
@@ -731,11 +733,11 @@ src/main/prockill.ts . util 330af0492743
 src/main/proctree.ts . pure fde7a8aeace4
 #feature serve-web
 
-src/main/projectroot.ts . service ae522ce228c4
+src/main/projectroot.ts . service 56ba19f59de4
 #feature projects-hub
   = src/main/subagent.ts
 
-src/main/projects.ts . service e49a7fddc564
+src/main/projects.ts . service ab918d97f376
 #feature projects-hub
   = src/main/metadir.ts#writeDataFile
   = src/main/state.ts

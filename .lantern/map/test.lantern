@@ -8,7 +8,7 @@ test/agent-codex.test.ts . test 1390835fe858
 #feature agent-runs
   = src/main/agent-codex.ts
 
-test/agent-request.test.ts . test c6b7ac4adef8
+test/agent-request.test.ts . test 68a36038d3fe
 #feature agent-runs
   = src/main/agent-request.ts
 
@@ -2048,11 +2048,11 @@ test/project-window.test.ts . test 85f60c1b2ebb
   < src/shared/settings-registry.ts#SETTING_DEFAULTS
   < test/helpers/lantern-map.ts
 
-test/projectroot.test.ts . test e944d746eaf6
+test/projectroot.test.ts . test f0b59e293401
 #feature projects-hub
   = src/main/projectroot.ts
 
-test/projects.test.ts . test a9711a9a373c
+test/projects.test.ts . test 289b6b092cbb
 #feature projects-hub
   = src/main/projects.ts
   = test/helpers/git-repo.ts
