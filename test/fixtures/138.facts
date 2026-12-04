@@ -1,0 +1,244 @@
+lantern-facts 1
+# 138
+#title test: make the unit tests pass on Windows (#125)
+#url https://github.com/MobileReality/lantern/pull/138
+#branch ci/windows-fixes-all
+#base 824d29c3e3cf132707c52d197ab734c82fa6d44b
+#head 7196aee5bb51ead31759a5999bc7a2afbeda815f
+#purpose Testy jednostkowe przechodzą na Windows i CI uruchamia je tam przy każdym pull requeście; dla użytkownika Windows zmieniają się tylko dwie rzeczy, obie w skryptach skilli.
+
+fact + ci.windows-job config domain ticket ci partial
+#say Każdy pull request uruchamia pełne testy jednostkowe także na windows-2022 (osobny job, limit 180 minut).
+#was Testy jednostkowe szły w CI tylko na ubuntu-24.04; Windows był wyłącznie w macierzy buildów.
+#why Cel ticketu #125: wcześniej testy szły tylko na Linuksie i macOS, a na Windows padało 362 z nich.
+#gap test/ci-workflow.test.ts pilnuje innych jobów, ale nie tego: usunięcie test-windows nie zepsuje żadnego testu.
+@ .github/workflows/ci.yml#test-windows
+
+fact ~ ci.push-main-only config decision agent? ci
+#say Push uruchamia CI tylko na main; gałąź bez pull requesta nie ma już żadnego przebiegu CI.
+#was CI startowało na każdy push do każdej gałęzi i na każdy pull request, więc gałąź z PR-em liczyła się dwa razy.
+#why Pochodzi z wchłoniętego PR-a (commit „ci: run once per pull request”); z rekordu nie wynika, czy ktoś o to prosił.
+@ .github/workflows/ci.yml#branches
+@test test/ci-workflow.test.ts#"runs on push to main and on pull_request, so a branch with a pull request runs once"
+@doc CONTRIBUTING.md#"every push to `main`"
+
+fact + ci.cancel-superseded config performance agent? ci
+#say Nowy push do pull requesta anuluje trwający przebieg tego PR-a; przebiegi na main nigdy nie są anulowane.
+#was Każdy push uruchamiał własny przebieg, a starsze przebiegi tego samego PR-a działały do końca.
+@ .github/workflows/ci.yml#concurrency
+@test test/ci-workflow.test.ts#"cancels an older run of the same pull request and never a run on main"
+
+fact ~ repo.lf config compat agent? tooling
+#say Wszystkie pliki tekstowe są w repo i w checkoucie z końcami linii LF na każdym systemie; tylko *.cmd dostają CRLF.
+#was Końce linii przy checkoucie zależały od ustawień gita (Git for Windows domyślnie zamienia na CRLF).
+#why Skrypt z shebangiem zakończonym CR nie startuje; w indeksie nie ma dziś plików z CRLF, więc reguła nie przepisze istniejących plików.
+@ .gitattributes#"* text=auto eol=lf"
+
+fact ~ areas.kill-tree effects safety ticket skills partial
+#say Gdy czytnik obszarów (lantern-setup) przekroczy czas na Windows, kończone jest całe drzewo procesów (taskkill /T /F), a nie tylko powłoka.
+#was Na Windows ginęła tylko powłoka; czytnik działał dalej, a sprzątanie padało na zajętym folderze.
+#why Na macOS i Linuksie bez zmian (zabicie grupy procesów); warunek pid > 0 nie pozwala posłać taskkill do pid 0.
+#gap Żaden test nie przechodzi tej gałęzi; widać ją tylko w kodzie i w opisie CI z Windows.
+@ skills/lantern-setup/scripts/areas-reader.mjs#killGroup
+
+fact ~ socket.posix-paths data compat agent app partial
+#say Ścieżka gniazda z poświadczeniami dla macOS i Linuksa jest zawsze składana regułami POSIX (z „/”) – w aplikacji i w skryptach skilli bitbucket, github i jira.
+#was Liczona na maszynie z Windows wychodziła z odwrotnymi ukośnikami.
+#why Na prawdziwym macOS i Linuksie wynik jest taki sam jak wcześniej, a Windows i tak używa named pipe; zmiana działa tylko wtedy, gdy kod na Windows liczy ścieżkę dla innej platformy (dziś: testy).
+#gap Że nic w aplikacji nie liczy ścieżki dla obcej platformy poza testami, to wniosek z przeglądu wywołań, nie z kotwicy.
+@ src/main/auth/credential-socket.ts#credentialSocketPath
+@ skills/lantern-bitbucket/scripts/lantern-socket.mjs#USER_DATA_ROOT
+@ skills/lantern-bitbucket/scripts/lantern-socket.mjs#locationOf
+@ skills/lantern-github/scripts/lantern-socket.mjs#USER_DATA_ROOT
+@ skills/lantern-github/scripts/lantern-socket.mjs#locationOf
+@ skills/lantern-jira/scripts/lantern-socket.mjs#USER_DATA_ROOT
+@ skills/lantern-jira/scripts/lantern-socket.mjs#locationOf
+@test test/integration-skills-lantern-socket.test.ts#"the well-known location is the one the app derives"
+
+fact ~ path.platform-rules dependencies decision agent app
+#say Funkcje, które dostają platformę jako parametr (ścieżka skryptu CLI, ikona okna), składają ścieżki regułami tej platformy, a nie maszyny, na której działa kod.
+#was pathFor żyło tylko w claude-bin.ts; reszta składała ścieżki regułami hosta.
+#why Na prawdziwej maszynie platforma = host, więc użytkownik nie zobaczy różnicy; zmiana pozwala testom pytać o „cudzą” platformę.
+@ src/main/platform-path.ts#pathFor
+@ src/main/cli.ts#scriptPath
+@ src/main/window-icon.ts#windowIconPath
+@ src/main/claude-bin.ts#"import { pathFor } from './platform-path'"
+
+fact ~ codex.candidates rules compat agent app
+#say Lista miejsc, gdzie szukać binarki codex dla macOS i Linuksa, jest składana regułami POSIX; kandydaci dla Windows nadal regułami hosta.
+#was Wszystkie ścieżki kandydatów składały się regułami hosta.
+#why Asymetria celowa (osobny commit „keep the host path rules for the Windows codex candidates”): na Windows kandydaci mają wskazywać prawdziwe pliki.
+@ src/main/agent-codex.ts#codexBinCandidates
+
+fact ~ serveweb.posix rules compat agent app
+#say Ścieżki do bezpośredniego startu serwera VS Code są zawsze POSIX-owe, bo ten tryb działa tylko na macOS i Linuksie.
+#was Ścieżki składały się regułami hosta.
+@ src/main/serveweb-launch.ts#"import { posix as path } from 'node:path'"
+@context src/main/serveweb-launch.ts#locateServerInstall
+
+fact ~ plan.label-slashes data compat agent skills partial
+#say Sprawdzenie planu (lantern-plan check) podaje ścieżkę pliku planu z „/” także na Windows.
+#was Na Windows etykieta miała odwrotne ukośniki, niezgodnie z resztą mapy.
+#gap Żaden zmieniony test nie sprawdza etykiety pod Windows wprost; wniosek z kodu.
+@ skills/lantern-plan/scripts/plan.mjs#checkOne
+
+fact + tests.skipped-on-windows rules compat agent tests
+#say 31 testów w 8 plikach w ogóle nie uruchamia się na Windows (rtk-detect 14, lantern-run-flow 5, rtk-preflight 4, lantern-socket 3, areas-run 2, po 1: extensions-panel, prockill-scope, skill-test-harness).
+#was Te 31 testów nie miało warunku platformy; CI nie uruchamiało ich na Windows.
+#why Powody z kodu: Windows nie startuje atrapy-skryptu bez .exe, nie ma grup procesów ani bitu wykonywalności. „Wszystkie testy zielone na Windows” znaczy więc „zielone poza tymi 31”.
+@ test/rtk-detect.test.ts#"const POSIX ="
+@ test/rtk-detect.test.ts#"it.skipIf(!POSIX)"
+@ test/rtk-preflight.test.ts#"const POSIX ="
+@ test/rtk-preflight.test.ts#"it.skipIf(!POSIX)"
+@ test/lantern-run-flow.test.ts#"const POSIX ="
+@ test/lantern-run-flow.test.ts#"it.skipIf(!POSIX)"
+@ test/lantern-areas-run.test.ts#"const POSIX ="
+@ test/lantern-areas-run.test.ts#"it.skipIf(!POSIX)"
+@ test/integration-skills-lantern-socket.test.ts#"const POSIX ="
+@ test/integration-skills-lantern-socket.test.ts#"it.skipIf(!POSIX)"
+@ test/skill-test-harness.test.ts#"const POSIX ="
+@ test/skill-test-harness.test.ts#"it.skipIf(!POSIX)"
+@ test/extensions-panel.test.ts#"it.skipIf(!POSIX_MODES)"
+@ test/prockill-scope.test.ts#"it.skipIf(process.platform === 'win32')"
+
+fact + tests.weaker-on-windows rules safety agent tests
+#say Na Windows testy nie sprawdzają uprawnień plików: że plik z tokenem i klucz API mają 0600, skrypty 0700, a loop.sh i skill linker są wykonywalne.
+#was Asercje uprawnień i bitu wykonywalności były bezwarunkowe; na Windows nie mogły przejść (Node zgłasza 0o666).
+#why Windows nie ma bitów POSIX (Node zgłasza 0o666), więc asercje są warunkowe. Skutek: prywatności plików z sekretami na Windows nic nie pilnuje.
+@ test/codex-hooks.test.ts#"const POSIX_MODES"
+@ test/codex-hooks.test.ts#"if (POSIX_MODES)"
+@ test/hook-cleanup.test.ts#"const POSIX_MODES"
+@ test/hook-cleanup.test.ts#"if (POSIX_MODES)"
+@ test/release-workflow.test.ts#"const POSIX_MODES"
+@ test/release-workflow.test.ts#"if (POSIX_MODES)"
+@ test/extensions-panel.test.ts#"const POSIX_MODES"
+@ test/extensions-panel.test.ts#"if (POSIX_MODES)"
+@ test/install-skills.test.ts#"if (process.platform !== 'win32')"
+
+fact ~ tests.relaxed-everywhere rules compat agent tests
+#say Dwie asercje są luźniejsze na każdym systemie: bit wykonywalności loop.sh jest czytany z indeksu gita, a lista sum sha256 akceptuje znacznik trybu binarnego „*”.
+#was loop.sh był sprawdzany na dysku; lista sum wymagała dokładnie dwóch spacji.
+@ test/bundled-skills-standalone.test.ts#"100755"
+@ test/bundled-skills-standalone.test.ts#"'ls-files', '--stage'"
+@ test/release-workflow.test.ts#"[ *]"
+@ test/lantern-sync-guide.test.ts#"update-index"
+
+fact ~ tests.kill-expectation effects compat agent tests
+#say Test restartu agenta oczekuje na Windows zabicia samego procesu dziecka, a na macOS i Linuksie – całej grupy procesów.
+#was Test oczekiwał zawsze zabicia grupy (kill -pid).
+#why Kod aplikacji się nie zmienia; test tylko dopuszcza istniejącą gałąź Windows.
+@ test/agent-start.test.ts#"if (process.platform === 'win32') expect(reap)"
+@ test/agent-start.test.ts#"else expect(kill)"
+@ test/agent-start.test.ts#"const reap = vi.spyOn"
+@ test/agent-start.test.ts#"execFile: (_file"
+@context src/main/prockill.ts#taskkillTree
+
+fact + harness.pipes effects compat agent tooling
+#say Atrapa Lanterna w testach słucha na Windows na własnym named pipe (\\.\pipe\lantern-test-<16 znaków skrótu ścieżki>), a nie na pliku gniazda; nieudane nasłuchiwanie od razu kończy test błędem.
+#was Atrapa Lanterna zawsze słuchała na pliku gniazda w folderze testu.
+@ scripts/e2e-delegate/fake-lantern.mjs#socketPathIn
+@ scripts/e2e-delegate/fake-lantern.mjs#isPipePath
+@ scripts/e2e-delegate/fake-lantern.mjs#PIPE_PREFIX
+@ scripts/e2e-delegate/fake-lantern.mjs#PIPE_ID_LENGTH
+@ scripts/e2e-delegate/fake-lantern.mjs#"const socketPath = socketPathIn(folder)"
+@ test/helpers/fake-lantern.ts#"if (!isPipePath(socketPath))"
+@ test/helpers/credential-world.ts#"username: `tester-"
+
+fact + harness.node-launch dependencies compat agent tooling
+#say Atrapy CLI (fałszywy claude) są uruchamiane przez node: na Windows jako skrypt .js z shimem .cmd, który przechodzi przez prawdziwy planLaunch aplikacji; w harnessie e2e pliki .mjs startuje binLaunch.
+#was Atrapy CLI były skryptami z shebangiem i bitem wykonywalności, uruchamianymi bezpośrednio.
+#why Windows nie uruchamia skryptu po shebangu. Efekt uboczny: testy na Windows ćwiczą ścieżkę shim → node z claude-bin.ts.
+@ test/helpers/fake-bin.ts#installNodeBin
+@ test/helpers/fake-bin.ts#launchFor
+@ test/helpers/fake-claude.ts#"installNodeBin(dir, 'claude', SCRIPT)"
+@ test/helpers/fake-claude.ts#"launch: (args) => launchFor(bin, args)"
+@ scripts/e2e-delegate/session.mjs#binLaunch
+@ scripts/e2e-delegate/session.mjs#"const launch = binLaunch"
+@ scripts/e2e-delegate/session.mjs#"spawn(launch.command"
+@ scripts/skill-test/run.mjs#"binLaunch(bin, ['--version'])"
+@ scripts/skill-test/run.mjs#"spawnSync(version.command"
+@ scripts/skill-test/run.mjs#"fake-claude.mjs"
+@context src/main/claude-bin.ts#planLaunch
+
+fact + harness.ssh-slashes rules compat agent tooling
+#say Ścieżki do atrapy ssh i do zdalnych repo trafiają do gita z „/” zamiast „\”, bo git przepuszcza GIT_SSH_COMMAND przez sh.
+#was Ścieżki do atrapy ssh i zdalnych repo szły do gita w formie natywnej (na Windows z „\”).
+@ scripts/e2e-delegate/shell-path.mjs#shellPath
+@ scripts/e2e-delegate/projects.mjs#fakeSshEnv
+@ scripts/e2e-delegate/projects.mjs#"const env = fakeSshEnv(fakeSsh, remotesDir)"
+@ scripts/e2e-delegate/projects.mjs#"...fakeSshEnv(fakeSsh, remotesDir)"
+@ scripts/skill-test/slices.mjs#"fakeSshEnv(path.join(REPO_ROOT"
+
+fact ~ tests.cleanup-retry effects compat agent tests
+#say Tymczasowe repo w testach PR-ów i planów są usuwane z ponawianiem (do 20 × 100 ms lub 10 × 200 ms), na każdym systemie.
+#was Usuwanie było jednorazowe i synchroniczne.
+#why Na Windows folder jest zajęty, dopóki kończy się praca gita w tle; na macOS i Linuksie ponowienia zwykle nie zachodzą.
+@ test/helpers/git-repo.ts#removeTmp
+@ test/helpers/lantern-plan-world.ts#"maxRetries: 10"
+
+ceremony test-paths
+#say Oczekiwania i polecenia w testach zapisane z separatorem danego systemu albo z „/” tam, gdzie czyta je sh lub parser mapy.
+@ test/memory-summary.test.ts
+@ test/session-context.test.ts
+@ test/lantern-headless-permissions.test.ts
+@ test/lantern-macro.test.ts
+@ test/helpers/lantern-vocab-project.ts
+@ test/lantern-delegate-check-skill-use.test.ts
+@ test/lantern-delegate-skill-reads.test.ts
+@ test/lantern-delegate-lint-transcript.test.ts
+@ test/old-package-name.test.ts
+@ test/webview-hardening.test.ts
+@ test/windows.test.ts
+@ test/bundled-skills-standalone.test.ts#offending
+@ test/integration-skills-lantern-socket.test.ts#USER_DATA
+@ test/integration-skills-lantern-socket.test.ts#"const home = '/home/ada'"
+@ test/integration-skills-lantern-socket.test.ts#"path.posix.join(USER_DATA[platform](home)"
+
+ceremony test-module-urls
+#say Moduły dla --import i import() podawane jako file:// URL, bo Node czyta literę dysku Windows jako schemat URL.
+@ test/credential-socket-e2e.test.ts
+@ test/integration-skills-standalone.test.ts
+@ test/delegate-e2e-harness.test.ts
+@ test/lantern-model.test.ts
+@ test/skill-test-harness.test.ts
+@ test/lantern-delegate-host-skills.test.ts
+@ test/lantern-delegate-scripts.test.ts
+@ scripts/skill-test/fake-agent.mjs#writeFakeClaude
+
+ceremony test-temp-dirs
+#say Foldery tymczasowe rozwiązywane do długich nazw (realpathSync.native), bo Windows potrafi oddać krótką nazwę 8.3.
+@ test/cli.test.ts
+@ test/extensions-project.test.ts
+@ test/delegate-edit-permissions.test.ts
+@ test/lantern-bundle-permissions.test.ts
+@ test/lantern-permissions-triggers.test.ts
+
+ceremony test-git-env
+#say Ustawienia gita w repo testowych: autocrlf wyłączone, wypisanie wyniku przy błędzie.
+@ test/lantern-plan-sync.test.ts
+@ test/lantern-sync-record-mirror.test.ts
+
+ceremony test-fake-launch
+#say Miejsca, które startują fałszywego claude przez nowy launch() zamiast gołej ścieżki; sh z PATH zamiast /bin/sh.
+@ test/local-reasons.test.ts
+@ test/pr-explain-sections.test.ts
+@ test/pr-explain-service.test.ts
+@ test/scanner.test.ts
+@ test/codex-hooks.test.ts
+@ test/helpers/fake-claude.ts
+
+ceremony test-socket-paths
+#say Testy integracji skilli budują ścieżkę atrapy gniazda przez socketPathIn.
+@ test/integration-skills-pr-commands.test.ts
+@ test/integration-skills-lantern-socket.test.ts
+@ test/lantern-delegate-commit-identity.test.ts
+@ test/helpers/fake-lantern.ts
+
+ceremony test-cleanup
+#say Wywołania removeTmp w afterEach.
+@ test/lantern-pr-cache.test.ts
+@ test/lantern-prs.test.ts
+
+ceremony move
+#say pathFor przeniesione z claude-bin.ts do platform-path.ts bez zmiany treści.
+@ src/main/claude-bin.ts
