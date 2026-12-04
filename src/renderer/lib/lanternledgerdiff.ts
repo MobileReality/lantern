@@ -18,6 +18,7 @@ interface LedgerRow {
 
 interface LedgerSegment {
   file: string;
+  fresh: boolean;
   rows: (LedgerRow | null)[];
 }
 
@@ -139,7 +140,7 @@ async function factDiff(fact: LedgerFact, source: LedgerSource): Promise<FactDif
     }
     const spans = code.filter((a) => a.path === file).flatMap((a) => spansOf(state, a));
     const rows = pickRows(state.rows, spans);
-    if (rows.length) segments.push({ file, rows });
+    if (rows.length) segments.push({ file, rows, fresh: state.rows.length > 0 && state.rows.every((r) => r.kind === '+') });
     else notes.push(`${file}: the changes in this file do not touch the anchors of this fact`);
   }
   const evidenceStates = await Promise.all(evidence.map((a) => source.file(a.path)));

@@ -124,18 +124,144 @@ describe('the Ledger of pull request 117', () => {
     expect(view.el.querySelector('.lt-ledger-diff')).toBeNull();
   });
 
+  it('marks each changed line of a fact by kind, with a sign and an old and a new line number', async () => {
+    const view = mount(present('117'));
+    click(view.el, '[data-ledger-diff="drag.scrolls"]');
+    await vi.waitFor(() => expect(view.el.querySelector('[data-fact="drag.scrolls"] .lt-ledger-diff')).not.toBeNull());
+    const box = view.el.querySelector('[data-fact="drag.scrolls"] .lt-ledger-diff') as HTMLElement;
+    const removed = box.querySelector('.lt-ledger-line.is-removed') as HTMLElement;
+    const added = box.querySelector('.lt-ledger-line.is-added') as HTMLElement;
+    const context = box.querySelector('.lt-ledger-line.is-context') as HTMLElement;
+    expect(removed.querySelector('.lt-ledger-sign')?.textContent).toBe('−');
+    expect(removed.querySelector('.lt-ledger-ln.is-old')?.textContent).not.toBe('');
+    expect(removed.querySelector('.lt-ledger-ln.is-new')?.textContent).toBe('');
+    expect(added.querySelector('.lt-ledger-sign')?.textContent).toBe('+');
+    expect(added.querySelector('.lt-ledger-ln.is-old')?.textContent).toBe('');
+    expect(added.querySelector('.lt-ledger-ln.is-new')?.textContent).not.toBe('');
+    expect(context.querySelector('.lt-ledger-ln.is-old')?.textContent).not.toBe('');
+    expect(context.querySelector('.lt-ledger-ln.is-new')?.textContent).not.toBe('');
+  });
+
+  it('puts Before and After side by side in a wide ledger and in one column in a narrow one', async () => {
+    const width = (view: LedgerView, px: number) => Object.defineProperty(view.el, 'clientWidth', { value: px, configurable: true });
+    const open = async (px: number) => {
+      const view = mount(present('117'));
+      width(view, px);
+      click(view.el, '[data-ledger-diff="drag.scrolls"]');
+      await vi.waitFor(() => expect(view.el.querySelector('[data-fact="drag.scrolls"] .lt-ledger-diff')).not.toBeNull());
+      return view.el.querySelector('[data-fact="drag.scrolls"] .lt-ledger-diff') as HTMLElement;
+    };
+    const wide = await open(1300);
+    expect(wide.querySelector('.lt-ledger-uni')).toBeNull();
+    const pairs = [...wide.querySelectorAll('.lt-ledger-pair:not(.lt-ledger-sbs-head)')];
+    expect(pairs.length).toBeGreaterThan(0);
+    for (const pair of pairs) {
+      expect(pair.querySelectorAll('.lt-ledger-cell.is-before')).toHaveLength(1);
+      expect(pair.querySelectorAll('.lt-ledger-cell.is-after')).toHaveLength(1);
+    }
+    expect(wide.querySelector('.lt-ledger-cell.is-before.is-removed')?.textContent).toContain('scrollBy(1)');
+    expect(wide.querySelector('.lt-ledger-cell.is-after.is-added')?.textContent).toContain('function move');
+    expect(wide.querySelector('.lt-ledger-sbs-label.is-before')?.textContent).toBe('Before');
+    expect(wide.querySelector('.lt-ledger-sbs-label.is-after')?.textContent).toBe('After');
+    const narrow = await open(600);
+    expect(narrow.querySelector('.lt-ledger-sbs')).toBeNull();
+    expect(narrow.querySelector('.lt-ledger-uni')).not.toBeNull();
+    expect(narrow.querySelectorAll('.lt-ledger-cell')).toHaveLength(0);
+  });
+
+  it('keeps a diff that only adds lines in one column, with a new file note, even when wide', async () => {
+    const added = ['@@ -0,0 +1,7 @@', ...DRAG_TEXT.split('\n').map((line) => `+${line}`)].join('\n');
+    const view = mount(present('117'), { readDiff: async () => ({ ok: true, diff: added, truncated: false, binary: false }) });
+    Object.defineProperty(view.el, 'clientWidth', { value: 1300, configurable: true });
+    click(view.el, '[data-ledger-diff="drag.scrolls"]');
+    await vi.waitFor(() => expect(view.el.querySelector('[data-fact="drag.scrolls"] .lt-ledger-diff')).not.toBeNull());
+    const box = view.el.querySelector('[data-fact="drag.scrolls"] .lt-ledger-diff') as HTMLElement;
+    expect(box.querySelector('.lt-ledger-sbs')).toBeNull();
+    expect(box.querySelector('.lt-ledger-uni')).not.toBeNull();
+    expect(box.querySelectorAll('.lt-ledger-note.is-new-file')).toHaveLength(1);
+    expect(box.querySelector('.lt-ledger-line.is-added')).not.toBeNull();
+  });
+
   it('opens the anchored code in a drawer', async () => {
     const view = mount(present('117'));
     click(view.el, '[data-ledger-code="drag.threshold"]');
     const drawer = view.el.querySelector('.lt-ledger-drawer') as HTMLElement;
     expect(drawer.hidden).toBe(false);
-    expect(view.el.classList.contains('has-drawer')).toBe(true);
     expect(drawer.querySelectorAll('.lt-ledger-anchor-btn')).toHaveLength(2);
     await vi.waitFor(() => expect(drawer.querySelector('.lt-ledger-line.is-anchored')).not.toBeNull());
     expect(drawer.querySelector('.lt-ledger-line.is-anchored')?.textContent).toContain('DRAG_THRESHOLD');
     click(view.el, '[data-ledger-close]');
     expect(drawer.hidden).toBe(true);
-    expect(view.el.classList.contains('has-drawer')).toBe(false);
+  });
+
+  it('leaves the fact list exactly as it was when the drawer opens, switches anchor and closes', async () => {
+    const view = mount(present('117'));
+    const page = view.el.querySelector('.lt-ledger-page') as HTMLElement;
+    const lists = [...view.el.querySelectorAll('.lt-ledger-facts')];
+    const layout = () => [view.el.className, page.className, view.el.getAttribute('style'), page.getAttribute('style')];
+    const before = layout();
+    click(view.el, '[data-ledger-code="drag.threshold"]');
+    expect(layout()).toEqual(before);
+    await vi.waitFor(() => expect(view.el.querySelector('.lt-ledger-drawer .lt-ledger-line')).not.toBeNull());
+    click(view.el, '[data-ledger-anchor="1"]');
+    expect(layout()).toEqual(before);
+    click(view.el, '[data-ledger-close]');
+    expect(layout()).toEqual(before);
+    expect(view.el.querySelector('.lt-ledger-page')).toBe(page);
+    expect([...view.el.querySelectorAll('.lt-ledger-facts')]).toEqual(lists);
+    expect(view.el.contains(page)).toBe(true);
+  });
+
+  it('keeps side by side for an existing file that only gains lines, with no new file note', async () => {
+    const gained = ['@@ -1,3 +1,6 @@', ' export function mountDragScroll(host) {', '   let startX = 0;', '+  function move(ev) {', '+    strip.scrollLeft = startLeft - (ev.clientX - startX);', '+  }', ' }'].join('\n');
+    const view = mount(present('117'), { readDiff: async () => ({ ok: true, diff: gained, truncated: false, binary: false }) });
+    Object.defineProperty(view.el, 'clientWidth', { value: 1300, configurable: true });
+    click(view.el, '[data-ledger-diff="drag.scrolls"]');
+    await vi.waitFor(() => expect(view.el.querySelector('[data-fact="drag.scrolls"] .lt-ledger-diff')).not.toBeNull());
+    const box = view.el.querySelector('[data-fact="drag.scrolls"] .lt-ledger-diff') as HTMLElement;
+    expect(box.querySelector('.lt-ledger-sbs')).not.toBeNull();
+    expect(box.querySelector('.is-new-file')).toBeNull();
+  });
+
+  it('shows lines removed at the end of a file in the drawer', async () => {
+    const trimmed = ['@@ -1,8 +1,7 @@', ...DRAG_TEXT.split('\n').map((line) => ` ${line}`), '-  removedAtTheEnd();'].join('\n');
+    const view = mount(present('117'), { readDiff: async () => ({ ok: true, diff: trimmed, truncated: false, binary: false }) });
+    click(view.el, '[data-ledger-code="drag.threshold"]');
+    const drawer = view.el.querySelector('.lt-ledger-drawer') as HTMLElement;
+    await vi.waitFor(() => expect(drawer.querySelector('.lt-ledger-line.is-removed')).not.toBeNull());
+    expect(drawer.querySelector('.lt-ledger-line.is-removed')?.textContent).toContain('removedAtTheEnd');
+  });
+
+  it('starts the drawer below the view bar and closes it with Escape from the list', async () => {
+    const grid = document.createElement('div');
+    grid.className = 'lt-grid';
+    grid.getBoundingClientRect = () => ({ top: 88, bottom: 700, left: 0, right: 0, width: 0, height: 0, x: 0, y: 88, toJSON: () => ({}) });
+    document.body.append(grid);
+    const view = mount(present('117'));
+    grid.append(view.el);
+    click(view.el, '[data-ledger-code="drag.threshold"]');
+    const drawer = view.el.querySelector('.lt-ledger-drawer') as HTMLElement;
+    expect(drawer.style.top).toBe('88px');
+    (view.el.querySelector('[data-ledger-code="drag.threshold"]') as HTMLElement).dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(drawer.hidden).toBe(true);
+  });
+
+  it('floats the drawer over the page instead of making it a grid column', () => {
+    const css = fs.readFileSync(path.join(__dirname, '..', 'src', 'renderer', 'lantern-ledger.css'), 'utf8');
+    expect(css).toMatch(/\.lt-ledger-drawer \{ position: fixed;/);
+    expect(css).not.toContain('has-drawer');
+  });
+
+  it('tints added and removed lines in the drawer and numbers them old and new', async () => {
+    const view = mount(present('117'));
+    click(view.el, '[data-ledger-code="drag.scrolls"]');
+    const drawer = view.el.querySelector('.lt-ledger-drawer') as HTMLElement;
+    await vi.waitFor(() => expect(drawer.querySelector('.lt-ledger-line.is-added')).not.toBeNull());
+    const removed = drawer.querySelector('.lt-ledger-line.is-removed') as HTMLElement;
+    expect(removed.querySelector('.lt-ledger-sign')?.textContent).toBe('−');
+    expect(removed.querySelector('.lt-ledger-ln.is-old')?.textContent).not.toBe('');
+    expect(drawer.querySelector('.lt-ledger-line.is-added .lt-ledger-sign')?.textContent).toBe('+');
+    expect(drawer.querySelector('.lt-ledger-line.is-context')).not.toBeNull();
   });
 
   it('shows one error line for a file that cannot be read, and draws nothing else', () => {

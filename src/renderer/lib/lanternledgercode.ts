@@ -1,13 +1,14 @@
 import { CODE_ROLE } from '../../shared/lantern-facts';
 import type { LedgerAnchor, LedgerFact } from '../../shared/lantern-facts';
 import { spansOf } from './lanternledgerdiff';
-import type { LedgerFileState, LedgerSource } from './lanternledgerdiff';
+import type { LedgerFileState, LedgerRow, LedgerSource } from './lanternledgerdiff';
+import { lineEl } from './lanternledgerlines';
 import type { Span } from './lanternledgerspans';
 
 interface CodeLine {
-  n: number;
-  text: string;
-  added: boolean;
+  row: LedgerRow;
+  gone: LedgerRow[];
+  tail?: LedgerRow[];
 }
 
 interface LedgerDrawer {
@@ -30,27 +31,35 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, text = '
 }
 
 function linesOf(state: LedgerFileState): CodeLine[] {
-  if (state.changed) return state.rows.filter((r) => r.kind !== '-').map((r) => ({ n: r.now ?? 0, text: r.text, added: r.kind === '+' }));
-  return (state.text ?? '').replace(/\r\n/g, '\n').split('\n').map((text, at) => ({ n: at + 1, text, added: false }));
+  if (!state.changed) return (state.text ?? '').replace(/\r\n/g, '\n').split('\n').map((text, at) => ({ row: { kind: ' ', old: null, now: at + 1, at: at + 1, text }, gone: [] }));
+  const lines: CodeLine[] = [];
+  let gone: LedgerRow[] = [];
+  for (const row of state.rows) {
+    if (row.kind === '-') {
+      gone.push(row);
+      continue;
+    }
+    lines.push({ row, gone });
+    gone = [];
+  }
+  const last = lines.at(-1);
+  if (last) last.tail = gone;
+  return lines;
 }
 
 function windowOf(lines: readonly CodeLine[], [from, to]: Span) {
-  const start = Math.max(1, from - SPAN_CONTEXT);
-  const end = Math.min(lines.length, to + SPAN_CONTEXT);
-  const slice = lines.slice(start - 1, end);
+  const slice = lines.filter((line) => (line.row.now ?? 0) >= from - SPAN_CONTEXT && (line.row.now ?? 0) <= to + SPAN_CONTEXT);
   return { rows: slice.slice(0, MAX_SPAN_LINES), clipped: slice.length > MAX_SPAN_LINES, inside: [from, to] as Span };
-}
-
-function lineEl(line: CodeLine, [from, to]: Span) {
-  const row = el('div', `lt-ledger-line${line.added ? ' is-added' : ''}${line.n >= from && line.n <= to ? ' is-anchored' : ''}`);
-  row.append(el('span', 'lt-ledger-ln', String(line.n)), el('code', 'lt-ledger-src', line.text));
-  return row;
 }
 
 function partEl(lines: readonly CodeLine[], span: Span) {
   const part = el('div', 'lt-ledger-part');
   const { rows, clipped, inside } = windowOf(lines, span);
-  part.append(...rows.map((line) => lineEl(line, inside)));
+  const [from, to] = inside;
+  for (const line of rows) {
+    const now = line.row.now ?? 0;
+    part.append(...line.gone.map((row) => lineEl(row)), lineEl(line.row, now >= from && now <= to), ...(line.tail ?? []).map((row) => lineEl(row)));
+  }
   if (clipped) part.append(el('p', 'lt-ledger-clip', `Only the first ${MAX_SPAN_LINES} lines of this part are shown.`));
   return part;
 }
@@ -59,7 +68,7 @@ function anchorLabel(anchor: LedgerAnchor) {
   return anchor.symbol ?? 'whole file';
 }
 
-function createLedgerDrawer(source: LedgerSource, onClose: () => void): LedgerDrawer {
+function createLedgerDrawer(source: LedgerSource): LedgerDrawer {
   const root = el('aside', 'lt-ledger-drawer');
   root.hidden = true;
   root.setAttribute('aria-label', 'Code behind the fact');
@@ -76,6 +85,11 @@ function createLedgerDrawer(source: LedgerSource, onClose: () => void): LedgerDr
   root.append(head, body);
   let fact: LedgerFact | null = null;
   let shown = -1;
+
+  function place() {
+    const below = root.closest('.lt-grid')?.getBoundingClientRect().top ?? 0;
+    root.style.top = `${Math.max(0, below)}px`;
+  }
 
   async function paintAnchor(anchor: LedgerAnchor, at: number) {
     shown = at;
@@ -113,6 +127,7 @@ function createLedgerDrawer(source: LedgerSource, onClose: () => void): LedgerDr
       }),
     );
     root.hidden = false;
+    place();
     select(Math.max(0, next.anchors.findIndex((a) => a.role === CODE_ROLE)));
   }
 
@@ -120,7 +135,6 @@ function createLedgerDrawer(source: LedgerSource, onClose: () => void): LedgerDr
     fact = null;
     shown = -1;
     root.hidden = true;
-    onClose();
   }
 
   root.addEventListener('click', (ev) => {
