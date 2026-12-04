@@ -242,15 +242,15 @@ describe('where a skill looks for the socket', () => {
 describe('the well-known location is the one the app derives', () => {
   const socketPaths = async () => (await import(pathToFileURL(path.join(SKILLS_ROOT, 'lantern-github', 'scripts', 'lantern-socket.mjs')).href)).socketPaths;
   const USER_DATA = {
-    darwin: (home: string) => path.join(home, 'Library', 'Application Support'),
-    linux: (home: string) => path.join(home, '.config'),
+    darwin: (home: string) => path.posix.join(home, 'Library', 'Application Support'),
+    linux: (home: string) => path.posix.join(home, '.config'),
   } as const;
 
   it.each(['darwin', 'linux'] as const)('on %s, for the installed and the dev profile', async (platform) => {
-    const home = path.join(path.sep, 'home', 'ada');
+    const home = '/home/ada';
     const [installed, dev] = (await socketPaths())({ env: {}, platform, home, username: 'ada' });
-    expect(installed).toBe(credentialSocketPath({ userData: path.join(USER_DATA[platform](home), 'Lantern'), platform, username: 'ada', dev: false }));
-    expect(dev).toBe(credentialSocketPath({ userData: path.join(USER_DATA[platform](home), 'Lantern-dev'), platform, username: 'ada', dev: true }));
+    expect(installed).toBe(credentialSocketPath({ userData: path.posix.join(USER_DATA[platform](home), 'Lantern'), platform, username: 'ada', dev: false }));
+    expect(dev).toBe(credentialSocketPath({ userData: path.posix.join(USER_DATA[platform](home), 'Lantern-dev'), platform, username: 'ada', dev: true }));
   });
 
   it('on windows, as the named pipe of the user', async () => {
@@ -261,7 +261,7 @@ describe('the well-known location is the one the app derives', () => {
 
   it('honours the folders a platform lets the user move', async () => {
     const [installed] = (await socketPaths())({ env: { XDG_CONFIG_HOME: '/cfg' }, platform: 'linux', home: '/home/ada', username: 'ada' });
-    expect(installed).toBe(path.join('/cfg', 'Lantern', 'lantern.sock'));
+    expect(installed).toBe('/cfg/Lantern/lantern.sock');
   });
 });
 
