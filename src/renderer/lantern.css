@@ -291,7 +291,7 @@ marker.lt-head.k-ref path { fill: var(--lt-k-ref); }
 .lt-md table { border-collapse: collapse; }
 .lt-md th, .lt-md td { padding: 4px 10px; border: 1px solid var(--lt-rule); }
 
-.lt-diff-modal, .lt-review, .pr-files {
+.lt-diff-modal, .lt-review, .pr-files, .lt-ledger {
   --df-add-bg: rgba(46, 196, 84, 0.26);
   --df-add-bar: #3fd062;
   --df-add-ln: #7fe39a;
