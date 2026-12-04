@@ -6,11 +6,11 @@ import { LIMITS, credentialSocketPath, parseCredentialRequest } from '@main/auth
 import type { Auth } from '@main/auth';
 import { createAuthWorld } from './helpers/auth-world';
 import { GITHUB_HOST, createCredentialWorld } from './helpers/credential-world';
+import { POSIX } from './helpers/platform';
 
 const SITE = 'https://acme.atlassian.net';
 const GITHUB_TOKEN = 'ghp_work_token_value';
 const JIRA_TOKEN = 'jira_work_token_value';
-const POSIX = process.platform !== 'win32';
 
 const refused = (reason: string) => ({ ok: false, reason });
 

@@ -115,14 +115,15 @@ pnpm run build:linux    # Linux x64 build (run on Linux; pnpm run pack:linux zip
 ```
 
 **Before opening a PR:** `pnpm run typecheck`, `pnpm run lint` and `pnpm test` must all be clean.
-`.github/workflows/ci.yml` runs these three on every push and pull request on a plain Linux runner
+`.github/workflows/ci.yml` runs these three on every pull request and every push to `main` on a plain Linux runner
 (Node 22, `pnpm install --frozen-lockfile`), builds on Linux, macOS and Windows, and has two more jobs:
 `e2e` runs the Playwright suites for integrations, the tray, pull request host state and skills under
 `xvfb-run` with the harness windows shown (`LANTERN_GRAPH_VISIBLE=1`, `LANTERN_HARNESS_VISIBLE=1`); the graph
 suite is not run in CI because WebGL is unavailable there. `coverage` runs `pnpm coverage`, writes the totals to
 the job summary and uploads `coverage/` as an artifact. CI publishes nothing and holds no secret: its
 macOS build is only the ad-hoc `dist:share` smoke test. `test/ci-workflow.test.ts` pins where Electron
-runs and artifacts may be uploaded, and `test/release-workflow.test.ts` pins the signing job.
+runs and artifacts may be uploaded, and `test/release-workflow.test.ts` pins the signing job. A branch
+without a pull request gets no CI run, and a new push to a pull request cancels the run of the one before.
 
 ## Build pipeline
 

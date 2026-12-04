@@ -7,6 +7,7 @@ import { createAreasProject } from '../scripts/skill-test/areas-fixtures.mjs';
 import * as agent from '../src/main/agent';
 import { installFakeClaude } from './helpers/fake-claude';
 import type { FakeClaude } from './helpers/fake-claude';
+import { POSIX } from './helpers/platform';
 
 vi.setConfig({ testTimeout: 60_000, hookTimeout: 30_000 });
 
@@ -79,7 +80,7 @@ describe('a Lantern map run on a project over the Areas thresholds', () => {
     expect(script('areas.mjs', project, 'required').out).toContain('required and done');
   }
 
-  it('Set up on a fresh project ends with the areas, check and settled green, and a blind lookup per feature', async () => {
+  it.skipIf(!POSIX)('Set up on a fresh project ends with the areas, check and settled green, and a blind lookup per feature', async () => {
     freshProject();
     const { events, finished } = run('lantern');
     expect(await finished).toMatchObject({ kind: 'done', ok: true });
@@ -88,14 +89,14 @@ describe('a Lantern map run on a project over the Areas thresholds', () => {
     expect(events.filter((e) => e.kind === 'error')).toEqual([]);
   });
 
-  it('Refresh of a flat map over the thresholds ends with the areas too', async () => {
+  it.skipIf(!POSIX)('Refresh of a flat map over the thresholds ends with the areas too', async () => {
     expect(script('areas.mjs', project, 'required').status).toBe(1);
     expect(fs.existsSync(path.join(project, '.lantern', 'areas'))).toBe(false);
     expect(await run('lantern-refresh').finished).toMatchObject({ kind: 'done', ok: true });
     expectFullMap();
   });
 
-  it('hands the run the paths, the step and the scratch folder it needs, and keeps the scratch folder ignored', async () => {
+  it.skipIf(!POSIX)('hands the run the paths, the step and the scratch folder it needs, and keeps the scratch folder ignored', async () => {
     freshProject();
     await run('lantern').finished;
     const [main] = fake.calls();
@@ -134,7 +135,7 @@ describe('a Lantern map run on a project over the Areas thresholds', () => {
     expect(last.text).toContain('areas.mjs check');
   });
 
-  it('fails loudly when a mapper worker is refused a call: no done event, the refused command named', async () => {
+  it.skipIf(!POSIX)('fails loudly when a mapper worker is refused a call: no done event, the refused command named', async () => {
     scenario('worker-denied');
     freshProject();
     const { events, finished } = run('lantern');
@@ -146,7 +147,7 @@ describe('a Lantern map run on a project over the Areas thresholds', () => {
     expect(events.filter((e) => e.kind === 'done')).toEqual([]);
   });
 
-  it('does not fail a run for the main agent being refused a call it worked around', async () => {
+  it.skipIf(!POSIX)('does not fail a run for the main agent being refused a call it worked around', async () => {
     scenario('main-denied');
     freshProject();
     expect(await run('lantern').finished).toMatchObject({ kind: 'done', ok: true });

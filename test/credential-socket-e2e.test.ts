@@ -9,9 +9,9 @@ import type { Route } from './helpers/fake-host';
 import { createCredentialWorld } from './helpers/credential-world';
 import { SKILLS_ROOT, makeHostedRepo } from './helpers/skill-runner';
 import type { HostedRepo } from './helpers/skill-runner';
+import { NO_GIT_CONFIG, REDIRECT } from './helpers/platform';
 
 const run = promisify(execFile);
-const REDIRECT = path.join(__dirname, 'helpers', 'redirect-fetch.mjs');
 const SITE = 'https://example.atlassian.net';
 const TOKENS = { github: 'ghp_lantern_store_token_1', bitbucket: 'bb_lantern_store_token_2', jira: 'jira_lantern_store_token_3' };
 const EMAIL = 'dev@example.com';
@@ -99,7 +99,7 @@ async function playScenario(scenario: Scenario, options: { edit?: (cli: string) 
   const env = {
     PATH: process.env.PATH ?? '',
     HOME: home,
-    GIT_CONFIG_GLOBAL: os.devNull,
+    GIT_CONFIG_GLOBAL: NO_GIT_CONFIG,
     GIT_CONFIG_NOSYSTEM: '1',
     LANTERN_TEST_HOST: host.origin,
     LANTERN_CREDENTIAL_SOCKET: options.socketKnown === false ? path.join(home, 'nothing.sock') : world.socketPath,

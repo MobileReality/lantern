@@ -9,6 +9,7 @@ import { findRtkHooks } from '../skills/lantern-delegate/scripts/rtk-hook.mjs';
 // @ts-expect-error plain ES module, no declarations
 import { knownLocations, resolveRtk, runShell } from '../skills/lantern-delegate/scripts/rtk-resolve.mjs';
 import { fakeRtk, HOOK_SETTINGS, treeHash, writeSettings } from './support/rtk-fixtures';
+import { POSIX } from './helpers/platform';
 
 let tmp: string;
 let home: string;
@@ -55,39 +56,39 @@ function context(pathDirs: string[], overrides: Record<string, unknown> = {}) {
 const calls = () => (fs.existsSync(log) ? fs.readFileSync(log, 'utf8').trim().split('\n') : []);
 
 describe('detectRtk', () => {
-  it('returns path, version and edition for an rtk on PATH', async () => {
+  it.skipIf(!POSIX)('returns path, version and edition for an rtk on PATH', async () => {
     const file = fakeRtk(bin);
     const status = await detectRtk({ ctx: context([bin]) });
     expect(status).toEqual({ found: true, path: file, version: '1.0.1', edition: RTK_EDITIONS.full, hookFound: false, hookFiles: [], reason: null });
   });
 
-  it('infers the Apache edition when the full-only subcommand is rejected', async () => {
+  it.skipIf(!POSIX)('infers the Apache edition when the full-only subcommand is rejected', async () => {
     fakeRtk(bin, { pipeline: false });
     expect((await detectRtk({ ctx: context([bin]) })).edition).toBe(RTK_EDITIONS.oss);
   });
 
-  it('leaves the edition unknown when the subcommand fails for another reason', async () => {
+  it.skipIf(!POSIX)('leaves the edition unknown when the subcommand fails for another reason', async () => {
     fakeRtk(bin, { pipeline: 'broken' });
     const status = await detectRtk({ ctx: context([bin]) });
     expect(status.found).toBe(true);
     expect(status.edition).toBe(RTK_EDITIONS.unknown);
   });
 
-  it('reports not RTK for an rtk without gain, and never asks it about editions', async () => {
+  it.skipIf(!POSIX)('reports not RTK for an rtk without gain, and never asks it about editions', async () => {
     const file = fakeRtk(bin, { gain: false });
     const status = await detectRtk({ ctx: context([bin]) });
     expect(status).toMatchObject({ found: false, path: file, version: null, edition: null, reason: RTK_REASONS.notRtk });
     expect(calls().map((c) => c.split('|')[0])).toEqual(['--version', 'gain']);
   });
 
-  it('runs nothing but --version while the name is not plausible', async () => {
+  it.skipIf(!POSIX)('runs nothing but --version while the name is not plausible', async () => {
     fakeRtk(bin, { version: 'rust-type-kit 0.3.0' });
     const status = await detectRtk({ ctx: context([bin]) });
     expect(status).toMatchObject({ found: false, reason: RTK_REASONS.notRtk });
     expect(calls().map((c) => c.split('|')[0])).toEqual(['--version']);
   });
 
-  it('treats a failing --version as not RTK', async () => {
+  it.skipIf(!POSIX)('treats a failing --version as not RTK', async () => {
     fakeRtk(bin, { versionExit: 3 });
     expect((await detectRtk({ ctx: context([bin]) })).reason).toBe(RTK_REASONS.notRtk);
   });
@@ -98,7 +99,7 @@ describe('detectRtk', () => {
     expect(calls()).toEqual([]);
   });
 
-  it('finds an rtk that only the login shell knows about', async () => {
+  it.skipIf(!POSIX)('finds an rtk that only the login shell knows about', async () => {
     const hidden = path.join(tmp, 'hidden');
     const file = fakeRtk(hidden);
     const asked: string[][] = [];
@@ -121,7 +122,7 @@ describe('detectRtk', () => {
     expect(asked).toBe(false);
   });
 
-  it('reports a probe that timed out as failed, not as RTK', async () => {
+  it.skipIf(!POSIX)('reports a probe that timed out as failed, not as RTK', async () => {
     const file = fakeRtk(bin);
     const probe = async (_file: string, args: string[]) =>
       args[0] === '--version' ? { code: 0, stdout: 'rtk 1.0.1\n', stderr: '', timedOut: false } : { code: null, stdout: '', stderr: '', timedOut: true };
@@ -129,12 +130,12 @@ describe('detectRtk', () => {
     expect(status).toMatchObject({ found: false, path: file, reason: RTK_REASONS.probeFailed });
   });
 
-  it('lists the injected fixed folders after the home ones, and none when the list is empty', () => {
+  it.skipIf(!POSIX)('lists the injected fixed folders after the home ones, and none when the list is empty', () => {
     expect(knownLocations(context([bin], { fixedDirs: ['/somewhere/bin'] })).at(-1)).toBe(path.join('/somewhere/bin', 'rtk'));
     expect(knownLocations(context([bin]))).toHaveLength(2);
   });
 
-  it('lists ~/.local/bin first, and skips a file on PATH that is not executable', () => {
+  it.skipIf(!POSIX)('lists ~/.local/bin first, and skips a file on PATH that is not executable', () => {
     const known = knownLocations(context([bin]));
     expect(known[0]).toBe(path.join(home, '.local', 'bin', 'rtk'));
     const plain = path.join(bin, 'rtk');
@@ -143,7 +144,7 @@ describe('detectRtk', () => {
     return expect(resolveRtk(context([bin]), { loginShell: false })).resolves.toBeNull();
   });
 
-  it('does not depend on global state: two calls with different contexts answer differently', async () => {
+  it.skipIf(!POSIX)('does not depend on global state: two calls with different contexts answer differently', async () => {
     const other = path.join(tmp, 'other');
     fakeRtk(other, { pipeline: false });
     const [here, there, none] = await Promise.all([detectRtk({ ctx: context([bin]) }), detectRtk({ ctx: context([other]) }), detectRtk({ ctx: context([]) })]);
@@ -153,13 +154,13 @@ describe('detectRtk', () => {
 });
 
 describe('runShell', () => {
-  it('closes stdin, drops stderr and returns stdout', async () => {
+  it.skipIf(!POSIX)('closes stdin, drops stderr and returns stdout', async () => {
     const script = path.join(tmp, 'probe.sh');
     fs.writeFileSync(script, '#!/bin/sh\ncat\necho out\necho err 1>&2\n', { mode: 0o755 });
     await expect(runShell(script, [], {})).resolves.toBe('out\n');
   });
 
-  it('answers null for a failing or missing command', async () => {
+  it.skipIf(!POSIX)('answers null for a failing or missing command', async () => {
     await expect(runShell(path.join(tmp, 'missing'), [], {})).resolves.toBeNull();
     const script = path.join(tmp, 'fail.sh');
     fs.writeFileSync(script, '#!/bin/sh\nexit 1\n', { mode: 0o755 });
@@ -168,7 +169,7 @@ describe('runShell', () => {
 });
 
 describe('detectRtk never writes', () => {
-  it('leaves every file under a temp HOME unchanged and points the probe at a temp database', async () => {
+  it.skipIf(!POSIX)('leaves every file under a temp HOME unchanged and points the probe at a temp database', async () => {
     fakeRtk(bin);
     writeSettings(home, 'settings.json', { theme: 'dark' });
     fs.writeFileSync(path.join(home, '.zshrc'), 'export A=1\n');

@@ -148,7 +148,7 @@ describe('Codex route, wrong shapes and the exact id', () => {
 
   it('applies the Codex policy by the .agents/skills location and leaves Claude ids as they are', () => {
     const lib = path.join(__dirname, '..', 'skills', 'lantern-setup', 'scripts', 'lib.mjs');
-    const probe = "import(process.argv[1]).then((l) => console.log(JSON.stringify([l.isCodexRoute(), l.modelAllowed('gpt-6.1-sol'), l.modelAllowed(undefined), l.modelAllowed('claude-sonnet-5-5'), l.modelAdvisory(undefined)])))";
+    const probe = "import(require('node:url').pathToFileURL(process.argv[1]).href).then((l) => console.log(JSON.stringify([l.isCodexRoute(), l.modelAllowed('gpt-6.1-sol'), l.modelAllowed(undefined), l.modelAllowed('claude-sonnet-5-5'), l.modelAdvisory(undefined)])))";
     const run = (script: string, env: NodeJS.ProcessEnv) => JSON.parse(execFileSync(process.execPath, ['-e', probe, script], { encoding: 'utf8', env }).trim());
     expect(run(lib, CLAUDE_ENV)).toEqual([false, false, false, true, null]);
     expect(run(lib, CODEX_ENV)).toEqual([true, true, false, true, null]);

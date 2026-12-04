@@ -91,7 +91,7 @@ async function importScript<T = Record<string, unknown>>(name: string): Promise<
 }
 
 function removeDir(dir: string) {
-  fs.rmSync(dir, { recursive: true, force: true });
+  fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
 }
 
 export { DRAFT, EXAMPLE, FIXTURES, PLAN_SCRIPT, PLAN_SCRIPTS, REPO, SKILLS, SYNC_SCRIPT, fixtureText, importScript, makeProject, makeRemoteProject, planJson, removeDir, runNode, runPlan, runSync };

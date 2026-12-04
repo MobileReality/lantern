@@ -55,7 +55,7 @@ async function createCredentialWorld(options: CredentialWorldOptions = {}) {
   fs.mkdirSync(userData);
   const world = createAuthWorld({ host: options.host === undefined ? GITHUB_HOST : options.host, ...options.authWorld });
   const opened = options.opened ?? [project];
-  const socketPath = credentialSocketPath({ userData, platform: process.platform, username: 'tester', dev: false });
+  const socketPath = credentialSocketPath({ userData, platform: process.platform, username: `tester-${path.basename(root)}`, dev: false });
   const server = createCredentialServer({
     socketPath,
     auth: options.auth ?? world.auth,

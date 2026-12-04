@@ -11,6 +11,7 @@ const LINKER_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'skill-use-linker-'));
 fs.mkdirSync(path.join(LINKER_DIR, 'core'));
 const LINKER = path.join(LINKER_DIR, 'my-linker');
 fs.writeFileSync(LINKER, '#!/bin/sh\nexit 0\n', { mode: 0o755 });
+const LINKER_IN_BASH = LINKER.split(path.sep).join('/');
 
 const bash = (command: string) => ({ type: 'tool_use', name: 'Bash', input: { command } });
 const read = (file_path: string, extra: object = {}) => ({ type: 'tool_use', name: 'Read', input: { file_path, ...extra } });
@@ -22,7 +23,7 @@ const passingCalls = () => [
   read(skillFile('lantern-commit')),
   read(skillFile('lantern-no-comments')),
   bash(`cat ${rel('lantern-local-loop')}`),
-  bash(`${LINKER} . --skill team-conventions`),
+  bash(`${LINKER_IN_BASH} . --skill team-conventions`),
   read(skillFile('team-conventions')),
 ];
 
@@ -127,7 +128,7 @@ describe('check-skill-use', () => {
   });
 
   it('requires every other linked convention to be read in full', () => {
-    const calls = [...passingCalls(), bash(`${LINKER} . --skill typescript`)];
+    const calls = [...passingCalls(), bash(`${LINKER_IN_BASH} . --skill typescript`)];
     const r = run(calls);
     expect(r.status).toBe(1);
     expect(r.out).toContain('skill-not-read typescript');

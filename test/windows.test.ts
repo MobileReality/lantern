@@ -103,7 +103,7 @@ beforeEach(async () => {
   fake.dock.hide.mockReset();
   trusted.clear();
   main = null;
-  tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'lantern-windows-')));
+  tmp = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'lantern-windows-')));
   windows = await import('../src/main/windows');
   popout = await import('../src/main/popout');
   projects = await import('../src/main/projects');
@@ -136,7 +136,7 @@ describe('a project window', () => {
     expect(fake.FakeWindow.all).toHaveLength(1);
     const win = lastWindow();
     expect(win.options.title).toBe('alpha');
-    expect(win.loadFile).toHaveBeenCalledWith('/app/renderer/workspace.html', { query: { project: root } });
+    expect(win.loadFile).toHaveBeenCalledWith(path.join('/app/renderer', 'workspace.html'), { query: { project: root } });
     expect(trusted.has(win.webContents)).toBe(true);
     expect([...windows.projectWins.keys()]).toEqual([root]);
   });

@@ -1,9 +1,10 @@
 lantern 1
 # src/main
 
-src/main/agent-codex.ts . ai 5b036441d81b
+src/main/agent-codex.ts . ai d3ebcb665c28
 #feature agent-runs
   < src/main/agent.ts#AgentEvent
+  < src/main/platform-path.ts#pathFor
   < src/main/provider.ts#isSessionId
   = ext:codex-cli
 
@@ -49,8 +50,9 @@ src/main/bundle.ts . service 053ccd160c7b
   = scripts/lantern-bundle.mjs
   < src/shared/config.ts#DEV_PROFILE
 
-src/main/claude-bin.ts . service 48bdda2e03a8
+src/main/claude-bin.ts . service cb5a5217908a
 #feature agent-runs
+  < src/main/platform-path.ts#pathFor
 
 src/main/claude-poll.ts . service 08d47300a4c0
 #feature session-monitoring
@@ -65,8 +67,9 @@ src/main/cli-user-port.ts . gateway 616cb65b26f3
   < src/main/cli-user-install.ts#CliPort
   = ext:windows-registry
 
-src/main/cli.ts . service b2d2cc527ec4
+src/main/cli.ts . service bf77819ee91a
 #feature projects-hub
+  < src/main/platform-path.ts#pathFor
   < src/shared/shell-quote.ts#shellQuote
   = ext:osascript
   < src/shared/local-review.ts#parseCompareSpec
@@ -683,6 +686,9 @@ src/main/overlay.ts . service 56ac8a99105f
 src/main/permission-consent.ts . service 9c6dcc47eafe
 #feature skill-installer
 
+src/main/platform-path.ts . pure 5f1b64425c28
+#feature agent-runs
+
 src/main/popout.ts . service 62de6a344953
 #feature code-insight
   < src/renderer/workspace.html
@@ -771,7 +777,7 @@ src/main/serveweb-code-paths.ts . pure e97c99e06c88
 src/main/serveweb-failure.ts . pure 012f37ae6ce7
 #feature serve-web
 
-src/main/serveweb-launch.ts . pure 190dae082020
+src/main/serveweb-launch.ts . pure 91a61d8b2815
 #feature serve-web
 
 src/main/serveweb-license.ts . service 38a85a457793
@@ -903,8 +909,9 @@ src/main/tray-popover.ts . service a13152f10000
   < src/shared/tray-action.ts#parseTrayAction
   < src/shared/tray-model.ts#TrayModel
 
-src/main/window-icon.ts . pure 0db979072650
+src/main/window-icon.ts . pure 5d6f89e23e28
 #feature projects-hub
+  < src/main/platform-path.ts#pathFor
 
 src/main/windows.ts . service e1ecb680abb8
 #feature projects-hub

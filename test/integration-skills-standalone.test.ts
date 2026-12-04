@@ -11,9 +11,9 @@ import type { Router } from './helpers/fake-host';
 import { fakeAtlassianToken, fakeFineGrainedToken } from './helpers/fake-tokens';
 import { SKILLS_ROOT, git, makeHostedRepo } from './helpers/skill-runner';
 import type { HostedRepo } from './helpers/skill-runner';
+import { NO_GIT_CONFIG, REDIRECT } from './helpers/platform';
 
 const run = promisify(execFile);
-const REDIRECT = path.join(__dirname, 'helpers', 'redirect-fetch.mjs');
 const SCRIPT = { 'lantern-jira': 'jira.mjs', 'lantern-bitbucket': 'bitbucket.mjs', 'lantern-github': 'github.mjs' } as const;
 type SkillName = keyof typeof SCRIPT;
 const SKILLS = Object.keys(SCRIPT) as SkillName[];
@@ -66,7 +66,7 @@ async function script(skill: SkillName, argv: string[], env: Record<string, stri
   }
 }
 
-const hermetic = () => ({ GIT_CONFIG_GLOBAL: os.devNull, GIT_CONFIG_NOSYSTEM: '1', HOME: path.join(tmp, 'home'), XDG_CONFIG_HOME: path.join(tmp, 'home', '.config') });
+const hermetic = () => ({ GIT_CONFIG_GLOBAL: NO_GIT_CONFIG, GIT_CONFIG_NOSYSTEM: '1', HOME: path.join(tmp, 'home'), XDG_CONFIG_HOME: path.join(tmp, 'home', '.config') });
 let savedEnv: Record<string, string | undefined> = {};
 
 beforeAll(async () => {

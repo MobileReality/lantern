@@ -10,7 +10,7 @@ describe('projectArg', () => {
   const argv = (value: string) => ['/Applications/Lantern.app/Contents/MacOS/Lantern', `--project=${value}`];
 
   beforeEach(() => {
-    tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'lantern-arg-')));
+    tmp = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'lantern-arg-')));
     project = path.join(tmp, 'my project');
     fs.mkdirSync(project);
   });
@@ -81,7 +81,7 @@ describe('lantern command install', () => {
   let link: string;
 
   beforeEach(() => {
-    tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'lantern-cli-')));
+    tmp = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'lantern-cli-')));
     script = path.join(tmp, 'app', 'cli', 'lantern');
     fs.mkdirSync(path.dirname(script), { recursive: true });
     fs.writeFileSync(script, '#!/bin/sh\n');

@@ -83,7 +83,7 @@ describe('killTree with an injected kill function', () => {
     expect(snapshots).toBe(0);
   });
 
-  it('signals the root and everything below it, and nothing else', async () => {
+  it.skipIf(process.platform === 'win32')('signals the root and everything below it, and nothing else', async () => {
     const { pidsOf, deps } = recorder();
     await killTree(4020, 0, deps);
     expect(pidsOf('SIGTERM').sort((a, b) => a - b)).toEqual([4020, 4021, 4022, 4023, 4025, 4030, 4031, 4032, 4033]);

@@ -2,6 +2,7 @@ import { execFile } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { costFailure, runAgent } from '../scripts/skill-test/agent.mjs';
@@ -10,6 +11,7 @@ import { changedSources, createTinyProject, mapProject, snapshotSources, validat
 import { buildReport, exitCodeFor, renderReport } from '../scripts/skill-test/report.mjs';
 import { main, parseArgs, renderPlan, resolveCap, runSkill } from '../scripts/skill-test/run.mjs';
 import { SETUP_PROMPT, SKILLS, SYNC_PROMPT } from '../scripts/skill-test/slices.mjs';
+import { POSIX } from './helpers/platform';
 
 const exec = promisify(execFile);
 const RUN = path.join(__dirname, '..', 'scripts', 'skill-test', 'run.mjs');
@@ -83,7 +85,7 @@ describe('arguments and the cost cap', () => {
 
 describe('the agent call and the cap', () => {
   function budgetStopClaude(costUsd: number) {
-    const file = path.join(tmp('budget-claude-'), 'claude');
+    const file = path.join(tmp('budget-claude-'), 'claude.mjs');
     fs.writeFileSync(file, `#!/usr/bin/env node\nconsole.log(JSON.stringify({ type: 'result', subtype: 'error_max_budget_usd', is_error: true, total_cost_usd: ${costUsd} }));\n`, { mode: 0o755 });
     return file;
   }
@@ -155,7 +157,7 @@ describe('the fake agent', () => {
     expect(JSON.parse(resultLine({ costUsd: 1 })).permission_denials).toEqual([]);
   });
 
-  it('writes an executable stand-in for the claude binary', () => {
+  it.skipIf(!POSIX)('writes an executable stand-in for the claude binary', () => {
     const file = writeFakeClaude(path.join(tmp(), 'claude'), { scenario: 'good', costUsd: 0.01 });
     expect(fs.statSync(file).mode & 0o111).not.toBe(0);
     expect(fs.readFileSync(file, 'utf8')).toContain('"costUsd":0.01');
@@ -248,12 +250,12 @@ describe('the live path, wired to a stand-in binary so nothing is spent', () => 
     const dir = tmp('live-claude-');
     const log = path.join(dir, 'argv.jsonl');
     const module = path.join(__dirname, '..', 'scripts', 'skill-test', 'fake-agent.mjs');
-    const file = path.join(dir, 'claude');
+    const file = path.join(dir, 'claude.mjs');
     fs.writeFileSync(
       file,
       `#!/usr/bin/env node
 import fs from 'node:fs';
-import { runFakeAgent } from ${JSON.stringify(`file://${module}`)};
+import { runFakeAgent } from ${JSON.stringify(pathToFileURL(module).href)};
 if (process.argv[2] === '--version') { console.log('0.0.0-test'); process.exit(0); }
 fs.appendFileSync(${JSON.stringify(log)}, JSON.stringify(process.argv.slice(2)) + '\\n');
 process.exitCode = runFakeAgent(process.argv.slice(2), { costUsd: 0.2 });

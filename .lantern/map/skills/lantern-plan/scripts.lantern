@@ -120,7 +120,7 @@ skills/lantern-plan/scripts/plan-write.mjs . pure 458dcbe615f4
   < skills/lantern-setup/scripts/lib.mjs#encodePath
   < skills/lantern-setup/scripts/prflow.mjs#flowRecordLines
 
-skills/lantern-plan/scripts/plan.mjs . script 0cc5f5122878
+skills/lantern-plan/scripts/plan.mjs . script 930d3e4a74d2
 #feature planning
   = skills/lantern-plan/scripts/plan-approval.mjs#planState
   = skills/lantern-plan/scripts/plan-check.mjs#checkPlan

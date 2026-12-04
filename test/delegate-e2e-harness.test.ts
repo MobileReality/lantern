@@ -2,6 +2,7 @@ import { execFile, spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as checks from '../scripts/e2e-delegate/checks.mjs';
@@ -9,7 +10,7 @@ import { stopChild } from '../scripts/e2e-delegate/child.mjs';
 import { executeAll } from '../scripts/e2e-delegate/execute.mjs';
 import { main, runLive } from '../scripts/e2e-delegate/run.mjs';
 import { parseArgs, renderPlan, selectProjects } from '../scripts/e2e-delegate/plan.mjs';
-import { createProject, EXTRA_SKILL, extrasOf, GITIGNORE, offOf, ORCH_EXTRA_SKILL, orchestratorExtrasOf, PROJECTS, remoteUrl, writeExtraSkills } from '../scripts/e2e-delegate/projects.mjs';
+import { createProject, EXTRA_SKILL, extrasOf, fakeSshEnv, GITIGNORE, offOf, ORCH_EXTRA_SKILL, orchestratorExtrasOf, PROJECTS, remoteUrl, writeExtraSkills } from '../scripts/e2e-delegate/projects.mjs';
 import { startMock } from '../scripts/e2e-delegate/mock-bitbucket.mjs';
 import { readExtensions, readSkillLinker, readSwitchedOff } from '../skills/lantern-delegate/scripts/extensions.mjs';
 import { defaultSkillRoots, missingPermissions, requiredAllow, settingsFiles } from '../skills/lantern-delegate/scripts/permissions.mjs';
@@ -20,7 +21,7 @@ import { createIsolatedHome, createWorkspace, disposeWorkspace, removeTranscript
 const run = promisify(execFile);
 const HARNESS = path.join(__dirname, '..', 'scripts', 'e2e-delegate');
 const FAKE_SSH = path.join(HARNESS, 'fake-ssh.sh');
-const REDIRECT = path.join(HARNESS, 'redirect-fetch.mjs');
+const REDIRECT = pathToFileURL(path.join(HARNESS, 'redirect-fetch.mjs')).href;
 
 const dirs: string[] = [];
 const cleanups: Array<() => unknown> = [];
@@ -130,7 +131,7 @@ describe('fake ssh and the project fixtures', () => {
     const made = createProject({ root, project, remotesDir, fakeSsh: FAKE_SSH });
     return { root, remotesDir, ...made, project };
   }
-  const sshEnv = (remotesDir: string) => ({ ...process.env, GIT_SSH_COMMAND: FAKE_SSH, E2E_REMOTES: remotesDir });
+  const sshEnv = (remotesDir: string) => ({ ...process.env, ...fakeSshEnv(FAKE_SSH, remotesDir) });
 
   it('maps git@bitbucket.org:e2e/<name>.git to the local bare repo for ls-remote and push', () => {
     const { dir, remotesDir, bare } = setup();
@@ -150,7 +151,7 @@ describe('fake ssh and the project fixtures', () => {
   it('refuses to run without E2E_REMOTES', () => {
     const env = { ...process.env, GIT_SSH_COMMAND: FAKE_SSH };
     delete (env as Record<string, string | undefined>).E2E_REMOTES;
-    const res = spawnSync(FAKE_SSH, ['git@bitbucket.org', "git-upload-pack 'e2e/a.git'"], { env, encoding: 'utf8' });
+    const res = spawnSync('sh', [FAKE_SSH, 'git@bitbucket.org', "git-upload-pack 'e2e/a.git'"], { env, encoding: 'utf8' });
     expect(res.status).not.toBe(0);
     expect(res.stderr).toContain('E2E_REMOTES');
   });
@@ -252,7 +253,7 @@ describe('panel check against a real git remote', () => {
     const remotesDir = path.join(root, 'remotes');
     fs.mkdirSync(remotesDir);
     const { dir, bare } = createProject({ root, project: PROJECTS[0], remotesDir, fakeSsh: FAKE_SSH });
-    const env = { ...process.env, GIT_SSH_COMMAND: FAKE_SSH, E2E_REMOTES: remotesDir };
+    const env = { ...process.env, ...fakeSshEnv(FAKE_SSH, remotesDir) };
     const git = (cwd: string, ...args: string[]) => {
       const res = spawnSync('git', args, { cwd, env, encoding: 'utf8' });
       expect(res.status, res.stderr).toBe(0);
@@ -835,7 +836,7 @@ describe('claude invocation and the runner entry', () => {
 
   it('answers a timeout with SIGTERM then SIGKILL on its own child and reports an unknown cost', async () => {
     const dir = tmp('fake-claude-');
-    const bin = path.join(dir, 'claude');
+    const bin = path.join(dir, 'claude.mjs');
     fs.writeFileSync(bin, "#!/usr/bin/env node\nprocess.on('SIGTERM', () => {});\nsetInterval(() => {}, 1000);\n", { mode: 0o755 });
     const started = Date.now();
     const session = await runClaude({ bin, cwd: dir, prompt: 'p', budgetUsd: 1, logFile: path.join(dir, 'log.jsonl'), timeoutMs: 300, killGraceMs: 300, children: new Set() });
@@ -845,7 +846,7 @@ describe('claude invocation and the runner entry', () => {
 
   it('knows the cost of a session that printed its result line', async () => {
     const dir = tmp('fake-claude-');
-    const bin = path.join(dir, 'claude');
+    const bin = path.join(dir, 'claude.mjs');
     fs.writeFileSync(bin, `#!/usr/bin/env node\nconsole.log(JSON.stringify({ type: 'result', total_cost_usd: 0.5 }));\n`, { mode: 0o755 });
     const session = await runClaude({ bin, cwd: dir, prompt: 'p', budgetUsd: 1, logFile: path.join(dir, 'log.jsonl'), timeoutMs: 10000, children: new Set() });
     expect(session).toMatchObject({ timedOut: false, costKnown: true });
@@ -942,7 +943,7 @@ describe('a failing workspace setup', () => {
 
 describe('the runner against a fake claude', () => {
   function fakeClaude(costUsd: number) {
-    const file = path.join(tmp('fake-claude-'), 'claude');
+    const file = path.join(tmp('fake-claude-'), 'claude.mjs');
     fs.writeFileSync(
       file,
       `#!/usr/bin/env node\nconsole.log(JSON.stringify({ type: 'result', subtype: 'success', is_error: false, total_cost_usd: ${costUsd}, permission_denials: [], result: 'done' }));\n`,
