@@ -2,6 +2,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 // @ts-expect-error plain ES module, no declarations
 import { BUNDLE_SKILLS } from '../scripts/lantern-bundle.mjs';
@@ -1104,7 +1105,7 @@ describe('skill linker resolution and the required-skills lists', () => {
   });
 
   it('keeps the bundled part of the required list equal to BUNDLE_SKILLS without the planning skills', () => {
-    const res = spawnSync(process.execPath, ['--input-type=module', '-e', `import { BUNDLED_SKILLS } from ${JSON.stringify(path.join(SCRIPTS, 'bundled-skills.mjs'))}; import { PLANNING_SKILL_NAMES } from ${JSON.stringify(path.join(SCRIPTS, '..', '..', 'lantern-plan', 'scripts', 'planning-skills.mjs'))}; console.log(JSON.stringify({ BUNDLED_SKILLS, PLANNING_SKILL_NAMES }));`], { encoding: 'utf8' });
+    const res = spawnSync(process.execPath, ['--input-type=module', '-e', `import { BUNDLED_SKILLS } from ${JSON.stringify(pathToFileURL(path.join(SCRIPTS, 'bundled-skills.mjs')).href)}; import { PLANNING_SKILL_NAMES } from ${JSON.stringify(pathToFileURL(path.join(SCRIPTS, '..', '..', 'lantern-plan', 'scripts', 'planning-skills.mjs')).href)}; console.log(JSON.stringify({ BUNDLED_SKILLS, PLANNING_SKILL_NAMES }));`], { encoding: 'utf8' });
     const { BUNDLED_SKILLS, PLANNING_SKILL_NAMES } = JSON.parse(res.stdout);
     const bundle = BUNDLE_SKILLS.map((s: { name: string }) => s.name);
     expect(bundle.filter((name: string) => !PLANNING_SKILL_NAMES.includes(name))).toEqual(BUNDLED_SKILLS);
