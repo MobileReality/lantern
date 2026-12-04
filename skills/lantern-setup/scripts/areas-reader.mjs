@@ -1,4 +1,4 @@
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -65,6 +65,11 @@ function parseClaudeReply(stdout) {
 }
 
 function killGroup(proc) {
+    // Windows has no process groups: killing the shell would leave the reader it started running, so taskkill ends the tree.
+    if (process.platform === 'win32' && proc.pid > 0) {
+        spawnSync('taskkill', ['/PID', String(proc.pid), '/T', '/F'], { windowsHide: true, stdio: 'ignore' });
+        return;
+    }
     try {
         if (proc.pid > 1) process.kill(-proc.pid, 'SIGKILL');
         else proc.kill('SIGKILL');

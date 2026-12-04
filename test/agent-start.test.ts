@@ -18,6 +18,8 @@ vi.mock('node:child_process', () => ({
     spawned.processes.push(p);
     return p;
   },
+  // On Windows a child tree is ended with taskkill; the children here are fakes, so it does nothing.
+  execFile: (_file: string, _args: string[], _opts: object, done?: () => void) => done?.(),
 }));
 
 // A stub `codex` on PATH so the Codex lifecycle tests run without a real install; spawn is mocked.
@@ -105,8 +107,11 @@ describe('agent.start for lantern', () => {
     first.stdout.emit('data', `${JSON.stringify({ type: 'turn.completed' })}\n`);
     expect(events).toContain('done');
     expect(agent.isRunning()).toBe(false);
+    const reap = vi.spyOn(first as EventEmitter & { kill: () => boolean }, 'kill');
     expect(agent.start({ project, kind: 'lantern', provider: 'codex', onEvent: () => {} }).ok).toBe(true);
-    expect(kill).toHaveBeenCalledWith(-4242, 'SIGKILL');
+    // Windows has no process groups, so there the child itself is killed.
+    if (process.platform === 'win32') expect(reap).toHaveBeenCalled();
+    else expect(kill).toHaveBeenCalledWith(-4242, 'SIGKILL');
     first.emit('close', null);
     expect(agent.isRunning()).toBe(true);
   });
