@@ -5,7 +5,7 @@ lantern-pr 1
 #branch fix/windows-path-case
 #base main
 #opened 2026-12-03
-#head 755b9acd34e4c56c986e96cf0c84feba02f297e7
+#head 3f54e1af1c80773629797a957073cf43db8babb2
 #describe what Windows project paths are compared without regard to drive-letter case.
 #describe before A session on drive c: never reached a project saved on drive C:, so the sidebar showed no green dot.
 #describe after The session counts on the saved project's row, and a project listed in both spellings stays visible.
