@@ -10,6 +10,9 @@ import { runCleanups } from '../src/main/hook-cleanup';
 import { uninstallFrom as uninstallEventHooks } from '../src/main/hooks';
 import { uninstallFrom as uninstallNotifierHooks } from '../src/main/notifier';
 
+// Windows has no POSIX permission bits: Node reports every file there as 0o666.
+const POSIX_MODES = process.platform !== 'win32';
+
 let temp = '';
 
 afterEach(() => {
@@ -117,7 +120,7 @@ describe('legacy hook cleanup', () => {
     expect(writeFileSync.mock.calls.some(([target]) => target === file)).toBe(false);
     writeFileSync.mockRestore();
     expect(JSON.parse(fs.readFileSync(file, 'utf8'))).toEqual({ theme: 'dark' });
-    expect(fs.statSync(file).mode & 0o777).toBe(0o600);
+    if (POSIX_MODES) expect(fs.statSync(file).mode & 0o777).toBe(0o600);
     expect(fs.readdirSync(temp).filter((name) => name.endsWith('.tmp'))).toEqual([]);
   });
 });
