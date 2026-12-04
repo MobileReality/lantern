@@ -1,0 +1,65 @@
+lantern-pr 1
+# 145
+#title Ledger: a drawer that does not move the list, visible diffs, Before and After
+#url https://github.com/MobileReality/lantern/pull/145
+#branch feat/ledger-diff-drawer
+#base feat/ledger-full-width
+#opened 2026-12-04
+#head 310646124e8d971481edfff41db53330ffd7e3a3
+#describe what Opening a fact's code no longer moves the Ledger list: the drawer floats over the right edge, below the view bar.
+#describe what Added and removed lines are tinted, with a sign and old and new numbers, and a diff reads Before | After side by side when the Ledger is wide.
+#describe before Code made the Ledger a two-column grid, the list narrowed and rows rewrapped; diff lines had no tint.
+#describe after The list keeps its width and scroll; changed lines are green and red with signs and numbers.
+#describe verified typecheck, lint, pnpm test and the PR review e2e, all green.
++ src/renderer/lib/lanternledgerlines.ts
+~ src/renderer/lantern-ledger.css
+~ src/renderer/lantern.css
+~ src/renderer/lib/lanternledgercode.ts
+~ src/renderer/lib/lanternledgerdiff.ts
+~ src/renderer/lib/lanternledgerview.ts
+~ test/lantern-ledger-view.test.ts
+#order src/renderer/lib/lanternledgerlines.ts
+#order src/renderer/lib/lanternledgerdiff.ts
+#order src/renderer/lib/lanternledgerview.ts
+#order src/renderer/lib/lanternledgercode.ts
+#order src/renderer/lantern-ledger.css
+#order src/renderer/lantern.css
+#order test/lantern-ledger-view.test.ts
+#story Reading what a fact changed
+#step actor Reviewer
+#step action opens the Diff of a fact
+#file src/renderer/lib/lanternledgerview.ts
+#step subject the code the fact anchors
+#file src/renderer/lib/lanternledgerlines.ts
+#below interaction Sees added and removed lines tinted, with signs and numbers
+#file src/renderer/lantern-ledger.css
+#file test/lantern-ledger-view.test.ts
+#below consequence Code lines looked almost the same => Green and red lines, Before beside After when wide
+#file src/renderer/lantern.css
+#story Opening the code of a fact
+#step actor Reviewer
+#step action clicks Code on a fact
+#file src/renderer/lib/lanternledgerview.ts
+#step subject the code drawer
+#file src/renderer/lib/lanternledgercode.ts
+#below interaction Reads the code while the list stays where it was
+#file src/renderer/lantern-ledger.css
+#below consequence The list narrowed and the view jumped => The drawer floats over the right edge
+#file test/lantern-ledger-view.test.ts
+#guide The Ledger drawer floats over the list, and a fact's diff shows tinted lines with signs, numbers and Before beside After.
+#risk low Renderer-only drawing and styles in the dev Ledger view; no stored data or IPC changes.
+#gstep careful One way to draw a diff line and a diff
+#gwhy Everything else calls this: line kinds, signs, numbers, and the paired Before and After cells.
+#ghunk src/renderer/lib/lanternledgerlines.ts
+#ghunk src/renderer/lib/lanternledgerdiff.ts
+#gstep careful The view and the drawer use it
+#gwhy Wide or narrow is decided from the Ledger width, and the drawer stops being a grid column and shows removed lines.
+#ghunk src/renderer/lib/lanternledgerview.ts
+#ghunk src/renderer/lib/lanternledgercode.ts
+#gstep skim Styles
+#gwhy The diff colours were never defined for the Ledger, and the drawer becomes a fixed panel.
+#ghunk src/renderer/lantern-ledger.css
+#ghunk src/renderer/lantern.css
+#gstep skim Tests
+#gwhy They fail on the old drawer and the old diff lines.
+#ghunk test/lantern-ledger-view.test.ts
