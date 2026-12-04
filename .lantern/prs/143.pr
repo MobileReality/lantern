@@ -1,0 +1,119 @@
+lantern-pr 1
+# 143
+#title Make the Ledger view take the whole review area
+#url https://github.com/MobileReality/lantern/pull/143
+#branch feat/ledger-full-width
+#base feat/behaviour-ledger
+#opened 2026-12-04
+#head e0bf18a47d29a6839303e6bc728938307a4a5103
+#describe what A dev-only Ledger view lists the behaviour a pull request changes, fact by fact, and in Ledger mode it is the only thing on the review screen.
+#describe before The ledger sat as a third column beside the guide panel and the diff pane.
+#describe after Selecting Ledger hides the guide panel and the diff pane; the ledger fills the area and shows the PR number, state, title and purpose. Leaving Ledger restores the layout.
+#describe verified typecheck, lint, pnpm test, test:pr-review:e2e green; a jsdom test of the 117 fixture fails on the old layout.
++ src/main/lantern-facts-parse.ts
++ src/main/lantern-facts.ts
++ src/renderer/lantern-ledger.css
++ src/renderer/lib/lanternledgercode.ts
++ src/renderer/lib/lanternledgerdiff.ts
++ src/renderer/lib/lanternledgerhost.ts
++ src/renderer/lib/lanternledgermodel.ts
++ src/renderer/lib/lanternledgerspans.ts
++ src/renderer/lib/lanternledgerstore.ts
++ src/renderer/lib/lanternledgerview.ts
++ src/shared/lantern-facts.ts
++ test/fixtures/109.facts
++ test/fixtures/117.facts
++ test/fixtures/138.facts
++ test/lantern-facts-parse.test.ts
++ test/lantern-ledger-view.test.ts
+~ scripts/esbuild.mjs
+~ src/main/main.ts
+~ src/preload/workspace.ts
+~ src/renderer/features/lantern.ts
+~ src/renderer/global.d.ts
+~ src/renderer/lib/lanternmacroview.ts
+~ src/renderer/lib/lanterntoolbar.ts
+~ src/renderer/lib/lanternview.ts
+~ src/renderer/pr-info/index.ts
+~ src/renderer/workspace.html
+~ test/e2e/app/index.html
+#order src/shared/lantern-facts.ts
+#order src/main/lantern-facts-parse.ts
+#order src/main/lantern-facts.ts
+#order src/main/main.ts
+#order src/preload/workspace.ts
+#order src/renderer/global.d.ts
+#order src/renderer/features/lantern.ts
+#order src/renderer/lib/lanternledgermodel.ts
+#order src/renderer/lib/lanternledgerspans.ts
+#order src/renderer/lib/lanternledgerstore.ts
+#order src/renderer/lib/lanternledgerdiff.ts
+#order src/renderer/lib/lanternledgercode.ts
+#order src/renderer/lib/lanternledgerview.ts
+#order src/renderer/lib/lanternledgerhost.ts
+#order src/renderer/lib/lanternview.ts
+#order src/renderer/lib/lanterntoolbar.ts
+#order src/renderer/lib/lanternmacroview.ts
+#order src/renderer/pr-info/index.ts
+#order src/renderer/lantern-ledger.css
+#order src/renderer/workspace.html
+#order scripts/esbuild.mjs
+#order test/lantern-ledger-view.test.ts
+#order test/lantern-facts-parse.test.ts
+#order test/e2e/app/index.html
+#order test/fixtures/109.facts
+#order test/fixtures/117.facts
+#order test/fixtures/138.facts
+#story A reviewer reads a pull request's behaviour in the Ledger
+#step actor Reviewer on the dev profile
+#file src/renderer/lib/lanternledgerhost.ts
+#step action opens Ledger in the view bar
+#file src/renderer/lib/lanterntoolbar.ts
+#file src/renderer/lib/lanternview.ts
+#step subject the pull request's behaviour facts
+#file src/main/lantern-facts.ts
+#file src/main/lantern-facts-parse.ts
+#below interaction filters facts, reads Before and After, opens a diff or code, marks it verified
+#file src/renderer/lib/lanternledgerview.ts
+#file test/lantern-ledger-view.test.ts
+#below consequence Ledger sat beside the guide and the diff => Ledger fills the review area, with the PR number and title
+#file src/renderer/lib/lanternview.ts
+#file src/renderer/lantern-ledger.css
+#guide A dev-only Ledger view lists a pull request's behaviour facts, and in Ledger mode it takes the whole review area.
+#risk low Dev profile only and only with a facts file; other views change only by one class toggle.
+#crucial src/renderer/lib/lanternview.ts Joins the ledger host to the view bar and hides the guide and diff panes in Ledger mode.
+#gstep careful The facts format and its reader
+#gwhy Everything else draws what this parses; a malformed file must give one clear error.
+#ghunk src/shared/lantern-facts.ts
+#ghunk src/main/lantern-facts-parse.ts
+#ghunk src/main/lantern-facts.ts
+#ghunk src/main/main.ts
+#ghunk src/preload/workspace.ts
+#ghunk src/renderer/global.d.ts
+#ghunk src/renderer/features/lantern.ts
+#ghunk scripts/esbuild.mjs
+#gstep careful The ledger itself
+#gwhy Filters, Before and After, per-fact diff and code, verify marks and their persistence.
+#ghunk src/renderer/lib/lanternledgermodel.ts
+#ghunk src/renderer/lib/lanternledgerspans.ts
+#ghunk src/renderer/lib/lanternledgerstore.ts
+#ghunk src/renderer/lib/lanternledgerdiff.ts
+#ghunk src/renderer/lib/lanternledgercode.ts
+#ghunk src/renderer/lib/lanternledgerview.ts
+#ghunk src/renderer/lib/lanternledgerhost.ts
+#ghunk src/renderer/pr-info/index.ts
+#gstep careful Ledger mode takes the whole area
+#gwhy Selecting Ledger hides the guide panel and diff pane and restores them on leaving; this is the part to read closely.
+#ghunk src/renderer/lib/lanternview.ts
+#ghunk src/renderer/lib/lanterntoolbar.ts
+#ghunk src/renderer/lib/lanternmacroview.ts
+#ghunk src/renderer/lantern-ledger.css
+#ghunk src/renderer/workspace.html
+#gstep skim Tests and fixtures
+#gwhy The jsdom test fails on the old layout; the fixtures are real pull requests' facts.
+#ghunk test/lantern-ledger-view.test.ts
+#ghunk test/lantern-facts-parse.test.ts
+#ghunk test/e2e/app/index.html
+#ghunk test/fixtures/109.facts
+#ghunk test/fixtures/117.facts
+#ghunk test/fixtures/138.facts
