@@ -182,6 +182,17 @@ src/main/lantern-enumerate.ts . service cfe32c766db2
   = src/main/lantern-ignore.ts
   < scripts/lantern-bundle.mjs
 
+src/main/lantern-facts-parse.ts . pure 7f81f2bbc62c
+#feature review-screen
+  < src/shared/lantern-facts.ts
+
+src/main/lantern-facts.ts . service 83fa6dbe4bc7
+#feature review-screen
+  < src/shared/config.ts#DEV_PROFILE
+  < src/shared/project-data.ts#LANTERN_DIR
+  = src/main/lantern-facts-parse.ts#parseFacts
+  < src/shared/lantern-facts.ts#LedgerRead
+
 src/main/lantern-flow-parse.ts . pure dcda799708e6
 #feature pr-flow
   < src/shared/control-characters.ts#hasControlCharacter
@@ -485,7 +496,7 @@ src/main/lantern.ts . service ce57c170d070
 src/main/last-window.ts . util 4467717adf73
 #feature projects-hub
 
-src/main/main.ts . entry 83231ca9ce79
+src/main/main.ts . entry 9b239b5d93ef
   = src/main/cli-user-install.ts
   < src/main/cli-user-port.ts#cliPort
   = src/main/last-window.ts#createLastWindowHandler
@@ -536,6 +547,7 @@ src/main/main.ts . entry 83231ca9ce79
   = src/main/skills.ts
   = src/main/extensions-ipc.ts#registerExtensionsIpc
   = src/main/filecontent.ts
+  = src/main/lantern-facts.ts#readRegisteredPrFacts
   = src/main/lantern-prdiff.ts
   = src/main/lantern-prfile.ts
   = src/main/lantern-proverlay.ts
