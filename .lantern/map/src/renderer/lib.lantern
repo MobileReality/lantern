@@ -155,7 +155,7 @@ src/renderer/lib/lanternlayout.ts . pure a4fe75c2e3b7
   = src/renderer/lib/lanternscope.ts
   = src/renderer/lib/util.ts#fileLabel
 
-src/renderer/lib/lanternledgercode.ts . component 9683df0d5ac8
+src/renderer/lib/lanternledgercode.ts . component 7d4e25b38c8d
 #feature review-screen
   < src/renderer/lib/lanternledgerdiff.ts#LedgerFileState
   < src/renderer/lib/lanternledgerdiff.ts#LedgerRow
@@ -165,7 +165,7 @@ src/renderer/lib/lanternledgercode.ts . component 9683df0d5ac8
   < src/renderer/lib/lanternledgerspans.ts#Span
   < src/shared/lantern-facts.ts#LedgerFact
 
-src/renderer/lib/lanternledgerdiff.ts . util ca940553c465
+src/renderer/lib/lanternledgerdiff.ts . util 0a9f40a82c20
 #feature review-screen
   < src/main/lantern-prdiff.ts#PrFileDiff
   < src/main/lantern-prfile.ts#PrFile
