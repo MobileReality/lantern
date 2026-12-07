@@ -21,6 +21,7 @@ interface LedgerDrawer {
 const SPAN_CONTEXT = 2;
 const MAX_SPANS = 4;
 const MAX_SPAN_LINES = 70;
+const BEYOND_LOADED = 'These lines are beyond the part of this file that was loaded.';
 const ROLE_LABEL: Record<string, string> = { code: 'Code', test: 'Test', doc: 'Doc', context: 'Context' };
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, text = '') {
@@ -31,7 +32,7 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, text = '
 }
 
 function linesOf(state: LedgerFileState): CodeLine[] {
-  if (!state.changed) return (state.text ?? '').replace(/\r\n/g, '\n').split('\n').map((text, at) => ({ row: { kind: ' ', old: null, now: at + 1, at: at + 1, text }, gone: [] }));
+  if (!state.changed) return (state.text ?? '').replace(/\r\n/g, '\n').split('\n').map((text, at) => ({ row: { kind: ' ', old: at + 1, now: at + 1, at: at + 1, text }, gone: [] }));
   const lines: CodeLine[] = [];
   let gone: LedgerRow[] = [];
   for (const row of state.rows) {
@@ -52,9 +53,10 @@ function windowOf(lines: readonly CodeLine[], [from, to]: Span) {
   return { rows: slice.slice(0, MAX_SPAN_LINES), clipped: slice.length > MAX_SPAN_LINES, inside: [from, to] as Span };
 }
 
-function partEl(lines: readonly CodeLine[], span: Span) {
+function partEl(lines: readonly CodeLine[], span: Span, loadedClipped: boolean) {
   const part = el('div', 'lt-ledger-part');
   const { rows, clipped, inside } = windowOf(lines, span);
+  if (!rows.length && loadedClipped) part.append(el('p', 'lt-ledger-clip', BEYOND_LOADED));
   const [from, to] = inside;
   for (const line of rows) {
     const now = line.row.now ?? 0;
@@ -103,7 +105,8 @@ function createLedgerDrawer(source: LedgerSource): LedgerDrawer {
     if (state.text === null) return code.replaceChildren(path, el('p', 'lt-ledger-clip', 'This file cannot be read in this pull request.'));
     const lines = linesOf(state);
     const spans = spansOf(state, anchor).slice(0, MAX_SPANS);
-    const parts = spans.length ? spans.map((span) => partEl(lines, span)) : [el('p', 'lt-ledger-clip', `The symbol ${anchorLabel(anchor)} is not in this file.`)];
+    const missing = state.clipped ? BEYOND_LOADED : `The symbol ${anchorLabel(anchor)} is not in this file.`;
+    const parts = spans.length ? spans.map((span) => partEl(lines, span, state.clipped)) : [el('p', 'lt-ledger-clip', missing)];
     code.replaceChildren(path, ...parts);
   }
 
