@@ -1,0 +1,39 @@
+lantern-pr 1
+# 148
+#title fix: ledger drawer lines on clipped and unchanged files
+#url https://github.com/MobileReality/lantern/pull/148
+#branch fix/ledger-drawer-clipped-lines
+#base feat/ledger-diff-drawer
+#opened 2026-12-07
+#head bc25e4897d5b3561bedb0058da63c0dfaf3a82f9
+#describe what The Ledger drawer opens a fact on a clipped file on the lines the anchor names, or says they are beyond what was loaded.
+#describe what An unchanged file shows the same number in the old and new columns.
+#describe before A clipped diff counted symbol lines in the joined hunk text, so other lines showed; unchanged lines had a blank old column.
+#describe after Symbol lines are real file lines; the old column is filled for unchanged files.
+#describe verified pnpm run typecheck and pnpm test, all green.
+~ src/renderer/lib/lanternledgercode.ts
+~ src/renderer/lib/lanternledgerdiff.ts
+~ test/lantern-ledger-view.test.ts
+#order src/renderer/lib/lanternledgerdiff.ts
+#order src/renderer/lib/lanternledgercode.ts
+#order test/lantern-ledger-view.test.ts
+#story Opening code behind a fact
+#step actor Reviewer
+#step action opens the code behind a fact
+#file src/renderer/lib/lanternledgercode.ts
+#step subject a clipped or unchanged file
+#file src/renderer/lib/lanternledgerdiff.ts
+#below interaction Sees the anchored lines, or a note that they were not loaded
+#below consequence Other lines shown; blank old column => Right lines; same number on both sides
+#file test/lantern-ledger-view.test.ts
+#guide The Ledger drawer shows the right lines for clipped files and numbers unchanged lines on both sides.
+#risk low Renderer-only change in the dev-profile Ledger; no data or IPC changes.
+#gstep careful Clipped files keep real line numbers
+#gwhy A clipped diff now reads the real file so symbol lines are true; a flag lets the drawer say the lines are beyond what was loaded.
+#ghunk src/renderer/lib/lanternledgerdiff.ts
+#gstep careful The drawer uses them
+#gwhy Unchanged lines carry the old number and a missing window says so plainly.
+#ghunk src/renderer/lib/lanternledgercode.ts
+#gstep skim Tests for each case
+#gwhy One test per case, each failing on the base.
+#ghunk test/lantern-ledger-view.test.ts
