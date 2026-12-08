@@ -19,6 +19,7 @@ interface LedgerDrawer {
   isOpen(): boolean;
 }
 
+const WIDE_DRAWER_MIN = 720;
 const SPAN_CONTEXT = 2;
 const MAX_SPANS = 4;
 const MAX_SPAN_LINES = 70;
@@ -111,7 +112,7 @@ function createLedgerDrawer(source: LedgerSource): LedgerDrawer {
     const spans = spansOf(state, anchor).slice(0, MAX_SPANS);
     const missing = state.clipped ? BEYOND_LOADED : `The symbol ${anchorLabel(anchor)} is not in this file.`;
     const fresh = state.changed && isFreshFile(state.rows);
-    const parts = spans.length ? spans.map((span) => partEl(lines, span, state.clipped, state.changed && !fresh)) : [el('p', 'lt-ledger-clip', missing)];
+    const parts = spans.length ? spans.map((span) => partEl(lines, span, state.clipped, state.changed && !fresh && root.clientWidth >= WIDE_DRAWER_MIN)) : [el('p', 'lt-ledger-clip', missing)];
     code.replaceChildren(path, ...(fresh ? [newFileNoteEl()] : []), ...parts);
   }
 

@@ -6,7 +6,7 @@ import type { FactDiff, LedgerReaders, LedgerRow } from './lanternledgerdiff';
 import { segmentEl } from './lanternledgerlines';
 import { BLOCK_LABEL, CHANGE_LABEL, DECIDER_LABEL, FILTER_HINT, FILTER_KEYS, FILTER_LABEL, GROUPING_LABEL, REASON_HINT, REASON_LABEL, countsOf, groupsOf, hasTest, matches } from './lanternledgermodel';
 import type { FactGroup, FilterKey, Grouping } from './lanternledgermodel';
-import { keepsItsArrows } from './lanternreview';
+import { runFileStep } from './lanternreview';
 import { isSelectingWithin } from './textselection';
 import { browserVerifyStore } from './lanternledgerstore';
 import type { VerifyStore } from './lanternledgerstore';
@@ -36,7 +36,6 @@ const GROUPING_KEY = 'lantern.ledger.grouping';
 const DIFF_SHOWN_ROWS = 30;
 const WIDE_DIFF_MIN = 1000;
 const GROUPINGS: readonly Grouping[] = ['block', 'where'];
-const SIDEWAYS = { ArrowLeft: -1, ArrowRight: 1 } as const;
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, text = '') {
   const node = document.createElement(tag);
@@ -279,7 +278,7 @@ function createLedgerView(opts: LedgerViewOptions): LedgerView {
     ).flatMap((group) => group.facts);
   }
 
-  function stepSelection(delta: -1 | 1) {
+  function stepSelection(delta: number) {
     const facts = visibleFacts();
     const at = facts.findIndex((f) => f.id === selected);
     const next = facts[at < 0 ? 0 : Math.min(facts.length - 1, Math.max(0, at + delta))];
@@ -353,17 +352,13 @@ function createLedgerView(opts: LedgerViewOptions): LedgerView {
   });
 
   function onKey(ev: KeyboardEvent) {
-    if (!root.isConnected || root.closest('.hidden, [hidden]') || ev.defaultPrevented || document.querySelector('.modal:not(.hidden)')) return;
+    if (!root.isConnected || root.closest('.hidden, [hidden], [inert]') || ev.defaultPrevented || document.querySelector('.modal:not(.hidden), .lt-overlay:not([hidden])')) return;
     if (ev.key === 'Escape' && drawer.isOpen()) {
       ev.preventDefault();
       ev.stopPropagation();
       return drawer.close();
     }
-    const delta = ev.key === 'ArrowLeft' || ev.key === 'ArrowRight' ? SIDEWAYS[ev.key] : 0;
-    if (!delta || ev.altKey || ev.ctrlKey || ev.metaKey || ev.shiftKey || keepsItsArrows(ev.target)) return;
-    ev.preventDefault();
-    ev.stopPropagation();
-    stepSelection(delta);
+    runFileStep(ev, stepSelection);
   }
 
   window.addEventListener('keydown', onKey, true);
