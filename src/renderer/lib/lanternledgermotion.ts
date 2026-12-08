@@ -1,10 +1,5 @@
-const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
 const MOTION_MS = 200;
 const MOTION_SLACK_MS = 60;
-
-function motionAllowed() {
-  return typeof window.matchMedia === 'function' && !window.matchMedia(REDUCED_MOTION).matches;
-}
 
 function afterMotion(node: HTMLElement, done: () => void) {
   const onEnd = (ev: Event) => {
@@ -22,4 +17,4 @@ function afterMotion(node: HTMLElement, done: () => void) {
   node.addEventListener('animationend', onEnd);
 }
 
-export { afterMotion, motionAllowed };
+export { afterMotion };

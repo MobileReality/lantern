@@ -25,7 +25,7 @@
 .lt-ledger-grouping { display: inline-flex; gap: 2px; padding: 2px; background: var(--lt-panel); border: 1px solid var(--lt-rule); border-radius: var(--radius-sm); }
 .lt-ledger-group-btn:disabled { opacity: 0.45; }
 .lt-ledger-group-btn { padding: 2px 10px; background: none; border: 0; border-radius: 4px; color: var(--lt-ink-3); font: inherit; font-size: var(--fs-sm); cursor: default; }
-.lt-ledger-group-btn:hover { color: var(--lt-ink); }
+.lt-ledger-group-btn:hover:not(:disabled) { color: var(--lt-ink); }
 .lt-ledger-group-btn[aria-pressed='true'] { background: var(--card-hover); color: var(--lt-ink); }
 
 .lt-ledger-group { margin: 0 0 20px; }

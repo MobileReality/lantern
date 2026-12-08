@@ -770,7 +770,7 @@ test/lantern-host-github.test.ts . test ac81e08f781c
   = test/helpers/git-repo.ts
   = test/helpers/host-world.ts
 
-test/lantern-ledger-colour.test.ts . test 82a43f12c197
+test/lantern-ledger-colour.test.ts . test e9fddbd2b433
 #feature review-screen
   = src/renderer/lib/lanternledgercolour.ts#colourLines
   = src/renderer/lib/lanternledgerlines.ts#segmentEl
@@ -794,7 +794,7 @@ test/lantern-ledger-flow-beside.test.ts . test 5a33548340e9
   = test/helpers/lantern-macro-fixture.ts
   = test/helpers/lantern-map.ts#mapOf
 
-test/lantern-ledger-view.test.ts . test e1f41f2dc641
+test/lantern-ledger-view.test.ts . test 254cad9d4ef7
 #feature review-screen
   = src/main/lantern-facts-parse.ts#parseFacts
   = src/renderer/lib/lanternledgerview.ts#createLedgerView

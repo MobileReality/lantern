@@ -3,6 +3,7 @@ import type { DiffRow } from './codeview';
 import { diffLexicalLines } from './diffview';
 
 const MAX_RUNNING = 2;
+const TURN_TIMEOUT_MS = 8000;
 const LINE = '.lt-ledger-line, .lt-ledger-gap';
 const TYPE_OF: Record<string, DiffRow['type']> = { 'is-added': 'add', 'is-removed': 'del', 'is-context': 'ctx' };
 
@@ -64,11 +65,16 @@ async function colourLines(root: ParentNode, file: string) {
   const lang = langFor(file);
   if (!lang) return;
   await takeTurn();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const stalled = new Promise<void>((resolve) => {
+    timer = setTimeout(resolve, TURN_TIMEOUT_MS);
+  });
   try {
-    await paint(root, lang);
+    await Promise.race([paint(root, lang), stalled]);
   } finally {
+    clearTimeout(timer);
     giveTurn();
   }
 }
 
-export { colourLines };
+export { TURN_TIMEOUT_MS, colourLines };

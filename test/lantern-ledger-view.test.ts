@@ -105,7 +105,7 @@ describe('the Ledger of pull request 117', () => {
     const mark = () => view.el.querySelector('[data-ledger-verify="drag.scrolls"]') as HTMLElement;
     expect(mark().textContent).toBe('');
     expect(mark().getAttribute('aria-pressed')).toBe('true');
-    expect(mark().querySelector('svg')?.getAttribute('stroke-width')).toBe('1.9');
+    expect(mark().dataset.icon).toBe('done');
     expect(view.el.querySelector('[data-ledger-filter="todo"] .lt-ledger-filter-n')?.textContent).toBe('10');
     const again = mount(present('117'));
     expect(again.el.querySelector('.lt-ledger-verified')?.textContent).toBe('1/11 verified');
@@ -113,7 +113,7 @@ describe('the Ledger of pull request 117', () => {
     expect(other.el.querySelector('.lt-ledger-verified')?.textContent).toBe('0/11 verified');
     click(view.el, '[data-ledger-verify="drag.scrolls"]');
     expect(mark().getAttribute('aria-pressed')).toBe('false');
-    expect(mark().querySelector('svg')?.getAttribute('stroke-width')).toBe('1.5');
+    expect(mark().dataset.icon).toBe('open');
     expect(view.el.querySelector('.lt-ledger-verified')?.textContent).toBe('0/11 verified');
     expect(mount(present('117')).el.querySelector('.lt-ledger-verified')?.textContent).toBe('0/11 verified');
   });
@@ -418,14 +418,20 @@ describe('the Ledger of pull request 117', () => {
 
   describe('motion', () => {
     const real = window.matchMedia;
+    const realAnimate = Element.prototype.animate;
     const prefers = (reduce: boolean) => {
       window.matchMedia = ((query: string) => ({ matches: reduce && query.includes('reduce'), media: query }) as MediaQueryList) as typeof window.matchMedia;
     };
     const drawerOf = (view: LedgerView) => view.el.querySelector('.lt-ledger-drawer') as HTMLElement;
     const backdropOf = (view: LedgerView) => view.el.querySelector('.lt-ledger-backdrop') as HTMLElement;
 
+    beforeEach(() => {
+      Element.prototype.animate = (() => ({})) as unknown as typeof Element.prototype.animate;
+    });
+
     afterEach(() => {
       window.matchMedia = real;
+      Element.prototype.animate = realAnimate;
       vi.useRealTimers();
     });
 
@@ -486,11 +492,67 @@ describe('the Ledger of pull request 117', () => {
       expect(view.el.querySelector('.lt-ledger-diff-wrap')).toBeNull();
       expect(view.el.querySelector('[data-ledger-diff="drag.scrolls"]')?.getAttribute('aria-expanded')).toBe('false');
     });
+    it('animates a diff open again from the cache like the first time', async () => {
+      prefers(false);
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+      const view = mount(present('117'));
+      const wrapOf = () => view.el.querySelector('[data-fact="drag.scrolls"] .lt-ledger-diff-wrap');
+      click(view.el, '[data-ledger-diff="drag.scrolls"]');
+      await vi.waitFor(() => expect(wrapOf()?.classList.contains('is-entering')).toBe(true));
+      vi.advanceTimersByTime(400);
+      click(view.el, '[data-ledger-diff="drag.scrolls"]');
+      vi.advanceTimersByTime(400);
+      expect(wrapOf()).toBeNull();
+      click(view.el, '[data-ledger-diff="drag.scrolls"]');
+      await Promise.resolve();
+      await Promise.resolve();
+      await Promise.resolve();
+      expect(wrapOf()?.classList.contains('is-entering')).toBe(true);
+      expect(wrapOf()?.classList.contains('is-clipped')).toBe(true);
+    });
+
+    it('does not pull focus back to the Diff button after the user moved it elsewhere', async () => {
+      prefers(false);
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+      const view = mount(present('117'));
+      const input = document.createElement('input');
+      document.body.append(input);
+      const diffButton = () => view.el.querySelector('[data-ledger-diff="drag.scrolls"]') as HTMLElement;
+      click(view.el, '[data-ledger-diff="drag.scrolls"]');
+      await vi.waitFor(() => expect(view.el.querySelector('[data-fact="drag.scrolls"] .lt-ledger-diff-wrap')).not.toBeNull());
+      vi.advanceTimersByTime(400);
+      diffButton().focus();
+      click(view.el, '[data-ledger-diff="drag.scrolls"]');
+      input.focus();
+      vi.advanceTimersByTime(400);
+      expect(view.el.querySelector('.lt-ledger-diff-wrap')).toBeNull();
+      expect(document.activeElement).toBe(input);
+    });
+
+    it('puts focus back on the Diff button when the user left it there', async () => {
+      prefers(false);
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+      const view = mount(present('117'));
+      const diffButton = () => view.el.querySelector('[data-ledger-diff="drag.scrolls"]') as HTMLElement;
+      click(view.el, '[data-ledger-diff="drag.scrolls"]');
+      await vi.waitFor(() => expect(view.el.querySelector('[data-fact="drag.scrolls"] .lt-ledger-diff-wrap')).not.toBeNull());
+      vi.advanceTimersByTime(400);
+      diffButton().focus();
+      click(view.el, '[data-ledger-diff="drag.scrolls"]');
+      vi.advanceTimersByTime(400);
+      expect(document.activeElement).toBe(diffButton());
+    });
   });
 
   describe('Expand all diffs', () => {
     const toggle = (view: LedgerView) => view.el.querySelector('[data-ledger-expand]') as HTMLButtonElement;
     const openIds = (view: LedgerView) => [...view.el.querySelectorAll('.lt-ledger-fact')].filter((row) => row.querySelector('.lt-ledger-diff-btn[aria-expanded="true"]')).map((row) => (row as HTMLElement).dataset.fact);
+
+    it('shows no hover state on the disabled button', () => {
+      const css = fs.readFileSync(path.join(__dirname, '..', 'src', 'renderer', 'lantern-ledger.css'), 'utf8');
+      expect(css).toMatch(/\.lt-ledger-group-btn:hover:not\(:disabled\) \{/);
+      expect(css).not.toMatch(/\.lt-ledger-group-btn:hover \{/);
+    });
 
     it('sits in the control bar beside the grouping control, in its style', () => {
       const view = mount(present('117'));

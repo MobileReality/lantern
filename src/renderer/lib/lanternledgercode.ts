@@ -6,7 +6,7 @@ import type { LedgerFileState, LedgerRow, LedgerSource } from './lanternledgerdi
 import { deltaEl } from './lanternledgerdelta';
 import { colourLines } from './lanternledgercolour';
 import { lineEl, newFileNoteEl } from './lanternledgerlines';
-import { motionAllowed } from './lanternledgermotion';
+import { motionOn } from './lanternmove';
 import type { Span } from './lanternledgerspans';
 
 interface CodeLine {
@@ -100,7 +100,7 @@ function createLedgerDrawer(source: LedgerSource, commentLines?: DrawerLines): L
   let shown = -1;
 
   function paintMotion() {
-    const animated = motionAllowed();
+    const animated = motionOn();
     root.classList.toggle('is-animated', animated);
     backdrop.classList.toggle('is-animated', animated);
   }
