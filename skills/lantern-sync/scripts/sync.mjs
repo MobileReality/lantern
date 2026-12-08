@@ -7,6 +7,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import * as Facts from './facts.mjs';
 import { readRecordMode, RECORD_MODE, RecordModeError, recordNeeds } from './record-mode.mjs';
+import { recordRulesFile } from './record-rules.mjs';
 
 const USAGE = `usage: sync.mjs <command> [options]   (run from the project root, or pass --root <dir>)
   every command accepts [--provider claude|codex]
@@ -801,6 +802,8 @@ function cmdStatus(root, flags) {
     const human = [`lantern-sync status: ${state.records.length} records; drift: ${state.changed.length} changed, ${state.unmapped.length} new/unmapped, ${state.gone.length} gone`];
     report.recordMode = recordMode();
     human.push(`record-mode: ${report.recordMode}`);
+    report.recordRules = recordRules(report.recordMode);
+    human.push(`record-rules: ${report.recordRules}`);
     report.partlyMigrated = partlyMigrated(root);
     if (report.partlyMigrated) human.push(`warning: ${report.partlyMigrated}`);
     report.areasHint = !fs.existsSync(path.join(root, AREAS_FILE)) && L.meetsAreasThresholds(state.records);
@@ -1197,6 +1200,12 @@ function recordMode() {
         if (error instanceof RecordModeError) throw new SyncError(`record mode: ${error.message}`);
         throw error;
     }
+}
+
+function recordRules(mode) {
+    const file = recordRulesFile(mode);
+    if (!fs.existsSync(file)) throw new SyncError(`record mode: the rules file for ${mode} is missing: ${file}`);
+    return file;
 }
 
 function factsRel(record) {

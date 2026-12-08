@@ -384,6 +384,11 @@ function recordModes() {
     const status = syncAs('ledger', 'status');
     check('modes: status prints the record mode', status.status === 0 && /^record-mode: ledger$/m.test(status.stdout), status.stdout);
     check('modes: status prints flow when unset', /^record-mode: flow$/m.test(syncAs(null, 'status').stdout));
+    const rulesLine = (result) => /^record-rules: (.+)$/m.exec(result.stdout)?.[1];
+    const rulesDir = path.join(path.dirname(syncScript), '..', 'record');
+    check('modes: status prints the rules file of the mode, and that file exists', rulesLine(status) === path.resolve(rulesDir, 'ledger.md') && fs.existsSync(rulesLine(status)), status.stdout);
+    check('modes: status prints the flow rules file when unset', rulesLine(syncAs(null, 'status')) === path.resolve(rulesDir, 'flow.md'));
+    check('modes: status prints the both rules file', rulesLine(syncAs('both', 'status')) === path.resolve(rulesDir, 'both.md'));
 
     const ledgerMissing = syncAs('ledger', ...gate);
     check('modes: under ledger verify is RED without the facts and does not ask for the guide', ledgerMissing.status === 1 && /\.lantern\/prs\/12\.facts: missing/.test(ledgerMissing.stdout) && !/no guide/.test(ledgerMissing.stdout) && /^record-mode: ledger/m.test(ledgerMissing.stdout), ledgerMissing.stdout);

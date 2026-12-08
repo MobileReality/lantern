@@ -295,7 +295,11 @@ describe('the transcript checks and an Opus or Fable delegate', () => {
   });
 
   it('lint-transcript and check-skill-use accept the same Opus and Fable transcripts', () => {
-    const reads = ['lantern-commit', 'lantern-no-comments', 'lantern-local-loop'].map((name) => tool('Read', { file_path: `/wt/.claude/skills/${name}/SKILL.md` }));
+    const reads = [
+      ...['lantern-commit', 'lantern-no-comments', 'lantern-local-loop'].map((name) => tool('Read', { file_path: `/wt/.claude/skills/${name}/SKILL.md` })),
+      bash('node /s/lantern-sync/scripts/sync.mjs status --base main'),
+      tool('Read', { file_path: '/s/lantern-sync/record/flow.md' }),
+    ];
     for (const [type, model, reviewer] of [[FABLE_TYPE, 'claude-fable-5-1', 'reviewer-complex'], [OPUS_TYPE, OPUS, 'reviewer']]) {
       const { dir, home, project } = world([...reads, ...run(reviewer)], { agentType: type, model });
       const commands = node('lint-transcript.mjs', ['--agent-id', 'd1', dir], project);

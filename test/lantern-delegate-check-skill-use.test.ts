@@ -30,6 +30,7 @@ interface World {
   config?: string;
   installed?: string[];
   brief?: string;
+  env?: Record<string, string>;
 }
 
 function run(calls: object[], extra: string[] = [], agent = 'a1', world: World = {}) {
@@ -46,7 +47,7 @@ function run(calls: object[], extra: string[] = [], agent = 'a1', world: World =
   const lines = calls.map((c) => JSON.stringify({ message: { content: [c] } }));
   if (world.brief !== undefined) lines.unshift(JSON.stringify({ type: 'user', message: { role: 'user', content: world.brief } }));
   fs.writeFileSync(path.join(dir, 'agent-a1.jsonl'), lines.join('\n') + '\n');
-  const res = spawnSync('node', [SCRIPT, ...extra, '--home', home, '--agent-id', agent, dir], { cwd: project, encoding: 'utf8', env: { ...process.env, SKILL_LINKER: LINKER } });
+  const res = spawnSync('node', [SCRIPT, ...extra, '--home', home, '--agent-id', agent, dir], { cwd: project, encoding: 'utf8', env: { ...process.env, SKILL_LINKER: LINKER, ...world.env } });
   return { status: res.status, out: res.stdout, err: res.stderr };
 }
 
@@ -300,3 +301,81 @@ describe('exports the e2e harness reuses', () => {
     expect(mod.skillReadFindings(text, ['y', 'z']).map((f: { rule: string; skill: string }) => `${f.rule} ${f.skill}`)).toEqual(['skill-partly-read y', 'skill-not-read z']);
   });
 });
+
+describe('check-skill-use holds a delegate to the record rules of the current mode', () => {
+  const SYNC = '/skills/lantern-sync/scripts/sync.mjs';
+  const rules = (mode: string) => `/skills/lantern-sync/record/${mode}.md`;
+  const status = () => bash(`node ${SYNC} status --base main`);
+  const findings = (out: string) => [...out.matchAll(/agent-a1\.jsonl:\d+ (record-[a-z-]+ \S+)/g)].map((m) => m[1]);
+  const asMode = (mode: string): World => ({ env: { LANTERN_RECORD_MODE: mode } });
+  const delegate = (calls: object[], mode: string) => run([...passingCalls(), ...calls], [], 'a1', asMode(mode));
+
+  it.each(['flow', 'ledger', 'both'])('passes when the %s rules were read in full', (mode) => {
+    const r = delegate([status(), read(rules(mode))], mode);
+    expect(r.out).toContain('0 skill-use finding(s)');
+    expect(r.status).toBe(0);
+  });
+
+  it('passes a cat of the rules file', () => {
+    expect(delegate([status(), bash(`cat ${rules('ledger')}`)], 'ledger').status).toBe(0);
+  });
+
+  it.each(['flow', 'ledger', 'both'])('fails when the %s rules were never read', (mode) => {
+    const r = delegate([status()], mode);
+    expect(r.status).toBe(1);
+    expect(findings(r.out)).toEqual([`record-rules-not-read record/${mode}.md`]);
+  });
+
+  it('fails a read with a limit, a read with an offset and a piped cat as partly read', () => {
+    for (const call of [read(rules('ledger'), { limit: 40 }), read(rules('ledger'), { offset: 10 }), bash(`cat ${rules('ledger')} | head -20`)]) {
+      const r = delegate([status(), call], 'ledger');
+      expect(r.status).toBe(1);
+      expect(findings(r.out)).toEqual(['record-rules-partly-read record/ledger.md']);
+    }
+  });
+
+  it('counts a full read after a partial one', () => {
+    expect(delegate([status(), read(rules('ledger'), { limit: 5 }), read(rules('ledger'))], 'ledger').status).toBe(0);
+  });
+
+  it.each([
+    ['flow', 'ledger'],
+    ['ledger', 'both'],
+    ['both', 'flow'],
+  ])('fails a delegate under %s that read the %s rules, even with its own read in full', (mode, other) => {
+    const r = delegate([status(), read(rules(mode)), read(rules(other))], mode);
+    expect(r.status).toBe(1);
+    expect(findings(r.out)).toEqual([`record-rules-wrong-mode record/${other}.md`]);
+  });
+
+  it('fails a delegate that read only another mode\'s rules, on both counts', () => {
+    const r = delegate([status(), read(rules('flow'))], 'ledger');
+    expect(r.status).toBe(1);
+    expect(findings(r.out)).toEqual(['record-rules-wrong-mode record/flow.md', 'record-rules-not-read record/ledger.md']);
+  });
+
+  it('takes the mode from the config file when the environment does not name one', () => {
+    const world = { config: JSON.stringify({ record: 'ledger' }), env: { LANTERN_RECORD_MODE: '' } };
+    expect(findings(run([...passingCalls(), status()], [], 'a1', world).out)).toEqual(['record-rules-not-read record/ledger.md']);
+    expect(run([...passingCalls(), status(), read(rules('ledger'))], [], 'a1', world).status).toBe(0);
+  });
+
+  it('asks nothing of a delegate that never ran the sync script', () => {
+    const r = delegate([], 'ledger');
+    expect(r.status).toBe(0);
+  });
+
+  it('asks nothing of the reviewer or the orchestrator', () => {
+    const reviewer = run([read(skillFile('lantern-no-comments')), read(skillFile('lantern-code-reviewer')), status()], ['--role', 'reviewer'], 'a1', asMode('ledger'));
+    expect(findings(reviewer.out)).toEqual([]);
+    const orchestrator = run([read(skillFile('lantern-sync')), status()], ['--role', 'orchestrator'], 'a1', asMode('ledger'));
+    expect(findings(orchestrator.out)).toEqual([]);
+  });
+
+  it('reports an invalid mode instead of guessing', () => {
+    const r = delegate([status()], 'ledgers');
+    expect(r.status).toBe(1);
+    expect(r.out).toMatch(/record-mode-invalid/);
+  });
+});
+
