@@ -58,7 +58,10 @@ describe('the Ledger of pull request 117', () => {
       expect(row.querySelector('.lt-ledger-was .lt-ledger-label')?.textContent).toBe('Before');
       expect(row.querySelector('.lt-ledger-arrow')?.textContent).toBe('→');
       expect(row.querySelector('.lt-ledger-now .lt-ledger-label')?.textContent).toBe('After');
-      expect(row.querySelector('.lt-ledger-verify')?.textContent).toBe('?');
+      const mark = row.querySelector('.lt-ledger-verify') as HTMLElement;
+      expect(mark.textContent).toBe('');
+      expect(mark.querySelector('svg')).not.toBeNull();
+      expect(mark.getAttribute('aria-pressed')).toBe('false');
     }
     expect(view.el.querySelector('.lt-ledger-verified')?.textContent).toBe('0/11 verified');
     expect(list[0].querySelector('.lt-ledger-was')?.textContent).toContain('Przeciąganie nie przewijało paska');
@@ -99,13 +102,18 @@ describe('the Ledger of pull request 117', () => {
     const view = mount(present('117'));
     click(view.el, '[data-ledger-verify="drag.scrolls"]');
     expect(view.el.querySelector('.lt-ledger-verified')?.textContent).toBe('1/11 verified');
-    expect(view.el.querySelector('[data-ledger-verify="drag.scrolls"]')?.textContent).toBe('✓');
+    const mark = () => view.el.querySelector('[data-ledger-verify="drag.scrolls"]') as HTMLElement;
+    expect(mark().textContent).toBe('');
+    expect(mark().getAttribute('aria-pressed')).toBe('true');
+    expect(mark().querySelector('svg')?.getAttribute('stroke-width')).toBe('1.9');
     expect(view.el.querySelector('[data-ledger-filter="todo"] .lt-ledger-filter-n')?.textContent).toBe('10');
     const again = mount(present('117'));
     expect(again.el.querySelector('.lt-ledger-verified')?.textContent).toBe('1/11 verified');
     const other = mount(present('117'), { project: '/elsewhere' });
     expect(other.el.querySelector('.lt-ledger-verified')?.textContent).toBe('0/11 verified');
     click(view.el, '[data-ledger-verify="drag.scrolls"]');
+    expect(mark().getAttribute('aria-pressed')).toBe('false');
+    expect(mark().querySelector('svg')?.getAttribute('stroke-width')).toBe('1.5');
     expect(view.el.querySelector('.lt-ledger-verified')?.textContent).toBe('0/11 verified');
     expect(mount(present('117')).el.querySelector('.lt-ledger-verified')?.textContent).toBe('0/11 verified');
   });

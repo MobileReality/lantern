@@ -66,7 +66,8 @@
 .lt-ledger-chip.is-test { color: var(--success); }
 .lt-ledger-acts { display: flex; align-items: flex-start; gap: 6px; grid-column: 3; grid-row: 1 / span 2; }
 .lt-ledger-verify, .lt-ledger-diff-btn, .lt-ledger-code-btn, .lt-ledger-comment-btn, .lt-ledger-close, .lt-ledger-more { padding: 3px 9px; background: var(--lt-panel); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); color: var(--lt-ink-3); font: inherit; font-size: var(--fs-sm); white-space: nowrap; cursor: default; }
-.lt-ledger-verify { min-width: 28px; font-weight: 700; }
+.lt-ledger-verify { min-width: 28px; display: inline-flex; align-items: center; justify-content: center; }
+.lt-ledger-verify svg { display: block; }
 .lt-ledger-verify[aria-pressed='true'] { background: var(--success); border-color: var(--success); color: #04120a; }
 .lt-ledger-verify:hover, .lt-ledger-diff-btn:hover, .lt-ledger-code-btn:hover, .lt-ledger-comment-btn:hover, .lt-ledger-close:hover, .lt-ledger-more:hover, .lt-ledger-diff-btn[aria-expanded='true'] { border-color: var(--primary); color: var(--lt-ink); }
 .lt-ledger-verify[aria-pressed='true']:hover { color: #04120a; }
