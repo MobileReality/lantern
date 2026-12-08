@@ -1,5 +1,5 @@
 import type { LanternPr } from '../../main/lantern';
-import type { LedgerRead } from '../../shared/lantern-facts';
+import type { LedgerFact, LedgerRead } from '../../shared/lantern-facts';
 import { stateClass, stateLabel } from '@renderer/pr-info';
 import { createLedgerView } from './lanternledgerview';
 import type { LedgerView } from './lanternledgerview';
@@ -17,6 +17,7 @@ interface LedgerHostOptions {
   readDiff?: ReadDiff;
   readFile?: ReadPrFile;
   onChange(): void;
+  onFact?(): void;
 }
 
 interface LedgerHost {
@@ -25,6 +26,7 @@ interface LedgerHost {
   request(pr: LanternPr | undefined, fresh?: boolean): void;
   paint(pr: LanternPr | undefined): void;
   bar(pr: LanternPr | undefined, on: boolean): LedgerBar | null;
+  fact(pr: LanternPr | undefined): LedgerFact | null;
   dispose(): void;
 }
 
@@ -77,7 +79,7 @@ function createLedgerHost(opts: LedgerHostOptions): LedgerHost {
     const key = `${pr.id}\0${pr.revision ?? pr.head ?? ''}`;
     let view = views.get(key);
     if (!view) {
-      view = createLedgerView({ pr: pr.id, project: opts.project, ...readers });
+      view = createLedgerView({ pr: pr.id, project: opts.project, ...readers, onFact: () => opts.onFact?.() });
       views.set(key, view);
     }
     return view;
@@ -95,6 +97,7 @@ function createLedgerHost(opts: LedgerHostOptions): LedgerHost {
       el.replaceChildren(view.el);
     },
     bar: (pr, on) => (available(pr) ? { on } : null),
+    fact: (pr) => (pr && available(pr) ? viewFor(pr).current() : null),
     dispose() {
       disposed = true;
       views.forEach((view) => { view.dispose(); });

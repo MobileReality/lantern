@@ -1,0 +1,85 @@
+lantern-pr 1
+# 150
+#title feat: show the Flow beside the Ledger
+#url https://github.com/MobileReality/lantern/pull/150
+#branch feat/ledger-flow-beside
+#base fix/ledger-diff-drawer-keys
+#opened 2026-12-08
+#head 7ac23b3fc712eb6dafe8ff5acb45b8b3cd1e5f84
+#describe what In the Ledger, a Flow beside switch puts the pull request's Flow to the right of it. Selecting or hovering a fact lights the Flow steps that share a file with its anchors and dims the rest.
+#describe what While the Ledger is shown the Overview drawer stays closed and its toggle is disabled with the reason; leaving the Ledger restores it.
+#describe before The Ledger and the Flow were separate views, and the Overview could open over the Ledger.
+#describe after The Ledger and the Flow can share the screen, the choice is remembered, and the Overview is held closed in the Ledger.
+#describe verified pnpm run typecheck, pnpm run lint and pnpm test; the new tests fail on the base branch and pass here.
++ src/renderer/lib/lanternledgerflow.ts
++ test/lantern-ledger-flow-beside.test.ts
+~ src/renderer/lantern-ledger.css
+~ src/renderer/lib/lanternflow.ts
+~ src/renderer/lib/lanternledgerhost.ts
+~ src/renderer/lib/lanternledgerstore.ts
+~ src/renderer/lib/lanternledgerview.ts
+~ src/renderer/lib/lanternmacrodrawer.ts
+~ src/renderer/lib/lanternmacroview.ts
+~ src/renderer/lib/lanterntoolbar.ts
+~ src/renderer/lib/lanternview.ts
+~ src/shared/lang/en/messages.json
+#order src/renderer/lib/lanternledgerflow.ts
+#order src/renderer/lib/lanternledgerview.ts
+#order src/renderer/lib/lanternledgerhost.ts
+#order src/renderer/lib/lanternledgerstore.ts
+#order src/renderer/lib/lanternview.ts
+#order src/renderer/lib/lanternmacroview.ts
+#order src/renderer/lib/lanterntoolbar.ts
+#order src/renderer/lib/lanternmacrodrawer.ts
+#order src/renderer/lib/lanternflow.ts
+#order src/renderer/lantern-ledger.css
+#order src/shared/lang/en/messages.json
+#order test/lantern-ledger-flow-beside.test.ts
+#story Reading the Ledger with its Flow
+#step actor A reviewer with a pull request that has facts and a flow
+#step action turns Flow beside on in the Ledger
+#file src/renderer/lib/lanterntoolbar.ts
+#file src/renderer/lib/lanternview.ts
+#file src/renderer/lib/lanternledgerstore.ts
+#step subject the Ledger and the Flow, side by side
+#file src/renderer/lantern-ledger.css
+#below interaction Selects or hovers a fact and sees the Flow steps it touches
+#file src/renderer/lib/lanternledgerflow.ts
+#file src/renderer/lib/lanternledgerview.ts
+#below consequence The Ledger and the Flow were separate views => They share the screen and the Flow lights up for a fact
+#file test/lantern-ledger-flow-beside.test.ts
+#story The left panel in the Ledger
+#step actor A reviewer in the Ledger
+#step action looks for the Overview toggle
+#file src/renderer/lib/lanternmacrodrawer.ts
+#step subject the left Overview panel
+#below consequence The Overview could still open over the Ledger => It stays closed, its toggle says why, and it returns on leaving
+#file src/shared/lang/en/messages.json
+#guide In the Ledger a reviewer can turn the Flow on beside it, and the Flow steps a fact touches light up.
+#risk low Renderer-only, behind the dev-profile Ledger; Flow and the Ledger look the same when the switch is off.
+#gstep careful A fact maps to the Flow steps it touches
+#gwhy The link is file overlap between a fact's anchors and a step's files, so no new data format is needed. Steps now carry their key so they can be found.
+#ghunk src/renderer/lib/lanternledgerflow.ts
+#ghunk src/renderer/lib/lanternflow.ts
+#gstep careful The Ledger reports the selected or hovered fact
+#gwhy Clicking a row, Diff, Code, the arrows and hovering all feed one current fact that the host exposes.
+#ghunk src/renderer/lib/lanternledgerview.ts
+#ghunk src/renderer/lib/lanternledgerhost.ts
+#gstep skim A remembered Flow beside switch in the toolbar
+#gwhy The choice is stored like the grouping and the switch exists only in the Ledger.
+#ghunk src/renderer/lib/lanternledgerstore.ts
+#ghunk src/renderer/lib/lanterntoolbar.ts
+#ghunk src/renderer/lib/lanternmacroview.ts
+#gstep skim The Overview toggle is disabled with a reason
+#gwhy The Ledger already carries what the left panel shows, so its toggle says so instead of opening it.
+#ghunk src/renderer/lib/lanternmacrodrawer.ts
+#ghunk src/shared/lang/en/messages.json
+#gstep careful The view splits the screen and keeps the panel closed
+#gwhy Decides when the Flow shows beside the Ledger, closes and later restores the Overview, and re-lights steps on every repaint.
+#ghunk src/renderer/lib/lanternview.ts
+#gstep skim Split layout and highlight styles
+#gwhy Ledger left, Flow right, each scrolling on its own; touched steps outlined and the rest dimmed.
+#ghunk src/renderer/lantern-ledger.css
+#gstep skim Tests for the split, the lock, the mapping and no flow
+#gwhy Each case fails on the base branch where the switch, the lock and the lighting do not exist.
+#ghunk test/lantern-ledger-flow-beside.test.ts

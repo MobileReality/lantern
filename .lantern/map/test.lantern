@@ -760,6 +760,14 @@ test/lantern-host-github.test.ts . test ac81e08f781c
   = test/helpers/git-repo.ts
   = test/helpers/host-world.ts
 
+test/lantern-ledger-flow-beside.test.ts . test 05c889cb8e09
+#feature review-screen
+  = src/main/lantern-facts-parse.ts#parseFacts
+  = src/renderer/lib/lanternledgerflow.ts#touchedSteps
+  = src/renderer/lib/lanternview.ts#mountLanternView
+  = test/helpers/lantern-macro-fixture.ts
+  = test/helpers/lantern-map.ts#mapOf
+
 test/lantern-ledger-view.test.ts . test afa2c254d40e
 #feature review-screen
   = src/main/lantern-facts-parse.ts#parseFacts

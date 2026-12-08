@@ -40,5 +40,21 @@ function browserVerifyStore(project: string | undefined, pr: string): VerifyStor
   };
 }
 
-export { browserVerifyStore, parseVerified, verifiedKey };
+const FLOW_BESIDE_KEY = 'lantern.ledger.flow';
+
+function savedFlowBeside() {
+  try {
+    return localStorage.getItem(FLOW_BESIDE_KEY) === 'on';
+  } catch {
+    return false;
+  }
+}
+
+function saveFlowBeside(on: boolean) {
+  try {
+    localStorage.setItem(FLOW_BESIDE_KEY, on ? 'on' : 'off');
+  } catch {}
+}
+
+export { browserVerifyStore, parseVerified, saveFlowBeside, savedFlowBeside, verifiedKey };
 export type { VerifyStore };

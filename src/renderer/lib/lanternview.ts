@@ -80,6 +80,8 @@ import { createMacroViewStage } from './macroview/stage';
 import type { MacroViewContext } from './macroview/types';
 import { isSelectingWithin } from './textselection';
 import { createLedgerHost } from './lanternledgerhost';
+import { syncTouched, touchedSteps } from './lanternledgerflow';
+import { saveFlowBeside, savedFlowBeside } from './lanternledgerstore';
 import type { LedgerRead } from '../../shared/lantern-facts';
 
 function toggle<T>(list: T[], v: T) {
@@ -166,6 +168,8 @@ function mountLanternView(root: HTMLElement, initial: LanternMap, opts: ViewOpti
   let prMarking = true;
   let flowOn = false;
   let ledgerOn = false;
+  let flowBeside = savedFlowBeside();
+  let overviewBeforeLedger: boolean | null = null;
   let guideAt = -1;
   let flowPick: string | null = null;
   let planSlug: string | null = null;
@@ -306,8 +310,11 @@ function mountLanternView(root: HTMLElement, initial: LanternMap, opts: ViewOpti
       drawTabs();
       if (ledgerOn) paintLedger();
     },
+    onFact: () => {
+      if (!disposed) syncLedgerTouch();
+    },
   });
-  flowHost.after(ledger.el);
+  flowHost.before(ledger.el);
   const review = createReviewPane({
     readFile: opts.readFile || opts.readPrFile ? readForReview : undefined,
     readDiff: diffCache?.read,
@@ -724,13 +731,19 @@ function mountLanternView(root: HTMLElement, initial: LanternMap, opts: ViewOpti
     focusSelectedRow();
   }
 
+  function flowBesideLedger(ledgerShown: boolean) {
+    return ledgerShown && flowBeside && !!flowOf(currentPr());
+  }
+
   function showHost(flow: boolean, ledgerShown: boolean) {
+    const beside = flowBesideLedger(ledgerShown);
     if (flow || ledgerShown || !macro.isOn()) stage.drop();
     pixiHost.hidden = flow || ledgerShown;
-    flowHost.hidden = !flow;
+    flowHost.hidden = !(flow || beside);
     ledger.el.hidden = !ledgerShown;
     main.classList.toggle('lt-flow-on', flow);
     main.classList.toggle('lt-ledger-on', ledgerShown);
+    main.classList.toggle('lt-ledger-split', beside);
     grid.classList.toggle('lt-ledger-only', ledgerShown);
     holdPanesForLedger(ledgerShown);
   }
@@ -738,13 +751,44 @@ function mountLanternView(root: HTMLElement, initial: LanternMap, opts: ViewOpti
   function holdPanesForLedger(ledgerShown: boolean) {
     side.hidden = ledgerShown || grid.classList.contains('sec-open');
     review.el.hidden = ledgerShown;
+    holdOverviewForLedger(ledgerShown);
+  }
+
+  function holdOverviewForLedger(ledgerShown: boolean) {
+    if (ledgerShown && overviewBeforeLedger === null) {
+      overviewBeforeLedger = drawer.isOpen();
+      drawer.set(false, true);
+    } else if (!ledgerShown && overviewBeforeLedger !== null) {
+      const reopen = overviewBeforeLedger;
+      overviewBeforeLedger = null;
+      if (reopen) drawer.set(true);
+    }
   }
 
   function paintLedger() {
     main.querySelector('.lt-none')?.remove();
     rvBar.hidden = true;
     ledger.paint(currentPr());
+    if (!flowHost.hidden) paintFlowBeside();
     navigation.setContent(0);
+  }
+
+  function paintFlowBeside() {
+    const pr = currentPr();
+    flowHost.innerHTML = pr ? flowHtml(pr, uid, flowPick) : '';
+    syncLedgerTouch();
+  }
+
+  function syncLedgerTouch() {
+    if (!ledgerOn || flowHost.hidden) return;
+    const pr = currentPr();
+    syncTouched(flowHost, touchedSteps(flowOf(pr), ledger.fact(pr)));
+  }
+
+  function setFlowBeside(on: boolean) {
+    flowBeside = on;
+    saveFlowBeside(on);
+    refresh();
   }
 
   function dropLedgerWithoutFacts() {
@@ -1362,8 +1406,9 @@ function mountLanternView(root: HTMLElement, initial: LanternMap, opts: ViewOpti
     ledger.request(pr);
     dropLedgerWithoutFacts();
     tabs.hidden = graphless();
-    viewBar.innerHTML = macro.barHtml(source, { files: data.nodes.length, marking: pr ? { pr: pr.id, on: prMarking } : null, flow: flowBar(pr, flowOn), ledger: ledger.bar(pr, ledgerOn), uid });
-    overviewSlot.innerHTML = macro.available(source) ? overviewButtonHtml(drawer.isOpen(), drawer.id) : '';
+    const besideFlow = ledgerOn && flowOf(pr) ? { on: flowBeside } : null;
+    viewBar.innerHTML = macro.barHtml(source, { files: data.nodes.length, marking: pr ? { pr: pr.id, on: prMarking } : null, flow: flowBar(pr, flowOn), ledger: ledger.bar(pr, ledgerOn), besideFlow, uid });
+    overviewSlot.innerHTML = macro.available(source) ? overviewButtonHtml(drawer.isOpen(), drawer.id, ledgerOn) : '';
     const crumbs = viewBar.querySelector('.lt-crumbs');
     graphCrumbs.replaceChildren(...(crumbs ? [crumbs] : []));
     graphCrumbs.hidden = !crumbs;
@@ -1655,6 +1700,7 @@ function mountLanternView(root: HTMLElement, initial: LanternMap, opts: ViewOpti
   viewBar.addEventListener('click', (ev) => {
     const marking = (ev.target as Element).closest('button[data-prmark]');
     if (marking) return setPrMarking(!prMarking);
+    if ((ev.target as Element).closest('button[data-beside-flow]')) return setFlowBeside(!flowBeside);
     if ((ev.target as Element).closest('button[data-macro-up]')) return void nav.leave();
     const t = (ev.target as Element).closest('button[data-view]');
     if (!t) return;

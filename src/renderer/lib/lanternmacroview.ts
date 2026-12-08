@@ -13,7 +13,7 @@ import { areasSignature } from './lanternmacroareas';
 import { layoutMacro } from './lanternmacrolayout';
 import type { MacroLayout } from './lanternmacrolayout';
 import { hasFoundation, realCards, systemLinksFor, withoutFoundation } from './lanternmacrorest';
-import { prMarkingHtml, viewSwitchHtml } from './lanterntoolbar';
+import { besideFlowHtml, prMarkingHtml, viewSwitchHtml } from './lanterntoolbar';
 import type { ViewSegment } from './lanterntoolbar';
 
 const FILES_TITLE = 'One node per source file';
@@ -40,6 +40,7 @@ interface BarOptions {
   marking: { pr: string; on: boolean } | null;
   flow?: FlowBar | null;
   ledger?: LedgerBar | null;
+  besideFlow?: { on: boolean } | null;
   uid?: string;
 }
 
@@ -210,7 +211,7 @@ function createMacroMode(read: ReadMacro | undefined, redraw: () => void): Macro
       return new Set([...(shape ? foundationUsesNear(shape.graph, selected) : [])].filter((key) => !strong.has(key)));
     },
     frame: () => ({ shape, rest, loaded, minStrongEdge, loading, error, warning, hint, payload }),
-    barHtml(source, { files, marking, flow = null, ledger = null, uid = '' }) {
+    barHtml(source, { files, marking, flow = null, ledger = null, besideFlow = null, uid = '' }) {
       if (!available(source) && !flow && !ledger) return '';
       const segments: ViewSegment[] = [{ view: 'files', label: 'Files', count: files, on: !on && !flow?.on && !ledger?.on, tip: FILES_TITLE }];
       if (available(source)) segments.push({ view: 'macro', label: 'Macro', on, tip: graph && graph.level !== 'flat' ? MACRO_AREAS_TITLE : MACRO_TITLE, ...(rest ? { count: topCards } : {}) });
@@ -218,7 +219,8 @@ function createMacroMode(read: ReadMacro | undefined, redraw: () => void): Macro
       if (ledger) segments.push(ledgerSegment(ledger));
       const prContext = on && marking ? prMarkingHtml(marking.pr, marking.on) : '';
       const crumbs = on && graph ? crumbsHtml(graph) : '';
-      return `${viewSwitchHtml(segments, flow ? flowAsideHtml(flow, uid) : '')}${prContext}${crumbs}`;
+      const beside = ledger?.on && besideFlow ? besideFlowHtml(besideFlow.on) : '';
+      return `${viewSwitchHtml(segments, flow ? flowAsideHtml(flow, uid) : '')}${prContext}${beside}${crumbs}`;
     },
   };
 }

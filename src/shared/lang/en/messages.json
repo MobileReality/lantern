@@ -7,7 +7,8 @@
   "overview": {
     "open": "Overview",
     "close": "Close overview",
-    "label": "Project overview"
+    "label": "Project overview",
+    "held": "Closed while the Ledger is shown: the Ledger already carries that UI"
   },
   "counts": {
     "accounts": { "one": "{count} account", "other": "{count} accounts" }

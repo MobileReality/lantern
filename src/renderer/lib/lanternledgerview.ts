@@ -7,6 +7,7 @@ import { segmentEl } from './lanternledgerlines';
 import { BLOCK_LABEL, CHANGE_LABEL, DECIDER_LABEL, FILTER_HINT, FILTER_KEYS, FILTER_LABEL, GROUPING_LABEL, REASON_HINT, REASON_LABEL, countsOf, groupsOf, hasTest, matches } from './lanternledgermodel';
 import type { FactGroup, FilterKey, Grouping } from './lanternledgermodel';
 import { keepsItsArrows } from './lanternreview';
+import { isSelectingWithin } from './textselection';
 import { browserVerifyStore } from './lanternledgerstore';
 import type { VerifyStore } from './lanternledgerstore';
 
@@ -14,6 +15,7 @@ interface LedgerViewOptions extends LedgerReaders {
   pr: string;
   project?: string;
   store?: VerifyStore;
+  onFact?(fact: LedgerFact | null): void;
 }
 
 interface LedgerIdentity {
@@ -25,6 +27,7 @@ interface LedgerIdentity {
 interface LedgerView {
   el: HTMLElement;
   show(read: LedgerRead, identity?: LedgerIdentity): void;
+  current(): LedgerFact | null;
   dispose(): void;
 }
 
@@ -122,6 +125,8 @@ function createLedgerView(opts: LedgerViewOptions): LedgerView {
   let disposed = false;
   let wasWide = false;
   let selected: string | undefined;
+  let hovered: string | undefined;
+  let reported: string | null = null;
 
   const isWide = () => root.clientWidth >= WIDE_DIFF_MIN;
 
@@ -212,6 +217,8 @@ function createLedgerView(opts: LedgerViewOptions): LedgerView {
     const groups = groupsOf(visible, grouping);
     if (!groups.length) page.append(el('p', 'lt-ledger-empty', 'No fact matches these filters.'));
     for (const group of groups) page.append(groupEl(group, group.facts));
+    if (hovered && !rowOf(hovered)) hovered = undefined;
+    report();
   }
 
   function repaint(focus?: string) {
@@ -230,12 +237,38 @@ function createLedgerView(opts: LedgerViewOptions): LedgerView {
     root.querySelector<HTMLElement>(focus)?.focus({ preventScroll: true });
   }
 
-  function select(id: string, scroll = false) {
+  function current() {
+    const id = hovered ?? selected;
+    return visibleFacts().find((f) => f.id === id) ?? null;
+  }
+
+  function report() {
+    const fact = current();
+    if ((fact?.id ?? null) === reported) return;
+    reported = fact?.id ?? null;
+    opts.onFact?.(fact);
+  }
+
+  function select(id: string | undefined, scroll = false) {
     selected = id;
     for (const row of page.querySelectorAll('.lt-ledger-fact.is-selected')) row.classList.remove('is-selected');
-    const row = rowOf(id);
+    const row = id ? rowOf(id) : undefined;
     row?.classList.add('is-selected');
     if (scroll) row?.scrollIntoView({ block: 'nearest' });
+    report();
+  }
+
+  function pickRow(target: Element) {
+    const row = target.closest<HTMLElement>('.lt-ledger-fact');
+    const fact = factOf(row?.dataset.fact);
+    if (!row || !fact || isSelectingWithin(row)) return;
+    select(selected === fact.id ? undefined : fact.id);
+  }
+
+  function hover(id: string | undefined) {
+    if (id === hovered) return;
+    hovered = id;
+    report();
   }
 
   function visibleFacts() {
@@ -307,9 +340,16 @@ function createLedgerView(opts: LedgerViewOptions): LedgerView {
       return repaintFact(moreFact, `[data-ledger-diff="${moreFact.id}"]`);
     }
     const code = factOf(at('data-ledger-code')?.dataset.ledgerCode);
-    if (!code) return;
+    if (!code) return pickRow(target);
     select(code.id);
     drawer.open(code);
+  });
+
+  root.addEventListener('mouseover', (ev) => {
+    hover((ev.target as Element).closest<HTMLElement>('.lt-ledger-fact')?.dataset.fact);
+  });
+  root.addEventListener('mouseleave', () => {
+    hover(undefined);
   });
 
   function onKey(ev: KeyboardEvent) {
@@ -332,14 +372,16 @@ function createLedgerView(opts: LedgerViewOptions): LedgerView {
     identity = who;
     if (!read.present) {
       doc = null;
-      return page.replaceChildren();
+      page.replaceChildren();
+      return report();
     }
     if (!read.ok) {
       doc = null;
       drawer.close();
       const error = el('p', 'lt-ledger-error', `The facts file cannot be read: ${read.error}`);
       error.setAttribute('role', 'alert');
-      return page.replaceChildren(error);
+      page.replaceChildren(error);
+      return report();
     }
     doc = read.doc;
     verified = store.load();
@@ -360,6 +402,7 @@ function createLedgerView(opts: LedgerViewOptions): LedgerView {
   return {
     el: root,
     show,
+    current,
     dispose() {
       disposed = true;
       window.removeEventListener('keydown', onKey, true);
