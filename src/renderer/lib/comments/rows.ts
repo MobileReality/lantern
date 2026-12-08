@@ -7,29 +7,53 @@ interface LineRow {
   line: number;
   row: HTMLElement;
   code: HTMLElement;
+  anchor: HTMLElement;
 }
 
-const NUMBERED_ROW = '.cl.ctx, .cl.add';
+interface RowShape {
+  rows: string;
+  code: string;
+  number(row: HTMLElement): HTMLElement | null;
+  anchor(row: HTMLElement): HTMLElement;
+}
 
-function lineRows(body: ParentNode | null): LineRow[] {
+const REVIEW_ROWS: RowShape = {
+  rows: '.cl.ctx, .cl.add',
+  code: '.code',
+  number: (row) => row.querySelectorAll<HTMLElement>('.ln')[1] ?? null,
+  anchor: (row) => row,
+};
+
+const LEDGER_ROWS: RowShape = {
+  rows: '.lt-ledger-line.is-added, .lt-ledger-line.is-context, .lt-ledger-cell.is-after.is-added, .lt-ledger-cell.is-after.is-context',
+  code: '.lt-ledger-src',
+  number: (row) => row.querySelector<HTMLElement>('.lt-ledger-ln:not(.is-old)'),
+  anchor: (row) => row.closest<HTMLElement>('.lt-ledger-pair') ?? row,
+};
+
+function lineNumber(row: HTMLElement, shape: RowShape) {
+  const line = Number(shape.number(row)?.textContent);
+  return Number.isInteger(line) && line >= 1 ? line : null;
+}
+
+function lineRows(body: ParentNode | null, shape: RowShape = REVIEW_ROWS): LineRow[] {
   if (!body) return [];
   const rows: LineRow[] = [];
-  for (const row of body.querySelectorAll<HTMLElement>(NUMBERED_ROW)) {
-    const code = row.querySelector<HTMLElement>('.code');
-    const line = Number(row.querySelectorAll('.ln')[1]?.textContent);
-    if (code && Number.isInteger(line) && line >= 1) rows.push({ line, row, code });
+  for (const row of body.querySelectorAll<HTMLElement>(shape.rows)) {
+    const code = row.querySelector<HTMLElement>(shape.code);
+    const line = lineNumber(row, shape);
+    if (code && line !== null) rows.push({ line, row, code, anchor: shape.anchor(row) });
   }
   return rows;
 }
 
-function rowOfNode(node: Node | null): HTMLElement | null {
+function rowOfNode(node: Node | null, shape: RowShape = REVIEW_ROWS): HTMLElement | null {
   const element = node instanceof Element ? node : (node?.parentElement ?? null);
-  return element?.closest<HTMLElement>(NUMBERED_ROW) ?? null;
+  return element?.closest<HTMLElement>(shape.rows) ?? null;
 }
 
-function lineOf(row: HTMLElement): number | null {
-  const line = Number(row.querySelectorAll('.ln')[1]?.textContent);
-  return Number.isInteger(line) && line >= 1 ? line : null;
+function lineOf(row: HTMLElement, shape: RowShape = REVIEW_ROWS): number | null {
+  return lineNumber(row, shape);
 }
 
 function spanBetween(a: number, b: number): LineSpan {
@@ -58,8 +82,8 @@ function spanOfSelection(body: HTMLElement | null): LineSpan | null {
   return { start: Math.min(...lines), end: Math.max(...lines) };
 }
 
-function textOfLines(body: ParentNode | null, span: LineSpan) {
-  return lineRows(body)
+function textOfLines(body: ParentNode | null, span: LineSpan, shape: RowShape = REVIEW_ROWS) {
+  return lineRows(body, shape)
     .filter((each) => each.line >= span.start && each.line <= span.end)
     .map((each) => (each.code.textContent ?? '').replace(/\s+$/, ''))
     .join('\n');
@@ -83,5 +107,5 @@ function selectionAnchor(body: HTMLElement | null): SelectionAnchor | null {
   return { span: { start: Math.min(...lines), end: Math.max(...lines) }, rect: lastClientRect(found.range) ?? last.code.getBoundingClientRect() };
 }
 
-export { lineOf, lineRows, rowOfNode, selectionAnchor, spanBetween, spanOfSelection, textOfLines };
-export type { LineRow, LineSpan, SelectionAnchor };
+export { LEDGER_ROWS, REVIEW_ROWS, lineOf, lineRows, rowOfNode, selectionAnchor, spanBetween, spanOfSelection, textOfLines };
+export type { LineRow, LineSpan, RowShape, SelectionAnchor };

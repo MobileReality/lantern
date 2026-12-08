@@ -4,6 +4,7 @@ import { PER_COMMENT, intentOf } from './intent';
 import type { CopyChoice } from './intent';
 import { hasRange } from './model';
 import type { FixItem } from './model';
+import { placeText } from './place';
 
 interface FixPrInfo {
   id: string;
@@ -49,12 +50,14 @@ function sortFixItems(items: readonly FixItem[], order: readonly string[]) {
 }
 
 function formatItem(item: FixItem, intent: IntentId, texts: CopyTexts) {
-  const lines = [locationOf(item)];
+  const { place } = item;
+  const lines = [place && !hasRange(item) ? placeText(place) : locationOf(item)];
   if (hasRange(item) && item.code !== undefined) {
     const code = item.code.replace(/\s+$/, '');
     const fence = fenceFor(code);
     lines.push(fence, code, fence);
   }
+  if (place && hasRange(item)) lines.push(`Place: ${placeText(place)}`);
   const comment = item.comment.trim();
   if (comment) lines.push(`Comment: ${comment}`);
   const { label, instruction } = texts.intents[intent];

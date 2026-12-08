@@ -1,7 +1,7 @@
 import { hasRange } from '../fixrequests/model';
 import type { FixItem } from '../fixrequests/model';
-import { lineRows } from './rows';
-import type { LineRow, LineSpan } from './rows';
+import { REVIEW_ROWS, lineRows } from './rows';
+import type { LineRow, LineSpan, RowShape } from './rows';
 
 interface BoxPlacement {
   el: HTMLElement;
@@ -45,7 +45,7 @@ function visibleRows(rows: LineRow[], item: FixItem) {
   return rows.filter((each) => each.line >= item.start && each.line <= item.end);
 }
 
-function createCommentLayer(body: HTMLElement, view: LayerView): CommentLayer {
+function createCommentLayer(body: HTMLElement, view: LayerView, shape: RowShape = REVIEW_ROWS): CommentLayer {
   let placed = new Set<HTMLElement>();
   let note: HTMLElement | null = null;
   let rows: LineRow[] = [];
@@ -71,7 +71,7 @@ function createCommentLayer(body: HTMLElement, view: LayerView): CommentLayer {
   }
 
   function sync() {
-    rows = lineRows(body);
+    rows = lineRows(body, shape);
     const anchors = new Map<HTMLElement, HTMLElement[]>();
     const marked = new Set<HTMLElement>();
     const hidden: FixItem[] = [];
@@ -84,12 +84,12 @@ function createCommentLayer(body: HTMLElement, view: LayerView): CommentLayer {
         continue;
       }
       for (const each of visible) marked.add(each.row);
-      const anchor = visible[visible.length - 1].row;
+      const anchor = visible[visible.length - 1].anchor;
       anchors.set(anchor, [...(anchors.get(anchor) ?? []), place?.replaces === item.id ? place.el : view.card(item)]);
       shown.add(item.id);
     }
     const target = place && !place.replaces ? rows.find((each) => each.line === place.line) : undefined;
-    if (place && target) anchors.set(target.row, [...(anchors.get(target.row) ?? []), place.el]);
+    if (place && target) anchors.set(target.anchor, [...(anchors.get(target.anchor) ?? []), place.el]);
     settle(anchors);
     for (const each of rows) each.row.classList.toggle('lt-cm-mark', marked.has(each.row));
     paintHighlight();

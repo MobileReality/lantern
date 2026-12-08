@@ -1,6 +1,7 @@
 import { intentLabel } from '../fixrequests/intent';
 import { hasRange } from '../fixrequests/model';
 import type { FixItem } from '../fixrequests/model';
+import { placeLabel } from '../fixrequests/place';
 import { el } from '../util';
 
 interface CardHandlers {
@@ -19,7 +20,8 @@ function linesLabel(start: number, end: number) {
 }
 
 function whereLabel(item: FixItem) {
-  return hasRange(item) ? linesLabel(item.start, item.end) : 'File';
+  const lines = hasRange(item) ? linesLabel(item.start, item.end) : null;
+  return placeLabel(item, lines) ?? lines ?? 'File';
 }
 
 function button(act: string, text: string, label: string) {

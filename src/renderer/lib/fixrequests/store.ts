@@ -97,6 +97,25 @@ function browserFixBackend(project: string | undefined, pr: string): FixBackend 
   };
 }
 
+interface FixStores {
+  forPr(project: string | undefined, pr: string): FixStore;
+}
+
+function createFixStores(makeBackend: (project: string | undefined, pr: string) => FixBackend = browserFixBackend): FixStores {
+  const stores = new Map<string, FixStore>();
+  return {
+    forPr(project, pr) {
+      const key = storageKey(project, pr);
+      let store = stores.get(key);
+      if (!store) {
+        store = createFixStore(makeBackend(project, pr));
+        stores.set(key, store);
+      }
+      return store;
+    },
+  };
+}
+
 function memoryFixBackend(initial: FixItem[] = []): FixBackend & { saved: FixItem[] } {
   const backend = {
     saved: initial,
@@ -108,5 +127,5 @@ function memoryFixBackend(initial: FixItem[] = []): FixBackend & { saved: FixIte
   return backend;
 }
 
-export { browserFixBackend, createFixStore, memoryFixBackend, storageKey };
-export type { FixBackend, FixStore };
+export { browserFixBackend, createFixStore, createFixStores, memoryFixBackend, storageKey };
+export type { FixBackend, FixStore, FixStores };

@@ -1,16 +1,18 @@
-import { copyTexts, fixPresets } from '../../../shared/lang/fix-requests';
+import { fixPresets } from '../../../shared/lang/fix-requests';
 import type { IntentId } from '../../../shared/lang/fix-requests';
-import { formatFixRequests, sortFixItems } from '../fixrequests/format';
+import { sortFixItems } from '../fixrequests/format';
 import type { FixPrInfo } from '../fixrequests/format';
 import { browserChoiceBackend, intentOf } from '../fixrequests/intent';
 import type { CopyChoice } from '../fixrequests/intent';
-import { hasRange } from '../fixrequests/model';
+import { hasRange, isLedgerOnly } from '../fixrequests/model';
 import type { FixItem } from '../fixrequests/model';
-import { browserFixBackend, createFixStore } from '../fixrequests/store';
-import type { FixBackend, FixStore } from '../fixrequests/store';
+import { createFixStores } from '../fixrequests/store';
+import type { FixBackend, FixStore, FixStores } from '../fixrequests/store';
 import { createCommentBox } from './box';
 import { createCardPool, linesLabel, whereLabel } from './card';
 import type { CardPool } from './card';
+import { copyFixRequests } from './copy';
+import { createFlasher } from './flash';
 import { createSelectionButton } from './float';
 import { createGutter } from './gutter';
 import type { Gutter } from './gutter';
@@ -31,6 +33,7 @@ interface CommentTarget {
 interface CommentsOptions {
   project?: string;
   language?: () => string;
+  stores?: FixStores;
   backend?: (project: string | undefined, pr: string) => FixBackend;
   copy?: (text: string) => Promise<void>;
   openFile?: (path: string) => void;
@@ -53,18 +56,17 @@ interface ReviewComments {
 
 type Open = { kind: 'new'; span: LineSpan | null } | { kind: 'edit'; id: string };
 
-const FLASH_MS = 1600;
 const NOT_SHOWN = 'None of these lines is shown in the pane.';
 const MODES: readonly ViewMode[] = ['file', 'diff'];
 
 function createReviewComments(options: CommentsOptions, host: CommentsHost): ReviewComments {
-  const stores = new Map<string, FixStore>();
+  const stores = options.stores ?? createFixStores(options.backend);
+  const flasher = createFlasher();
   const collapsed = new Set<string>();
   const layers: Partial<Record<ViewMode, CommentLayer>> = {};
   const gutters: Partial<Record<ViewMode, Gutter>> = {};
   const pools: Record<ViewMode | 'whole', CardPool> = { file: pool(), diff: pool(), whole: pool() };
   const notes: Partial<Record<ViewMode, ViewNote>> = {};
-  const makeBackend = options.backend ?? browserFixBackend;
   const writeClipboard = options.copy ?? ((text: string) => navigator.clipboard.writeText(text));
   const choiceBackend = browserChoiceBackend(options.project);
   let copyChoice: CopyChoice = choiceBackend.load();
@@ -76,7 +78,6 @@ function createReviewComments(options: CommentsOptions, host: CommentsHost): Rev
   let preview: LineSpan | null = null;
   let jumpTo: string | null = null;
   let jumpSwitched = false;
-  let flashTimer: ReturnType<typeof setTimeout> | undefined;
 
   const box = createCommentBox({ onSave: save, onCancel: () => closeBox(true) });
   const tools = createCommentTools({ onFile: () => startNew(null), onCopy: () => void copyAll(), onChoice: chooseCopyIntent, onOpen: openComment });
@@ -215,21 +216,13 @@ function createReviewComments(options: CommentsOptions, host: CommentsHost): Rev
 
   async function copyAll() {
     if (!store || !target || !store.items().length) return;
-    try {
-      await writeClipboard(formatFixRequests(target.pr, store.items(), { order: target.order, choice: copyChoice, texts: copyTexts(options.language?.()) }));
-    } catch {
-      return tools.copied(false);
-    }
+    const copied = await copyFixRequests({ pr: target.pr, items: store.items(), order: target.order, choice: copyChoice, language: options.language?.(), write: writeClipboard });
+    if (!copied) return tools.copied(false);
     tools.copied(true);
     say(`${countLabel(store.items().length)} copied`);
   }
 
-  function flash(card: HTMLElement) {
-    card.scrollIntoView?.({ block: 'center' });
-    card.classList.add('lt-cm-flash');
-    clearTimeout(flashTimer);
-    flashTimer = setTimeout(() => card.classList.remove('lt-cm-flash'), FLASH_MS);
-  }
+  const flash = (card: HTMLElement) => flasher.flash(card);
 
   function resolveJump() {
     const item = jumpTo ? find(jumpTo) : undefined;
@@ -258,6 +251,7 @@ function createReviewComments(options: CommentsOptions, host: CommentsHost): Rev
   }
 
   function openComment(item: FixItem) {
+    if (isLedgerOnly(item)) return;
     startJump(item.id);
     if (item.path !== target?.path) options.openFile?.(item.path);
     resolveJump();
@@ -265,14 +259,9 @@ function createReviewComments(options: CommentsOptions, host: CommentsHost): Rev
 
   function bind(pr: string) {
     unsubscribe?.();
-    let each = stores.get(pr);
-    if (!each) {
-      each = createFixStore(makeBackend(options.project, pr));
-      stores.set(pr, each);
-    }
-    store = each;
+    store = stores.forPr(options.project, pr);
     storeFor = pr;
-    unsubscribe = each.onChange(paintAll);
+    unsubscribe = store.onChange(paintAll);
   }
 
   for (const mode of MODES) {
@@ -306,6 +295,7 @@ function createReviewComments(options: CommentsOptions, host: CommentsHost): Rev
     setTarget(next) {
       const moved = target?.path !== next?.path || target?.pr.id !== next?.pr.id;
       target = next;
+      copyChoice = choiceBackend.load();
       if (next && storeFor !== next.pr.id) bind(next.pr.id);
       if (!next) {
         unsubscribe?.();
@@ -332,7 +322,7 @@ function createReviewComments(options: CommentsOptions, host: CommentsHost): Rev
     },
     dispose() {
       unsubscribe?.();
-      clearTimeout(flashTimer);
+      flasher.dispose();
       for (const layer of Object.values(layers)) layer.dispose();
       for (const gutter of Object.values(gutters)) gutter.dispose();
       float.dispose();

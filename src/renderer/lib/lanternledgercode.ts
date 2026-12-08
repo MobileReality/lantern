@@ -1,5 +1,6 @@
 import { CODE_ROLE } from '../../shared/lantern-facts';
 import type { LedgerAnchor, LedgerFact } from '../../shared/lantern-facts';
+import type { LinePlace } from './fixrequests/model';
 import { isFreshFile, spansOf } from './lanternledgerdiff';
 import type { LedgerFileState, LedgerRow, LedgerSource } from './lanternledgerdiff';
 import { lineEl, newFileNoteEl, sideBySideEl } from './lanternledgerlines';
@@ -14,9 +15,14 @@ interface CodeLine {
 interface LedgerDrawer {
   el: HTMLElement;
   backdrop: HTMLElement;
-  open(fact: LedgerFact): void;
+  open(fact: LedgerFact, path?: string): void;
   close(): void;
   isOpen(): boolean;
+}
+
+interface DrawerLines {
+  attach(body: HTMLElement, place: LinePlace, path: string): void;
+  release(): void;
 }
 
 const WIDE_DRAWER_MIN = 720;
@@ -73,7 +79,7 @@ function anchorLabel(anchor: LedgerAnchor) {
   return anchor.symbol ?? 'whole file';
 }
 
-function createLedgerDrawer(source: LedgerSource): LedgerDrawer {
+function createLedgerDrawer(source: LedgerSource, commentLines?: DrawerLines): LedgerDrawer {
   const backdrop = el('div', 'lt-ledger-backdrop');
   backdrop.hidden = true;
   const root = el('aside', 'lt-ledger-drawer');
@@ -111,6 +117,7 @@ function createLedgerDrawer(source: LedgerSource): LedgerDrawer {
       b.setAttribute('aria-current', String(i === at));
     });
     const path = el('p', 'lt-ledger-code-path', anchor.path);
+    commentLines?.release();
     code.replaceChildren(path, el('p', 'lt-ledger-clip', 'Loading the code…'));
     const state = await source.file(anchor.path);
     if (shown !== at || !fact) return;
@@ -122,6 +129,7 @@ function createLedgerDrawer(source: LedgerSource): LedgerDrawer {
     const wide = state.changed && root.clientWidth >= WIDE_DRAWER_MIN;
     const parts = spans.length ? spans.map((span) => partEl(lines, span, state.clipped, wide, fresh)) : [el('p', 'lt-ledger-clip', missing)];
     code.replaceChildren(path, ...(fresh && !wide ? [newFileNoteEl()] : []), ...parts);
+    commentLines?.attach(code, { kind: 'drawer', fact: fact.id, say: fact.say }, anchor.path);
   }
 
   function select(at: number) {
@@ -129,7 +137,7 @@ function createLedgerDrawer(source: LedgerSource): LedgerDrawer {
     if (anchor) void paintAnchor(anchor, at);
   }
 
-  function open(next: LedgerFact) {
+  function open(next: LedgerFact, path?: string) {
     fact = next;
     title.textContent = next.say;
     list.replaceChildren(
@@ -146,10 +154,12 @@ function createLedgerDrawer(source: LedgerSource): LedgerDrawer {
     root.hidden = false;
     backdrop.hidden = false;
     place();
-    select(Math.max(0, next.anchors.findIndex((a) => a.role === CODE_ROLE)));
+    const named = path === undefined ? -1 : next.anchors.findIndex((a) => a.path === path);
+    select(named >= 0 ? named : Math.max(0, next.anchors.findIndex((a) => a.role === CODE_ROLE)));
   }
 
   function shut() {
+    commentLines?.release();
     fact = null;
     shown = -1;
     root.hidden = true;
@@ -168,4 +178,4 @@ function createLedgerDrawer(source: LedgerSource): LedgerDrawer {
 }
 
 export { createLedgerDrawer };
-export type { LedgerDrawer };
+export type { DrawerLines, LedgerDrawer };
