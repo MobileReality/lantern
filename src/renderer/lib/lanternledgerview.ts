@@ -1,5 +1,7 @@
 import type { LedgerDoc, LedgerFact, LedgerRead } from '../../shared/lantern-facts';
 import { TEST_ROLE } from '../../shared/lantern-facts';
+import VERIFY_DONE_ICON from '@renderer/assets/icons/verify-done.svg';
+import VERIFY_OPEN_ICON from '@renderer/assets/icons/verify-open.svg';
 import { createLedgerComments } from './comments/ledger';
 import type { FixItem, SlotPlace } from './fixrequests/model';
 import type { FixStores } from './fixrequests/store';
@@ -174,7 +176,8 @@ function createLedgerView(opts: LedgerViewOptions): LedgerView {
       main.append(wrapDiff(box, entering.delete(fact.id) && motionAllowed()));
     } else if (open.has(fact.id)) main.append(el('p', 'lt-ledger-note', 'Reading the diff…'));
     const acts = el('div', 'lt-ledger-acts');
-    const tick = button('lt-ledger-verify', done ? '✓' : '?', { ledgerVerify: fact.id });
+    const tick = button('lt-ledger-verify', '', { ledgerVerify: fact.id });
+    tick.innerHTML = done ? VERIFY_DONE_ICON : VERIFY_OPEN_ICON;
     tick.setAttribute('aria-pressed', String(done));
     tick.setAttribute('aria-label', done ? 'Verified, mark as not verified' : 'Mark as verified');
     tick.dataset.tip = done ? 'Verified. Click to take it back.' : 'Mark this fact as verified by you';
