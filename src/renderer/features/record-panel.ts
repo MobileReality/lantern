@@ -1,4 +1,4 @@
-import type { ExtensionsPanel } from '../../main/extensions';
+import type { ExtensionsPanel } from '@main/extensions';
 import { msg } from '@shared/lang/messages';
 import type { SettingsPanel } from '../lib/settings-editor';
 import { activeProjectPath } from '../state';
@@ -51,6 +51,7 @@ async function mountRecordPanel(section: HTMLElement): Promise<boolean> {
   async function save(mode: RecordMode): Promise<void> {
     try {
       const next = await window.ccmws.extensionsRecordMode(project, mode);
+      state = next;
       show(next);
       saved.textContent = next.error ? '' : msg('settingsRecord.saved', { mode: msg(`settingsRecord.${mode}`) });
       if (next.error) problem.textContent = next.error;

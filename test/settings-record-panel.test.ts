@@ -93,6 +93,17 @@ describe('the pull request review section of Settings', () => {
     expect(section()?.querySelector('.st-record-problem')?.textContent).toContain('must be one of');
   });
 
+  it('falls back to the last saved value, not the opening one, when a later save fails', async () => {
+    await open();
+    choices()[1].click();
+    await settled();
+    extensionsRecordMode.mockRejectedValueOnce(new Error('disk full'));
+    choices()[2].click();
+    await settled();
+    expect(choices().filter((radio) => radio.checked).map((radio) => radio.value)).toEqual(['ledger']);
+    expect(section()?.querySelector('.st-record-problem')?.textContent).toContain('disk full');
+  });
+
   it('is absent, with its table of contents entry, outside the dev profile', async () => {
     current = panel({ shown: false });
     await open();
