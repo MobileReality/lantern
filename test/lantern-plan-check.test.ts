@@ -16,8 +16,8 @@ beforeEach(() => {
   root = makeProject([EXAMPLE, DRAFT]);
 });
 
-afterEach(() => {
-  removeDir(root);
+afterEach(async () => {
+  await removeDir(root);
 });
 
 const planFile = (slug: string) => path.join(root, '.lantern', 'plans', `${slug}.plan`);

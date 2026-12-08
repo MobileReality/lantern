@@ -127,13 +127,13 @@ describe('which plan files an agent may be asked to fix', () => {
     expect(isPlanFixTarget(file)).toBe(false);
   });
 
-  it('is checked for an agent request too', () => {
+  it('is checked for an agent request too', async () => {
     const project = makeTmp('plan-fix-request-');
     try {
       expect(safeAgentRequest({ project, kind: 'plan-fix', target: FILE }, [project])?.target).toBe(FILE);
       for (const target of [undefined, '../x.plan', 'x.md']) expect(safeAgentRequest({ project, kind: 'plan-fix', target }, [project])).toBeNull();
     } finally {
-      removeDir(project);
+      await removeDir(project);
     }
   });
 });
@@ -216,8 +216,8 @@ describe('Fix with an agent starts the agent on that text through the one agent 
     vi.unstubAllEnvs();
     await agent.cancel();
     agent.setConfiguredBin(() => '');
-    removeDir(tools);
-    removeDir(project);
+    await removeDir(tools);
+    await removeDir(project);
   });
 
   function run(overrides: Partial<Parameters<typeof agent.start>[0]> = {}) {

@@ -24,8 +24,8 @@ function run(script: string, args: string[], cwd: string, lang: string) {
   return spawnSync(process.execPath, [script, ...args], { cwd, env, encoding: 'utf8' });
 }
 
-afterEach(() => {
-  for (const d of dirs) removeDir(d);
+afterEach(async () => {
+  for (const d of dirs) await removeDir(d);
   dirs = [];
 });
 

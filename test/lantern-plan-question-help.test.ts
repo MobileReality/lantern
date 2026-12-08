@@ -170,8 +170,8 @@ describe('plan.mjs add explain and add flow, and check', () => {
     root = makeProject([EXAMPLE, DRAFT]);
   });
 
-  afterEach(() => {
-    removeDir(root);
+  afterEach(async () => {
+    await removeDir(root);
   });
 
   const planFile = (slug: string) => path.join(root, '.lantern', 'plans', `${slug}.plan`);
@@ -221,7 +221,7 @@ describe('plan.mjs add explain and add flow, and check', () => {
     expect(body(EXAMPLE)).toMatch(/#question s1\.q1 [^\n]*\n#touch file src\/main\/lantern\.ts\n#touch file src\/main\/main\.ts\n/);
   });
 
-  it('fails check when a question names a file that is not in the map, from a touch or from its flow', () => {
+  it('fails check when a question names a file that is not in the map, from a touch or from its flow', async () => {
     runPlan(root, 'add', EXAMPLE, 'touch', 's1.q1', 'file', 'src/main/nowhere.ts');
     const touched = planJson<{ results: { ok: boolean; errors: string[] }[] }>(root, 'check', EXAMPLE).results[0];
     expect(touched.ok).toBe(false);
@@ -233,7 +233,7 @@ describe('plan.mjs add explain and add flow, and check', () => {
       expect(flowed.ok).toBe(false);
       expect(flowed.errors.join('\n')).toMatch(/s2\.q1 #file src\/renderer\/lib\/macroview\/elsewhere\.ts/);
     } finally {
-      removeDir(other);
+      await removeDir(other);
     }
   });
 

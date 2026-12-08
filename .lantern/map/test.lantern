@@ -1080,7 +1080,7 @@ test/lantern-pixi-text-quality.test.ts . test e7792d766ad5
 #feature file-graph
   = src/renderer/lib/lantern-pixi/text-quality.ts
 
-test/lantern-plan-args.test.ts . test 020360a2e3bf
+test/lantern-plan-args.test.ts . test f61250df72d9
 #feature planning
   = skills/lantern-plan/scripts/plan.mjs
   = test/helpers/lantern-plan-world.ts
@@ -1093,13 +1093,13 @@ test/lantern-plan-asks.test.ts . test 012ecfd50524
   = src/renderer/lib/lanternplanfocus.ts#planFocus
   = test/helpers/lantern-plan-world.ts
 
-test/lantern-plan-check.test.ts . test 426b685c7372
+test/lantern-plan-check.test.ts . test 3fce289bfe32
 #feature planning
   = skills/lantern-plan/scripts/plan.mjs
   = test/helpers/git-repo.ts
   = test/helpers/lantern-plan-world.ts
 
-test/lantern-plan-commands.test.ts . test dd07563afe11
+test/lantern-plan-commands.test.ts . test 2abd34f75a0e
 #feature planning
   = skills/lantern-plan/scripts/plan.mjs
   = skills/lantern-plan/scripts/planning-skills.mjs
@@ -1138,7 +1138,7 @@ test/lantern-plan-fix-view.test.ts . test deae12d1ef30
   = test/helpers/lantern-map.ts
   = test/helpers/lantern-plan-world.ts
 
-test/lantern-plan-fix.test.ts . test 7d3cb33ffaa1
+test/lantern-plan-fix.test.ts . test 7f465385a61d
 #feature planning
   = skills/lantern-plan/scripts/plan-parse.mjs
   = src/main/agent-request.ts#safeAgentRequest
@@ -1226,7 +1226,7 @@ test/lantern-plan-readability.test.ts . test fe913a7df187
   = test/helpers/lantern-macro-fixture.ts
   = test/helpers/lantern-map.ts
 
-test/lantern-plan-view.test.ts . test aeb5b8f76e02
+test/lantern-plan-view.test.ts . test a5ba8c4714ce
 #feature planning
   = src/main/lantern-macro-load.ts#readRegisteredMacro
   = src/main/lantern-stamp.ts#lanternStamp
@@ -1246,13 +1246,13 @@ test/lantern-plan-pr-state-parity.test.ts . test b4c385b5e177
   = test/helpers/git-repo.ts
   = test/helpers/lantern-plan-world.ts
 
-test/lantern-plan-preflight.test.ts . test 253911507601
+test/lantern-plan-preflight.test.ts . test f66960a758ea
 #feature planning
   = skills/lantern-delegate/scripts/preflight.mjs
   = test/helpers/git-repo.ts
   = test/helpers/lantern-plan-world.ts
 
-test/lantern-plan-question-help.test.ts . test 8c64104d0ab6
+test/lantern-plan-question-help.test.ts . test bb89e991fde9
 #feature planning
   = skills/lantern-plan/scripts/plan-flow.mjs
   = skills/lantern-plan/scripts/plan-parse.mjs
@@ -1281,13 +1281,13 @@ test/lantern-plan-skills.test.ts . test e8d623973820
   = skills/lantern-plan/scripts/selftest.mjs
   = test/helpers/lantern-plan-world.ts
 
-test/lantern-plan-status.test.ts . test 9e51f3deb17c
+test/lantern-plan-status.test.ts . test 872550d8a33e
 #feature planning
   = skills/lantern-plan/scripts/plan.mjs
   = test/helpers/git-repo.ts
   = test/helpers/lantern-plan-world.ts
 
-test/lantern-plan-sync.test.ts . test 560825cf21cb
+test/lantern-plan-sync.test.ts . test b11feabef160
 #feature planning
   = skills/lantern-plan/scripts/plan.mjs
   = skills/lantern-setup/scripts/lib.mjs
@@ -1625,7 +1625,7 @@ test/lantern-skill-graph.test.ts . test 6c97b6d1663b
   = src/renderer/lib/util.ts
   = test/helpers/lantern-map.ts
 
-test/lantern-skill-lang.test.ts . test 7964cdb0e3c3
+test/lantern-skill-lang.test.ts . test 977fc7d097c1
 #feature planning
   = skills/lantern-plan/scripts/plan.mjs
   = skills/lantern-setup/scripts/lib.mjs
@@ -1647,7 +1647,7 @@ test/lantern-sync-areas-hint.test.ts . test e73c88021f93
   = skills/lantern-sync/scripts/sync.mjs
   = test/helpers/areas-hint-project.ts#writeHintProject
 
-test/lantern-sync-branch-record.test.ts . test 2827ee039f61
+test/lantern-sync-branch-record.test.ts . test c7ef9fdadde0
 #feature pull-requests
   = skills/lantern-sync/scripts/sync.mjs
   = src/main/lantern-local.ts
@@ -1662,7 +1662,7 @@ test/lantern-sync-local.test.ts . test 4e162e15a8bd
   < src/shared/local-review.ts#compareId
   = test/helpers/git-repo.ts
 
-test/lantern-sync-record-mirror.test.ts . test 80fd71baf01f
+test/lantern-sync-record-mirror.test.ts . test 427bb9c6cc5b
 #feature pull-requests
   = skills/lantern-sync/scripts/sync.mjs
   = test/helpers/git-repo.ts
