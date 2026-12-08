@@ -1,0 +1,43 @@
+lantern-pr 1
+# 151
+#title Ledger keys ignore overlays; narrow drawer shows one column
+#url https://github.com/MobileReality/lantern/pull/151
+#branch fix/ledger-keys-narrow-drawer
+#base feat/ledger-flow-beside
+#opened 2026-12-08
+#head 73b616b05faaeb4b228b9d1cec729c018400348b
+#describe what Ledger keys ignore overlays and inert panels, reuse the shared arrow helper; the narrow Code drawer shows one column.
+#describe before Keys still moved the Ledger under a Project section; the narrow drawer drew two columns.
+#describe after Keys pass through; below 720px the drawer shows one numbered column.
+#describe verified pnpm run typecheck and pnpm test, all green.
+~ src/renderer/lib/lanternledgercode.ts
+~ src/renderer/lib/lanternledgerview.ts
+~ test/lantern-ledger-view.test.ts
+#order src/renderer/lib/lanternledgerview.ts
+#order src/renderer/lib/lanternledgercode.ts
+#order test/lantern-ledger-view.test.ts
+#story Keys stay out of the Ledger under a section
+#step actor A reviewer
+#step action opens a Project section
+#step subject over the Ledger
+#below interaction Arrows and Escape no longer move the Ledger
+#below consequence Keys moved the hidden Ledger => Keys are left alone
+#file src/renderer/lib/lanternledgerview.ts
+#story A narrow drawer reads in one column
+#step actor A reviewer
+#step action opens the Code drawer
+#step subject in a narrow window
+#below interaction Reads one numbered column
+#below consequence Two cramped columns => One unified diff
+#file src/renderer/lib/lanternledgercode.ts
+#guide The Ledger ignores keys under an overlay, shares the arrow helper, and its narrow drawer shows one column.
+#risk low Renderer-only guards and layout choice; no data or IPC changes.
+#gstep careful Keys pass through under an overlay, via the shared helper
+#gwhy A visible Project section or inert ancestor must keep the Ledger from taking Left, Right and Escape.
+#ghunk src/renderer/lib/lanternledgerview.ts
+#gstep careful A narrow drawer shows one column
+#gwhy Two cramped columns are unreadable below the width where Before | After fits.
+#ghunk src/renderer/lib/lanternledgercode.ts
+#gstep skim Tests for each follow-up
+#gwhy Proves inert, overlay, hidden attribute and narrow drawer, and restores the scroll stub.
+#ghunk test/lantern-ledger-view.test.ts

@@ -31,6 +31,7 @@ function mount(read: LedgerRead, extra: Partial<Parameters<typeof createLedgerVi
   const view = createLedgerView({ pr: '117', project: '/demo', readDiff: diffOf, readFile: fileOf, ...extra });
   mounted.push(view);
   document.body.append(view.el);
+  Object.defineProperty(view.el.querySelector('.lt-ledger-drawer'), 'clientWidth', { value: 900, configurable: true });
   view.show(read);
   return view;
 }
@@ -353,14 +354,28 @@ describe('the Ledger of pull request 117', () => {
 
   it('shows the drawer code as Before and After side by side', async () => {
     const view = mount(present('117'));
-    click(view.el, '[data-ledger-code="drag.scrolls"]');
     const drawer = view.el.querySelector('.lt-ledger-drawer') as HTMLElement;
+    Object.defineProperty(drawer, 'clientWidth', { value: 900, configurable: true });
+    click(view.el, '[data-ledger-code="drag.scrolls"]');
     await vi.waitFor(() => expect(drawer.querySelector('.lt-ledger-sbs')).not.toBeNull());
     expect(drawer.querySelector('.lt-ledger-sbs-label.is-before')?.textContent).toBe('Before');
     expect(drawer.querySelector('.lt-ledger-sbs-label.is-after')?.textContent).toBe('After');
     expect(drawer.querySelector('.lt-ledger-cell.is-before.is-removed')?.textContent).toContain('scrollBy(1)');
     expect(drawer.querySelector('.lt-ledger-cell.is-after.is-added')?.textContent).toContain('function move');
     expect(drawer.querySelector('.lt-ledger-uni')).toBeNull();
+    expect(drawer.querySelector('.lt-ledger-note.is-new-file')).toBeNull();
+  });
+
+  it('shows the drawer code in one column with old and new numbers when the drawer is narrow', async () => {
+    const view = mount(present('117'));
+    const drawer = view.el.querySelector('.lt-ledger-drawer') as HTMLElement;
+    Object.defineProperty(drawer, 'clientWidth', { value: 500, configurable: true });
+    click(view.el, '[data-ledger-code="drag.scrolls"]');
+    await vi.waitFor(() => expect(drawer.querySelector('.lt-ledger-line.is-added')).not.toBeNull());
+    expect(drawer.querySelector('.lt-ledger-sbs')).toBeNull();
+    expect(drawer.querySelectorAll('.lt-ledger-cell')).toHaveLength(0);
+    expect(drawer.querySelector('.lt-ledger-line.is-removed .lt-ledger-ln.is-old')?.textContent).not.toBe('');
+    expect(drawer.querySelector('.lt-ledger-line.is-added .lt-ledger-ln.is-new')?.textContent).not.toBe('');
     expect(drawer.querySelector('.lt-ledger-note.is-new-file')).toBeNull();
   });
 
@@ -381,11 +396,17 @@ describe('the Ledger of pull request 117', () => {
       target.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...init }));
     };
 
+    const realScrollIntoView = Element.prototype.scrollIntoView;
+
     beforeEach(() => {
       scrolled.mockClear();
       Element.prototype.scrollIntoView = function scrollIntoView(this: Element, arg?: boolean | ScrollIntoViewOptions) {
         scrolled(this, arg);
       };
+    });
+
+    afterEach(() => {
+      Element.prototype.scrollIntoView = realScrollIntoView;
     });
 
     it('select the next and the previous fact and scroll that row to the nearest edge', () => {
@@ -431,13 +452,17 @@ describe('the Ledger of pull request 117', () => {
       expect((view.el.querySelector('.lt-ledger-drawer') as HTMLElement).hidden).toBe(true);
     });
 
-    it('pass through untouched while the ledger sits in a hidden panel', () => {
+    it.each([
+      ['a hidden class', (panel: HTMLElement) => panel.classList.add('hidden')],
+      ['a hidden attribute', (panel: HTMLElement) => panel.setAttribute('hidden', '')],
+      ['an inert ancestor', (panel: HTMLElement) => panel.setAttribute('inert', '')],
+    ])('pass through untouched while the ledger sits in a panel with %s', (_name, shut) => {
       const panel = document.createElement('div');
       document.body.append(panel);
       const view = mount(present('117'));
       panel.append(view.el);
       click(view.el, '[data-ledger-code="drag.threshold"]');
-      panel.classList.add('hidden');
+      shut(panel);
       const arrow = new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true });
       document.body.dispatchEvent(arrow);
       const escape = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
@@ -446,6 +471,25 @@ describe('the Ledger of pull request 117', () => {
       expect(escape.defaultPrevented).toBe(false);
       expect(selected(view)).toBe('drag.threshold');
       expect((view.el.querySelector('.lt-ledger-drawer') as HTMLElement).hidden).toBe(false);
+    });
+
+    it('pass through untouched while a Project section is open over the ledger', () => {
+      const view = mount(present('117'));
+      click(view.el, '[data-ledger-code="drag.threshold"]');
+      const overlay = document.createElement('section');
+      overlay.className = 'lt-overlay';
+      document.body.append(overlay);
+      const arrow = new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true });
+      document.body.dispatchEvent(arrow);
+      const escape = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+      document.body.dispatchEvent(escape);
+      expect(arrow.defaultPrevented).toBe(false);
+      expect(escape.defaultPrevented).toBe(false);
+      expect(selected(view)).toBe('drag.threshold');
+      expect((view.el.querySelector('.lt-ledger-drawer') as HTMLElement).hidden).toBe(false);
+      overlay.hidden = true;
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+      expect((view.el.querySelector('.lt-ledger-drawer') as HTMLElement).hidden).toBe(true);
     });
 
     it('do nothing while the focus is in a text input or an editor', () => {
