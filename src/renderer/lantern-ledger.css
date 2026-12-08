@@ -94,7 +94,7 @@
 .lt-ledger-diff-wrap > .lt-ledger-diff { min-height: 0; margin-top: 0; }
 .lt-ledger-diff-wrap.is-entering { animation: lt-ledger-diff-open 200ms ease-out; }
 .lt-ledger-diff-wrap.is-closing { grid-template-rows: 0fr; animation: lt-ledger-diff-close 180ms ease-in; }
-.lt-ledger-diff-wrap:is(.is-entering, .is-closing) > .lt-ledger-diff { overflow: hidden; }
+.lt-ledger-diff-wrap.is-entering.is-clipped > .lt-ledger-diff, .lt-ledger-diff-wrap.is-closing > .lt-ledger-diff { overflow: hidden; }
 @keyframes lt-ledger-diff-open { from { grid-template-rows: 0fr; } }
 @keyframes lt-ledger-diff-close { from { grid-template-rows: 1fr; } }
 

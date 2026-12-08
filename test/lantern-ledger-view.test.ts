@@ -467,6 +467,9 @@ describe('the Ledger of pull request 117', () => {
       click(view.el, '[data-ledger-diff="drag.scrolls"]');
       await vi.waitFor(() => expect(view.el.querySelector('[data-fact="drag.scrolls"] .lt-ledger-diff-wrap.is-entering')).not.toBeNull());
       expect(view.el.querySelector('.lt-ledger-diff-wrap > .lt-ledger-diff')).not.toBeNull();
+      expect(view.el.querySelector('.lt-ledger-diff-wrap.is-clipped')).not.toBeNull();
+      vi.advanceTimersByTime(400);
+      expect(view.el.querySelector('.lt-ledger-diff-wrap.is-clipped')).toBeNull();
       click(view.el, '[data-ledger-diff="drag.scrolls"]');
       const wrap = view.el.querySelector('.lt-ledger-diff-wrap') as HTMLElement;
       expect(wrap.classList.contains('is-closing')).toBe(true);

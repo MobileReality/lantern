@@ -93,8 +93,9 @@ function metaChips(fact: LedgerFact, grouping: Grouping) {
 }
 
 function wrapDiff(box: HTMLElement, entering: boolean) {
-  const wrap = el('div', `lt-ledger-diff-wrap${entering ? ' is-entering' : ''}`);
+  const wrap = el('div', `lt-ledger-diff-wrap${entering ? ' is-entering is-clipped' : ''}`);
   wrap.append(box);
+  if (entering) afterMotion(wrap, () => wrap.classList.remove('is-clipped'));
   return wrap;
 }
 
