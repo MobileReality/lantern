@@ -144,7 +144,7 @@
   "safe-markdown.ts": "Turns markdown into HTML with scripts, event handlers and script links removed so it is safe to insert into the page",
   "semantic-highlight.ts": "Overlays semantic token styles on lexical code markup",
   "semantic-limit-notice.ts": "Renders deduplicated status notices for historical semantic preview limits",
-  "settings-editor.ts": "Renders the searchable settings list with toggles, selects, sliders with their value, text and number boxes that check their range before saving, optional sound preview buttons, a three-way screen-position picker, reset buttons, category filter and settings.json problem notices",
+  "settings-editor.ts": "Renders the searchable settings list with toggles, selects, sliders with their value, text and number boxes that check their range before saving, optional sound preview buttons, a three-way screen-position picker, reset buttons, category filter, panels that can remove themselves when they turn out unavailable, and settings.json problem notices",
   "settings-search.ts": "Parses settings search queries, filters and groups registered settings and derives titles and counts",
   "settings-state.ts": "Keeps the renderer copy of the user settings and announces which keys changed, so a startup snapshot older than a push can be dropped",
   "setupprogress.ts": "Derives mapping progress, phase, activity and cautious time estimates",

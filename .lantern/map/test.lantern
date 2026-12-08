@@ -2321,6 +2321,13 @@ test/settings-reasons.test.ts . test dcd34486b0c4
   < src/shared/settings-registry.ts#SETTING_DEFAULTS
   < src/main/settings-model.ts#isValidValue
 
+test/settings-record-panel.test.ts . test cb62920fb12d
+#feature skill-installer
+  = src/renderer/features/record-panel.ts
+  = src/renderer/features/settings.ts
+  = src/renderer/lib/settings-state.ts
+  < src/shared/settings-registry.ts#SETTING_DEFAULTS
+
 test/settings-registry.test.ts . test 9f72c6f530ee
   = src/main/settings-model.ts#isValidValue
   = src/shared/settings-registry.ts
@@ -2443,7 +2450,7 @@ test/skills-extras.test.ts . test 9cb8adee20ce
   = src/renderer/features/skills-extras.ts
   = src/renderer/features/skills-roles.ts#resetBoardUi
 
-test/skills-record-mode.test.ts . test 97a5b94b4408
+test/skills-record-mode.test.ts . test 0d7cd94e674e
 #feature skill-installer
   = src/renderer/features/skills-extras.ts
   = src/renderer/features/skills-roles.ts#resetBoardUi
