@@ -1,0 +1,75 @@
+lantern-pr 1
+# 152
+#title fix: scope the Ledger drawer to the review area, Before | After for new files, Flows switch on the Ledger tab
+#url https://github.com/MobileReality/lantern/pull/152
+#branch fix/ledger-drawer-scope-and-flows
+#base feat/behaviour-ledger
+#opened 2026-12-08
+#head f8ea7c31d2021ca531198fa66d4dd10398a9acdd
+#describe what The Ledger code drawer and its dimming sit inside the review area, so the PR strip and the view switcher stay clickable.
+#describe what A file new in the pull request shows Before | After in a wide drawer, with the note in the empty Before column.
+#describe what The Flows switch is attached to the Ledger tab and only the active view carries the PR accent.
+#describe before The backdrop dimmed the whole window; a new file was one column; the switch read Flow beside as a detached pill and Flow looked active too.
+#describe after Dim covers only the review area; new file is Before | After; Flows sits on the Ledger tab and only Ledger is lit.
+#describe verified pnpm run typecheck and pnpm test green; four new tests fail on the base source and pass here.
+~ src/renderer/lantern-ledger.css
+~ src/renderer/lantern.css
+~ src/renderer/lib/lanternledgercode.ts
+~ src/renderer/lib/lanternledgerlines.ts
+~ src/renderer/lib/lanternmacroview.ts
+~ src/renderer/lib/lanterntoolbar.ts
+~ test/lantern-ledger-flow-beside.test.ts
+~ test/lantern-ledger-view.test.ts
+#order src/renderer/lib/lanternledgercode.ts
+#order src/renderer/lib/lanternledgerlines.ts
+#order src/renderer/lib/lanterntoolbar.ts
+#order src/renderer/lib/lanternmacroview.ts
+#order src/renderer/lantern.css
+#order src/renderer/lantern-ledger.css
+#order test/lantern-ledger-view.test.ts
+#order test/lantern-ledger-flow-beside.test.ts
+#story Reading code behind a fact
+#step actor A reviewer in the Ledger
+#file src/renderer/lib/lanternledgercode.ts
+#step action opens the code drawer for a fact
+#step subject The drawer and its dimming
+#below interaction Still click the PR strip and view switcher
+#below consequence The dim covered the whole window => The dim covers only the review area
+#file src/renderer/lib/lanternledgercode.ts
+#file test/lantern-ledger-view.test.ts
+#story A new file in the drawer
+#step actor A reviewer
+#step action opens a file new in the pull request
+#step subject The wide drawer
+#file src/renderer/lib/lanternledgerlines.ts
+#below interaction Read the new code against an empty Before
+#below consequence One column with a note => Before | After, note in Before
+#file test/lantern-ledger-view.test.ts
+#story Switching Flows beside the Ledger
+#step actor A reviewer in the Ledger
+#step action looks at the view switcher
+#file src/renderer/lib/lanterntoolbar.ts
+#step subject The Ledger tab and its Flows switch
+#file src/renderer/lib/lanternmacroview.ts
+#below interaction Turn Flows on from the Ledger tab
+#below consequence Flow also looked active, switch detached => Only Ledger is lit, Flows attached
+#file src/renderer/lantern.css
+#file test/lantern-ledger-flow-beside.test.ts
+#guide The Ledger code drawer dims only the review area, a new file reads Before | After, and the Flows switch sits on the Ledger tab with only the active view lit.
+#risk low Renderer layout and labels only; no stored data, IPC or main-process code changes.
+#gstep careful Drawer and backdrop stay inside the review area
+#gwhy place() now sizes both from the grid, so the PR strip and toolbar stay clickable.
+#ghunk src/renderer/lib/lanternledgercode.ts
+#gstep skim A new file as Before | After in the wide drawer
+#gwhy The empty Before column carries the note instead of a single-column layout.
+#ghunk src/renderer/lib/lanternledgerlines.ts
+#ghunk src/renderer/lantern-ledger.css
+#gstep skim Flows switch attached to the Ledger tab
+#gwhy The switch moves into the view group after the Ledger tab and is renamed; the PR edge shows only on the pressed tab.
+#ghunk src/renderer/lib/lanterntoolbar.ts
+#ghunk src/renderer/lib/lanternmacroview.ts
+#ghunk src/renderer/lantern.css
+#gstep skim Tests that fail on the base
+#gwhy One per change: scoped backdrop, new file Before | After, Flows label and placement.
+#ghunk test/lantern-ledger-view.test.ts
+#ghunk test/lantern-ledger-flow-beside.test.ts
