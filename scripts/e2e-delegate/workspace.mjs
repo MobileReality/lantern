@@ -100,7 +100,7 @@ export async function createWorkspace(projects, { holder = {}, install = install
       ws.projects.push({ ...project, dir, bare, home });
       install(dir, home);
       writeExtraSkills(dir, [...extrasOf(project), ...orchestratorExtrasOf(project)]);
-      writeSettings(dir, projectSettings({ redirectFetch: REDIRECT_FETCH, fakeSsh: FAKE_SSH, remotesDir, mockPort: ws.mock.port, credentialSocket: ws.lantern.socketPath }));
+      writeSettings(dir, projectSettings({ redirectFetch: REDIRECT_FETCH, fakeSsh: FAKE_SSH, remotesDir, mockPort: ws.mock.port, credentialSocket: ws.lantern.socketPath, recordMode: project.recordMode }));
       setPreference(dir, 'delivery', delivery);
     }
   } catch (err) {
@@ -108,6 +108,16 @@ export async function createWorkspace(projects, { holder = {}, install = install
     throw err;
   }
   return ws;
+}
+
+export function fetchKeptRefs(ws) {
+  for (const project of ws.projects) {
+    spawnSync('git', ['fetch', '-q', 'origin'], { cwd: project.dir, env: { ...process.env, GIT_SSH_COMMAND: FAKE_SSH, E2E_REMOTES: ws.remotesDir }, encoding: 'utf8' });
+  }
+}
+
+export function keptSummary(ws) {
+  return [`kept ${ws.root}`, ...ws.projects.map((p) => `  ${p.name}${p.recordMode ? ` (record mode ${p.recordMode})` : ''}: ${p.dir}`)];
 }
 
 export function disposeWorkspace(ws, { keep, projectsHome }) {

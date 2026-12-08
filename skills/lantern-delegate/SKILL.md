@@ -698,20 +698,18 @@ node $S/scripts/sync.mjs verify --base <target> --require-pr --require-reason --
 ```
 
 **The record mode** (the user's global choice: the `record` key of `~/.claude/lantern-extensions.json`, set in
-the app's Skills window on the dev profile, where the Ledger view is; `sync.mjs status` prints
-`record-mode: <mode>`) changes what that same command demands, so the command never changes: under `flow`
-(the default) everything below; under `ledger` `--require-guide` demands nothing (the delegate writes reasons
-instead of a guide) and `--require-pr` also demands the Behaviour Ledger facts (`.lantern/prs/<id>.facts`, or
-the local facts beside a local record); under `both` everything below plus the facts. Outside `flow` the
-output names the mode in a `record-mode:` line. Read the facts like the guide: each `say` a behaviour in plain
-words, each `why` a reason and not a restatement, code anchors on the lines that make it true, `partial` where
-no test reaches it; facts that narrate the diff go back. An invalid mode stops `verify` with exit 2: tell the
-user its message, it is their setting to fix.
+the app's Skills window on the dev profile, where the Ledger view is) changes what that same command demands
+and what you read in the record, so the command never changes. `sync.mjs status` prints `record-mode: <mode>`
+and `record-rules: <absolute path>`: read that file in full before the gate (the Read tool, no `limit`, no
+`offset`) and follow its "At handover" section for what each flag demands and how to read the record; read
+no other file of its folder. An invalid mode stops `verify` and `status` with exit 2: tell the user its
+message, it is their setting to fix. The delegate reads the same file at its step 1, and
+`check-skill-use.mjs` holds it to that.
 
-`--require-reason` makes a changed file without a reason a red result, unless the record's guide covers every hunk: then the
-guide's step titles and `why` lines are the reasons and the delegate writes no `reason.json` (its `protocol.md`, step 10). Keep passing the
-flag: it still fails a record with neither. A record with no guide still needs a `#reason` per file. Read the guide's `why` lines as part of reading
-the diff: one that restates the diff ("updated the parser") is not one; send it back.
+`--require-reason` makes a changed file without a reason a red result, unless the record rules say
+something else stands in for the reasons. Keep passing the flag: it still fails a record with neither.
+Read the reasons, or what stands in for them, as part of reading the diff: one that restates the diff
+("updated the parser") is not one; send it back.
 `--require-order` does the same for the review order (`#order` lines, the files numbered in the
 Lantern app): read it too. It should open on the file that carries the core idea or contract, and
 end on tests, map and docs; an order that is just the alphabet goes back.
@@ -720,12 +718,6 @@ It should say who does what to whom, what that party can now do and what changed
 plain words; a flow that narrates the diff or names files and functions in its texts goes back. Its steps' `files`
 (`#file` lines) should point at the changed files that really implement them; a link that doesn't, or a
 `verify` warning that no step has any, goes back too.
-`--require-guide` does the same for the guide (`#guide`, `#risk` and `#gstep` lines, the steps the Lantern app shows in the pull request review in place of the file list; it also fails a hunk in no step or in two): read it too.
-A good guide has one to eight steps in reading order, foundations first (types and core logic, then callers, UI, tests),
-each step a meaning ("the new rule", "the screen that uses it"), a `why` of at most two sentences that says why the
-step matters and not what the lines are, `careful` only where a reader must think (logic, money, security, contracts)
-and the rest `skim`. Read the guide's `crucial` files and their sentences the same way. A crucial file is one where the PR's parts join up (it wires together the services, utilities or components the PR adds or changes) and that needs a closer explanation than the rest; one is enough, none is fine, and never decide by counting files or lines. A crucial file that is boilerplate, or a sentence that narrates the diff, goes back; so does a relation from a crucial file to another listed file with no one-sentence label (`--require-guide` checks it). A guide that is one step holding every file of a change of several files, steps in alphabetical or file order, a `why` that
-narrates the diff, or `careful` on everything goes back.
 
 - **Green**: carry on with step 9. It proves the map is true for the change and the record is in the
   branch (a map-only PR has a record with no file lines, and is green too). Under `Delivery: push` and
@@ -739,7 +731,7 @@ narrates the diff, or `careful` on everything goes back.
 Skip the gate for a delegate dispatched without the `Lantern` block. **Local mode, `Delivery: push` and
 `Delivery: local`** run it exactly the same, with all five `--require-*` flags: the delegate's `sync.mjs pr`
 without `<id>` left a record for the branch in the worktree's `.lantern/local/`, and `verify` reads it there
-(`--root` is the worktree). The guide, order and flow in it are read like those of a PR record.
+(`--root` is the worktree). What it carries is read like a PR record's.
 
 ### 9. Read the pull request, then hand it over
 
@@ -757,13 +749,13 @@ say "open a PR for it" (a normal task: `pr-create.mjs` from the worktree, or the
 up once the push is confirmed, and the closing map line is the one above.
 
 **Both: the record is already in the project.** The delegate's `sync.mjs pr` copies the branch record into
-the main checkout's ignored `.lantern/local/` the moment it writes it, so the Lantern app shows the guide
+the main checkout's ignored `.lantern/local/` the moment it writes it, so the Lantern app shows the record
 without you; the map gate above is red (`the project at ... has no identical copy`) when that copy is
 missing or differs. Always, before the worktree goes, run in the project (the main checkout,
 never inside the worktree): `node $S/scripts/sync.mjs carry --from .claude/worktrees/agent-<id> --branch <type>/<slug>`.
 It refuses a missing or malformed record (back to the delegate). The copy stays out of git as well; the
-Lantern app then shows the branch against its base with the delegate's guide, order, flow and
-description, and `plan.mjs status` ticks from it. Only with a `Lantern` block.
+Lantern app then shows the branch against its base with what the delegate
+recorded, and `plan.mjs status` ticks from it. Only with a `Lantern` block.
 
 
 The delegate pushed and opened a PR; you never merge it (a human's call, on the host). **Open the PR

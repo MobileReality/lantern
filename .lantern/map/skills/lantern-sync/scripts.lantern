@@ -7,7 +7,13 @@ skills/lantern-sync/scripts/facts.mjs . util 84a5d82f1acb
 skills/lantern-sync/scripts/record-mode.mjs . util 3230b2656f6e
 #feature map-sync
 
-skills/lantern-sync/scripts/selftest.mjs . test 1ab799f72f37
+skills/lantern-sync/scripts/record-rules.mjs . util 4518029a5646
+#feature map-sync
+  < skills/lantern-sync/scripts/record-mode.mjs#RecordModeError
+  < skills/lantern-sync/scripts/record-mode.mjs#isRecordMode
+  < skills/lantern-sync/scripts/record-mode.mjs#recordModeProblem
+
+skills/lantern-sync/scripts/selftest.mjs . test 7aeb4999af87
 #feature map-sync
   = ext:git
   = skills/lantern-setup/scripts/enumerate.mjs
@@ -17,7 +23,7 @@ skills/lantern-sync/scripts/selftest.mjs . test 1ab799f72f37
   = skills/lantern-setup/scripts/validate.mjs
   = skills/lantern-sync/scripts/sync.mjs
 
-skills/lantern-sync/scripts/sync.mjs . script 9ac51b0b824a
+skills/lantern-sync/scripts/sync.mjs . script b12bb415609a
 #feature map-sync
 #see-also skills/lantern-setup/scripts/prs.mjs
   = ext:git
@@ -39,3 +45,4 @@ skills/lantern-sync/scripts/sync.mjs . script 9ac51b0b824a
   = skills/lantern-setup/scripts/validate.mjs
   = skills/lantern-sync/scripts/facts.mjs#factsText
   < skills/lantern-sync/scripts/record-mode.mjs#readRecordMode
+  < skills/lantern-sync/scripts/record-rules.mjs#recordRulesFile

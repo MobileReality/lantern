@@ -8,7 +8,7 @@ import { executeAll, PROJECTS_HOME } from './execute.mjs';
 import { parseArgs, renderPlan, selectProjects, USAGE } from './plan.mjs';
 import { extensionsPath } from '../../skills/lantern-delegate/scripts/extensions.mjs';
 import { exitCodeFor, fingerprintFile, renderReport, withConfigGuard } from './report.mjs';
-import { createWorkspace, disposeWorkspace, REPO_ROOT } from './workspace.mjs';
+import { createWorkspace, disposeWorkspace, fetchKeptRefs, keptSummary, REPO_ROOT } from './workspace.mjs';
 
 export const REPORT_FILE = path.join(REPO_ROOT, '.ai', 'tmp', 'e2e-delegate-report.json');
 
@@ -21,8 +21,9 @@ export async function runLive({ opts, projects, bin, plan, workspaceOptions = {}
   const cleanup = () => {
     for (const child of children) stopChild(child);
     if (!holder.ws) return;
+    if (opts.keep) fetchKeptRefs(holder.ws);
     const removed = disposeWorkspace(holder.ws, { keep: opts.keep, projectsHome });
-    console.log(opts.keep ? `kept ${holder.ws.root}` : `removed ${holder.ws.root} and ${removed.length} transcript folder(s)`);
+    console.log(opts.keep ? keptSummary(holder.ws).join('\n') : `removed ${holder.ws.root} and ${removed.length} transcript folder(s)`);
   };
   const onSignal = () => {
     cleanup();
@@ -59,8 +60,8 @@ export async function main(argv, env) {
       console.log(USAGE);
       return 0;
     }
-    projects = selectProjects(opts.only);
-    plan = renderPlan({ env, projects, claudeBin: bin });
+    projects = selectProjects(opts.only, opts.recordModes);
+    plan = renderPlan({ env, projects, claudeBin: bin, recordModes: opts.recordModes });
   } catch (e) {
     console.error(`${e.message}\n${USAGE}`);
     return 2;

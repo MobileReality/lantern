@@ -18,6 +18,7 @@ Without `--yes` (or `E2E_YES=1`) it prints the plan and refuses to start.
 | `--dry-run` | plan, estimate and cap only, exit 0 |
 | `--keep` | keep the temp projects, logs and session transcripts for inspection |
 | `--only todo-cli,pyutil` | run a subset of the projects |
+| `--record-modes` | run the three record-mode projects instead (see "The record-mode variant"); `--only` then takes their names |
 | `E2E_MAX_USD` | cost cap in USD, default 12 |
 | `CLAUDE_BIN` | the `claude` binary, default `claude` |
 
@@ -72,6 +73,47 @@ One project, `todo-cli`, runs with extras in the extensions config; the other th
 - **Guard.** The runner takes a SHA-1 of `~/.claude/lantern-extensions.json` before the workspace is
   built and after the checks (`fingerprintFile`, `withConfigGuard`), prints both in the report, and fails
   the run if they differ. Compare it with `shasum ~/.claude/lantern-extensions.json` yourself too.
+
+## The record-mode variant
+
+The record mode (`flow`, `ledger` or `both`: what the pull request record carries) is the user's setting, and
+each mode has its own rules file, `skills/lantern-sync/record/<mode>.md`, which `sync.mjs status` names in a
+`record-rules:` line. This variant proves in one live run that delegates handle the protocol under each setting.
+
+```
+pnpm run e2e:delegate -- --record-modes --dry-run        # prints the three-project plan, spends nothing
+pnpm run e2e:delegate -- --record-modes --yes [--keep]   # the live run, about 6 USD (an estimate, not measured yet)
+```
+
+- **Three projects, one fixture.** `todo-flow`, `todo-ledger` and `todo-both` (`RECORD_MODE_PROJECTS` in
+  `projects.mjs`) are three copies of the `todo-cli` fixture and its rename task: the cheapest of the four (Node
+  only, no Python or Ruby runtime, a one-function change with one test) and with no delegate or orchestrator
+  extras, so the only thing that differs between the three is the mode. The task is not mentioned in the prompt
+  as a record-mode task; the sessions get the same prompts as the standard run.
+- **Pinned by the project, not by a file.** Each project's `.claude/settings.local.json` env carries
+  `LANTERN_RECORD_MODE=<mode>` (`projectSettings`), which `readRecordMode` takes before any extensions file. The
+  three therefore run in parallel, each with its isolated `HOME`, and none writes `~/.claude/lantern-extensions.json`:
+  the SHA-1 guard of the standard run (`realConfig` in the report) fails the run if it changed. The parent
+  `LANTERN_RECORD_MODE` is stripped from the session environment, so a mode set in the shell that starts the
+  harness never leaks into a project. `sync.mjs verify` and `check-facts` run by the harness get the project's
+  mode in the same way.
+- **Cost.** Estimated at about 6 USD, cap 9 USD (`E2E_MAX_USD`; 0.89 USD per map build and 2.11 USD per
+  orchestrator run at the default cap): three of the four standard projects at their rate, plus the facts
+  file of `ledger` and `both`. Nobody has run it live yet; update this line from the first report.
+- **`--keep`** keeps the three projects, remotes, logs and transcripts, fetches each remote into its project (so
+  the delegate branch shows as `origin/<branch>`), and prints at the end the path of every project with its mode, for
+  opening them in the Lantern dev profile.
+
+Besides every check of the table below (`skill-use-gate` runs against the project's mode), these hard checks
+run for the record-mode projects only:
+
+| check | proves |
+|---|---|
+| `record-status` | the delegate ran `sync.mjs status` and its output showed `record-mode: <mode>` and a `record-rules:` path ending in `record/<mode>.md` |
+| `record-rules-read` | the delegate read that file in full and no other mode's file: the `record-rules-*` findings of `check-skill-use.mjs`, run on the delegate transcripts with the project mode (no second implementation) |
+| `record-shape` | the record on the pushed branch carries what its mode asks, read with `prs.mjs`: `flow` a guide, order, flow and no `.facts`; `ledger` a reason for every file, order, flow, a `.facts` file that `sync.mjs check-facts` passes and no guide; `both` a guide, order, flow and a `.facts` file that passes `check-facts`. Where a guide is written it stands in for the reasons, as the rules files say (`flow.md` and `both.md`: "write no reasons") |
+| `record-handover-rules` | the orchestrator session read the rules file of the mode in full and no other: its "At handover" section is the part the orchestrator is told to follow, and a read is what the transcript shows |
+| `sync-verify-green` | as in the standard run, with `LANTERN_RECORD_MODE` set to the project's mode |
 
 ## Checks
 

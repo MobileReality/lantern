@@ -9,8 +9,32 @@ import { basename, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 import { readIsFull, readSkill, segmentEvents } from './lint-skill-reads.mjs';
-import { parseRoleArgs, roleRequirements } from './required-skills.mjs';
+import { parseRoleArgs, ROLE, roleRequirements } from './required-skills.mjs';
 import { configuredSkillLinkerPath } from './skill-linker.mjs';
+import { splitPipeline } from './split-command.mjs';
+
+const RULES_PATH = /(?:^|\/)lantern-sync\/record\/([a-z]+)\.md$/;
+const SYNC_SCRIPT = /(?:^|\/)lantern-sync\/scripts\/sync\.mjs$/;
+const FULL_READERS = new Set(['cat']);
+const PARTIAL_READERS = new Set(['head', 'tail', 'sed', 'grep', 'awk', 'less', 'bat']);
+const TRUNCATING_CONSUMERS = new Set(['head', 'tail', 'sed', 'grep', 'awk']);
+
+function rulesEventsOfCommand(command) {
+    const segments = splitPipeline(command);
+    const events = [];
+    segments.forEach((segment, i) => {
+        const [program, ...rest] = segment.words;
+        if (program === 'node' && rest.some((w) => SYNC_SCRIPT.test(w))) events.push({ kind: 'sync' });
+        if (!FULL_READERS.has(program) && !PARTIAL_READERS.has(program)) return;
+        const next = segments[i + 1];
+        const truncated = next?.afterPipe && TRUNCATING_CONSUMERS.has(next.words[0]);
+        for (const word of rest) {
+            const m = RULES_PATH.exec(word);
+            if (m) events.push({ kind: 'rules', mode: m[1], full: FULL_READERS.has(program) && !truncated });
+        }
+    });
+    return events;
+}
 
 function collectEvents(text, linker) {
     const events = [];
@@ -29,9 +53,12 @@ function collectEvents(text, linker) {
             const line = idx + 1;
             if (block.name === 'Bash' && typeof block.input?.command === 'string') {
                 for (const ev of segmentEvents(block.input.command, linker)) events.push({ ...ev, line });
+                for (const ev of rulesEventsOfCommand(block.input.command)) events.push({ ...ev, line });
             }
             const name = readSkill(block);
             if (name) events.push({ kind: 'read', name, full: readIsFull(block), line });
+            const rules = block.name === 'Read' && typeof block.input?.file_path === 'string' ? RULES_PATH.exec(block.input.file_path) : null;
+            if (rules) events.push({ kind: 'rules', mode: rules[1], full: readIsFull(block), line });
         }
     });
     return events;
@@ -54,12 +81,28 @@ export function skillReadFindings(text, names, linker) {
     return unreadFindings(collectEvents(text, linker), names);
 }
 
-export function checkText(text, { required, linker }) {
+function rulesFindings(events, recordMode) {
+    if (!recordMode || !events.some((e) => e.kind === 'sync')) return [];
+    let mode;
+    try {
+        mode = recordMode();
+    } catch (error) {
+        return [{ line: 1, rule: 'record-mode-invalid', skill: error.message }];
+    }
+    const reads = events.filter((e) => e.kind === 'rules');
+    const findings = reads.filter((e) => e.mode !== mode).map((e) => ({ line: e.line, rule: 'record-rules-wrong-mode', skill: `record/${e.mode}.md` }));
+    const own = reads.filter((e) => e.mode === mode);
+    if (own.some((e) => e.full)) return findings;
+    if (own.length) return [...findings, { line: own[own.length - 1].line, rule: 'record-rules-partly-read', skill: `record/${mode}.md` }];
+    return [...findings, { line: 1, rule: 'record-rules-not-read', skill: `record/${mode}.md` }];
+}
+
+export function checkText(text, { required, linker, recordMode = null }) {
     const events = collectEvents(text, linker);
     const linked = new Set(events.filter((e) => e.kind === 'link').map((e) => e.name));
 
     const extraLinked = [...linked].filter((name) => !required.includes(name));
-    const findings = unreadFindings(events, [...required, ...extraLinked]);
+    const findings = [...unreadFindings(events, [...required, ...extraLinked]), ...rulesFindings(events, recordMode)];
     return { required, findings };
 }
 
@@ -74,19 +117,25 @@ function transcriptFiles(target, agentId) {
     return files;
 }
 
-export function checkPaths(targets, { agentId, required, linker }) {
+export function checkPaths(targets, { agentId, required, linker, recordMode = null }) {
     const findings = [];
     let transcripts = 0;
     for (const target of targets) {
         for (const file of transcriptFiles(target, agentId)) {
             transcripts++;
-            for (const f of checkText(readFileSync(file, 'utf8'), { required, linker }).findings) findings.push({ file, ...f });
+            for (const f of checkText(readFileSync(file, 'utf8'), { required, linker, recordMode }).findings) findings.push({ file, ...f });
         }
     }
     return { transcripts, findingCount: findings.length, findings };
 }
 
-function main(argv) {
+async function recordModeReader(options) {
+    if (options.role !== ROLE.delegate) return null;
+    const { readRecordMode } = await import('../../lantern-sync/scripts/record-mode.mjs');
+    return () => readRecordMode({ home: options.home });
+}
+
+async function main(argv) {
     let json = false;
     let agentId;
     const remaining = [];
@@ -103,7 +152,7 @@ function main(argv) {
     const { required, warnings } = roleRequirements(options.role, options);
     let result;
     try {
-        result = checkPaths(options.rest, { agentId, required, linker: configuredSkillLinkerPath({ home: options.home }) });
+        result = checkPaths(options.rest, { agentId, required, linker: configuredSkillLinkerPath({ home: options.home }), recordMode: await recordModeReader(options) });
     } catch (err) {
         console.error(`check-skill-use: ${err.message}`);
         return 2;
@@ -118,4 +167,4 @@ function main(argv) {
 }
 
 const invoked = process.argv[1] && pathToFileURL(realpathSync(process.argv[1])).href === import.meta.url;
-if (invoked) process.exitCode = main(process.argv.slice(2));
+if (invoked) process.exitCode = await main(process.argv.slice(2));
