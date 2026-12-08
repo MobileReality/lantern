@@ -17,16 +17,6 @@ function unified() {
   return body;
 }
 
-function sideBySide() {
-  const body = document.createElement('div');
-  body.className = 'lt-ledger-sbs';
-  body.innerHTML = [
-    '<div class="lt-ledger-pair"><div class="lt-ledger-cell is-before is-removed"><span class="lt-ledger-ln">4</span><span class="lt-ledger-sign">−</span><code class="lt-ledger-src">gone</code></div><div class="lt-ledger-cell is-after is-added"><span class="lt-ledger-ln">4</span><span class="lt-ledger-sign">+</span><code class="lt-ledger-src">new</code></div></div>',
-    '<div class="lt-ledger-pair"><div class="lt-ledger-cell is-before is-blank"><span class="lt-ledger-ln"></span><span class="lt-ledger-sign"></span><code class="lt-ledger-src"></code></div><div class="lt-ledger-cell is-after is-context"><span class="lt-ledger-ln">5</span><span class="lt-ledger-sign"></span><code class="lt-ledger-src">tail</code></div></div>',
-  ].join('');
-  return body;
-}
-
 describe('the numbered rows of a Ledger diff or drawer', () => {
   it('lists the context and added rows of the unified layout by their new line number, not the removed ones', () => {
     const body = unified();
@@ -35,13 +25,17 @@ describe('the numbered rows of a Ledger diff or drawer', () => {
     expect(textOfLines(body, { start: 3, end: 4 }, LEDGER_ROWS)).toBe('keep\nnew');
   });
 
-  it('lists only the After cells of the side-by-side layout and anchors a comment on the pair', () => {
-    const body = sideBySide();
-    const rows = lineRows(body, LEDGER_ROWS);
+  it('anchors a comment on the unified row itself', () => {
+    const rows = lineRows(unified(), LEDGER_ROWS);
 
-    expect(rows.map((row) => row.line)).toEqual([4, 5]);
-    expect(rows.map((row) => row.anchor.className)).toEqual(['lt-ledger-pair', 'lt-ledger-pair']);
-    expect(textOfLines(body, { start: 4, end: 5 }, LEDGER_ROWS)).toBe('new\ntail');
+    expect(rows.map((row) => row.anchor)).toEqual(rows.map((row) => row.row));
+  });
+
+  it('knows no side-by-side cells', () => {
+    const body = document.createElement('div');
+    body.innerHTML = '<div class="lt-ledger-pair"><div class="lt-ledger-cell is-after is-added"><span class="lt-ledger-ln">4</span><code class="lt-ledger-src">new</code></div></div>';
+
+    expect(lineRows(body, LEDGER_ROWS)).toEqual([]);
   });
 
   it('finds no review rows in a Ledger body and no Ledger rows in a review body', () => {
