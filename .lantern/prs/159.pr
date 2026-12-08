@@ -1,0 +1,128 @@
+lantern-pr 1
+# 159
+#title Choose what the Lantern skills record for a pull request: flow, ledger or both
+#url https://github.com/MobileReality/lantern/pull/159
+#branch feat/pr-record-mode
+#base feat/behaviour-ledger
+#opened 2026-12-08
+#head 4febf2fc653d37fc1402f9df8d3cff0cad34bb8c
+#describe what One global setting (record in ~/.claude/lantern-extensions.json: flow, the default, ledger or both) chooses what the Lantern skills record for a pull request. lantern-sync can now write and check the Behaviour Ledger facts, verify follows the setting on its own, and the Lantern skills tab has a Flow / Ledger / Both switch on the dev profile, where the Ledger view is.
+#describe before Every delegate wrote the flow, order and guide; .facts files were written by hand and nothing checked them.
+#describe after Under flow nothing changes. Under ledger the reasons replace the guide and the facts are required; flow, order and reasons stay. Under both everything is required. An invalid setting stops the run with its message.
+#describe verified pnpm install --frozen-lockfile, typecheck, lint, the full pnpm test and the lantern-sync selftest are green; under flow verify prints exactly what the base printed, and under ledger it is red without the facts and green with them.
++ skills/lantern-sync/references/facts.md
++ skills/lantern-sync/scripts/facts.mjs
++ skills/lantern-sync/scripts/record-mode.mjs
++ test/extensions-record-mode.test.ts
++ test/lantern-sync-facts.test.ts
++ test/lantern-sync-record-mode.test.ts
++ test/setup-record-mode.ts
++ test/skills-record-mode.test.ts
+~ scripts/skill-test/run.mjs
+~ skills/lantern-delegate/SKILL.md
+~ skills/lantern-delegate/protocol.md
+~ skills/lantern-delegate/scripts/permissions.mjs
+~ skills/lantern-sync/SKILL.md
+~ skills/lantern-sync/scripts/selftest.mjs
+~ skills/lantern-sync/scripts/sync.mjs
+~ src/main/extensions-ipc.ts
+~ src/main/extensions.ts
+~ src/main/skill-scripts.d.ts
+~ src/preload/workspace.ts
+~ src/renderer/features/skills-extras.ts
+~ src/renderer/global.d.ts
+~ src/shared/lang/en/messages.json
+~ test/extensions-panel.test.ts
+~ test/lantern-sync-resolution.test.ts
+~ vitest.config.ts
+#order skills/lantern-sync/scripts/record-mode.mjs
+#order skills/lantern-sync/scripts/facts.mjs
+#order skills/lantern-sync/scripts/sync.mjs
+#order src/main/extensions.ts
+#order src/main/skill-scripts.d.ts
+#order src/main/extensions-ipc.ts
+#order src/preload/workspace.ts
+#order src/renderer/global.d.ts
+#order src/renderer/features/skills-extras.ts
+#order src/shared/lang/en/messages.json
+#order skills/lantern-delegate/scripts/permissions.mjs
+#order scripts/skill-test/run.mjs
+#order vitest.config.ts
+#order test/setup-record-mode.ts
+#order test/lantern-sync-record-mode.test.ts
+#order test/lantern-sync-facts.test.ts
+#order skills/lantern-sync/scripts/selftest.mjs
+#order test/extensions-record-mode.test.ts
+#order test/skills-record-mode.test.ts
+#order test/extensions-panel.test.ts
+#order test/lantern-sync-resolution.test.ts
+#order skills/lantern-delegate/protocol.md
+#order skills/lantern-delegate/SKILL.md
+#order skills/lantern-sync/SKILL.md
+#order skills/lantern-sync/references/facts.md
+#story The user picks what a pull request records
+#step actor User
+#file src/renderer/features/skills-extras.ts
+#step action picks Flow, Ledger or Both in the Skills window
+#file src/main/extensions.ts
+#file src/main/extensions-ipc.ts
+#step subject the pull request record setting
+#file skills/lantern-sync/scripts/record-mode.mjs
+#below actor Every delegate run
+#below interaction reads the choice before it starts
+#file skills/lantern-sync/scripts/sync.mjs
+#file skills/lantern-delegate/protocol.md
+#below consequence always the flow, order and guide => flow and order, plus guide, facts or both
+#file test/lantern-sync-record-mode.test.ts
+#story A delegate under Ledger writes behaviour facts
+#step actor Delegate
+#step action writes the facts of its change
+#file skills/lantern-sync/references/facts.md
+#step subject the Behaviour Ledger of its pull request
+#file skills/lantern-sync/scripts/facts.mjs
+#below actor Reviewer
+#below interaction reads the behaviour before the code in the Ledger
+#below consequence facts written by hand, never checked => facts checked as the app reads them
+#file test/lantern-sync-facts.test.ts
+#guide One global setting chooses whether a pull request's record carries the guide, the Ledger facts or both; verify follows it.
+#risk medium verify is the gate every delegate passes; under the default flow it must stay byte-identical, which a test pins.
+#crucial skills/lantern-sync/scripts/sync.mjs Joins the record mode reader and the facts module into the facts commands and the verify gate.
+#gstep careful The record mode and what it demands
+#gwhy Every other part reads the mode here; an invalid value must stop the run, never fall back.
+#ghunk skills/lantern-sync/scripts/record-mode.mjs
+#gstep careful Facts read, written and checked like the app reads them
+#gwhy A facts file the app would refuse or drop must never pass; the parser rules mirror the app's and the anchors are checked against the change.
+#ghunk skills/lantern-sync/scripts/facts.mjs
+#gstep careful The facts commands and the gate that follows the mode
+#gwhy The only behaviour change in verify: under ledger no guide is demanded, under ledger and both the facts are.
+#ghunk skills/lantern-sync/scripts/sync.mjs
+#gstep skim The setting in the app
+#gwhy Saved through the same main-process path as the other skill settings, shown only where the Ledger is.
+#ghunk src/main/extensions.ts
+#ghunk src/main/skill-scripts.d.ts
+#ghunk src/main/extensions-ipc.ts
+#ghunk src/preload/workspace.ts
+#ghunk src/renderer/global.d.ts
+#ghunk src/renderer/features/skills-extras.ts
+#ghunk src/shared/lang/en/messages.json
+#gstep skim Runs and tests stay on flow unless they ask
+#gwhy The user's own setting must never change what the test suite or the offline skill test sees.
+#ghunk skills/lantern-delegate/scripts/permissions.mjs
+#ghunk scripts/skill-test/run.mjs
+#ghunk vitest.config.ts
+#ghunk test/setup-record-mode.ts
+#gstep skim Tests for each mode, the facts and the switch
+#gwhy Proves flow is unchanged, each mode demands its record, and the skill and the app read facts alike.
+#ghunk test/lantern-sync-record-mode.test.ts
+#ghunk test/lantern-sync-facts.test.ts
+#ghunk skills/lantern-sync/scripts/selftest.mjs
+#ghunk test/extensions-record-mode.test.ts
+#ghunk test/skills-record-mode.test.ts
+#ghunk test/extensions-panel.test.ts
+#ghunk test/lantern-sync-resolution.test.ts
+#gstep skim What delegates and orchestrators are told
+#gwhy The protocol and skills say how to write facts and that the gate command is the same in every mode.
+#ghunk skills/lantern-delegate/protocol.md
+#ghunk skills/lantern-delegate/SKILL.md
+#ghunk skills/lantern-sync/SKILL.md
+#ghunk skills/lantern-sync/references/facts.md
