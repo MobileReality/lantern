@@ -313,7 +313,7 @@ function createLedgerView(opts: LedgerViewOptions): LedgerView {
   });
 
   function onKey(ev: KeyboardEvent) {
-    if (!root.isConnected || root.closest('[hidden]') || ev.defaultPrevented || document.querySelector('.modal:not(.hidden)')) return;
+    if (!root.isConnected || root.closest('.hidden, [hidden]') || ev.defaultPrevented || document.querySelector('.modal:not(.hidden)')) return;
     if (ev.key === 'Escape' && drawer.isOpen()) {
       ev.preventDefault();
       ev.stopPropagation();

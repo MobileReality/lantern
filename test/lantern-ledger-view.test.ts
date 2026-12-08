@@ -431,6 +431,23 @@ describe('the Ledger of pull request 117', () => {
       expect((view.el.querySelector('.lt-ledger-drawer') as HTMLElement).hidden).toBe(true);
     });
 
+    it('pass through untouched while the ledger sits in a hidden panel', () => {
+      const panel = document.createElement('div');
+      document.body.append(panel);
+      const view = mount(present('117'));
+      panel.append(view.el);
+      click(view.el, '[data-ledger-code="drag.threshold"]');
+      panel.classList.add('hidden');
+      const arrow = new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true });
+      document.body.dispatchEvent(arrow);
+      const escape = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+      document.body.dispatchEvent(escape);
+      expect(arrow.defaultPrevented).toBe(false);
+      expect(escape.defaultPrevented).toBe(false);
+      expect(selected(view)).toBe('drag.threshold');
+      expect((view.el.querySelector('.lt-ledger-drawer') as HTMLElement).hidden).toBe(false);
+    });
+
     it('do nothing while the focus is in a text input or an editor', () => {
       const view = mount(present('117'));
       const input = document.createElement('input');
