@@ -1,0 +1,61 @@
+lantern-pr 1
+# 162
+#title Move the pull request review switch to Settings
+#url https://github.com/MobileReality/lantern/pull/162
+#branch feat/pr-review-in-settings
+#base feat/behaviour-ledger
+#opened 2026-12-08
+#head 5f2b8f64a0d11fb875c425f681ac950d172a5500
+#describe what The pull request record switch is now a Settings section, Pull request review, with Guided PR Review, Ledger PR Review and Both. It is removed from the Skills dialog and still shows on the dev profile only.
+#describe before Skills, Lantern skills tab: Pull request record with Flow, Ledger, Both.
+#describe after Settings: Pull request review with Guided PR Review, Ledger PR Review, Both.
+#describe verified Typecheck, lint, the full test run and the lantern-sync selftest all pass.
++ src/renderer/features/record-panel.ts
++ test/settings-record-panel.test.ts
+~ skills/lantern-delegate/SKILL.md
+~ skills/lantern-sync/SKILL.md
+~ src/renderer/features/settings.ts
+~ src/renderer/features/skills-extras.ts
+~ src/renderer/lib/settings-editor.ts
+~ src/renderer/settings.css
+~ src/shared/lang/en/messages.json
+~ test/skills-record-mode.test.ts
+#order src/renderer/features/record-panel.ts
+#order src/renderer/lib/settings-editor.ts
+#order src/renderer/features/settings.ts
+#order src/renderer/features/skills-extras.ts
+#order src/shared/lang/en/messages.json
+#order src/renderer/settings.css
+#order test/settings-record-panel.test.ts
+#order test/skills-record-mode.test.ts
+#order skills/lantern-sync/SKILL.md
+#order skills/lantern-delegate/SKILL.md
+#story Choosing how pull requests are reviewed
+#step actor Someone using the dev build
+#file src/renderer/features/settings.ts
+#step action opens Settings and picks a review style
+#file src/renderer/features/record-panel.ts
+#step subject the pull request review setting
+#file src/renderer/lib/settings-editor.ts
+#below interaction Choose Guided PR Review, Ledger PR Review or Both in Settings
+#file test/settings-record-panel.test.ts
+#below consequence The choice sat in the Skills dialog => The choice is in Settings, and gone from Skills
+#file src/renderer/features/skills-extras.ts
+#guide The pull request review switch moves from the Skills dialog to Settings under new names.
+#risk low Only the renderer changes; the stored value, IPC and dev-only visibility are untouched.
+#gstep careful A Settings section that can remove itself
+#gwhy The editor must drop a section that turns out unavailable, which is how the switch stays dev-only. The new panel draws the radios and keeps the last saved choice when a save fails.
+#ghunk src/renderer/lib/settings-editor.ts
+#ghunk src/renderer/features/record-panel.ts
+#ghunk src/renderer/features/settings.ts
+#ghunk src/renderer/settings.css
+#gstep skim The switch leaves the Skills dialog
+#gwhy Removes the old section and moves its texts under the new names.
+#ghunk src/renderer/features/skills-extras.ts
+#ghunk src/shared/lang/en/messages.json
+#gstep skim Tests and skill docs
+#gwhy Prove the section in Settings and its absence in Skills, and tell users where to find it.
+#ghunk test/settings-record-panel.test.ts
+#ghunk test/skills-record-mode.test.ts
+#ghunk skills/lantern-sync/SKILL.md
+#ghunk skills/lantern-delegate/SKILL.md
