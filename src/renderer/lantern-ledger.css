@@ -128,7 +128,6 @@
 .lt-grid.lt-ledger-only > :is(.lt-side:not(.lt-overview), .lt-review, .lt-split, .lt-rail) { display: none; }
 .lt-grid.lt-ledger-only > .lt-main.lt-region-off { display: flex !important; }
 
-.lt-prctx.lt-beside { border-left: 1px solid var(--lt-rule); padding-left: 2px; }
 .lt-overview-held { display: inline-flex; }
 .lt-overview-held .lt-panel-toggle { opacity: 0.55; pointer-events: none; }
 .lt-main.lt-ledger-split { flex-direction: row; overflow: hidden; }

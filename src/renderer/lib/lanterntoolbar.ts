@@ -11,6 +11,7 @@ interface ViewSegment {
   count?: number;
   pr?: boolean;
   describedBy?: string;
+  after?: string;
 }
 
 const MARK_ON_TITLE = 'Showing what the pull request touches. Hide it to see the plain Macro view.';
@@ -20,7 +21,7 @@ function segmentHtml(segment: ViewSegment) {
   const count = segment.count === undefined ? '' : ` <em>${segment.count}</em>`;
   const icon = segment.pr ? `<i class="lt-seg-mark">${PR_ICON}</i>` : '';
   const disabled = segment.describedBy ? ` disabled aria-describedby="${segment.describedBy}"` : '';
-  return `<button class="lt-seg${segment.pr ? ' lt-seg-pr' : ''}" data-view="${segment.view}" aria-pressed="${segment.on}" data-tip="${esc(segment.tip)}"${disabled}>${icon}${segment.label}${count}</button>`;
+  return `<button class="lt-seg${segment.pr ? ' lt-seg-pr' : ''}" data-view="${segment.view}" aria-pressed="${segment.on}" data-tip="${esc(segment.tip)}"${disabled}>${icon}${segment.label}${count}</button>${segment.after ?? ''}`;
 }
 
 function viewSwitchHtml(segments: readonly ViewSegment[], after = '') {
@@ -36,7 +37,7 @@ const BESIDE_ON_TITLE = 'The Flow of this pull request sits beside the Ledger. H
 const BESIDE_OFF_TITLE = 'Show the Flow of this pull request beside the Ledger';
 
 function besideFlowHtml(on: boolean) {
-  return `<div class="lt-prctx lt-beside" role="group" aria-label="Ledger"><button class="lt-prmark" data-beside-flow aria-pressed="${on}" data-tip="${on ? BESIDE_ON_TITLE : BESIDE_OFF_TITLE}"><i class="lt-switch" aria-hidden="true"></i>Flows</button></div>`;
+  return `<button class="lt-seg lt-seg-beside" data-beside-flow aria-pressed="${on}" data-tip="${on ? BESIDE_ON_TITLE : BESIDE_OFF_TITLE}"><i class="lt-switch" aria-hidden="true"></i>Flows</button>`;
 }
 
 interface PanelToggle {
