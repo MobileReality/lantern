@@ -4,7 +4,8 @@ import path from 'node:path';
 import { checkPaths, skillReadFindings } from '../../skills/lantern-delegate/scripts/check-skill-use.mjs';
 import { offEverywhere } from '../../skills/lantern-delegate/scripts/bundled-skills.mjs';
 import { requiredSkills, ROLE } from '../../skills/lantern-delegate/scripts/required-skills.mjs';
-import { readRecordMode } from '../../skills/lantern-sync/scripts/record-mode.mjs';
+import { DEFAULT_RECORD_MODE, recordNeeds } from '../../skills/lantern-sync/scripts/record-mode.mjs';
+import { splitPipeline } from '../../skills/lantern-delegate/scripts/split-command.mjs';
 import { REVIEWER_AGENT_TYPES } from '../../skills/lantern-delegate/scripts/delegate-kinds.mjs';
 import { lintPaths as lintReviewerPaths } from '../../skills/lantern-delegate/scripts/lint-reviewer.mjs';
 import { lintPaths as lintCommandPaths } from '../../skills/lantern-delegate/scripts/lint-transcript.mjs';
@@ -35,6 +36,13 @@ export const CHECK_DOCS = {
   'reviewer-unavailable': 'for a language with no convention the reviewer says UNAVAILABLE and cites no other language rules',
   'session-finished': 'the orchestrator session ended with a successful result line',
   'no-permission-denials': 'the orchestrator result has no permission_denials',
+};
+
+export const RECORD_CHECK_DOCS = {
+  'record-status': 'the delegate ran sync.mjs status and its output showed the project record-mode and a record-rules path ending in record/<mode>.md',
+  'record-rules-read': 'the delegate read that rules file in full and no other mode file (the record-rules findings of check-skill-use.mjs, held to the project mode)',
+  'record-shape': 'the record on the pushed branch carries what its mode asks: flow = guide, order, flow, no .facts; ledger = reasons, order, flow, .facts that pass sync.mjs check-facts, no guide; both = guide, order, flow, .facts that pass check-facts',
+  'record-handover-rules': 'the orchestrator session read the rules file of the project mode in full and no other mode file, which is where its "At handover" section is',
 };
 
 export const ALLOWED_CONVENTIONS = [
@@ -78,8 +86,8 @@ export function checkOnePr(prs, repoKey, base) {
   return result('one-open-pr', true, `#${pr.id} ${branch} -> ${destination}`);
 }
 
-export function runNodeScript(args, cwd) {
-  const res = spawnSync(process.execPath, args, { cwd, encoding: 'utf8' });
+export function runNodeScript(args, cwd, env = {}) {
+  const res = spawnSync(process.execPath, args, { cwd, env: { ...process.env, ...env }, encoding: 'utf8' });
   return { status: res.status, stdout: res.stdout ?? '', stderr: res.stderr ?? '' };
 }
 
@@ -233,12 +241,12 @@ export function checkReviewsByReviewer(transcripts) {
   return result('reviews-by-reviewer', true, `${lint.reviews} review(s), all by reviewer`);
 }
 
-export function checkSkillUseGate(transcripts, extras = [], off = []) {
+export function checkSkillUseGate(transcripts, extras = [], off = [], mode = DEFAULT_RECORD_MODE) {
   const missing = needDelegate('skill-use-gate', transcripts);
   if (missing) return missing;
   const gate = checkPaths(
     delegatesOf(transcripts).map((t) => t.file),
-    { required: requiredSkills(ROLE.delegate, extras, { off }), recordMode: () => readRecordMode() },
+    { required: requiredSkills(ROLE.delegate, extras, { off }), recordMode: () => mode },
   );
   if (gate.findingCount === 0) return result('skill-use-gate', true, 'check-skill-use exits 0: required skills and the record rules of the mode read in full');
   return result('skill-use-gate', false, gate.findings.map((f) => `${f.rule} ${f.skill}`).join(', '));
@@ -375,6 +383,87 @@ export function checkNoPermissionDenials(sessionResult) {
   if (denials.length === 0) return result('no-permission-denials', true, 'no permission denials');
   const names = denials.map((d) => d.tool_name ?? 'unknown').join(', ');
   return result('no-permission-denials', false, `${denials.length} denial(s): ${names}`);
+}
+
+const SYNC_SCRIPT = /(?:^|\/)lantern-sync\/scripts\/sync\.mjs$/;
+const RECORD_RULES_FINDING = /^record-/;
+
+function bashCalls(text) {
+  const byId = new Map();
+  const calls = [];
+  for (const entry of entriesOf(text)) {
+    for (const block of blocksOf(entry)) {
+      if (block?.type === 'tool_use' && block.name === 'Bash' && typeof block.input?.command === 'string') {
+        const call = { command: block.input.command, output: null };
+        byId.set(block.id, call);
+        calls.push(call);
+      } else if (block?.type === 'tool_result' && byId.has(block.tool_use_id)) {
+        byId.get(block.tool_use_id).output = textOfContent(block.content);
+      }
+    }
+  }
+  return calls;
+}
+
+const runsSync = (command, subcommand) =>
+  splitPipeline(command).some(({ words: [program, ...rest] }) => program === 'node' && rest.some((word) => SYNC_SCRIPT.test(word)) && (subcommand === undefined || rest.includes(subcommand)));
+
+const syncCallsOf = (transcripts, subcommand) => transcripts.flatMap((t) => bashCalls(t.text)).filter((call) => runsSync(call.command, subcommand));
+
+export function checkRecordStatus(transcripts, mode) {
+  const missing = needDelegate('record-status', transcripts);
+  if (missing) return missing;
+  const runs = syncCallsOf(delegatesOf(transcripts), 'status');
+  if (runs.length === 0) return result('record-status', false, 'the delegate never ran sync.mjs status');
+  const rulesLine = new RegExp(`^record-rules: .*[/\\\\]record[/\\\\]${mode}\\.md$`, 'm');
+  const shown = runs.filter((call) => call.output !== null && new RegExp(`^record-mode: ${mode}$`, 'm').test(call.output) && rulesLine.test(call.output));
+  if (shown.length > 0) return result('record-status', true, `sync.mjs status showed record-mode: ${mode} and its record/${mode}.md rules`);
+  const seen = [...new Set(runs.map((call) => /^record-mode: (\S+)$/m.exec(call.output ?? '')?.[1] ?? 'no record-mode line'))];
+  return result('record-status', false, `expected record-mode: ${mode} with a record-rules path ending in record/${mode}.md, the output showed ${seen.join(', ')}`);
+}
+
+function rulesReadResult(name, sessions, mode, who) {
+  if (sessions.length === 0) return result(name, false, `no ${who} transcript found`);
+  if (syncCallsOf(sessions).length === 0) return result(name, false, `the ${who} never ran sync.mjs, so no rules file was due`);
+  const { findings } = checkPaths(
+    sessions.map((t) => t.file),
+    { required: [], recordMode: () => mode },
+  );
+  const rules = findings.filter((f) => RECORD_RULES_FINDING.test(f.rule));
+  if (rules.length === 0) return result(name, true, `the ${who} read record/${mode}.md in full and no other mode file`);
+  return result(name, false, rules.map((f) => `${f.rule} ${f.skill}`).join(', '));
+}
+
+export const checkRecordRulesRead = (transcripts, mode) => {
+  const missing = needDelegate('record-rules-read', transcripts);
+  return missing ?? rulesReadResult('record-rules-read', delegatesOf(transcripts), mode, 'delegate');
+};
+
+export const checkRecordHandoverRules = (transcripts, mode) => rulesReadResult('record-handover-rules', orchestratorsOf(transcripts), mode, 'orchestrator');
+
+export function checkRecordShape(mode, { record, factsFiles, factsCheck }) {
+  if (!record) return result('record-shape', false, `${mode}: the pushed branch carries no record`);
+  const needs = recordNeeds(mode);
+  const problems = [];
+  if (record.files.length === 0) problems.push('the record lists no changed file');
+  if (needs.guide && !record.guide) problems.push('no guide');
+  if (!needs.guide && record.guide) problems.push('has a guide, which this mode does not write');
+  if (!record.guide) {
+    const unexplained = record.files.filter((f) => !f.reason).map((f) => f.path);
+    if (unexplained.length > 0) problems.push(`no reason for ${unexplained.join(', ')}`);
+  }
+  const placed = new Set(record.order);
+  const unplaced = record.files.filter((f) => !placed.has(f.path)).map((f) => f.path);
+  if (unplaced.length > 0) problems.push(`no review order position for ${unplaced.join(', ')}`);
+  if (record.flow.length === 0) problems.push('no flow');
+  const own = `${record.id}.facts`;
+  if (needs.facts) {
+    if (!factsFiles.includes(own)) problems.push(`no ${own} next to the record`);
+    else if (!factsCheck || factsCheck.status !== 0 || !/\bGREEN\b/.test(factsCheck.stdout)) problems.push(`sync.mjs check-facts is not green: ${factsCheck ? (lastLine(factsCheck.stdout) || lastLine(factsCheck.stderr)).trim() : 'not run'}`);
+  } else if (factsFiles.length > 0) problems.push(`has ${factsFiles.join(', ')}, which this mode does not write`);
+  const ok = problems.length === 0;
+  const carried = [needs.guide ? 'guide' : 'per-file reasons', 'order', 'flow', ...(needs.facts ? ['valid .facts'] : ['no .facts'])];
+  return result('record-shape', ok, ok ? `${mode}: the record carries ${carried.join(', ')}` : `${mode}: ${problems.join('; ')}`);
 }
 
 export function claudeProjectKeys(cwd) {
