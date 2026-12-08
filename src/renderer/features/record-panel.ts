@@ -31,7 +31,6 @@ async function mountRecordPanel(section: HTMLElement): Promise<boolean> {
   } catch {
     return false;
   }
-  if (!state.recordModeShown) return false;
   section.dataset.recordSection = 'true';
   const desc = el('p', 'st-desc', msg('settingsRecord.hint'));
   const group = el('div', 'st-record');

@@ -698,7 +698,7 @@ node $S/scripts/sync.mjs verify --base <target> --require-pr --require-reason --
 ```
 
 **The record mode** (the user's global choice: the `record` key of `~/.claude/lantern-extensions.json`, set in
-the app's Settings, under Pull request review (Guided PR Review, Ledger PR Review or Both), on the dev profile, where the Ledger view is) changes what that same command demands
+the app's Settings, under Pull request review (Guided PR Review, Ledger PR Review or Both)) changes what that same command demands
 and what you read in the record, so the command never changes. `sync.mjs status` prints `record-mode: <mode>`
 and `record-rules: <absolute path>`: read that file in full before the gate (the Read tool, no `limit`, no
 `offset`) and follow its "At handover" section for what each flag demands and how to read the record; read

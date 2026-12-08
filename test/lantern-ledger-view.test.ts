@@ -775,7 +775,7 @@ describe('the Ledger entry in the pull request view', () => {
     return root;
   }
 
-  it('adds a Ledger view next to Flow when the profile gave facts, and opens it', async () => {
+  it('adds a Ledger view next to Flow when the pull request has facts, and opens it', async () => {
     const root = open(present('117'));
     await vi.waitFor(() => expect(root.querySelector('[data-view="ledger"]')).not.toBeNull());
     click(root, '[data-view="ledger"]');
@@ -823,7 +823,7 @@ describe('the Ledger entry in the pull request view', () => {
     expect(root.querySelector('.lt-ledger-purpose')?.textContent).toBeTruthy();
   });
 
-  it('shows no Ledger view when the profile is not dev, so the facts file is not read', async () => {
+  it('shows no Ledger view for a pull request without a facts file', async () => {
     const root = open({ present: false });
     await new Promise((resolve) => setTimeout(resolve, 20));
     expect(root.querySelector('[data-view="ledger"]')).toBeNull();

@@ -9,8 +9,8 @@ type Mode = 'flow' | 'ledger' | 'both';
 
 const DEFAULTS: SettingsSnapshot = { values: SETTING_DEFAULTS, modified: [], problems: [], writable: true };
 
-function panel({ shown = true, mode = 'flow' as Mode | null, problem = null as string | null, error = null as string | null } = {}): ExtensionsPanel {
-  return { recordMode: mode, recordModes: ['flow', 'ledger', 'both'], recordModeShown: shown, recordModeProblem: problem, error } as ExtensionsPanel;
+function panel({ mode = 'flow' as Mode | null, problem = null as string | null, error = null as string | null } = {}): ExtensionsPanel {
+  return { recordMode: mode, recordModes: ['flow', 'ledger', 'both'], recordModeProblem: problem, error } as ExtensionsPanel;
 }
 
 let current: ExtensionsPanel;
@@ -104,12 +104,11 @@ describe('the pull request review section of Settings', () => {
     expect(section()?.querySelector('.st-record-problem')?.textContent).toContain('disk full');
   });
 
-  it('is absent, with its table of contents entry, outside the dev profile', async () => {
-    current = panel({ shown: false });
+  it('is shown, with its table of contents entry, in the installed build', async () => {
     await open();
-    expect(section()).toBeNull();
-    expect(dialog().querySelector('.st-toc-item[data-category="pr-record"]')).toBeNull();
-    expect(dialog().textContent).not.toMatch(/Guided PR Review/);
+    expect(section()).not.toBeNull();
+    expect(dialog().querySelector('.st-toc-item[data-category="pr-record"]')).not.toBeNull();
+    expect(labels()).toEqual(['Guided PR Review', 'Ledger PR Review', 'Both']);
   });
 
   it('is absent when the setting cannot be loaded', async () => {

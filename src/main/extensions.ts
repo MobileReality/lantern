@@ -8,7 +8,6 @@ import { alwaysOnSkills, BUNDLED_SKILLS, switchableSkills } from '@skills/lanter
 import { projectRootOf } from '@skills/lantern-delegate/scripts/extensions.mjs';
 import { resolveLinkerPath, resolveSkillLinker, SKILL_LINKER_SOURCE, SKILLS_REPO_ENV } from '@skills/lantern-delegate/scripts/skill-linker.mjs';
 import { isRecordMode, RECORD_MODE_KEY, RECORD_MODES, type RecordMode, readRecordMode } from '@skills/lantern-sync/scripts/record-mode.mjs';
-import { DEV_PROFILE } from '@shared/config';
 import { catalogueSummary } from './skills-catalogue';
 
 export type ExtensionSlots = Record<ExtensionSlot, string[]>;
@@ -32,7 +31,6 @@ export interface ExtensionsPanel {
   skillLinkerRoles: number;
   recordMode: RecordMode | null;
   recordModes: RecordMode[];
-  recordModeShown: boolean;
   recordModeProblem: string | null;
   error: string | null;
 }
@@ -249,10 +247,10 @@ function projectPart(projectRoot: string | null): ProjectPart {
   }
 }
 
-type RecordPart = Pick<ExtensionsPanel, 'recordMode' | 'recordModes' | 'recordModeShown' | 'recordModeProblem'>;
+type RecordPart = Pick<ExtensionsPanel, 'recordMode' | 'recordModes' |'recordModeProblem'>;
 
 function recordPart(home: string): RecordPart {
-  const base = { recordModes: [...RECORD_MODES], recordModeShown: DEV_PROFILE };
+  const base = { recordModes: [...RECORD_MODES] };
   try {
     return { ...base, recordMode: readRecordMode({ home, env: {} }), recordModeProblem: null };
   } catch (err) {

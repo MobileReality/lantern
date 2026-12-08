@@ -88,8 +88,7 @@ is local too (`.lantern/local/<branch>.branch`, never committed); `verify` takes
 
 One global setting chooses what a pull request's record carries: the key `record` in
 `~/.claude/lantern-extensions.json`, set in the Lantern app (Settings, Pull request review: Guided PR Review is
-`flow`, Ledger PR Review is `ledger`, Both is `both`; shown on the dev profile only, like the Ledger view, so
-elsewhere the key is set in the file), read by
+`flow`, Ledger PR Review is `ledger`, Both is `both`; outside the app the key is set in the file), read by
 `scripts/record-mode.mjs` (`node $S/scripts/record-mode.mjs` prints it; `LANTERN_RECORD_MODE` overrides it
 for one run). `status` prints it as `record-mode: <mode>`, followed by `record-rules: <absolute path>`: the
 file in this skill's `record/` folder that holds the rules of that mode alone (what the delegate writes for
