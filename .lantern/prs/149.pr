@@ -1,0 +1,58 @@
+lantern-pr 1
+# 149
+#title Fix Ledger diff scroll, left code drawer and arrow keys
+#url https://github.com/MobileReality/lantern/pull/149
+#branch fix/ledger-diff-drawer-keys
+#base feat/behaviour-ledger
+#opened 2026-12-08
+#head 9206108595080000f6e9a46a33e2dea1a4a82278
+#describe what Diff opens in place so the Ledger list never scrolls.
+#describe what The Code drawer opens from the left over a dimming backdrop and shows Before and After side by side.
+#describe what Left and Right select the previous or next fact; the open drawer follows.
+#describe before Diff click rebuilt the whole list; the drawer sat on the right with one column; no arrow keys.
+#describe after One row is swapped; drawer at the left with a backdrop; arrows step through facts.
+#describe verified pnpm run typecheck and pnpm test green; four new behaviours fail on the base source.
+~ src/renderer/lantern-ledger.css
+~ src/renderer/lib/lanternledgercode.ts
+~ src/renderer/lib/lanternledgerdiff.ts
+~ src/renderer/lib/lanternledgerlines.ts
+~ src/renderer/lib/lanternledgerview.ts
+~ src/renderer/lib/lanternreview.ts
+~ test/lantern-ledger-view.test.ts
+#order src/renderer/lib/lanternledgerview.ts
+#order src/renderer/lib/lanternledgercode.ts
+#order src/renderer/lib/lanternledgerlines.ts
+#order src/renderer/lib/lanternledgerdiff.ts
+#order src/renderer/lib/lanternreview.ts
+#order src/renderer/lantern-ledger.css
+#order test/lantern-ledger-view.test.ts
+#story Reading facts in the Ledger
+#step actor Reviewer
+#file src/renderer/lib/lanternledgerview.ts
+#step action opens Diff, Code, or presses Left or Right
+#file src/renderer/lib/lanternledgerview.ts
+#file test/lantern-ledger-view.test.ts
+#step subject a fact of the Ledger list
+#file src/renderer/lib/lanternledgercode.ts
+#file src/renderer/lantern-ledger.css
+#below interaction Steps through facts with the keys, drawer following
+#below consequence Diff jumped the list, drawer on the right => List stays put, drawer left with Before and After
+#guide A Ledger diff opens without moving the list, the code drawer comes from the left over a backdrop with Before and After, and the arrow keys step through facts.
+#risk low Renderer-only DOM changes in a dev-profile prototype, covered by new jsdom tests.
+#gstep skim Shared rows and cells
+#gwhy The drawer reuses the inline diff's side-by-side cells and new-file rule, so they are exported first.
+#ghunk src/renderer/lib/lanternledgerdiff.ts
+#ghunk src/renderer/lib/lanternledgerlines.ts
+#ghunk src/renderer/lib/lanternreview.ts
+#gstep careful Drawer with backdrop and Before | After
+#gwhy The drawer must close from its backdrop and show changed files as two columns while a new file stays one.
+#ghunk src/renderer/lib/lanternledgercode.ts
+#gstep careful Diff in place, selection and arrow keys
+#gwhy Repainting one row keeps the scroll; the window key listener must not steal keys from inputs, editors or a hidden panel.
+#ghunk src/renderer/lib/lanternledgerview.ts
+#gstep skim Left drawer, backdrop and selected row styles
+#gwhy Moves the drawer off the right side and adds the dimming layer and selection mark.
+#ghunk src/renderer/lantern-ledger.css
+#gstep skim Tests for the four behaviours
+#gwhy Each behaviour has a jsdom test that fails on the base; drawer selectors now look at cells.
+#ghunk test/lantern-ledger-view.test.ts
