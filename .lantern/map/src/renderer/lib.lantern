@@ -155,9 +155,10 @@ src/renderer/lib/lanternlayout.ts . pure a4fe75c2e3b7
   = src/renderer/lib/lanternscope.ts
   = src/renderer/lib/util.ts#fileLabel
 
-src/renderer/lib/lanternledgercode.ts . component 02d26f83ebbd
+src/renderer/lib/lanternledgercode.ts . component 408d0eebcf12
 #feature review-screen
   < src/renderer/lib/fixrequests/model.ts#LinePlace
+  = src/renderer/lib/lanternledgercolour.ts#colourLines
   = src/renderer/lib/lanternledgerdelta.ts#deltaEl
   < src/renderer/lib/lanternledgerdiff.ts#LedgerFileState
   < src/renderer/lib/lanternledgerdiff.ts#LedgerRow
@@ -169,6 +170,12 @@ src/renderer/lib/lanternledgercode.ts . component 02d26f83ebbd
   = src/renderer/lib/lanternledgermotion.ts#motionAllowed
   < src/renderer/lib/lanternledgerspans.ts#Span
   < src/shared/lantern-facts.ts#LedgerFact
+
+src/renderer/lib/lanternledgercolour.ts . component 49ff5dd4d8af
+#feature review-screen
+  < src/renderer/lib/codeview.ts#DiffRow
+  = src/renderer/lib/codeview.ts#langFor
+  = src/renderer/lib/diffview.ts#diffLexicalLines
 
 src/renderer/lib/lanternledgerdelta.ts . component 5a4b2d5e6967
 #feature review-screen
@@ -200,8 +207,9 @@ src/renderer/lib/lanternledgerhost.ts . state 1bbe1e71ff6c
   < src/shared/lantern-facts.ts#LedgerFact
   < src/shared/lantern-facts.ts#LedgerRead
 
-src/renderer/lib/lanternledgerlines.ts . component 927ef8ae3557
+src/renderer/lib/lanternledgerlines.ts . component 1c81902b92f1
 #feature review-screen
+  = src/renderer/lib/lanternledgercolour.ts#colourLines
   < src/renderer/lib/lanternledgerdiff.ts#LedgerRow
   < src/renderer/lib/lanternledgerdiff.ts#LedgerSegment
 
