@@ -7,11 +7,11 @@
   "flash.ts": "Scrolls a comment card into view and outlines it for a moment, one card at a time",
   "float.ts": "Shows the small Comment button next to the selected lines of the code or diff and comments on them from a click or Alt+Shift+C",
   "gutter.ts": "Moves one plus button to the hovered line number so a click, a drag over the lines or the arrow keys open a comment on a line or range, in a review body or, given the Ledger row shape, a Ledger diff or drawer",
-  "layer.ts": "Puts the cards, the gutter marks, the range highlight and the box into a code or diff body and puts them back whenever the body repaints, after the row or, in a side-by-side Ledger diff, after the pair of cells",
+  "layer.ts": "Puts the cards, the gutter marks, the range highlight and the box into a code or diff body and puts them back whenever the body repaints, after the row",
   "layer.ts gotcha": "Ignores its own elements by their lt-cm- class prefix when watching repaints, so new classes must keep it",
   "ledger.ts": "Runs the comments of the Ledger: a comment box and cards under a group or a fact, a gutter, layer and box on the lines of a fact's diff and of the code drawer, the Comments list and Copy all in the Ledger header, all saved to the store the review pane uses, with the place of each comment",
   "note.ts": "Builds the note that says how many comments are not in the current view and offers the other view",
-  "rows.ts": "Reads the numbered rows of a code or diff body in the review pane or of a Ledger diff or drawer (unified lines or the After cells of a side-by-side pair), maps a text selection to its first and last line and quotes lines, numbering diff rows by new-file line",
+  "rows.ts": "Reads the numbered rows of a code or diff body in the review pane or of a Ledger diff or drawer (unified lines), maps a text selection to its first and last line and quotes lines, numbering diff rows by new-file line",
   "tools.ts": "Builds the review header controls: Comment on the file (left out where there is no file to comment on) with the Comments count and its popover list grouped by file as one split control, and Copy all with the select for its default intent as another, each with an icon, its list popover mounted through the shared popover module"
  }
 }
