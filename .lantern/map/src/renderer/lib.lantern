@@ -118,7 +118,7 @@ src/renderer/lib/lanterndetail.ts . component 594f824af1a9
   = src/renderer/lib/lanternlock.ts#lockBarHtml
   = src/renderer/lib/lanternscope.ts#platformLabel
 
-src/renderer/lib/lanternflow.ts . component d9c2f4b3bd2b
+src/renderer/lib/lanternflow.ts . component 389d778c61d9
 #feature pr-flow
   < src/main/lantern.ts
   = src/renderer/lib/lanternctx.ts#esc
@@ -176,7 +176,13 @@ src/renderer/lib/lanternledgerdiff.ts . util 50e03153f29f
   = src/renderer/lib/lanternledgerspans.ts#symbolSpans
   < src/shared/lantern-facts.ts#LedgerFact
 
-src/renderer/lib/lanternledgerhost.ts . state e4bb963b4d50
+src/renderer/lib/lanternledgerflow.ts . util 8ebd09dacf7a
+#feature review-screen
+  < src/main/lantern.ts
+  = src/renderer/lib/lanternflow.ts#stepKey
+  < src/shared/lantern-facts.ts#LedgerFact
+
+src/renderer/lib/lanternledgerhost.ts . state 50fc9af91225
 #feature review-screen
   < src/main/lantern.ts
   = src/renderer/lib/lanternledgerview.ts#createLedgerView
@@ -184,6 +190,7 @@ src/renderer/lib/lanternledgerhost.ts . state e4bb963b4d50
   < src/renderer/lib/prdiffmodal.ts#ReadDiff
   < src/renderer/lib/prfilereader.ts#ReadPrFile
   < src/renderer/pr-info/index.ts#stateLabel
+  < src/shared/lantern-facts.ts#LedgerFact
   < src/shared/lantern-facts.ts#LedgerRead
 
 src/renderer/lib/lanternledgerlines.ts . component ee28b0a240f5
@@ -198,10 +205,10 @@ src/renderer/lib/lanternledgermodel.ts . pure 40492397aadd
 src/renderer/lib/lanternledgerspans.ts . pure 5af2b125d8b7
 #feature review-screen
 
-src/renderer/lib/lanternledgerstore.ts . util 8bc01108dae7
+src/renderer/lib/lanternledgerstore.ts . util 05224c68e0b8
 #feature review-screen
 
-src/renderer/lib/lanternledgerview.ts . component 96b5954f7ff6
+src/renderer/lib/lanternledgerview.ts . component f6bf8b91b2ea
 #feature review-screen
   = src/renderer/lib/lanternledgercode.ts#createLedgerDrawer
   = src/renderer/lib/lanternledgerdiff.ts#createLedgerSource
@@ -210,6 +217,7 @@ src/renderer/lib/lanternledgerview.ts . component 96b5954f7ff6
   = src/renderer/lib/lanternledgermodel.ts#groupsOf
   = src/renderer/lib/lanternreview.ts#keepsItsArrows
   = src/renderer/lib/lanternledgerstore.ts#browserVerifyStore
+  = src/renderer/lib/textselection.ts#isSelectingWithin
   < src/shared/lantern-facts.ts#LedgerRead
 
 src/renderer/lib/lanternlock.ts . component 1fbd951084c9
@@ -263,7 +271,7 @@ src/renderer/lib/lanternmacrocurrent.ts . pure b9fa93645729
   = src/renderer/lib/lanternmacropr.ts#blockOfNew
   < src/renderer/lib/lanternmacroview.ts#MacroFrame
 
-src/renderer/lib/lanternmacrodrawer.ts . component eb1f2bd2795d
+src/renderer/lib/lanternmacrodrawer.ts . component b92f40f4cc7a
 #feature macro-view
   = src/renderer/lib/lanterntoolbar.ts#panelToggleHtml
   = src/renderer/lib/modal-focus.ts#focusableIn
@@ -420,7 +428,7 @@ src/renderer/lib/lanternmacrosystemside.ts . component 42ab8036b439
   = src/renderer/lib/lanternmacro.ts#plural
   < src/renderer/lib/lanternmacrosystems.ts#SystemUses
 
-src/renderer/lib/lanternmacroview.ts . state 5144dc4efe22
+src/renderer/lib/lanternmacroview.ts . state 6749fb524bfa
 #feature macro-view
   < src/main/lantern-macro-load.ts#MacroLoad
   = src/renderer/lib/lanternledgerhost.ts#ledgerSegment
@@ -429,6 +437,7 @@ src/renderer/lib/lanternmacroview.ts . state 5144dc4efe22
   = src/renderer/lib/lanternflow.ts#flowSegment
   = src/renderer/lib/lanternflow.ts#flowAsideHtml
   = src/renderer/lib/lanterntoolbar.ts#viewSwitchHtml
+  = src/renderer/lib/lanterntoolbar.ts#besideFlowHtml
   = src/renderer/lib/lanterntoolbar.ts#prMarkingHtml
   < src/renderer/lib/lanterntoolbar.ts#ViewSegment
   = src/renderer/lib/lanternmacrofoundation.ts#foundationNear
@@ -585,14 +594,18 @@ src/renderer/lib/lanterntile.ts . pure c03c6daf9d0c
 #feature file-graph
   < src/renderer/lib/lanternlayout.ts
 
-src/renderer/lib/lanterntoolbar.ts . component c4817efdcbc1
+src/renderer/lib/lanterntoolbar.ts . component 3edae7e5ca36
 #feature file-graph
   = src/renderer/lib/lanternctx.ts#esc
 
-src/renderer/lib/lanternview.ts . component fe3b41e68979
+src/renderer/lib/lanternview.ts . component 47924065942f
 #feature file-graph
   < src/main/lantern.ts
   = src/renderer/lib/lanternledgerhost.ts#createLedgerHost
+  = src/renderer/lib/lanternledgerflow.ts#syncTouched
+  = src/renderer/lib/lanternledgerflow.ts#touchedSteps
+  = src/renderer/lib/lanternledgerstore.ts#saveFlowBeside
+  = src/renderer/lib/lanternledgerstore.ts#savedFlowBeside
   < src/shared/lantern-facts.ts#LedgerRead
   = src/renderer/lib/lanternfullview.ts#reportReviewing
   < src/main/local-reasons.ts#LocalReasonsResult

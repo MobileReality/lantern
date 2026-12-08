@@ -46,7 +46,7 @@ src/renderer/lantern-flow.css . style 4fb9bdd6395b
 src/renderer/lantern-guide.css . style 50284fedca9f
 #feature review-screen
 
-src/renderer/lantern-ledger.css . style 56a7f22c7f1e
+src/renderer/lantern-ledger.css . style 626692e012f7
 #feature review-screen
 
 src/renderer/lantern-macroview.css . style 14604f7b1dc4
