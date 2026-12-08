@@ -697,7 +697,8 @@ node $S/scripts/sync.mjs verify --base <target> --require-pr --require-reason --
   --branch <type>/<slug> --root .claude/worktrees/agent-<id>
 ```
 
-**The record mode** (the user's global choice, set in the app's Skills window; `sync.mjs status` prints
+**The record mode** (the user's global choice: the `record` key of `~/.claude/lantern-extensions.json`, set in
+the app's Skills window on the dev profile, where the Ledger view is; `sync.mjs status` prints
 `record-mode: <mode>`) changes what that same command demands, so the command never changes: under `flow`
 (the default) everything below; under `ledger` `--require-guide` demands nothing (the delegate writes reasons
 instead of a guide) and `--require-pr` also demands the Behaviour Ledger facts (`.lantern/prs/<id>.facts`, or

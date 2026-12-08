@@ -87,7 +87,8 @@ is local too (`.lantern/local/<branch>.branch`, never committed); `verify` takes
 ## Record mode
 
 One global setting chooses what a pull request's record carries: the key `record` in
-`~/.claude/lantern-extensions.json`, set in the Lantern app (Skills, Lantern skills tab), read by
+`~/.claude/lantern-extensions.json`, set in the Lantern app (Skills, Lantern skills tab; shown on the dev
+profile only, like the Ledger view, so elsewhere the key is set in the file), read by
 `scripts/record-mode.mjs` (`node $S/scripts/record-mode.mjs` prints it; `LANTERN_RECORD_MODE` overrides it
 for one run). `status` prints it as `record-mode: <mode>`. An unknown value stops `status`, `verify` and
 `record-mode.mjs` with exit 2 and the file named; it never falls back.
