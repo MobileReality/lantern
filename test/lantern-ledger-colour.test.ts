@@ -6,14 +6,21 @@ import { parseFacts } from '../src/main/lantern-facts-parse';
 import type { LedgerDoc, LedgerRead } from '../src/shared/lantern-facts';
 import { createLedgerView } from '../src/renderer/lib/lanternledgerview';
 import { colourLines } from '../src/renderer/lib/lanternledgercolour';
+import { segmentEl } from '../src/renderer/lib/lanternledgerlines';
+import type { LedgerRow } from '../src/renderer/lib/lanternledgerdiff';
 import type { LedgerView } from '../src/renderer/lib/lanternledgerview';
 
-const highlighted = vi.hoisted(() => ({ calls: [] as { lang: string | null; text: string }[][] }));
+const highlighted = vi.hoisted(() => ({ calls: [] as { lang: string | null; text: string }[][], inFlight: 0 }));
 
 vi.mock('../src/renderer/lib/syntax-client', () => ({
   highlightBatch: async (items: { lang: string | null; text: string }[]) => {
     highlighted.calls.push(items);
-    return items.map(({ text }) => text.split('\n').map((line) => `<span class="tok" style="color:#7aa2f7">${line.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</span>`));
+    const escape = (line: string) => line.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    if (highlighted.inFlight >= 8) return items.map(({ text }) => text.split('\n').map(escape));
+    highlighted.inFlight += 1;
+    await new Promise((resolve) => { setTimeout(resolve, 5); });
+    highlighted.inFlight -= 1;
+    return items.map(({ text }) => text.split('\n').map((line) => `<span class="tok" style="color:#7aa2f7">${escape(line)}</span>`));
   },
 }));
 
@@ -80,5 +87,15 @@ describe('syntax colour on Ledger code lines', () => {
     await colourLines(root, 'notes.xyz');
     expect(highlighted.calls).toEqual([]);
     expect(root.querySelector('.lt-ledger-src')?.innerHTML).toBe('a &lt; b');
+  });
+
+  it('colours every segment drawn at once, even past the number the highlighter takes in flight', async () => {
+    const host = document.createElement('div');
+    document.body.append(host);
+    const row = (at: number): LedgerRow => ({ kind: '+', old: null, now: at, at, text: `const value${at} = ${at};` });
+    const parts = Array.from({ length: 14 }, (_, at) => segmentEl({ file: 'src/a.ts', fresh: false, rows: [row(at + 1)] }, [row(at + 1)]));
+    host.append(...parts);
+    await vi.waitFor(() => { for (const part of parts) expect(part.querySelector('.lt-ledger-src .tok')).not.toBeNull(); });
+    parts.forEach((part, at) => { expect(part.querySelector('.lt-ledger-src')?.textContent).toBe(`const value${at + 1} = ${at + 1};`); });
   });
 });

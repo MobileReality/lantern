@@ -2,6 +2,7 @@ import { langFor } from './codeview';
 import type { DiffRow } from './codeview';
 import { diffLexicalLines } from './diffview';
 
+const MAX_RUNNING = 2;
 const LINE = '.lt-ledger-line, .lt-ledger-gap';
 const TYPE_OF: Record<string, DiffRow['type']> = { 'is-added': 'add', 'is-removed': 'del', 'is-context': 'ctx' };
 
@@ -32,9 +33,7 @@ function rowsOf(root: ParentNode) {
   return { rows, targets };
 }
 
-async function colourLines(root: ParentNode, file: string) {
-  const lang = langFor(file);
-  if (!lang) return;
+async function paint(root: ParentNode, lang: string) {
   const { rows, targets } = rowsOf(root);
   if (!targets.size) return;
   const lexical = await diffLexicalLines(rows, lang);
@@ -42,6 +41,34 @@ async function colourLines(root: ParentNode, file: string) {
     const html = lexical.get(index);
     if (html !== undefined && code.isConnected && code.textContent === text) code.innerHTML = html;
   });
+}
+
+const waiting: (() => void)[] = [];
+let running = 0;
+
+async function takeTurn() {
+  if (running < MAX_RUNNING) {
+    running += 1;
+    return;
+  }
+  await new Promise<void>((resolve) => { waiting.push(resolve); });
+}
+
+function giveTurn() {
+  const next = waiting.shift();
+  if (next) next();
+  else running -= 1;
+}
+
+async function colourLines(root: ParentNode, file: string) {
+  const lang = langFor(file);
+  if (!lang) return;
+  await takeTurn();
+  try {
+    await paint(root, lang);
+  } finally {
+    giveTurn();
+  }
 }
 
 export { colourLines };
