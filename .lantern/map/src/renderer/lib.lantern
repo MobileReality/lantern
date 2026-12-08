@@ -155,7 +155,7 @@ src/renderer/lib/lanternlayout.ts . pure a4fe75c2e3b7
   = src/renderer/lib/lanternscope.ts
   = src/renderer/lib/util.ts#fileLabel
 
-src/renderer/lib/lanternledgercode.ts . component da9f7439f512
+src/renderer/lib/lanternledgercode.ts . component aca8f5be3ecf
 #feature review-screen
   < src/renderer/lib/lanternledgerdiff.ts#LedgerFileState
   < src/renderer/lib/lanternledgerdiff.ts#LedgerRow
@@ -193,7 +193,7 @@ src/renderer/lib/lanternledgerhost.ts . state 50fc9af91225
   < src/shared/lantern-facts.ts#LedgerFact
   < src/shared/lantern-facts.ts#LedgerRead
 
-src/renderer/lib/lanternledgerlines.ts . component ee28b0a240f5
+src/renderer/lib/lanternledgerlines.ts . component 0fdb4232df3e
 #feature review-screen
   < src/renderer/lib/lanternledgerdiff.ts#LedgerRow
   < src/renderer/lib/lanternledgerdiff.ts#LedgerSegment
@@ -428,7 +428,7 @@ src/renderer/lib/lanternmacrosystemside.ts . component 42ab8036b439
   = src/renderer/lib/lanternmacro.ts#plural
   < src/renderer/lib/lanternmacrosystems.ts#SystemUses
 
-src/renderer/lib/lanternmacroview.ts . state 6749fb524bfa
+src/renderer/lib/lanternmacroview.ts . state 81c9b7dc5644
 #feature macro-view
   < src/main/lantern-macro-load.ts#MacroLoad
   = src/renderer/lib/lanternledgerhost.ts#ledgerSegment
@@ -594,7 +594,7 @@ src/renderer/lib/lanterntile.ts . pure c03c6daf9d0c
 #feature file-graph
   < src/renderer/lib/lanternlayout.ts
 
-src/renderer/lib/lanterntoolbar.ts . component 3edae7e5ca36
+src/renderer/lib/lanterntoolbar.ts . component d6519615b722
 #feature file-graph
   = src/renderer/lib/lanternctx.ts#esc
 
