@@ -18,8 +18,9 @@ package.json . config b7ec4211c507
 playwright.config.ts . config 1071e180a38b
 pnpm-workspace.yaml . config 25cdcd3824ff
 tsconfig.json . config a6792af1bbd4
-vitest.config.ts . config 84e923a8a1d9
+vitest.config.ts . config 0a5e1f9e7715
   < scripts/aliases.cjs#sourceAliases
   > test/setup-popover.ts
   > test/setup-process-guard.ts
+  > test/setup-record-mode.ts
   > test/setup-yield.ts
