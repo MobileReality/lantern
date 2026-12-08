@@ -9,44 +9,70 @@ src/renderer/lib/comments/box.ts . component 86f5168f233e
   < src/shared/commands/keymap.ts#keyChips
   = src/renderer/lib/keycaps.ts#keyCaps
   < src/renderer/lib/util.ts#currentPlatform
-src/renderer/lib/comments/card.ts . component 4e9d6dfd4b1a
+src/renderer/lib/comments/card.ts . component 6e6d17696333
 #feature review-comments
   < src/renderer/lib/fixrequests/intent.ts#intentLabel
   < src/renderer/lib/fixrequests/model.ts#hasRange
+  < src/renderer/lib/fixrequests/place.ts#placeLabel
   < src/renderer/lib/util.ts#el
-src/renderer/lib/comments/controller.ts . component f78720a8a7f8
+src/renderer/lib/comments/controller.ts . component 278c6241705f
 #feature review-comments
   = src/renderer/lib/comments/box.ts#createCommentBox
   = src/renderer/lib/comments/card.ts#createCardPool
+  = src/renderer/lib/comments/copy.ts#copyFixRequests
+  = src/renderer/lib/comments/flash.ts#createFlasher
   = src/renderer/lib/comments/float.ts#createSelectionButton
   = src/renderer/lib/comments/gutter.ts#createGutter
   = src/renderer/lib/comments/layer.ts#createCommentLayer
   = src/renderer/lib/comments/note.ts#createViewNote
   = src/renderer/lib/comments/rows.ts#textOfLines
   = src/renderer/lib/comments/tools.ts#createCommentTools
-  < src/renderer/lib/fixrequests/format.ts#formatFixRequests
+  < src/renderer/lib/fixrequests/format.ts#sortFixItems
   = src/renderer/lib/fixrequests/intent.ts#browserChoiceBackend
   < src/renderer/lib/fixrequests/model.ts#hasRange
-  = src/renderer/lib/fixrequests/store.ts#createFixStore
+  < src/renderer/lib/fixrequests/model.ts#isLedgerOnly
+  = src/renderer/lib/fixrequests/store.ts#createFixStores
   < src/shared/lang/fix-requests.ts#fixPresets
+src/renderer/lib/comments/copy.ts . service 426e0d66fb81
+#feature review-comments
+  < src/renderer/lib/fixrequests/format.ts#formatFixRequests
+  < src/shared/lang/fix-requests.ts#copyTexts
+src/renderer/lib/comments/flash.ts . util e0db4d395c6b
+#feature review-comments
 src/renderer/lib/comments/float.ts . component 6b13f2eb65d1
 #feature review-comments
   = src/renderer/lib/comments/rows.ts#selectionAnchor
   < src/renderer/lib/util.ts#el
-src/renderer/lib/comments/gutter.ts . component 09f0fb274108
+src/renderer/lib/comments/gutter.ts . component bbb163d8ef8d
 #feature review-comments
   = src/renderer/lib/comments/rows.ts#lineRows
   < src/renderer/lib/util.ts#el
-src/renderer/lib/comments/layer.ts . component 5d58847fe8df
+src/renderer/lib/comments/layer.ts . component 86c349527bcf
 #feature review-comments
   = src/renderer/lib/comments/rows.ts#lineRows
   < src/renderer/lib/fixrequests/model.ts#hasRange
+src/renderer/lib/comments/ledger.ts . component a886ab37c933
+#feature review-comments
+  = src/renderer/lib/comments/box.ts#createCommentBox
+  = src/renderer/lib/comments/card.ts#createCardPool
+  = src/renderer/lib/comments/copy.ts#copyFixRequests
+  = src/renderer/lib/comments/flash.ts#createFlasher
+  = src/renderer/lib/comments/gutter.ts#createGutter
+  = src/renderer/lib/comments/layer.ts#createCommentLayer
+  = src/renderer/lib/comments/rows.ts#textOfLines
+  = src/renderer/lib/comments/tools.ts#createCommentTools
+  = src/renderer/lib/fixrequests/intent.ts#browserChoiceBackend
+  < src/renderer/lib/fixrequests/model.ts#hasRange
+  < src/renderer/lib/fixrequests/place.ts#placeKey
+  = src/renderer/lib/fixrequests/store.ts#createFixStores
+  < src/renderer/lib/util.ts#el
+  < src/shared/lang/fix-requests.ts#fixPresets
 src/renderer/lib/comments/note.ts . component dd5a2bac9ad2
 #feature review-comments
   < src/renderer/lib/util.ts#el
-src/renderer/lib/comments/rows.ts . util 3c80a282242a
+src/renderer/lib/comments/rows.ts . util 231c12ee6e22
 #feature review-comments
-src/renderer/lib/comments/tools.ts . component a8162c422f83
+src/renderer/lib/comments/tools.ts . component 8317288ccf1c
 #feature review-comments
   = src/renderer/lib/comments/card.ts#whereLabel
   < src/renderer/lib/fixrequests/format.ts#sortFixItems
