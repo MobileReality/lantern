@@ -3,6 +3,8 @@ import fs from 'node:fs';
 
 export const DEFAULT_CAP_USD = 12;
 export const ESTIMATE_USD = 7;
+export const RECORD_MODES_CAP_USD = 9;
+export const RECORD_MODES_ESTIMATE_USD = 6;
 const SETUP_SHARE = 0.3;
 
 export function parseResultLines(text) {
@@ -21,9 +23,9 @@ export function sumCost(results) {
   return results.reduce((sum, r) => sum + (Number.isFinite(r.total_cost_usd) ? r.total_cost_usd : 0), 0);
 }
 
-export function resolveCap(env) {
+export function resolveCap(env, defaultCap = DEFAULT_CAP_USD) {
   const raw = env.E2E_MAX_USD;
-  if (raw === undefined || raw === '') return DEFAULT_CAP_USD;
+  if (raw === undefined || raw === '') return defaultCap;
   const cap = Number(raw);
   if (!Number.isFinite(cap) || cap <= 0) throw new Error(`E2E_MAX_USD must be a positive number, got "${raw}"`);
   return cap;
