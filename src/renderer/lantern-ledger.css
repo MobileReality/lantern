@@ -86,6 +86,7 @@
 .lt-ledger-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 .lt-ledger-sbs-head { border-bottom: 1px solid var(--lt-rule); }
 .lt-ledger-sbs-label { padding: 3px 10px; color: var(--lt-ink-3); font-size: var(--fs-xs); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+.lt-ledger-sbs-new .lt-ledger-note { font-style: italic; }
 .lt-ledger-sbs-label.is-after, .lt-ledger-cell.is-after { border-left: 1px solid var(--lt-rule); }
 .lt-ledger-cell { display: grid; grid-template-columns: 40px 16px minmax(0, 1fr); overflow: hidden; white-space: pre; font: var(--fs-sm) / 1.6 var(--lt-mono); }
 .lt-ledger-cell .lt-ledger-src { overflow: hidden; text-overflow: ellipsis; }

@@ -69,11 +69,16 @@ function unifiedEl(rows: readonly (LedgerRow | null)[]) {
   return box;
 }
 
-function sideBySideEl(rows: readonly (LedgerRow | null)[], isAnchored: (row: LedgerRow) => boolean = () => false) {
+function sideBySideEl(rows: readonly (LedgerRow | null)[], isAnchored: (row: LedgerRow) => boolean = () => false, fresh = false) {
   const box = el('div', 'lt-ledger-sbs');
   const head = el('div', 'lt-ledger-pair lt-ledger-sbs-head');
   head.append(el('span', 'lt-ledger-sbs-label is-before', 'Before'), el('span', 'lt-ledger-sbs-label is-after', 'After'));
   box.append(head);
+  if (fresh) {
+    const note = el('div', 'lt-ledger-pair lt-ledger-sbs-new');
+    note.append(el('p', 'lt-ledger-note is-new-file is-before', NEW_FILE_NOTE), el('span', 'lt-ledger-sbs-label is-after'));
+    box.append(note);
+  }
   for (const pair of pairRows(rows)) {
     if (!pair) {
       box.append(gapEl());

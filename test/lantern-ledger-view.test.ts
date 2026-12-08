@@ -379,14 +379,49 @@ describe('the Ledger of pull request 117', () => {
     expect(drawer.querySelector('.lt-ledger-note.is-new-file')).toBeNull();
   });
 
-  it('keeps a new file in one column in the drawer, with the note that there is no earlier version', async () => {
-    const added = ['@@ -0,0 +1,7 @@', ...DRAG_TEXT.split('\n').map((line) => `+${line}`)].join('\n');
-    const view = mount(present('117'), { readDiff: async () => ({ ok: true, diff: added, truncated: false, binary: false }) });
+  const addedDiff = () => ['@@ -0,0 +1,7 @@', ...DRAG_TEXT.split('\n').map((line) => `+${line}`)].join('\n');
+
+  it('shows a new file as Before and After in a wide drawer, with the empty Before column carrying the note', async () => {
+    const view = mount(present('117'), { readDiff: async () => ({ ok: true, diff: addedDiff(), truncated: false, binary: false }) });
     click(view.el, '[data-ledger-code="drag.scrolls"]');
     const drawer = view.el.querySelector('.lt-ledger-drawer') as HTMLElement;
+    await vi.waitFor(() => expect(drawer.querySelector('.lt-ledger-sbs')).not.toBeNull());
+    expect(drawer.querySelector('.lt-ledger-sbs-label.is-before')?.textContent).toBe('Before');
+    expect(drawer.querySelector('.lt-ledger-sbs-label.is-after')?.textContent).toBe('After');
+    expect(drawer.querySelectorAll('.lt-ledger-note.is-new-file.is-before')).toHaveLength(1);
+    expect(drawer.querySelectorAll('.lt-ledger-note.is-new-file')).toHaveLength(1);
+    expect(drawer.querySelectorAll('.lt-ledger-cell.is-before.is-blank').length).toBeGreaterThan(0);
+    expect(drawer.querySelector('.lt-ledger-cell.is-after.is-added')?.textContent).toContain('mountDragScroll');
+    expect(drawer.querySelector('.lt-ledger-uni')).toBeNull();
+  });
+
+  it('keeps a new file in one column in a narrow drawer, with the note that there is no earlier version', async () => {
+    const view = mount(present('117'), { readDiff: async () => ({ ok: true, diff: addedDiff(), truncated: false, binary: false }) });
+    const drawer = view.el.querySelector('.lt-ledger-drawer') as HTMLElement;
+    Object.defineProperty(drawer, 'clientWidth', { value: 500, configurable: true });
+    click(view.el, '[data-ledger-code="drag.scrolls"]');
     await vi.waitFor(() => expect(drawer.querySelector('.lt-ledger-line.is-added')).not.toBeNull());
     expect(drawer.querySelector('.lt-ledger-sbs')).toBeNull();
     expect(drawer.querySelectorAll('.lt-ledger-note.is-new-file')).toHaveLength(1);
+  });
+
+  it('dims only the review area under the toolbar and leaves the rest clickable', () => {
+    const grid = document.createElement('div');
+    grid.className = 'lt-grid';
+    grid.getBoundingClientRect = () => ({ top: 88, bottom: 700, left: 10, right: 900, width: 890, height: 612, x: 10, y: 88, toJSON: () => ({}) });
+    document.body.append(grid);
+    const view = mount(present('117'));
+    grid.append(view.el);
+    click(view.el, '[data-ledger-code="drag.threshold"]');
+    const backdrop = view.el.querySelector('.lt-ledger-backdrop') as HTMLElement;
+    expect(backdrop.style.top).toBe('88px');
+    expect(backdrop.style.left).toBe('10px');
+    expect(backdrop.style.right).toBe(`${window.innerWidth - 900}px`);
+    expect(backdrop.style.bottom).toBe(`${window.innerHeight - 700}px`);
+    const drawer = view.el.querySelector('.lt-ledger-drawer') as HTMLElement;
+    expect(drawer.style.left).toBe('10px');
+    expect(drawer.style.bottom).toBe(`${window.innerHeight - 700}px`);
+    grid.remove();
   });
 
   describe('the arrow keys', () => {

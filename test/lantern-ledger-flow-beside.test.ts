@@ -106,6 +106,11 @@ describe('the Flow beside the Ledger', () => {
     expect(root.querySelector('[data-beside-flow]')).toBeNull();
   });
 
+  it('labels the switch Flows', async () => {
+    const root = await openLedger();
+    expect((root.querySelector('[data-beside-flow]') as HTMLElement).textContent).toBe('Flows');
+  });
+
   it('puts the Ledger on the left and the Flow on the right, both shown at once', async () => {
     const root = await openLedger();
     click(root, '[data-beside-flow]');

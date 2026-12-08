@@ -36,7 +36,7 @@ const BESIDE_ON_TITLE = 'The Flow of this pull request sits beside the Ledger. H
 const BESIDE_OFF_TITLE = 'Show the Flow of this pull request beside the Ledger';
 
 function besideFlowHtml(on: boolean) {
-  return `<div class="lt-prctx lt-beside" role="group" aria-label="Ledger"><button class="lt-prmark" data-beside-flow aria-pressed="${on}" data-tip="${on ? BESIDE_ON_TITLE : BESIDE_OFF_TITLE}"><i class="lt-switch" aria-hidden="true"></i>Flow beside</button></div>`;
+  return `<div class="lt-prctx lt-beside" role="group" aria-label="Ledger"><button class="lt-prmark" data-beside-flow aria-pressed="${on}" data-tip="${on ? BESIDE_ON_TITLE : BESIDE_OFF_TITLE}"><i class="lt-switch" aria-hidden="true"></i>Flows</button></div>`;
 }
 
 interface PanelToggle {

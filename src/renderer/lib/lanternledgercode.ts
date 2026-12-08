@@ -55,13 +55,13 @@ function windowOf(lines: readonly CodeLine[], [from, to]: Span) {
   return { rows: slice.slice(0, MAX_SPAN_LINES), clipped: slice.length > MAX_SPAN_LINES, inside: [from, to] as Span };
 }
 
-function partEl(lines: readonly CodeLine[], span: Span, loadedClipped: boolean, beforeAndAfter: boolean) {
+function partEl(lines: readonly CodeLine[], span: Span, loadedClipped: boolean, beforeAndAfter: boolean, fresh: boolean) {
   const part = el('div', 'lt-ledger-part');
   const { rows, clipped, inside } = windowOf(lines, span);
   if (!rows.length && loadedClipped) part.append(el('p', 'lt-ledger-clip', BEYOND_LOADED));
   const [from, to] = inside;
   const isAnchored = (row: LedgerRow) => (row.now ?? 0) >= from && (row.now ?? 0) <= to;
-  if (beforeAndAfter && rows.length) part.append(sideBySideEl(rows.flatMap((line) => [...line.gone, line.row, ...(line.tail ?? [])]), isAnchored));
+  if (beforeAndAfter && rows.length) part.append(sideBySideEl(rows.flatMap((line) => [...line.gone, line.row, ...(line.tail ?? [])]), isAnchored, fresh));
   else {
     for (const line of rows) part.append(...line.gone.map((row) => lineEl(row)), lineEl(line.row, isAnchored(line.row)), ...(line.tail ?? []).map((row) => lineEl(row)));
   }
@@ -94,8 +94,15 @@ function createLedgerDrawer(source: LedgerSource): LedgerDrawer {
   let shown = -1;
 
   function place() {
-    const below = root.closest('.lt-grid')?.getBoundingClientRect().top ?? 0;
-    root.style.top = `${Math.max(0, below)}px`;
+    const area = root.closest('.lt-grid')?.getBoundingClientRect();
+    const inset = (px: number) => `${Math.max(0, px)}px`;
+    root.style.top = inset(area?.top ?? 0);
+    root.style.left = inset(area?.left ?? 0);
+    root.style.bottom = inset(area ? window.innerHeight - area.bottom : 0);
+    backdrop.style.top = root.style.top;
+    backdrop.style.left = root.style.left;
+    backdrop.style.bottom = root.style.bottom;
+    backdrop.style.right = inset(area ? window.innerWidth - area.right : 0);
   }
 
   async function paintAnchor(anchor: LedgerAnchor, at: number) {
@@ -112,8 +119,9 @@ function createLedgerDrawer(source: LedgerSource): LedgerDrawer {
     const spans = spansOf(state, anchor).slice(0, MAX_SPANS);
     const missing = state.clipped ? BEYOND_LOADED : `The symbol ${anchorLabel(anchor)} is not in this file.`;
     const fresh = state.changed && isFreshFile(state.rows);
-    const parts = spans.length ? spans.map((span) => partEl(lines, span, state.clipped, state.changed && !fresh && root.clientWidth >= WIDE_DRAWER_MIN)) : [el('p', 'lt-ledger-clip', missing)];
-    code.replaceChildren(path, ...(fresh ? [newFileNoteEl()] : []), ...parts);
+    const wide = state.changed && root.clientWidth >= WIDE_DRAWER_MIN;
+    const parts = spans.length ? spans.map((span) => partEl(lines, span, state.clipped, wide, fresh)) : [el('p', 'lt-ledger-clip', missing)];
+    code.replaceChildren(path, ...(fresh && !wide ? [newFileNoteEl()] : []), ...parts);
   }
 
   function select(at: number) {
