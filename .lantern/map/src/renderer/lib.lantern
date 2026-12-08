@@ -155,7 +155,7 @@ src/renderer/lib/lanternlayout.ts . pure a4fe75c2e3b7
   = src/renderer/lib/lanternscope.ts
   = src/renderer/lib/util.ts#fileLabel
 
-src/renderer/lib/lanternledgercode.ts . component d109153b34cc
+src/renderer/lib/lanternledgercode.ts . component da9f7439f512
 #feature review-screen
   < src/renderer/lib/lanternledgerdiff.ts#LedgerFileState
   < src/renderer/lib/lanternledgerdiff.ts#LedgerRow
@@ -208,14 +208,14 @@ src/renderer/lib/lanternledgerspans.ts . pure 5af2b125d8b7
 src/renderer/lib/lanternledgerstore.ts . util 05224c68e0b8
 #feature review-screen
 
-src/renderer/lib/lanternledgerview.ts . component f6bf8b91b2ea
+src/renderer/lib/lanternledgerview.ts . component 4043966e762e
 #feature review-screen
   = src/renderer/lib/lanternledgercode.ts#createLedgerDrawer
   = src/renderer/lib/lanternledgerdiff.ts#createLedgerSource
   = src/renderer/lib/lanternledgerdiff.ts#factDiff
   = src/renderer/lib/lanternledgerlines.ts#segmentEl
   = src/renderer/lib/lanternledgermodel.ts#groupsOf
-  = src/renderer/lib/lanternreview.ts#keepsItsArrows
+  = src/renderer/lib/lanternreview.ts#runFileStep
   = src/renderer/lib/lanternledgerstore.ts#browserVerifyStore
   = src/renderer/lib/textselection.ts#isSelectingWithin
   < src/shared/lantern-facts.ts#LedgerRead
