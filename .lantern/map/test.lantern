@@ -235,14 +235,14 @@ test/lantern-delegate-lint-reviewer.test.ts . test b98b884bab07
 #feature delegate-runs
   = skills/lantern-delegate/scripts/lint-reviewer.mjs
 
-test/lantern-delegate-check-skill-use.test.ts . test 4b6d542ec7f6
+test/lantern-delegate-check-skill-use.test.ts . test 7cfa4f25db46
 #feature delegate-runs
   < skills/lantern-delegate/scripts/bundled-skills.mjs
   = skills/lantern-delegate/scripts/check-skill-use.mjs
   = skills/lantern-delegate/scripts/required-skills.mjs
   < skills/lantern-delegate/protocol.md
 
-test/lantern-delegate-complex.test.ts . test 09d25326981e
+test/lantern-delegate-complex.test.ts . test 76a24d495c68
 #feature delegate-runs
   < skills/lantern-delegate-complex/SKILL.md
   < skills/lantern-delegate-complex/agents/lantern-delegate-complex-fable-high.md
@@ -1736,6 +1736,23 @@ test/lantern-sync-facts.test.ts . test be14f8c4f4ea
   = src/main/lantern-facts-parse.ts#parseFacts
   = src/renderer/lib/lanternledgerspans.ts#symbolSpans
   < src/shared/lantern-facts.ts
+
+test/lantern-record-rules.test.ts . test 12e82c612034
+#feature map-sync
+  = scripts/lantern-bundle.mjs
+  = skills/lantern-sync/scripts/record-mode.mjs
+  = skills/lantern-sync/scripts/record-rules.mjs
+  = skills/lantern-sync/scripts/sync.mjs
+  < skills/lantern-delegate-complex/SKILL.md
+  < skills/lantern-delegate/SKILL.md
+  < skills/lantern-delegate/protocol.md
+  < skills/lantern-sync/SKILL.md
+  < skills/lantern-sync/record/both.md
+  < skills/lantern-sync/record/flow.md
+  < skills/lantern-sync/record/ledger.md
+  = test/helpers/git-repo.ts
+  = test/helpers/lantern-plan-world.ts
+  = test/support/bundle-fixtures.ts
 
 test/lantern-sync-record-mode.test.ts . test 4a5b3d50461c
 #feature map-sync
