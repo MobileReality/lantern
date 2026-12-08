@@ -1,7 +1,9 @@
 # Record rules: flow
 
 The pull request's record carries a guide: the diff read as steps, each with its why. Read this file in
-full; it is the only record rules file for this run. `<Skills>` and `<target>` are as in the protocol.
+full; it is the only record rules file for this run. `<Skills>` and `<target>` are as in the protocol. The
+step numbers are the delegate protocol's: 10 is the `pr` call (step 6 of `lantern-sync`'s delegate flow),
+11 the record commit and 13 the final `verify` (its step 8).
 
 ## Step 10: what `pr` is given
 

@@ -163,7 +163,7 @@ agents wrote stay as they are unless they are on the work list.
    `pr` with the same arguments (same id and branch: it rewrites the record), then what the record rules put after it, and commit and push it.
    `#head` must follow the code, or `verify --require-pr` fails. Existing reasons are kept; a file
    added since needs its own `--reason` and a place in `--order-file`.
-8. Finish with `node $S/scripts/sync.mjs verify --base <target> --require-pr --require-reason --require-order --require-flow` (add `--require-guide` when the record rules ask for it): green before you report.
+8. Finish with `node $S/scripts/sync.mjs verify --base <target> --require-pr --require-reason --require-order --require-flow` (add `--require-guide` when the record rules demand a guide): green before you report.
 
 When the local branch differs from the pushed one (a delegate on `worktree-agent-<id>` pushes as
 `<type>/<slug>`), pass `--branch <type>/<slug>` to both `pr` and `verify`.
@@ -179,9 +179,10 @@ made in a temporary worktree on the PR branch, with no merge and no checkout in 
 ```bash
 git fetch origin
 git worktree add --detach .ai/tmp/pr-<id> origin/<type>/<slug>
-node $S/scripts/sync.mjs pr <id> --url <url> --title "<title>" --base <target> --branch <type>/<slug> --guide-file .ai/tmp/guide.json --order-file .ai/tmp/order.json --root .ai/tmp/pr-<id>
+node $S/scripts/sync.mjs pr <id> --url <url> --title "<title>" --base <target> --branch <type>/<slug> --order-file .ai/tmp/order.json <the arguments the record rules name> --root .ai/tmp/pr-<id>
+<whatever the record rules run after pr, with --root .ai/tmp/pr-<id>>
 node $S/scripts/sync.mjs verify --base <target> --branch <type>/<slug> --require-pr --require-reason --require-order --require-guide --root .ai/tmp/pr-<id>
-git -C .ai/tmp/pr-<id> add .lantern/prs/<id>.pr
+git -C .ai/tmp/pr-<id> add .lantern/prs/<id>.pr <the other files the record rules name>
 git -C .ai/tmp/pr-<id> commit -m "chore: record pull request #<id> in the Lantern map"
 git -C .ai/tmp/pr-<id> push origin HEAD:refs/heads/<type>/<slug>   # plain, never forced
 git worktree remove .ai/tmp/pr-<id>

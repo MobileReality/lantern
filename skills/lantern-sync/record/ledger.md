@@ -2,7 +2,9 @@
 
 The pull request's record carries a reason for every changed file and the Behaviour Ledger facts: one
 fact per behaviour the change adds, changes or removes. It carries no guide. Read this file in full; it
-is the only record rules file for this run. `<Skills>` and `<target>` are as in the protocol.
+is the only record rules file for this run. `<Skills>` and `<target>` are as in the protocol. The step
+numbers are the delegate protocol's: 10 is the `pr` call (step 6 of `lantern-sync`'s delegate flow),
+11 the record commit and 13 the final `verify` (its step 8).
 
 ## Step 10: what `pr` is given
 
@@ -31,7 +33,8 @@ Exit 2 names each problem: fix the JSON and run it again. Exit 1 means the recor
 
 ## Step 11: the record commit
 
-Stage both files: `git add .lantern/prs/<id>.pr .lantern/prs/<id>.facts`.
+Stage both files: `git add .lantern/prs/<id>.pr .lantern/prs/<id>.facts` (only the `.pr` file for a
+map-only task, which has no facts).
 
 ## Step 13: verify
 
@@ -52,4 +55,4 @@ needs its `#reason`. Read the reasons as part of reading the diff: one that rest
 `--require-pr` also demands the facts (`.lantern/prs/<id>.facts`, or the local facts beside a local
 record). Read them like the reasons: each `say` a behaviour in plain words, each `why` a reason and not
 a restatement, code anchors on the lines that make it true, `partial` where no test reaches it; facts
-that narrate the diff go back.
+that narrate the diff go back. The gate's output names the mode in a `record-mode:` line.

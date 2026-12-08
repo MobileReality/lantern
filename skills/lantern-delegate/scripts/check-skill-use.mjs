@@ -12,10 +12,9 @@ import { readIsFull, readSkill, segmentEvents } from './lint-skill-reads.mjs';
 import { parseRoleArgs, ROLE, roleRequirements } from './required-skills.mjs';
 import { configuredSkillLinkerPath } from './skill-linker.mjs';
 import { splitPipeline } from './split-command.mjs';
-import { readRecordMode, RecordModeError, RECORD_MODES } from '../../lantern-sync/scripts/record-mode.mjs';
 
-const RULES_PATH = new RegExp(`(?:^|/)record/(${RECORD_MODES.join('|')})\\.md$`);
-const SYNC_SCRIPT = /(?:^|\/)sync\.mjs$/;
+const RULES_PATH = /(?:^|\/)lantern-sync\/record\/([a-z]+)\.md$/;
+const SYNC_SCRIPT = /(?:^|\/)lantern-sync\/scripts\/sync\.mjs$/;
 const FULL_READERS = new Set(['cat']);
 const PARTIAL_READERS = new Set(['head', 'tail', 'sed', 'grep', 'awk', 'less', 'bat']);
 const TRUNCATING_CONSUMERS = new Set(['head', 'tail', 'sed', 'grep', 'awk']);
@@ -88,7 +87,6 @@ function rulesFindings(events, recordMode) {
     try {
         mode = recordMode();
     } catch (error) {
-        if (!(error instanceof RecordModeError)) throw error;
         return [{ line: 1, rule: 'record-mode-invalid', skill: error.message }];
     }
     const reads = events.filter((e) => e.kind === 'rules');
@@ -131,7 +129,13 @@ export function checkPaths(targets, { agentId, required, linker, recordMode = nu
     return { transcripts, findingCount: findings.length, findings };
 }
 
-function main(argv) {
+async function recordModeReader(options) {
+    if (options.role !== ROLE.delegate) return null;
+    const { readRecordMode } = await import('../../lantern-sync/scripts/record-mode.mjs');
+    return () => readRecordMode({ home: options.home });
+}
+
+async function main(argv) {
     let json = false;
     let agentId;
     const remaining = [];
@@ -148,8 +152,7 @@ function main(argv) {
     const { required, warnings } = roleRequirements(options.role, options);
     let result;
     try {
-        const recordMode = options.role === ROLE.delegate ? () => readRecordMode({ home: options.home }) : null;
-        result = checkPaths(options.rest, { agentId, required, linker: configuredSkillLinkerPath({ home: options.home }), recordMode });
+        result = checkPaths(options.rest, { agentId, required, linker: configuredSkillLinkerPath({ home: options.home }), recordMode: await recordModeReader(options) });
     } catch (err) {
         console.error(`check-skill-use: ${err.message}`);
         return 2;
@@ -164,4 +167,4 @@ function main(argv) {
 }
 
 const invoked = process.argv[1] && pathToFileURL(realpathSync(process.argv[1])).href === import.meta.url;
-if (invoked) process.exitCode = main(process.argv.slice(2));
+if (invoked) process.exitCode = await main(process.argv.slice(2));

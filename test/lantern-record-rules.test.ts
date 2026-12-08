@@ -123,6 +123,7 @@ describe('the protocol and the two SKILL.md files carry no rule of one mode', ()
     'lantern-delegate/protocol.md': read(path.join(SKILLS, 'lantern-delegate', 'protocol.md')),
     'lantern-delegate/SKILL.md': read(path.join(SKILLS, 'lantern-delegate', 'SKILL.md')),
     'lantern-sync/SKILL.md': read(path.join(SKILLS, 'lantern-sync', 'SKILL.md')),
+    'lantern-delegate-complex/SKILL.md': read(path.join(SKILLS, 'lantern-delegate-complex', 'SKILL.md')),
   };
   const BRANCHES = [
     /under (record mode )?`(flow|ledger|both)`/,
@@ -132,6 +133,9 @@ describe('the protocol and the two SKILL.md files carry no rule of one mode', ()
     /write no guide/i,
     /Write the guide/,
     /Every re-run of step 10 is followed/,
+    /--guide-file \.ai\/tmp\/guide\.json/,
+    /the PR record with its guide/,
+    /Read the guide's/,
   ];
   const FILES_OF_A_MODE = [/\.ai\/tmp\/(guide|facts)\.json/, /--guide-file/, /--facts-file/, /sync\.mjs facts\b/, /<id>\.facts/, /Behaviour Ledger facts/];
 

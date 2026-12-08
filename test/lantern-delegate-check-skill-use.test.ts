@@ -360,6 +360,11 @@ describe('check-skill-use holds a delegate to the record rules of the current mo
     expect(run([...passingCalls(), status(), read(rules('ledger'))], [], 'a1', world).status).toBe(0);
   });
 
+  it('does not mistake a record folder of the project for the sync skill\'s', () => {
+    const r = delegate([status(), read(rules('ledger')), read('/project/record/both.md'), bash('cat /project/record/flow.md')], 'ledger');
+    expect(r.status).toBe(0);
+  });
+
   it('asks nothing of a delegate that never ran the sync script', () => {
     const r = delegate([], 'ledger');
     expect(r.status).toBe(0);
