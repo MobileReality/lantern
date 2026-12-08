@@ -4,6 +4,7 @@ import path from 'node:path';
 import { checkPaths, skillReadFindings } from '../../skills/lantern-delegate/scripts/check-skill-use.mjs';
 import { offEverywhere } from '../../skills/lantern-delegate/scripts/bundled-skills.mjs';
 import { requiredSkills, ROLE } from '../../skills/lantern-delegate/scripts/required-skills.mjs';
+import { readRecordMode } from '../../skills/lantern-sync/scripts/record-mode.mjs';
 import { REVIEWER_AGENT_TYPES } from '../../skills/lantern-delegate/scripts/delegate-kinds.mjs';
 import { lintPaths as lintReviewerPaths } from '../../skills/lantern-delegate/scripts/lint-reviewer.mjs';
 import { lintPaths as lintCommandPaths } from '../../skills/lantern-delegate/scripts/lint-transcript.mjs';
@@ -237,9 +238,9 @@ export function checkSkillUseGate(transcripts, extras = [], off = []) {
   if (missing) return missing;
   const gate = checkPaths(
     delegatesOf(transcripts).map((t) => t.file),
-    { required: requiredSkills(ROLE.delegate, extras, { off }) },
+    { required: requiredSkills(ROLE.delegate, extras, { off }), recordMode: () => readRecordMode() },
   );
-  if (gate.findingCount === 0) return result('skill-use-gate', true, 'check-skill-use exits 0: required skills read in full');
+  if (gate.findingCount === 0) return result('skill-use-gate', true, 'check-skill-use exits 0: required skills and the record rules of the mode read in full');
   return result('skill-use-gate', false, gate.findings.map((f) => `${f.rule} ${f.skill}`).join(', '));
 }
 
