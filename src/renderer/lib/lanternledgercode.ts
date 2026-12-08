@@ -4,6 +4,7 @@ import type { LinePlace } from './fixrequests/model';
 import { isFreshFile, spansOf } from './lanternledgerdiff';
 import type { LedgerFileState, LedgerRow, LedgerSource } from './lanternledgerdiff';
 import { deltaEl } from './lanternledgerdelta';
+import { colourLines } from './lanternledgercolour';
 import { lineEl, newFileNoteEl } from './lanternledgerlines';
 import { motionAllowed } from './lanternledgermotion';
 import type { Span } from './lanternledgerspans';
@@ -136,6 +137,7 @@ function createLedgerDrawer(source: LedgerSource, commentLines?: DrawerLines): L
     const parts = spans.length ? spans.map((span) => partEl(lines, span, state.clipped)) : [el('p', 'lt-ledger-clip', missing)];
     code.replaceChildren(path, ...(fresh ? [newFileNoteEl()] : []), ...parts);
     commentLines?.attach(code, { kind: 'drawer', fact: fact.id, say: fact.say }, anchor.path);
+    void colourLines(code, anchor.path);
   }
 
   function select(at: number) {
