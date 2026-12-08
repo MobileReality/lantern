@@ -126,3 +126,13 @@
 .lt-grid.lt-ledger-only, .lt-grid.lt-review-on.lt-ledger-only { grid-template-columns: minmax(0, 1fr) !important; }
 .lt-grid.lt-ledger-only > :is(.lt-side:not(.lt-overview), .lt-review, .lt-split, .lt-rail) { display: none; }
 .lt-grid.lt-ledger-only > .lt-main.lt-region-off { display: flex !important; }
+
+.lt-prctx.lt-beside { border-left: 1px solid var(--lt-rule); padding-left: 2px; }
+.lt-overview-held { display: inline-flex; }
+.lt-overview-held .lt-panel-toggle { opacity: 0.55; pointer-events: none; }
+.lt-main.lt-ledger-split { flex-direction: row; overflow: hidden; }
+.lt-main.lt-ledger-split > .lt-ledger-host { flex: 3 1 0; overflow: auto; }
+.lt-main.lt-ledger-split > .lt-flow { flex: 2 1 0; overflow: auto; border-left: 1px solid var(--lt-rule); }
+.lt-flow-touching .lt-flow-step.lt-flow-dim .lt-flow-cell { opacity: 0.3; transition: opacity 0.15s ease; }
+.lt-flow-step.lt-flow-touched .lt-flow-block { position: relative; border-color: var(--primary); box-shadow: inset 3px 0 0 var(--k), 0 0 0 2px var(--primary); }
+@media (prefers-reduced-motion: reduce) { .lt-flow-touching .lt-flow-step.lt-flow-dim .lt-flow-cell { transition: none; } }
