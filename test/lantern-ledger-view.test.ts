@@ -232,6 +232,42 @@ describe('the Ledger of pull request 117', () => {
     expect(drawer.querySelector('.lt-ledger-line.is-removed')?.textContent).toContain('removedAtTheEnd');
   });
 
+  it('opens a clipped diff on the lines of the anchor, not on lines counted from the changes only', async () => {
+    const full = Array.from({ length: 40 }, (_, at) => `const line${at + 1} = ${at + 1};`);
+    full[29] = 'export const DRAG_THRESHOLD = 4;';
+    const clippedDiff = ['@@ -2,3 +2,3 @@', ' const line2 = 2;', '-const old3 = 3;', '+const line3 = 3;', ' const line4 = 4;', '@@ -28,4 +28,4 @@', ' const line28 = 28;', ' const line29 = 29;', ' export const DRAG_THRESHOLD = 4;', '-const old31 = 31;', '+const line31 = 31;'].join('\n');
+    const view = mount(present('117'), {
+      readDiff: async (_pr: string, file: string) => ({ ok: true, diff: file === DRAG ? clippedDiff : '', truncated: file === DRAG, binary: false }),
+      readFile: async () => ({ ok: true, text: full.join('\n'), truncated: false, binary: false, version: 'branch' }),
+    });
+    click(view.el, '[data-ledger-code="drag.threshold"]');
+    const drawer = view.el.querySelector('.lt-ledger-drawer') as HTMLElement;
+    await vi.waitFor(() => expect(drawer.querySelector('.lt-ledger-line.is-anchored')).not.toBeNull());
+    const anchored = drawer.querySelector('.lt-ledger-line.is-anchored') as HTMLElement;
+    expect(anchored.textContent).toContain('DRAG_THRESHOLD');
+    expect(anchored.querySelector('.lt-ledger-ln.is-new')?.textContent).toBe('30');
+    expect(drawer.textContent).not.toContain('line2 = 2');
+  });
+
+  it('says the lines are beyond what was loaded when the anchor lies past the clipped file', async () => {
+    const loaded = Array.from({ length: 10 }, (_, at) => `const line${at + 1} = ${at + 1};`).join('\n');
+    const view = mount(present('117'), { readFile: async () => ({ ok: true, text: loaded, truncated: true, binary: false, version: 'branch' }), readDiff: async () => ({ ok: true, diff: '', truncated: false, binary: false }) });
+    click(view.el, '[data-ledger-code="drag.threshold"]');
+    const drawer = view.el.querySelector('.lt-ledger-drawer') as HTMLElement;
+    await vi.waitFor(() => expect(drawer.textContent).toContain('beyond the part of this file that was loaded'));
+    expect(drawer.querySelector('.lt-ledger-line')).toBeNull();
+  });
+
+  it('numbers the lines of an unchanged file in the old and the new column alike', async () => {
+    const view = mount(present('117'), { readDiff: async () => ({ ok: true, diff: '', truncated: false, binary: false }) });
+    click(view.el, '[data-ledger-code="drag.threshold"]');
+    const drawer = view.el.querySelector('.lt-ledger-drawer') as HTMLElement;
+    await vi.waitFor(() => expect(drawer.querySelector('.lt-ledger-line.is-anchored')).not.toBeNull());
+    const anchored = drawer.querySelector('.lt-ledger-line.is-anchored') as HTMLElement;
+    expect(anchored.querySelector('.lt-ledger-ln.is-new')?.textContent).toBe('7');
+    expect(anchored.querySelector('.lt-ledger-ln.is-old')?.textContent).toBe('7');
+  });
+
   it('starts the drawer below the view bar and closes it with Escape from the list', async () => {
     const grid = document.createElement('div');
     grid.className = 'lt-grid';

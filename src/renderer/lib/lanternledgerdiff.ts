@@ -32,6 +32,7 @@ interface LedgerFileState {
   changed: boolean;
   rows: LedgerRow[];
   text: string | null;
+  clipped: boolean;
 }
 
 interface LedgerSource {
@@ -72,12 +73,13 @@ function createLedgerSource(pr: string, readers: LedgerReaders): LedgerSource {
   const files = new Map<string, Promise<LedgerFileState>>();
   async function load(path: string): Promise<LedgerFileState> {
     const diff = await readers.readDiff(pr, path).catch(() => null);
-    if (diff?.ok && diff.diff && !diff.binary) {
-      const rows = rowsOfDiff(diff.diff);
-      return { changed: true, rows, text: newTextOf(rows) };
-    }
+    const changed = Boolean(diff?.ok && diff.diff && !diff.binary);
+    const clippedDiff = changed && Boolean(diff?.truncated);
+    const rows = changed && diff ? rowsOfDiff(diff.diff) : [];
+    if (changed && !clippedDiff) return { changed, rows, text: newTextOf(rows), clipped: false };
     const file = await readers.readFile(pr, path).catch(() => null);
-    return { changed: false, rows: [], text: file?.ok && !file.binary ? file.text : null };
+    const readable = file?.ok && !file.binary;
+    return { changed, rows, text: readable ? file.text : null, clipped: clippedDiff || Boolean(readable && file.truncated) };
   }
   return {
     file(path) {
@@ -91,7 +93,8 @@ function createLedgerSource(pr: string, readers: LedgerReaders): LedgerSource {
 }
 
 function spansOf(state: LedgerFileState, anchor: LedgerAnchor): Span[] {
-  if (anchor.symbol === null || state.text === null) return [WHOLE_FILE];
+  if (anchor.symbol === null) return [WHOLE_FILE];
+  if (state.text === null) return [];
   return symbolSpans(state.text, anchor.symbol, anchor.path);
 }
 
