@@ -1,5 +1,9 @@
 # Handoff
 
-Code and tests done. Drawer animation keeps `hidden` and `inert` set at once on close; `is-animated` swaps `display: none` for a transform/visibility transition. Motion is allowed only when `matchMedia` exists and reduced motion is off.
+Done; review round 2 merge-with-followups, BLOCKING 0.
 
-Left: reviewer round, Lantern map, PR.
+Non-blocking follow-ups (reviewer):
+- Re-opening a cached diff shows no expand animation: showDiff repaints twice in one tick.
+- hideDiff restores focus 200-260 ms late and can pull it back from elsewhere.
+- motionAllowed duplicates lanternmove's motionOn (that one needs Element.animate, absent in jsdom).
+- Disabled Expand button still brightens on hover; lanternledgerdelta builds nodes without the local el helper.
