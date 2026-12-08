@@ -226,7 +226,7 @@ src/renderer/lib/lanternledgerspans.ts . pure 5af2b125d8b7
 src/renderer/lib/lanternledgerstore.ts . util 05224c68e0b8
 #feature review-screen
 
-src/renderer/lib/lanternledgerview.ts . component 2f4c025b33c5
+src/renderer/lib/lanternledgerview.ts . component e87de64f5804
 #feature review-screen
   = src/renderer/lib/comments/ledger.ts#createLedgerComments
   < src/renderer/lib/fixrequests/model.ts#FixItem

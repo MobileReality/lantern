@@ -792,7 +792,7 @@ test/lantern-ledger-flow-beside.test.ts . test 5a33548340e9
   = test/helpers/lantern-macro-fixture.ts
   = test/helpers/lantern-map.ts#mapOf
 
-test/lantern-ledger-view.test.ts . test 48d50dfcefa6
+test/lantern-ledger-view.test.ts . test e1f41f2dc641
 #feature review-screen
   = src/main/lantern-facts-parse.ts#parseFacts
   = src/renderer/lib/lanternledgerview.ts#createLedgerView
