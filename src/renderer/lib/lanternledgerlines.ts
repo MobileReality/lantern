@@ -30,8 +30,8 @@ function lineEl(row: LedgerRow, anchored = false) {
   return node;
 }
 
-function cellEl(side: 'before' | 'after', row: LedgerRow | null) {
-  const node = el('div', `lt-ledger-cell is-${side} ${row ? KIND_CLASS[row.kind] : 'is-blank'}`);
+function cellEl(side: 'before' | 'after', row: LedgerRow | null, anchored: boolean) {
+  const node = el('div', `lt-ledger-cell is-${side} ${row ? KIND_CLASS[row.kind] : 'is-blank'}${anchored ? ' is-anchored' : ''}`);
   const at = side === 'before' ? row?.old : row?.now;
   node.append(numberOf(at ?? null), el('span', 'lt-ledger-sign', row ? SIGN[row.kind] : ''), el('code', 'lt-ledger-src', row?.text ?? ''));
   return node;
@@ -69,7 +69,7 @@ function unifiedEl(rows: readonly (LedgerRow | null)[]) {
   return box;
 }
 
-function sideBySideEl(rows: readonly (LedgerRow | null)[]) {
+function sideBySideEl(rows: readonly (LedgerRow | null)[], isAnchored: (row: LedgerRow) => boolean = () => false) {
   const box = el('div', 'lt-ledger-sbs');
   const head = el('div', 'lt-ledger-pair lt-ledger-sbs-head');
   head.append(el('span', 'lt-ledger-sbs-label is-before', 'Before'), el('span', 'lt-ledger-sbs-label is-after', 'After'));
@@ -80,16 +80,20 @@ function sideBySideEl(rows: readonly (LedgerRow | null)[]) {
       continue;
     }
     const node = el('div', 'lt-ledger-pair');
-    node.append(cellEl('before', pair.before), cellEl('after', pair.after));
+    node.append(cellEl('before', pair.before, Boolean(pair.before && isAnchored(pair.before))), cellEl('after', pair.after, Boolean(pair.after && isAnchored(pair.after))));
     box.append(node);
   }
   return box;
 }
 
+function newFileNoteEl() {
+  return el('p', 'lt-ledger-note is-new-file', NEW_FILE_NOTE);
+}
+
 function segmentRowsEl(segment: LedgerSegment, rows: readonly (LedgerRow | null)[], wide: boolean) {
   if (!rows.length) return [];
   if (!wide) return [unifiedEl(rows)];
-  if (segment.fresh) return [el('p', 'lt-ledger-note is-new-file', NEW_FILE_NOTE), unifiedEl(rows)];
+  if (segment.fresh) return [newFileNoteEl(), unifiedEl(rows)];
   return [sideBySideEl(rows)];
 }
 
@@ -99,5 +103,5 @@ function segmentEl(segment: LedgerSegment, rows: readonly (LedgerRow | null)[], 
   return part;
 }
 
-export { lineEl, pairRows, segmentEl };
+export { lineEl, newFileNoteEl, pairRows, segmentEl, sideBySideEl };
 export type { RowPair };

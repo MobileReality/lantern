@@ -62,6 +62,10 @@ function rowsOfDiff(diff: string): LedgerRow[] {
   return rows;
 }
 
+function isFreshFile(rows: readonly LedgerRow[]) {
+  return rows.length > 0 && rows.every((r) => r.kind === '+');
+}
+
 function newTextOf(rows: readonly LedgerRow[]) {
   return rows
     .filter((r) => r.kind !== '-')
@@ -143,7 +147,7 @@ async function factDiff(fact: LedgerFact, source: LedgerSource): Promise<FactDif
     }
     const spans = code.filter((a) => a.path === file).flatMap((a) => spansOf(state, a));
     const rows = pickRows(state.rows, spans);
-    if (rows.length) segments.push({ file, rows, fresh: state.rows.length > 0 && state.rows.every((r) => r.kind === '+') });
+    if (rows.length) segments.push({ file, rows, fresh: isFreshFile(state.rows) });
     else notes.push(`${file}: the changes in this file do not touch the anchors of this fact`);
   }
   const evidenceStates = await Promise.all(evidence.map((a) => source.file(a.path)));
@@ -153,5 +157,5 @@ async function factDiff(fact: LedgerFact, source: LedgerSource): Promise<FactDif
   return { segments, notes, total };
 }
 
-export { createLedgerSource, factDiff, pickRows, rowsOfDiff, spansOf };
+export { createLedgerSource, factDiff, isFreshFile, pickRows, rowsOfDiff, spansOf };
 export type { FactDiff, LedgerFileState, LedgerReaders, LedgerRow, LedgerSegment, LedgerSource };

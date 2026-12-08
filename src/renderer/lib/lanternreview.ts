@@ -380,5 +380,5 @@ function createReviewPane(opts: ReviewOptions): ReviewPane {
   };
 }
 
-export { createReviewPane, runFileStep };
+export { createReviewPane, keepsItsArrows, runFileStep };
 export type { ReviewMode, ReviewPane, ReviewTarget };
