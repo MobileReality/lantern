@@ -171,7 +171,7 @@ src/renderer/lib/lanternledgercode.ts . component 408d0eebcf12
   < src/renderer/lib/lanternledgerspans.ts#Span
   < src/shared/lantern-facts.ts#LedgerFact
 
-src/renderer/lib/lanternledgercolour.ts . component 49ff5dd4d8af
+src/renderer/lib/lanternledgercolour.ts . component 397a4d2535fb
 #feature review-screen
   < src/renderer/lib/codeview.ts#DiffRow
   = src/renderer/lib/codeview.ts#langFor
