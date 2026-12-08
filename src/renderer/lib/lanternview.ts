@@ -79,6 +79,7 @@ import { VIEW, say } from '../../shared/lantern-plan-messages';
 import { createMacroViewStage } from './macroview/stage';
 import type { MacroViewContext } from './macroview/types';
 import { isSelectingWithin } from './textselection';
+import { createFixStores } from './fixrequests/store';
 import { createLedgerHost } from './lanternledgerhost';
 import { syncTouched, touchedSteps } from './lanternledgerflow';
 import { saveFlowBeside, savedFlowBeside } from './lanternledgerstore';
@@ -300,8 +301,12 @@ function mountLanternView(root: HTMLElement, initial: LanternMap, opts: ViewOpti
     const pick = data.prs.find((p) => p.id === id);
     return pick ? [pick.revision ?? pick.head ?? '', pick.base, pick.hostBase ?? ''].join('\0') : '';
   }) : undefined;
+  const fixStores = createFixStores();
   const ledger = createLedgerHost({
     project: opts.project,
+    stores: fixStores,
+    language: () => source.language.code,
+    order: reviewOrder,
     read: opts.readPrFacts,
     readDiff: diffCache?.read,
     readFile: opts.readPrFile,
@@ -320,7 +325,7 @@ function mountLanternView(root: HTMLElement, initial: LanternMap, opts: ViewOpti
     readDiff: diffCache?.read,
     readSemantic: opts.readSemantic,
     explain: explainHub,
-    comments: { project: opts.project, language: () => source.language.code, openFile: (path) => reveal(path, review.mode()) },
+    comments: { project: opts.project, stores: fixStores, language: () => source.language.code, openFile: (path) => reveal(path, review.mode()) },
     onStep: stepTo,
   });
   const guidePane = createGuidePane({ open: openFromGuide });
@@ -363,6 +368,11 @@ function mountLanternView(root: HTMLElement, initial: LanternMap, opts: ViewOpti
     const pr = currentPr();
     const guide = guideOf(pr);
     return pr && guide ? guideStops(guide, reviewSequence(pr)) : null;
+  }
+
+  function reviewOrder(pr: LanternPr) {
+    const stops = guideStopsNow();
+    return stops ? [...new Set(stops.map((one) => one.path))] : reviewSequence(pr).map((f) => f.path);
   }
 
   function currentStop(stops: readonly GuideStop[], path: string | null) {
@@ -408,7 +418,7 @@ function mountLanternView(root: HTMLElement, initial: LanternMap, opts: ViewOpti
     const stops = guideStopsNow();
     const guide = guideOf(pr);
     const stop = stops && guide && nav ? stops[nav.index] : undefined;
-    const order = stops ? [...new Set(stops.map((one) => one.path))] : reviewSequence(pr).map((f) => f.path);
+    const order = reviewOrder(pr);
     const crucial = guide?.crucial?.find((one) => one.path === path);
     return { pr: pr.id, path, title: pr.title, branch: pr.branch, order, reason: reasonOf(path), head: pr.head, version: pr.revision ?? pr.head, nav, stat: statsFor(pr)?.[path], ...(guide && stop ? { guide: noteOf(guide, stop) } : {}), ...(crucial ? { crucial: { entry: crucial, files: pr.files, relations: data.relations, incoming: incoming.get(path) ?? [] } } : {}) };
   }

@@ -1,14 +1,17 @@
 {
  "text": {
   "box.ts": "Builds the inline comment box: a heading with the Fix, Explain or Question radio group, a text area under the code, the predefined texts of the chosen intent as chips below it that insert into the area, a hint with the save shortcut as key caps (with the plus sign off macOS), saving on Ctrl or Cmd+Enter and cancelling on Escape",
-  "card.ts": "Builds the compact comment card with its lines, a quiet label for the intent it has, text, edit and delete and a fold that keeps its state across repaints",
-  "controller.ts": "Runs the inline comments of the review pane: which comment box is open, saving to the per-pull-request store with the chosen intent, the file and diff layers, focus after save or cancel, the jump to a listed comment, the remembered Copy all default intent and Copy all",
+  "card.ts": "Builds the compact comment card with its place (the lines, the file, or the Ledger group, fact, diff or code it is about), a quiet label for the intent it has, text, edit and delete and a fold that keeps its state across repaints",
+  "controller.ts": "Runs the inline comments of the review pane: which comment box is open, saving to the per-pull-request store it shares with the Ledger with the chosen intent, the file and diff layers, focus after save or cancel, the jump to a listed comment (a Ledger group or fact comment has no file to jump to), the remembered Copy all default intent and Copy all",
+  "copy.ts": "Formats the comments of one pull request as the text pasted to an agent and writes it through the given clipboard writer, telling the caller whether it worked; the review pane and the Ledger both use it",
+  "flash.ts": "Scrolls a comment card into view and outlines it for a moment, one card at a time",
   "float.ts": "Shows the small Comment button next to the selected lines of the code or diff and comments on them from a click or Alt+Shift+C",
-  "gutter.ts": "Moves one plus button to the hovered line number so a click, a drag over the lines or the arrow keys open a comment on a line or range",
-  "layer.ts": "Puts the cards, the gutter marks, the range highlight and the box into a code or diff body and puts them back whenever the body repaints",
+  "gutter.ts": "Moves one plus button to the hovered line number so a click, a drag over the lines or the arrow keys open a comment on a line or range, in a review body or, given the Ledger row shape, a Ledger diff or drawer",
+  "layer.ts": "Puts the cards, the gutter marks, the range highlight and the box into a code or diff body and puts them back whenever the body repaints, after the row",
   "layer.ts gotcha": "Ignores its own elements by their lt-cm- class prefix when watching repaints, so new classes must keep it",
+  "ledger.ts": "Runs the comments of the Ledger: a comment box and cards under a group or a fact, a gutter, layer and box on the lines of a fact's diff and of the code drawer, the Comments list and Copy all in the Ledger header, all saved to the store the review pane uses, with the place of each comment",
   "note.ts": "Builds the note that says how many comments are not in the current view and offers the other view",
-  "rows.ts": "Reads the numbered rows of a code or diff body, maps a text selection to its first and last line and quotes lines, numbering diff rows by new-file line",
-  "tools.ts": "Builds the review header controls: Comment on the file with the Comments count and its popover list grouped by file as one split control, and Copy all with the select for its default intent as another, each with an icon, its list popover mounted through the shared popover module"
+  "rows.ts": "Reads the numbered rows of a code or diff body in the review pane or of a Ledger diff or drawer (unified lines), maps a text selection to its first and last line and quotes lines, numbering diff rows by new-file line",
+  "tools.ts": "Builds the review header controls: Comment on the file (left out where there is no file to comment on) with the Comments count and its popover list grouped by file as one split control, and Copy all with the select for its default intent as another, each with an icon, its list popover mounted through the shared popover module"
  }
 }

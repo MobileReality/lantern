@@ -1,9 +1,14 @@
 import type { LedgerDoc, LedgerFact, LedgerRead } from '../../shared/lantern-facts';
 import { TEST_ROLE } from '../../shared/lantern-facts';
+import { createLedgerComments } from './comments/ledger';
+import type { FixItem, SlotPlace } from './fixrequests/model';
+import type { FixStores } from './fixrequests/store';
 import { createLedgerDrawer } from './lanternledgercode';
+import { deltaEl } from './lanternledgerdelta';
 import { createLedgerSource, factDiff } from './lanternledgerdiff';
-import type { FactDiff, LedgerReaders, LedgerRow } from './lanternledgerdiff';
+import type { FactDiff, LedgerReaders, LedgerRow, LedgerSegment } from './lanternledgerdiff';
 import { segmentEl } from './lanternledgerlines';
+import { afterMotion, motionAllowed } from './lanternledgermotion';
 import { BLOCK_LABEL, CHANGE_LABEL, DECIDER_LABEL, FILTER_HINT, FILTER_KEYS, FILTER_LABEL, GROUPING_LABEL, REASON_HINT, REASON_LABEL, countsOf, groupsOf, hasTest, matches } from './lanternledgermodel';
 import type { FactGroup, FilterKey, Grouping } from './lanternledgermodel';
 import { runFileStep } from './lanternreview';
@@ -15,6 +20,10 @@ interface LedgerViewOptions extends LedgerReaders {
   pr: string;
   project?: string;
   store?: VerifyStore;
+  stores?: FixStores;
+  language?: () => string;
+  copy?: (text: string) => Promise<void>;
+  order?: () => readonly string[];
   onFact?(fact: LedgerFact | null): void;
 }
 
@@ -22,6 +31,7 @@ interface LedgerIdentity {
   state: string;
   stateClass: string;
   title: string;
+  branch?: string;
 }
 
 interface LedgerView {
@@ -31,10 +41,9 @@ interface LedgerView {
   dispose(): void;
 }
 
-const NEW_BEFORE = 'Did not exist';
 const GROUPING_KEY = 'lantern.ledger.grouping';
 const DIFF_SHOWN_ROWS = 30;
-const WIDE_DIFF_MIN = 1000;
+const EXPAND_LABEL = { open: 'Expand all diffs', shut: 'Collapse all diffs' } as const;
 const GROUPINGS: readonly Grouping[] = ['block', 'where'];
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, text = '') {
@@ -83,7 +92,14 @@ function metaChips(fact: LedgerFact, grouping: Grouping) {
   return chips;
 }
 
-function diffEl(diff: FactDiff, expanded: boolean, wide: boolean) {
+function wrapDiff(box: HTMLElement, entering: boolean) {
+  const wrap = el('div', `lt-ledger-diff-wrap${entering ? ' is-entering is-clipped' : ''}`);
+  wrap.append(box);
+  if (entering) afterMotion(wrap, () => wrap.classList.remove('is-clipped'));
+  return wrap;
+}
+
+function diffEl(diff: FactDiff, expanded: boolean, onPart: (part: HTMLElement, segment: LedgerSegment) => void) {
   const box = el('div', 'lt-ledger-diff');
   let shown = 0;
   let hidden = 0;
@@ -97,7 +113,9 @@ function diffEl(diff: FactDiff, expanded: boolean, wide: boolean) {
       if (row) shown++;
       rows.push(row);
     }
-    box.append(segmentEl(segment, rows, wide));
+    const part = segmentEl(segment, rows);
+    box.append(part);
+    onPart(part, segment);
   }
   for (const note of diff.notes) box.append(el('p', 'lt-ledger-note', note));
   if (hidden) box.append(button('lt-ledger-more', `Show ${hidden} more lines`, { ledgerMore: '' }));
@@ -111,7 +129,19 @@ function createLedgerView(opts: LedgerViewOptions): LedgerView {
   const page = el('div', 'lt-ledger-page');
   const source = createLedgerSource(opts.pr, opts);
   const store = opts.store ?? browserVerifyStore(opts.project, opts.pr);
-  const drawer = createLedgerDrawer(source);
+  const comments = createLedgerComments({
+    pr: opts.pr,
+    project: opts.project,
+    root,
+    stores: opts.stores,
+    language: opts.language,
+    copy: opts.copy,
+    info: () => ({ title: identity?.title || doc?.title || '', branch: identity?.branch || doc?.branch || '', order: opts.order?.() ?? [] }),
+    onOpen: reveal,
+  });
+  const commentBar = el('div', 'lt-ledger-comments');
+  commentBar.append(comments.tools);
+  const drawer = createLedgerDrawer(source, { attach: comments.lines, release: comments.releaseDrawer });
   root.append(page, drawer.backdrop, drawer.el);
   let doc: LedgerDoc | null = null;
   let identity: LedgerIdentity | undefined;
@@ -121,13 +151,11 @@ function createLedgerView(opts: LedgerViewOptions): LedgerView {
   const diffs = new Map<string, FactDiff>();
   const open = new Set<string>();
   const expanded = new Set<string>();
+  const entering = new Set<string>();
   let disposed = false;
-  let wasWide = false;
   let selected: string | undefined;
   let hovered: string | undefined;
   let reported: string | null = null;
-
-  const isWide = () => root.clientWidth >= WIDE_DIFF_MIN;
 
   function factEl(fact: LedgerFact) {
     const done = verified.has(fact.id);
@@ -135,20 +163,16 @@ function createLedgerView(opts: LedgerViewOptions): LedgerView {
     row.dataset.fact = fact.id;
     const change = el('span', `lt-ledger-change is-${fact.change === '+' ? 'add' : fact.change === '~' ? 'mod' : 'del'}`, fact.change);
     change.dataset.tip = CHANGE_LABEL[fact.change];
-    const delta = el('div', 'lt-ledger-delta');
-    const was = el('p', 'lt-ledger-was');
-    was.append(el('b', 'lt-ledger-label', 'Before'), document.createTextNode(fact.was || NEW_BEFORE));
-    const now = el('p', 'lt-ledger-now');
-    now.append(el('b', 'lt-ledger-label', 'After'), document.createTextNode(fact.say));
-    if (fact.why) now.dataset.tip = fact.why;
-    delta.append(was, el('span', 'lt-ledger-arrow', '→'), now);
     const meta = el('div', 'lt-ledger-meta');
     meta.append(...metaChips(fact, grouping));
+    const place: SlotPlace = { kind: 'fact', fact: fact.id, say: fact.say };
     const main = el('div', 'lt-ledger-main');
-    main.append(delta, meta);
+    main.append(deltaEl(fact), meta, comments.slot(place));
     const diff = diffs.get(fact.id);
-    if (open.has(fact.id) && diff) main.append(diffEl(diff, expanded.has(fact.id), isWide()));
-    else if (open.has(fact.id)) main.append(el('p', 'lt-ledger-note', 'Reading the diff…'));
+    if (open.has(fact.id) && diff) {
+      const box = diffEl(diff, expanded.has(fact.id), (part, segment) => comments.lines(part, { kind: 'diff', fact: fact.id, say: fact.say }, segment.file));
+      main.append(wrapDiff(box, entering.delete(fact.id) && motionAllowed()));
+    } else if (open.has(fact.id)) main.append(el('p', 'lt-ledger-note', 'Reading the diff…'));
     const acts = el('div', 'lt-ledger-acts');
     const tick = button('lt-ledger-verify', done ? '✓' : '?', { ledgerVerify: fact.id });
     tick.setAttribute('aria-pressed', String(done));
@@ -159,7 +183,10 @@ function createLedgerView(opts: LedgerViewOptions): LedgerView {
     diffButton.dataset.tip = 'The changes under this fact’s code anchors';
     const codeButton = button('lt-ledger-code-btn', `Code · ${fact.anchors.length}`, { ledgerCode: fact.id });
     codeButton.dataset.tip = 'Open the anchored code';
-    acts.append(tick, diffButton, codeButton);
+    const commentButton = button('lt-ledger-comment-btn', 'Comment', { ledgerComment: fact.id });
+    commentButton.dataset.tip = 'Comment on this fact';
+    comments.bind(commentButton, place);
+    acts.append(tick, diffButton, codeButton, commentButton);
     row.append(change, main, acts);
     return row;
   }
@@ -168,11 +195,14 @@ function createLedgerView(opts: LedgerViewOptions): LedgerView {
     const section = el('section', 'lt-ledger-group');
     section.dataset.group = group.key;
     const head = el('h2', 'lt-ledger-group-head');
-    head.append(el('span', 'lt-ledger-group-name', group.label), el('em', 'lt-ledger-group-count', String(visible.length)));
+    const place: SlotPlace = { kind: 'group', grouping, group: group.key, label: group.label };
+    const commentButton = button('lt-ledger-comment-btn', 'Comment', { ledgerComment: group.key });
+    comments.bind(commentButton, place);
+    head.append(el('span', 'lt-ledger-group-name', group.label), el('em', 'lt-ledger-group-count', String(visible.length)), commentButton);
     head.dataset.tip = group.hint;
     const list = el('ul', 'lt-ledger-facts');
     list.append(...visible.map(factEl));
-    section.append(head, list);
+    section.append(head, comments.slot(place), list);
     return section;
   }
 
@@ -199,12 +229,30 @@ function createLedgerView(opts: LedgerViewOptions): LedgerView {
       toggle.setAttribute('aria-pressed', String(each === grouping));
       group.append(toggle);
     }
-    bar.append(clear, done, group);
+    const expand = el('div', 'lt-ledger-grouping lt-ledger-expand');
+    const expandButton = button('lt-ledger-group-btn lt-ledger-expand-btn', '', { ledgerExpand: '' });
+    expand.append(expandButton);
+    bar.append(clear, done, group, expand);
+    paintExpand(expandButton);
     return bar;
+  }
+
+  function allDiffsOpen() {
+    const facts = visibleFacts();
+    return facts.length > 0 && facts.every((f) => open.has(f.id));
+  }
+
+  function paintExpand(node = page.querySelector<HTMLButtonElement>('button[data-ledger-expand]')) {
+    if (!node) return;
+    const all = allDiffsOpen();
+    node.textContent = all ? EXPAND_LABEL.shut : EXPAND_LABEL.open;
+    node.disabled = !visibleFacts().length;
+    node.dataset.tip = all ? 'Close the diff of every fact in the list' : 'Open the diff of every fact in the list';
   }
 
   function paint() {
     if (!doc) return;
+    comments.beginPaint();
     const visible = doc.facts.filter((f) => matches(f, active, verified));
     const head = el('header', 'lt-ledger-head');
     const tag = el('p', 'lt-ledger-id');
@@ -212,7 +260,7 @@ function createLedgerView(opts: LedgerViewOptions): LedgerView {
     if (identity?.state) tag.append(el('span', `pr-badge ${identity.stateClass}`, identity.state));
     head.append(tag, el('h1', 'lt-ledger-title', doc.title || identity?.title || `#${opts.pr}`));
     if (doc.purpose) head.append(el('p', 'lt-ledger-purpose', doc.purpose));
-    page.replaceChildren(head, summaryEl(doc));
+    page.replaceChildren(head, commentBar, summaryEl(doc));
     const groups = groupsOf(visible, grouping);
     if (!groups.length) page.append(el('p', 'lt-ledger-empty', 'No fact matches these filters.'));
     for (const group of groups) page.append(groupEl(group, group.facts));
@@ -232,6 +280,7 @@ function createLedgerView(opts: LedgerViewOptions): LedgerView {
   function repaintFact(fact: LedgerFact, focus: string) {
     const row = rowOf(fact.id);
     if (!row) return;
+    comments.releaseDiff(fact.id);
     row.replaceWith(factEl(fact));
     root.querySelector<HTMLElement>(focus)?.focus({ preventScroll: true });
   }
@@ -287,14 +336,65 @@ function createLedgerView(opts: LedgerViewOptions): LedgerView {
     if (drawer.isOpen()) drawer.open(next);
   }
 
+  async function showDiff(fact: LedgerFact, focus: string) {
+    open.add(fact.id);
+    entering.add(fact.id);
+    repaintFact(fact, focus);
+    paintExpand();
+    if (!diffs.has(fact.id)) diffs.set(fact.id, await factDiff(fact, source));
+    if (!disposed && open.has(fact.id)) repaintFact(fact, focus);
+  }
+
+  function hideDiff(fact: LedgerFact, focus: string) {
+    open.delete(fact.id);
+    entering.delete(fact.id);
+    paintExpand();
+    const wrap = rowOf(fact.id)?.querySelector<HTMLElement>('.lt-ledger-diff-wrap');
+    if (!wrap || !motionAllowed()) return repaintFact(fact, focus);
+    wrap.classList.add('is-closing');
+    afterMotion(wrap, () => {
+      if (!disposed && !open.has(fact.id)) repaintFact(fact, focus);
+    });
+  }
+
   async function toggleDiff(fact: LedgerFact) {
     const diffButton = `[data-ledger-diff="${fact.id}"]`;
     select(fact.id);
-    if (open.delete(fact.id)) return repaintFact(fact, diffButton);
-    open.add(fact.id);
-    repaintFact(fact, diffButton);
-    if (!diffs.has(fact.id)) diffs.set(fact.id, await factDiff(fact, source));
-    if (!disposed && open.has(fact.id)) repaintFact(fact, diffButton);
+    if (open.has(fact.id)) return hideDiff(fact, diffButton);
+    await showDiff(fact, diffButton);
+  }
+
+  async function toggleAllDiffs() {
+    const facts = visibleFacts();
+    const focus = '[data-ledger-expand]';
+    if (allDiffsOpen()) {
+      for (const fact of facts) hideDiff(fact, focus);
+      return;
+    }
+    await Promise.all(facts.filter((fact) => !open.has(fact.id)).map((fact) => showDiff(fact, focus)));
+  }
+
+  async function reveal(item: FixItem) {
+    const { place } = item;
+    if (!place) return;
+    if (place.kind === 'group') {
+      if (grouping !== place.grouping) {
+        grouping = place.grouping;
+        saveGrouping(grouping);
+        paint();
+      }
+      return comments.reveal(item.id);
+    }
+    const fact = factOf(place.fact);
+    if (!fact) return;
+    if (!visibleFacts().some((each) => each.id === fact.id)) {
+      active.clear();
+      paint();
+    }
+    select(fact.id, true);
+    if (place.kind === 'diff' && !open.has(fact.id)) await toggleDiff(fact);
+    if (place.kind === 'drawer') drawer.open(fact, item.path);
+    comments.reveal(item.id);
   }
 
   function toggleVerified(id: string) {
@@ -309,6 +409,7 @@ function createLedgerView(opts: LedgerViewOptions): LedgerView {
 
   root.addEventListener('click', (ev) => {
     const target = ev.target as Element;
+    if (target.closest('.lt-ledger-comment-btn, .lt-cm-card, .lt-cm-box, .lt-cm-add')) return;
     const at = (attr: string) => target.closest<HTMLElement>(`button[${attr}]`);
     const filter = at('data-ledger-filter');
     if (filter) {
@@ -328,6 +429,7 @@ function createLedgerView(opts: LedgerViewOptions): LedgerView {
     }
     const tick = at('data-ledger-verify');
     if (tick?.dataset.ledgerVerify) return toggleVerified(tick.dataset.ledgerVerify);
+    if (at('data-ledger-expand')) return void toggleAllDiffs();
     const diff = at('data-ledger-diff');
     const diffFact = factOf(diff?.dataset.ledgerDiff);
     if (diffFact) return void toggleDiff(diffFact);
@@ -353,7 +455,7 @@ function createLedgerView(opts: LedgerViewOptions): LedgerView {
 
   function onKey(ev: KeyboardEvent) {
     if (!root.isConnected || root.closest('.hidden, [hidden], [inert]') || ev.defaultPrevented || document.querySelector('.modal:not(.hidden), .lt-overlay:not([hidden])')) return;
-    if (ev.key === 'Escape' && drawer.isOpen()) {
+    if (ev.key === 'Escape' && drawer.isOpen() && !(ev.target as Element | null)?.closest?.('.lt-cm-box')) {
       ev.preventDefault();
       ev.stopPropagation();
       return drawer.close();
@@ -383,25 +485,14 @@ function createLedgerView(opts: LedgerViewOptions): LedgerView {
     paint();
   }
 
-  const resize =
-    typeof ResizeObserver === 'undefined'
-      ? null
-      : new ResizeObserver(() => {
-          const wide = isWide();
-          if (wide === wasWide) return;
-          wasWide = wide;
-          if (open.size) paint();
-        });
-  resize?.observe(root);
-
   return {
     el: root,
     show,
     current,
     dispose() {
       disposed = true;
+      comments.dispose();
       window.removeEventListener('keydown', onKey, true);
-      resize?.disconnect();
     },
   };
 }

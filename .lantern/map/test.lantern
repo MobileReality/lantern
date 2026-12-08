@@ -173,6 +173,10 @@ test/comments-layer.test.ts . test 8ddc6d20d09f
   = src/renderer/lib/comments/layer.ts
   = test/helpers/comment-body.ts
 
+test/comments-ledger-rows.test.ts . test 1e03d177b9ad
+#feature review-comments
+  = src/renderer/lib/comments/rows.ts#lineRows
+
 test/comments-note.test.ts . test 211741042964
 #feature review-comments
   = src/renderer/lib/comments/note.ts
@@ -417,6 +421,12 @@ test/fix-requests-format.test.ts . test 39b6e46a9c61
 test/fix-requests-intent.test.ts . test 4766a75a4d28
 #feature review-comments
   = src/renderer/lib/fixrequests/intent.ts#intentOf
+
+test/fix-requests-place.test.ts . test 302ca21f9682
+#feature review-comments
+  = src/renderer/lib/fixrequests/format.ts#formatFixRequests
+  = src/renderer/lib/fixrequests/model.ts#parseItems
+  = src/renderer/lib/fixrequests/store.ts#createFixStores
 
 test/fix-requests-store.test.ts . test 4ffad7bb28ae
 #feature review-comments
@@ -760,6 +770,14 @@ test/lantern-host-github.test.ts . test ac81e08f781c
   = test/helpers/git-repo.ts
   = test/helpers/host-world.ts
 
+test/lantern-ledger-comments.test.ts . test cc6a2a05148d
+#feature review-comments
+  = src/main/lantern-facts-parse.ts#parseFacts
+  = src/renderer/lib/fixrequests/store.ts#storageKey
+  = src/renderer/lib/lanternledgerview.ts#createLedgerView
+  = src/renderer/lib/lanternview.ts#mountLanternView
+  = test/helpers/lantern-map.ts#mapOf
+
 test/lantern-ledger-flow-beside.test.ts . test 5a33548340e9
 #feature review-screen
   = src/main/lantern-facts-parse.ts#parseFacts
@@ -768,7 +786,7 @@ test/lantern-ledger-flow-beside.test.ts . test 5a33548340e9
   = test/helpers/lantern-macro-fixture.ts
   = test/helpers/lantern-map.ts#mapOf
 
-test/lantern-ledger-view.test.ts . test edc48804450d
+test/lantern-ledger-view.test.ts . test 48d50dfcefa6
 #feature review-screen
   = src/main/lantern-facts-parse.ts#parseFacts
   = src/renderer/lib/lanternledgerview.ts#createLedgerView

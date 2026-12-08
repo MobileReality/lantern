@@ -1,0 +1,98 @@
+lantern-pr 1
+# 153
+#title feat: comment on groups, facts, diff lines and drawer lines in the Ledger
+#url https://github.com/MobileReality/lantern/pull/153
+#branch feat/ledger-comments
+#base fix/ledger-drawer-scope-and-flows
+#opened 2026-12-08
+#head 3ab1d1ba51342bdb108f1bb8a79bce50df78902d
+#describe what A reviewer can comment in the Ledger on a whole group (block or where grouping), a single fact, lines of a fact's inline Diff and lines in the Code drawer. The comments share the review pane's store, Comments list and Copy all, and each says its place.
+#describe before Only the review pane had Comment, Comments and Copy all; the Ledger had no comment controls.
+#describe after Each group and fact has a Comment button, diff and drawer lines have the review's plus in the gutter, and the Ledger header has the Comments list and Copy all. Copy words a group or fact comment by its place and a line comment by path and lines plus its place.
+#describe verified pnpm run typecheck, pnpm test and pnpm run lint are green; 19 of the 20 new tests fail on the base branch source and all pass here.
++ src/renderer/lib/comments/copy.ts
++ src/renderer/lib/comments/flash.ts
++ src/renderer/lib/comments/ledger.ts
++ src/renderer/lib/fixrequests/place.ts
++ test/comments-ledger-rows.test.ts
++ test/fix-requests-place.test.ts
++ test/lantern-ledger-comments.test.ts
+~ src/renderer/lantern-ledger.css
+~ src/renderer/lib/comments/card.ts
+~ src/renderer/lib/comments/controller.ts
+~ src/renderer/lib/comments/gutter.ts
+~ src/renderer/lib/comments/layer.ts
+~ src/renderer/lib/comments/rows.ts
+~ src/renderer/lib/comments/tools.ts
+~ src/renderer/lib/fixrequests/format.ts
+~ src/renderer/lib/fixrequests/model.ts
+~ src/renderer/lib/fixrequests/store.ts
+~ src/renderer/lib/lanternledgercode.ts
+~ src/renderer/lib/lanternledgerhost.ts
+~ src/renderer/lib/lanternledgerview.ts
+~ src/renderer/lib/lanternview.ts
+#order src/renderer/lib/fixrequests/model.ts
+#order src/renderer/lib/fixrequests/place.ts
+#order src/renderer/lib/fixrequests/format.ts
+#order src/renderer/lib/fixrequests/store.ts
+#order src/renderer/lib/comments/rows.ts
+#order src/renderer/lib/comments/gutter.ts
+#order src/renderer/lib/comments/layer.ts
+#order src/renderer/lib/comments/card.ts
+#order src/renderer/lib/comments/tools.ts
+#order src/renderer/lib/comments/ledger.ts
+#order src/renderer/lib/comments/copy.ts
+#order src/renderer/lib/comments/flash.ts
+#order src/renderer/lib/comments/controller.ts
+#order src/renderer/lib/lanternledgerview.ts
+#order src/renderer/lib/lanternledgercode.ts
+#order src/renderer/lib/lanternledgerhost.ts
+#order src/renderer/lib/lanternview.ts
+#order src/renderer/lantern-ledger.css
+#order test/lantern-ledger-comments.test.ts
+#order test/fix-requests-place.test.ts
+#order test/comments-ledger-rows.test.ts
+#story A reviewer comments in the Ledger
+#step actor Reviewer
+#file src/renderer/lib/lanternledgerview.ts
+#step action comments on a group, a fact or lines of code in
+#file src/renderer/lib/comments/ledger.ts
+#step subject the Ledger of a pull request
+#below interaction can copy every Ledger comment with its place
+#file src/renderer/lib/fixrequests/format.ts
+#file test/lantern-ledger-comments.test.ts
+#below consequence the Ledger could not take comments => it takes them like the review does
+#file src/renderer/lib/fixrequests/store.ts
+#guide Ledger groups, facts, diff lines and drawer lines take review comments that share the review's store, list and Copy.
+#risk medium The review's gutter, layer and controller were refactored to take a row shape and a shared store; review behaviour must stay as it was.
+#gstep careful A comment can have a Ledger place
+#gwhy Everything else hangs on this: where a comment is, how Copy words it, and one store per pull request for both panes.
+#ghunk src/renderer/lib/fixrequests/model.ts
+#ghunk src/renderer/lib/fixrequests/place.ts
+#ghunk src/renderer/lib/fixrequests/format.ts
+#ghunk src/renderer/lib/fixrequests/store.ts
+#gstep careful Review pieces learn the Ledger's rows
+#gwhy The gutter and layer found rows by review class names; a row shape lets them also work on Ledger diff and drawer lines without changing the review.
+#ghunk src/renderer/lib/comments/rows.ts
+#ghunk src/renderer/lib/comments/gutter.ts
+#ghunk src/renderer/lib/comments/layer.ts
+#ghunk src/renderer/lib/comments/card.ts
+#ghunk src/renderer/lib/comments/tools.ts
+#gstep careful The Ledger's comment flow
+#gwhy One place that opens the box, saves, lists and copies for groups, facts and lines; the review controller now uses the same copy, flash and store pieces.
+#ghunk src/renderer/lib/comments/ledger.ts
+#ghunk src/renderer/lib/comments/copy.ts
+#ghunk src/renderer/lib/comments/flash.ts
+#ghunk src/renderer/lib/comments/controller.ts
+#gstep skim Comment controls in the Ledger
+#gwhy Wires the flow into the Ledger view, its drawer and host, and shares the store with the review pane; the CSS only places the existing comment pieces.
+#ghunk src/renderer/lib/lanternledgerview.ts
+#ghunk src/renderer/lib/lanternledgercode.ts
+#ghunk src/renderer/lib/lanternledgerhost.ts
+#ghunk src/renderer/lib/lanternview.ts
+#ghunk src/renderer/lantern-ledger.css
+#gstep skim Tests for each place and the shared list and Copy
+#gwhy Cover a comment on each place, the shared list and Copy text, the row shapes and the shared store.
+#ghunk test/lantern-ledger-comments.test.ts
+#ghunk test/fix-requests-place.test.ts
+#ghunk test/comments-ledger-rows.test.ts
