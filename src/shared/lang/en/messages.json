@@ -323,6 +323,7 @@
       "folderSeveral": "The folder {path} holds several skill linkers ({names}); enter the path of one of them."
     },
     "skillLinkerPath": "The skillLinker setting must be an absolute path to the script, not {value}.",
+    "recordModeInvalid": "The pull request record must be one of {modes}, not {value}.",
     "importUnreadable": "The list {file} could not be read: {reason}",
     "importBadSlot": "The {slot} list in {file} must be a list of skill names.",
     "noProject": "Open a project first: the skill is written into its .claude/skills folder.",
@@ -436,6 +437,18 @@
       "contentPlaceholder": "---\nname: my-skill\ndescription: When to use it\n---\n\nThe skill text.",
       "save": "Save",
       "back": "Back"
+    },
+    "record": {
+      "title": "Pull request record",
+      "hint": "What the Lantern skills write for every pull request, in every project.",
+      "flow": "Flow",
+      "ledger": "Ledger",
+      "both": "Both",
+      "flowTip": "The flow, the review order and the guide (the default).",
+      "ledgerTip": "The flow, the review order and the Behaviour Ledger facts, with no guide.",
+      "bothTip": "The flow, the review order, the guide and the Behaviour Ledger facts.",
+      "problem": "The saved pull request record cannot be read, so delegates stop until it is fixed: {problem}",
+      "saved": "Pull request record: {mode}."
     },
     "loadFailed": "Extras could not be loaded.",
     "saveFailed": "Extras could not be saved: {reason}",

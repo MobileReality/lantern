@@ -5,6 +5,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
+import * as Facts from './facts.mjs';
+import { readRecordMode, RECORD_MODE, RecordModeError, recordNeeds } from './record-mode.mjs';
+
 const USAGE = `usage: sync.mjs <command> [options]   (run from the project root, or pass --root <dir>)
   every command accepts [--provider claude|codex]
   status [--base <branch>]
@@ -15,14 +18,17 @@ const USAGE = `usage: sync.mjs <command> [options]   (run from the project root,
       [--describe-file <json object: what, before, after, verified arrays of short texts>]
       [--plan <slug> --item <id>...]
       (without <id>, --url and --title the branch has no pull request: the record is local, in .lantern/local/, never committed; a later pr <id> for the branch adopts it)
+  facts --base <branch> [--branch <branch>] --facts-file <json object: purpose, facts, ceremony>   (the Ledger facts of the branch's record)
+  check-facts --base <branch> [--branch <branch>]
   verify --base <branch> [--require-pr] [--require-reason] [--require-order] [--require-flow] [--require-guide] [--branch <branch>]
+      (the record mode in ~/.claude/lantern-extensions.json decides what --require-pr and --require-guide demand: ledger drops the guide, ledger and both add the facts)
   dismiss <id>...
   tidy --base <branch> [--dry-run]
   local --base <branch> [--head <branch>] [--reason <path>=<reason>]... [--reason-file <json>]
   carry --from <worktree dir> --branch <branch>   (copies the worktree's local record of the branch into this checkout)
 every command takes --json`;
 
-const VALUE_FLAGS = new Set(['root', 'base', 'head', 'model', 'url', 'title', 'branch', 'summary', 'reason', 'reason-file', 'order', 'order-file', 'flow-file', 'guide-file', 'describe-file', 'provider', 'plan', 'item', 'from']);
+const VALUE_FLAGS = new Set(['root', 'base', 'head', 'model', 'url', 'title', 'branch', 'summary', 'reason', 'reason-file', 'order', 'order-file', 'flow-file', 'guide-file', 'describe-file', 'facts-file', 'provider', 'plan', 'item', 'from']);
 const REPEAT_FLAGS = new Set(['reason', 'order', 'item']);
 const BOOL_FLAGS = new Set(['json', 'include-drift', 'require-pr', 'require-reason', 'require-order', 'require-flow', 'require-guide', 'dry-run']);
 const LANTERN_EXCLUDE = ':(exclude).lantern';
@@ -793,6 +799,8 @@ function cmdStatus(root, flags) {
     report.records = state.records.length;
     report.drift = { changed: state.changed, unmapped: state.unmapped, gone: state.gone };
     const human = [`lantern-sync status: ${state.records.length} records; drift: ${state.changed.length} changed, ${state.unmapped.length} new/unmapped, ${state.gone.length} gone`];
+    report.recordMode = recordMode();
+    human.push(`record-mode: ${report.recordMode}`);
     report.partlyMigrated = partlyMigrated(root);
     if (report.partlyMigrated) human.push(`warning: ${report.partlyMigrated}`);
     report.areasHint = !fs.existsSync(path.join(root, AREAS_FILE)) && L.meetsAreasThresholds(state.records);
@@ -1182,9 +1190,97 @@ function planVerification(root, cs, prs) {
     return { problems: files.problems, warnings: [...files.warnings, ...planReferenceWarnings(root, referencing)] };
 }
 
+function recordMode() {
+    try {
+        return readRecordMode();
+    } catch (error) {
+        if (error instanceof RecordModeError) throw new SyncError(`record mode: ${error.message}`);
+        throw error;
+    }
+}
+
+function factsRel(record) {
+    if (record.kind === 'pr') return `${P.PR_DIR}/${record.id}${Facts.FACTS_EXT}`;
+    return `${P.BRANCH_DIR}/${P.branchFileName(record.branch).slice(0, -P.BRANCH_EXT.length)}${Facts.FACTS_EXT}`;
+}
+
+function factsContext(root, cs) {
+    const cache = new Map();
+    const reader = (ref) => (file) => {
+        const key = `${ref}:${file}`;
+        if (!cache.has(key)) cache.set(key, git(root, ['show', `${ref}:./${file}`], { allowFail: true }));
+        return cache.get(key);
+    };
+    return { changed: new Set([...cs.added, ...cs.modified, ...cs.removed]), removed: new Set(cs.removed), readHead: reader('HEAD'), readBase: reader(cs.mergeBase) };
+}
+
+function recordForBranch(root, branch) {
+    return [...P.listPrs(root), ...P.listBranchRecords(root)].find((record) => record.branch === branch) ?? null;
+}
+
+function factsProblems(root, cs, record) {
+    const rel = factsRel(record);
+    const abs = path.join(root, rel);
+    if (!fs.existsSync(abs)) return [`${rel}: missing; the record mode asks for the Ledger facts of branch ${record.branch}: write .ai/tmp/facts.json and run sync.mjs facts --base ${cs.base} --branch ${record.branch} --facts-file .ai/tmp/facts.json`];
+    const parsed = Facts.parseFacts(fs.readFileSync(abs, 'utf8'));
+    if (!parsed.doc) return parsed.errors.map((error) => `${rel}: ${error}`);
+    const problems = [];
+    if (record.kind === 'pr' && parsed.doc.id !== String(record.id)) problems.push(`${rel}: "# ${parsed.doc.id}" does not name pull request #${record.id}`);
+    if (parsed.doc.branch !== record.branch) problems.push(`${rel}: #branch is "${parsed.doc.branch}", the record's is "${record.branch}"`);
+    if (parsed.doc.head !== record.head) problems.push(`${rel}: #head is ${parsed.doc.head || '(none)'}, the record's #head is ${record.head}; re-run sync.mjs facts`);
+    problems.push(...Facts.factsSemanticProblems(parsed, factsContext(root, cs)).map((problem) => `${rel}: ${problem}`));
+    return problems;
+}
+
+function cmdFacts(root, flags) {
+    if (!fs.existsSync(path.join(root, LANTERN_DIR))) throw new SyncError(`no .lantern/ in ${root}`);
+    if (!flags.base || !flags['facts-file']) throw new SyncError(`facts needs --base <branch> and --facts-file <json>\n${USAGE}`);
+    const branch = flags.branch ? singleLine('branch', flags.branch) : currentBranch(root);
+    const cs = changeSet(root, flags.base);
+    const record = recordForBranch(root, branch);
+    if (!record) throw new SyncError(`${NO_RECORD} ${branch}; run sync.mjs pr first, the facts take its #head`, 1);
+    if (record.files.length === 0) throw new SyncError(`${record.file} records a map-only change: no source changed, so there is no behaviour to put in facts`, 1);
+    const head = lastSourceCommit(root, cs.mergeBase);
+    if (record.head !== head) throw new SyncError(`${record.file}: #head is ${record.head}, the last source commit is ${head}; re-run sync.mjs pr first`, 1);
+    let input;
+    try {
+        input = JSON.parse(fs.readFileSync(path.resolve(flags['facts-file']), 'utf8'));
+    } catch (error) {
+        throw new SyncError(`--facts-file ${flags['facts-file']}: ${error.message}`);
+    }
+    const rel = factsRel(record);
+    const meta = { id: record.kind === 'pr' ? String(record.id) : null, title: record.title, url: record.url, branch, base: cs.mergeBase, head };
+    const built = Facts.factsText(input, meta);
+    if (built.problems.length) throw new SyncError(`--facts-file ${flags['facts-file']} is not valid facts:\n  ${built.problems.join('\n  ')}`);
+    const parsed = Facts.parseFacts(built.text);
+    if (!parsed.doc) throw new SyncError(`the facts written from ${flags['facts-file']} do not parse:\n  ${parsed.errors.join('\n  ')}`);
+    const semantic = Facts.factsSemanticProblems(parsed, factsContext(root, cs));
+    if (semantic.length) throw new SyncError(`refusing to write ${rel}:\n  ${semantic.join('\n  ')}`);
+    fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
+    fs.writeFileSync(path.join(root, rel), built.text);
+    const facts = parsed.doc.facts;
+    const report = { file: rel, branch, head, facts: facts.length, partial: facts.filter((fact) => fact.partial).length, ceremonies: parsed.ceremonies.length };
+    const next = record.kind === 'pr' ? `next: git add ${rel} together with ${record.file}; commit and plain git push (never force).` : `next: ${rel} is never committed (its folder is ignored).`;
+    return { report, human: [`wrote ${rel}: ${report.facts} facts (${report.partial} partial), ${report.ceremonies} ceremonies, #head ${head.slice(0, 9)}`, next] };
+}
+
+function cmdCheckFacts(root, flags) {
+    if (!flags.base) throw new SyncError(`check-facts needs --base <branch>\n${USAGE}`);
+    const branch = flags.branch ?? currentBranch(root);
+    const cs = changeSet(root, flags.base);
+    const record = recordForBranch(root, branch);
+    const problems = record ? factsProblems(root, cs, record) : [`${NO_RECORD} ${branch}`];
+    const ok = problems.length === 0;
+    const report = { ok, file: record ? factsRel(record) : null, problems };
+    return { report, human: [`lantern-sync check-facts (base ${cs.base}): ${ok ? 'GREEN' : `RED, ${problems.length} problem(s)`}`, ...problems.map((problem) => `  ${problem}`)], exit: ok ? 0 : 1 };
+}
+
 function cmdVerify(root, flags) {
     requireMap(root);
     if (!flags.base) throw new SyncError(`verify needs --base <branch>\n${USAGE}`);
+    const mode = recordMode();
+    const needs = recordNeeds(mode);
+    const requireGuide = flags['require-guide'] && needs.guide;
     const cs = changeSet(root, flags.base);
     const state = readState(root);
     const problems = [];
@@ -1223,6 +1319,7 @@ function cmdVerify(root, flags) {
             const extra = [...actual].filter((e) => !expected.has(e));
             for (const line of missing) problems.push(`${record.file}: lacks "${line}" from the change set`);
             for (const line of extra) problems.push(`${record.file}: lists "${line}", which is not in the change set`);
+            if (needs.facts && record.files.length > 0) problems.push(...factsProblems(root, cs, record));
         }
     }
     const warnings = validate.warnings.filter((warning) => warning.includes(VOCABULARY_TAG) || warning.includes(RELATIONS_TAG));
@@ -1261,7 +1358,7 @@ function cmdVerify(root, flags) {
         if (!reasonRecord) problems.push(`--require-flow needs ${NO_RECORD_NEEDED} ${reasonBranch ?? '(detached HEAD: pass --branch)'}`);
         else if (reasonRecord.flow.length === 0 && reasonRecord.files.length > 0) problems.push(`${reasonRecord.file}: no flow (#story, #step, #below lines); re-run sync.mjs pr with --flow-file`);
     }
-    if (flags['require-guide']) {
+    if (requireGuide) {
         if (!reasonRecord) problems.push(`--require-guide needs ${NO_RECORD_NEEDED} ${reasonBranch ?? '(detached HEAD: pass --branch)'}`);
         else if (!reasonRecord.guide) {
             if (reasonRecord.files.length > 0) problems.push(`${reasonRecord.file}: no guide (#guide, #risk, #gstep lines); re-run sync.mjs pr with --guide-file`);
@@ -1274,6 +1371,10 @@ function cmdVerify(root, flags) {
     const ok = problems.length === 0;
     const report = { ok, base: cs.base, problems, warnings, changeSet: { added: cs.added, modified: cs.modified, removed: cs.removed } };
     const human = [`lantern-sync verify (base ${cs.base}): ${ok ? 'GREEN' : `RED, ${problems.length} problem(s)`}`];
+    if (mode !== RECORD_MODE.flow) {
+        report.recordMode = mode;
+        human.push(`record-mode: ${mode} (--require-pr also demands the facts; ${needs.guide ? '--require-guide demands the guide' : '--require-guide is not demanded'})`);
+    }
     for (const problem of problems) human.push(`  ${problem}`);
     for (const warning of warnings) human.push(`warning: ${warning}`);
     return { report, human, exit: ok ? 0 : 1 };
@@ -1292,6 +1393,8 @@ function main() {
     else if (command === 'local') result = cmdLocal(root, flags);
     else if (command === 'carry') result = cmdCarry(root, flags);
     else if (command === 'verify') result = cmdVerify(root, flags);
+    else if (command === 'facts') result = cmdFacts(root, flags);
+    else if (command === 'check-facts') result = cmdCheckFacts(root, flags);
     else throw new SyncError(USAGE);
     if (flags.json) process.stdout.write(`${JSON.stringify(result.report, null, 2)}\n`);
     else process.stdout.write(`${result.human.join('\n')}\n`);

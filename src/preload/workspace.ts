@@ -56,6 +56,7 @@ contextBridge.exposeInMainWorld('ccmws', {
   extensionsCreate: (project: string | null, slot: string, name: string, content: string, scope?: string) => ipcRenderer.invoke('extensions:create', { project, slot, name, content, scope }),
   extensionsSkillLinker: (project: string | null, value: string | null) => ipcRenderer.invoke('extensions:skillLinker', { project, value }),
   extensionsImport: (project: string | null) => ipcRenderer.invoke('extensions:import', { project }),
+  extensionsRecordMode: (project: string | null, value: string) => ipcRenderer.invoke('extensions:recordMode', { project, value }),
   skillsChooseDir: () => ipcRenderer.invoke('skills:choose-dir'),
   skillsClone: (dir: string, remote?: string) => ipcRenderer.invoke('skills:clone', dir, remote),
   skillsSync: () => ipcRenderer.invoke('skills:sync'),

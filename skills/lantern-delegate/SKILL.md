@@ -697,6 +697,16 @@ node $S/scripts/sync.mjs verify --base <target> --require-pr --require-reason --
   --branch <type>/<slug> --root .claude/worktrees/agent-<id>
 ```
 
+**The record mode** (the user's global choice, set in the app's Skills window; `sync.mjs status` prints
+`record-mode: <mode>`) changes what that same command demands, so the command never changes: under `flow`
+(the default) everything below; under `ledger` `--require-guide` demands nothing (the delegate writes reasons
+instead of a guide) and `--require-pr` also demands the Behaviour Ledger facts (`.lantern/prs/<id>.facts`, or
+the local facts beside a local record); under `both` everything below plus the facts. Outside `flow` the
+output names the mode in a `record-mode:` line. Read the facts like the guide: each `say` a behaviour in plain
+words, each `why` a reason and not a restatement, code anchors on the lines that make it true, `partial` where
+no test reaches it; facts that narrate the diff go back. An invalid mode stops `verify` with exit 2: tell the
+user its message, it is their setting to fix.
+
 `--require-reason` makes a changed file without a reason a red result, unless the record's guide covers every hunk: then the
 guide's step titles and `why` lines are the reasons and the delegate writes no `reason.json` (its `protocol.md`, step 10). Keep passing the
 flag: it still fails a record with neither. A record with no guide still needs a `#reason` per file. Read the guide's `why` lines as part of reading

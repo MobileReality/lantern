@@ -43,6 +43,7 @@ export const EDIT_TARGETS = [
     { pattern: '.ai/tmp/flow.json', writer: 'delegate, lantern-plan-stages (flow)', source: 'skills/lantern-delegate/protocol.md' },
     { pattern: '.ai/tmp/guide.json', writer: 'delegate (the PR read as steps)', source: 'skills/lantern-delegate/protocol.md' },
     { pattern: '.ai/tmp/describe.json', writer: 'delegate (PR description)', source: 'skills/lantern-delegate/protocol.md' },
+    { pattern: '.ai/tmp/facts.json', writer: 'delegate (Behaviour Ledger facts, record mode ledger or both)', source: 'skills/lantern-delegate/protocol.md' },
     { pattern: '.ai/tmp/pr-body.md', writer: 'delegate (PR body)', source: 'skills/lantern-delegate/protocol.md' },
     { pattern: '.ai/tmp/areas/answers.json', writer: 'setup agent (blind lookup answers)', source: 'skills/lantern-setup/SKILL.md' },
     { pattern: '.ai/runs/**', writer: 'delegate and lantern-local-loop (PLAN.md, HANDOFF.md)', source: 'skills/lantern-delegate/protocol.md' },

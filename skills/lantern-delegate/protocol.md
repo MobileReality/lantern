@@ -310,7 +310,9 @@ the map records no model) and `## Procedure` step 3 first.
 1. **Before you start:** `node <Skills>/lantern-sync/scripts/sync.mjs status --base <target>`. Drift there is not yours, but `verify`
    fails on it. Add `--include-drift` to the `finish` calls below to heal it in this PR when changed
    plus new/unmapped is up to 10 files (`gone` records `finish` prunes anyway), and say so in the
-   Report and the PR body; more: stop, push nothing, and report it.
+   Report and the PR body; more: stop, push nothing, and report it. It also prints
+   `record-mode: flow`, `ledger` or `both`, the user's choice of what the record carries: note it for
+   step 10. It exits 2 on an invalid mode: stop, push nothing, and report its message.
 2. **Work.** Commit the code and run the green loop above until it is green. The reviewer sees the
    code only. Do not touch `.lantern/` yet.
 2a. **Ship-time merge, every delegate whose change adds or renames a feature or will touch `.lantern/areas`.**
@@ -390,7 +392,7 @@ the map records no model) and `## Procedure` step 3 first.
     **No reasons to write.** The guide below carries the why of every change, so you write no `reason.json`
     and no `--reason`: `pr` and `verify --require-reason` accept a record whose guide covers every hunk
     in place of `#reason` lines. (Only a record with no guide still needs one reason per changed file, in
-    `.ai/tmp/reason.json` by `<Skills>/lantern-setup/references/reason.md`; you always write the guide.)
+    `.ai/tmp/reason.json` by `<Skills>/lantern-setup/references/reason.md`; you always write the guide, except under record mode `ledger`, below.)
     **Write the review order**, from the diff (`git diff --name-only <target>...HEAD -- . ':!.lantern'` lists the files): `.ai/tmp/order.json`, a JSON array of every
     changed path, first = review first. One rule: the file that carries the core idea or contract
     (types, data model, public API) first, then the logic that uses it, then wiring/IPC/UI, then
@@ -443,12 +445,28 @@ the map records no model) and `## Procedure` step 3 first.
     plain words. Each entry is one short paragraph or bullet of at most 400 characters, at most 8 per
     key; keys you have nothing for are left out. Never a cost table, a `<!-- -->` marker or the
     `delegate:cost` block: `pr` refuses them. Re-running keeps it; `verify` does not require it.
+    **The record mode from step 1** decides two things here; under `flow` everything above holds as written.
+    - **`ledger`**: write no guide. Run step 10 without `--guide-file` and with
+      `--reason-file .ai/tmp/reason.json`, one reason per changed file by
+      `<Skills>/lantern-setup/references/reason.md` (the guide carried the why; now the reasons do). The order,
+      flow and description are written exactly as above.
+    - **`ledger` and `both`**: after step 10's `pr`, write the Behaviour Ledger facts: `.ai/tmp/facts.json`
+      by `<Skills>/lantern-sync/references/facts.md` (one fact per behaviour the change adds, changes or
+      removes: `say` and `why` always, `was` on a changed one, the block, reason, decider and scope that fit,
+      a code anchor on the changed lines that make it true, a test anchor where a test proves it, `partial`
+      with its `gap` where nothing does), then
+      `node <Skills>/lantern-sync/scripts/sync.mjs facts --base <target> --branch <type>/<slug> --facts-file .ai/tmp/facts.json`.
+      Exit 2 names each problem: fix the JSON and run it again. Exit 1 means the record is missing or
+      behind `#head`: run `pr` first. Every re-run of step 10 is followed by this `facts` call.
 11. `git add .lantern/prs/<id>.pr`, commit `chore: record pull request #<id> in the Lantern map`.
-    Only that file in it. (`pr` only: the local record is never committed.)
+    Only that file in it, and under `ledger` or `both` also `.lantern/prs/<id>.facts` (`git add .lantern/prs/<id>.pr .lantern/prs/<id>.facts`).
+    (`pr` only: the local record and its facts are never committed.)
 12. **Push again, same branch, plain:** `git push origin HEAD:refs/heads/<type>/<slug>`. Never `--force`. (`pr` only.)
 13. `node <Skills>/lantern-sync/scripts/sync.mjs verify --base <target> --require-pr --require-reason --require-order --require-flow --require-guide --branch <type>/<slug>`
     must be green (exit 0) before you report. Red (a hunk missing from the guide included): fix what it
-    prints, then **Re-entry**.
+    prints, then **Re-entry**. The command is the same in every record mode: `verify` reads the mode
+    itself, so under `ledger` `--require-guide` demands nothing and under `ledger` and `both`
+    `--require-pr` also demands the facts.
 
 **Every push is plain.** Remote work is exactly: push your own branch, open one PR. Each push (the
 first, the Lantern record push of step 12, re-entry pushes, the reviewer-never-arrives push) is a plain
@@ -463,7 +481,7 @@ map commits' SHAs in the Report as unreviewed, and if `verify` goes red fix the 
 **Re-entry** (a red `verify`, or the orchestrator sends you back). Before step 9 the PR is not open:
 repeat from step 3, skipping what step 8 already did. **After** it is open, never repeat steps 8–9
 (the run folder is gone, the PR exists): redo steps 3–7, run step 10 again with the same arguments
-(it rewrites the record), then steps 11–13. A source fix after the PR is open goes through the green
+(it rewrites the record; under `ledger` or `both` its `facts` call too), then steps 11–13. A source fix after the PR is open goes through the green
 loop first (step 2), is pushed by the same plain push, and then follows this same path; uncommitted
 source that `verify` names is committed that way or discarded, never left. The PR body is not edited
 afterwards, so its `Lantern: N` footer may be stale; the Report carries the final count. With no host PR

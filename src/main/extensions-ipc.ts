@@ -1,5 +1,5 @@
 import { EXTENSION_SCOPE } from '@shared/extension-slots';
-import { createExtensionSkill, importExtensionsList, loadExtensionsPanel, moveExtension, saveExtensionsSlot, saveSkillLinker } from './extensions';
+import { createExtensionSkill, importExtensionsList, loadExtensionsPanel, moveExtension, saveExtensionsSlot, saveRecordMode, saveSkillLinker } from './extensions';
 import { guardProjectFile } from './extensions-ignore';
 
 type Handler = (event: any, ...args: any[]) => unknown;
@@ -43,6 +43,10 @@ export function registerExtensionsIpc({ handle, fromWorkspace, installedFor, rei
       await syncPermissionsFor(req?.project);
       return panel;
     }),
+  );
+  handle(
+    'extensions:recordMode',
+    fromWorkspace((_e, req) => saveRecordMode(req?.value, installedFor(req?.project), home, req?.project)),
   );
   handle(
     'extensions:import',
