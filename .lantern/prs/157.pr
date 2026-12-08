@@ -1,0 +1,32 @@
+lantern-pr 1
+# 157
+#title fix: queue Ledger syntax colouring so no segment stays plain
+#url https://github.com/MobileReality/lantern/pull/157
+#branch fix/ledger-colour-queue
+#base feat/behaviour-ledger
+#opened 2026-12-08
+#head 314a4e97633ad360fe71f665f6ec5ee8b2c42695
+#describe what Ledger colouring now queues two files at a time, so segments drawn together all get syntax colour.
+#describe before The ninth concurrent segment got the plain fallback and stayed uncoloured.
+#describe after All fourteen segments in the new test get token markup.
+#describe verified typecheck, lint and the full test run are green; the new test fails on the base.
+~ src/renderer/lib/lanternledgercolour.ts
+~ test/lantern-ledger-colour.test.ts
+#order src/renderer/lib/lanternledgercolour.ts
+#order test/lantern-ledger-colour.test.ts
+#story Every Ledger segment gets colour
+#step actor A reviewer
+#step action opens a fact with many segments
+#file src/renderer/lib/lanternledgercolour.ts
+#step subject the code lines of every segment
+#file test/lantern-ledger-colour.test.ts
+#below interaction Reads every segment with syntax colour
+#below consequence Segments past the eighth stayed plain => All segments get colour in turn
+#guide Ledger colouring waits for one of two turns, so many segments drawn at once all get colour.
+#risk low One renderer helper gains a small queue; the highlighter itself is untouched.
+#gstep careful Colour two files at a time
+#gwhy A queue keeps the Ledger under the highlighter's cap of eight pending requests, so no segment falls back to plain text.
+#ghunk src/renderer/lib/lanternledgercolour.ts
+#gstep skim Prove it with fourteen segments
+#gwhy The mock now behaves like the real cap, so the test fails without the queue.
+#ghunk test/lantern-ledger-colour.test.ts
