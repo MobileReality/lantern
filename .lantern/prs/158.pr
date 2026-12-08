@@ -1,0 +1,67 @@
+lantern-pr 1
+# 158
+#title Resolve the open Ledger review findings from #154-#157
+#url https://github.com/MobileReality/lantern/pull/158
+#branch fix/ledger-review-followups
+#base feat/behaviour-ledger
+#opened 2026-12-08
+#head 63aae23c3fe4964f2b9fe918484970e990321b36
+#describe what Resolves the eight non-blocking review findings of the Ledger PRs 154 to 157.
+#describe before A cached diff did not animate on reopen, closing could steal focus, a silent highlighter stalled colouring.
+#describe after The reopen animates, focus is kept where the person put it, a stuck highlight turn is freed after eight seconds, and the small cleanups are done.
+#describe verified typecheck, lint and the full test run are green.
+~ src/renderer/lantern-ledger.css
+~ src/renderer/lib/lanternledgercode.ts
+~ src/renderer/lib/lanternledgercolour.ts
+~ src/renderer/lib/lanternledgerdelta.ts
+~ src/renderer/lib/lanternledgerlines.ts
+~ src/renderer/lib/lanternledgermotion.ts
+~ src/renderer/lib/lanternledgerview.ts
+~ test/lantern-ledger-colour.test.ts
+~ test/lantern-ledger-view.test.ts
+#order src/renderer/lib/lanternledgercolour.ts
+#order src/renderer/lib/lanternledgerview.ts
+#order src/renderer/lib/lanternledgermotion.ts
+#order src/renderer/lib/lanternledgercode.ts
+#order src/renderer/lib/lanternledgerlines.ts
+#order src/renderer/lib/lanternledgerdelta.ts
+#order src/renderer/lantern-ledger.css
+#order test/lantern-ledger-view.test.ts
+#order test/lantern-ledger-colour.test.ts
+#story A reviewer works through the Ledger
+#step actor A reviewer
+#file src/renderer/lib/lanternledgerview.ts
+#step action opens, closes and reopens a fact's diff
+#file test/lantern-ledger-view.test.ts
+#step subject the Ledger list
+#below interaction Reopening animates and focus stays where they put it
+#below consequence A cached reopen jumped in and focus could be taken => Every open animates and focus is left alone
+#story Many code parts are coloured
+#step actor The Ledger
+#file src/renderer/lib/lanternledgercolour.ts
+#step action colours code while a highlighter may stall
+#file test/lantern-ledger-colour.test.ts
+#step subject the diff lines
+#below interaction Other diffs still get colour
+#below consequence One silent worker stopped all colouring => A stuck turn is freed after eight seconds
+#guide Eight small Ledger fixes: a cached diff animates open, closing keeps the person's focus, a stuck highlighter frees its turn, and a few cleanups.
+#risk low Renderer-only changes in the Ledger, each covered by a test.
+#gstep careful A stuck highlighter frees its turn
+#gwhy Without a timeout one worker that never answers would stall all Ledger colouring for good.
+#ghunk src/renderer/lib/lanternledgercolour.ts
+#gstep careful Diff reopen and close behave
+#gwhy Reopening from the cache must animate, and closing must not pull focus the person moved elsewhere.
+#ghunk src/renderer/lib/lanternledgerview.ts
+#gstep skim One motion helper, colouring left to callers
+#gwhy Removes the duplicate reduced-motion check and makes segmentEl only build elements.
+#ghunk src/renderer/lib/lanternledgermotion.ts
+#ghunk src/renderer/lib/lanternledgercode.ts
+#ghunk src/renderer/lib/lanternledgerlines.ts
+#gstep skim Small cleanups
+#gwhy A disabled Expand all button shows no hover, and the Before and After card uses the shared element helper.
+#ghunk src/renderer/lantern-ledger.css
+#ghunk src/renderer/lib/lanternledgerdelta.ts
+#gstep skim Tests for the fixes
+#gwhy They fail on the old code for the reopen, focus, hover, icon marker, colouring and timeout findings.
+#ghunk test/lantern-ledger-view.test.ts
+#ghunk test/lantern-ledger-colour.test.ts
