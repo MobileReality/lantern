@@ -100,7 +100,7 @@ scripts/skill-test/prompts.mjs . pure 471806a7a71c
 scripts/skill-test/report.mjs . pure 19f73c55ec5b
 #feature skill-checks
   < scripts/skill-test/agent.mjs#usd
-scripts/skill-test/run.mjs . script c70067e2a995
+scripts/skill-test/run.mjs . script fdb86591d4c1
 #feature skill-checks
   < scripts/e2e-delegate/child.mjs#stopChild
   < scripts/e2e-delegate/execute.mjs#PROJECTS_HOME
@@ -109,6 +109,7 @@ scripts/skill-test/run.mjs . script c70067e2a995
   < scripts/skill-test/report.mjs#buildReport
   < scripts/skill-test/slices.mjs#SKILLS
   < skills/lantern-delegate/scripts/preferences.mjs#DELIVERY
+  < skills/lantern-sync/scripts/record-mode.mjs#RECORD_MODE_ENV
   > ext:claude-code-cli
 scripts/skill-test/slices.mjs . service f2b89ffa559a
 #feature skill-checks

@@ -7,6 +7,8 @@ import { msg } from '@shared/lang/messages';
 import { alwaysOnSkills, BUNDLED_SKILLS, switchableSkills } from '@skills/lantern-delegate/scripts/bundled-skills.mjs';
 import { projectRootOf } from '@skills/lantern-delegate/scripts/extensions.mjs';
 import { resolveLinkerPath, resolveSkillLinker, SKILL_LINKER_SOURCE, SKILLS_REPO_ENV } from '@skills/lantern-delegate/scripts/skill-linker.mjs';
+import { isRecordMode, RECORD_MODE_KEY, RECORD_MODES, type RecordMode, readRecordMode } from '@skills/lantern-sync/scripts/record-mode.mjs';
+import { DEV_PROFILE } from '@shared/config';
 import { catalogueSummary } from './skills-catalogue';
 
 export type ExtensionSlots = Record<ExtensionSlot, string[]>;
@@ -28,6 +30,10 @@ export interface ExtensionsPanel {
   skillLinkerFromRepo: boolean;
   skillLinkerSkills: number;
   skillLinkerRoles: number;
+  recordMode: RecordMode | null;
+  recordModes: RecordMode[];
+  recordModeShown: boolean;
+  recordModeProblem: string | null;
   error: string | null;
 }
 
@@ -243,9 +249,35 @@ function projectPart(projectRoot: string | null): ProjectPart {
   }
 }
 
+type RecordPart = Pick<ExtensionsPanel, 'recordMode' | 'recordModes' | 'recordModeShown' | 'recordModeProblem'>;
+
+function recordPart(home: string): RecordPart {
+  const base = { recordModes: [...RECORD_MODES], recordModeShown: DEV_PROFILE };
+  try {
+    return { ...base, recordMode: readRecordMode({ home, env: {} }), recordModeProblem: null };
+  } catch (err) {
+    return { ...base, recordMode: null, recordModeProblem: (err as Error).message };
+  }
+}
+
+export function writeRecordMode(value: unknown, home: string = os.homedir()): void {
+  if (!isRecordMode(value)) throw new ExtensionsError(msg('extensions.recordModeInvalid', { value: String(value), modes: RECORD_MODES.join(', ') }));
+  writeData(home, { ...readData(home), [RECORD_MODE_KEY]: value });
+}
+
+export function saveRecordMode(value: unknown, installed: string[], home: string = os.homedir(), project: unknown = null): ExtensionsPanel {
+  const projectRoot = projectRootFor(project, home);
+  try {
+    writeRecordMode(value, home);
+    return panelAfter(installed, home, null, projectRoot);
+  } catch (err) {
+    return panelAfter(installed, home, err, projectRoot);
+  }
+}
+
 function panelAfter(installed: string[], home: string, failure: unknown, projectRoot: string | null = null): ExtensionsPanel {
   const failed = failure instanceof Error ? failure.message : null;
-  const project = { projectRoot, ...projectPart(projectRoot) };
+  const project = { projectRoot, ...projectPart(projectRoot), ...recordPart(home) };
   try {
     const skillLinker = readSkillLinker(home);
     const linker = linkerState(skillLinker, home);

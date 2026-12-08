@@ -29,9 +29,9 @@ name; every other delegate skips that section.
   local branch: reset to it without `fetch`, push nothing.
 
 **A record with no host PR** (`push` and `local`): step 10's `sync.mjs pr` is called without `<id>`, `--url`
-and `--title`, and with every other argument as for a PR (`--base`, `--branch`, the reason, order, flow, guide and
-describe files, `--plan`/`--item`). It writes `.lantern/local/<branch, with / as __>.branch` in your
-worktree: the same reasons, review order, flow, guide, description and plan ticks as a PR record. That folder is
+and `--title`, and with every other argument as for a PR (`--base`, `--branch`, the order, flow and
+describe files, what your record rules add, `--plan`/`--item`). It writes `.lantern/local/<branch, with / as __>.branch` in your
+worktree: the same contents and plan ticks as a PR record. That folder is
 ignored by git, so the record is never committed and step 11 and 12 do not exist for it. `sync.mjs pr`
 copies it into the project's own `.lantern/local/` itself, so the Lantern app shows the branch with the cards
 a PR shows the moment you have written it, with nobody to run anything; and `verify` is red while that copy is
@@ -137,7 +137,7 @@ costs a retry. So:
 
 - One plain command per call. No `;`, `&&`, `||`, pipe, `&` or newline joining commands: make separate
   calls and read the exit code from the tool result, not from `echo $?`.
-- No heredoc. Write a file (`.ai/tmp/guide.json`, the PR body) with the Write or Edit tool.
+- No heredoc. Write a file (`.ai/tmp/order.json`, the PR body) with the Write or Edit tool.
 - No `$VAR` or `$(...)` in an argument. Type the literal absolute path from the brief.
 - No `git -C` and no `cd <dir> && ...`: you are already in the worktree root.
 - A commit is two calls: `git add <path> <path>` in the first, `git commit -m "<subject>"` in the
@@ -248,7 +248,7 @@ Not green? Don't push. Report the stall: an open pull request is a claim that th
 
 You cannot ask anyone what the PR should say. **If the host skill prints a saved template**
 (`node <Skills>/<host skill>/scripts/<host>.mjs template show pr`; it prints nothing useful when none is
-saved), fill that template in with the facts below instead of the three sections. If the brief names a
+saved), fill that template in with the details below instead of the three sections. If the brief names a
 convention skill for the PR text, read it from disk and follow it. Otherwise use the three sections.
 Never ask which to follow, and never save or change a template. Whichever you use, the body ends with the
 cost block below, verbatim.
@@ -310,7 +310,12 @@ the map records no model) and `## Procedure` step 3 first.
 1. **Before you start:** `node <Skills>/lantern-sync/scripts/sync.mjs status --base <target>`. Drift there is not yours, but `verify`
    fails on it. Add `--include-drift` to the `finish` calls below to heal it in this PR when changed
    plus new/unmapped is up to 10 files (`gone` records `finish` prunes anyway), and say so in the
-   Report and the PR body; more: stop, push nothing, and report it.
+   Report and the PR body; more: stop, push nothing, and report it. It also prints
+   `record-mode: <mode>` and `record-rules: <absolute path>`, the user's choice of what the record
+   carries and the file that says how. **Read that file in full now** (the Read tool with no `limit`
+   and no `offset`, or `cat <path>` not piped), before step 2, and no other file of its folder:
+   wherever steps 10 to 13 say "your record rules", it is that file. It exits 2 on an invalid mode:
+   stop, push nothing, and report its message.
 2. **Work.** Commit the code and run the green loop above until it is green. The reviewer sees the
    code only. Do not touch `.lantern/` yet.
 2a. **Ship-time merge, every delegate whose change adds or renames a feature or will touch `.lantern/areas`.**
@@ -376,21 +381,17 @@ the map records no model) and `## Procedure` step 3 first.
 8. Once green: remove the run folder and commit, then push
    `git push origin HEAD:refs/heads/<type>/<slug>`. Under `Delivery: push` this is the last remote act; under `local` there is no push but the branch rename (see "Delivery").
 9. Open the PR with `pr-create.mjs` as above (`Delivery: pr` only). Read the id off the URL it prints.
-10. `node <Skills>/lantern-sync/scripts/sync.mjs pr <id> --url <PR url> --title "<PR title>" --base <target> --branch <type>/<slug> --order-file .ai/tmp/order.json --flow-file .ai/tmp/flow.json --guide-file .ai/tmp/guide.json --describe-file .ai/tmp/describe.json`.
+10. `node <Skills>/lantern-sync/scripts/sync.mjs pr <id> --url <PR url> --title "<PR title>" --base <target> --branch <type>/<slug> --order-file .ai/tmp/order.json --flow-file .ai/tmp/flow.json --describe-file .ai/tmp/describe.json`, **plus the arguments your record rules name for this step** (and whatever they say to write before it and to run after it).
     **With no host PR** (`push`, `local`) the same call without `<id>`, `--url` and `--title`: it writes the local record (see "Delivery"). Everything below about this step holds for both.
     `--branch` is required: your local branch is `worktree-agent-<id>`, the record names the pushed
-    one. Exit 1 (it refused): if the message says "N of M changed file(s) have no reason", you wrote no guide: write `.ai/tmp/guide.json` (below) and run `pr` again with `--guide-file`; for any other refusal (wrong branch, second record) stop and report its message verbatim; the branch is already pushed.
+    one. Exit 1 (it refused): a refusal your record rules name is fixed as they say, then run `pr` again; for any other refusal (wrong branch, second record) stop and report its message verbatim; the branch is already pushed.
     **A brief with `Plan: <slug>, item <id>`** (a Lantern plan): add `--plan <slug> --item <id>` to this command
     (`--item` again for each further item the brief names). That writes the `#plan` line that ticks the item.
     `pr` refuses a plan or item that does not exist (exit 1): stop and report its message verbatim. Never
     edit the plan file; the PR record is the tick. Re-runs keep the ticks, and every re-run of step 10 carries the same flags.
     **A map-only task** (a seed or a refresh: nothing changed outside `.lantern/`) is a normal PR:
-    `pr` records it with no file lines (so no order, flow or guide to write), and `verify
-    --require-pr --require-reason --require-order --require-flow --require-guide` is green on it (it has no hunks, so no guide is needed or written). Do not report it red.
-    **No reasons to write.** The guide below carries the why of every change, so you write no `reason.json`
-    and no `--reason`: `pr` and `verify --require-reason` accept a record whose guide covers every hunk
-    in place of `#reason` lines. (Only a record with no guide still needs one reason per changed file, in
-    `.ai/tmp/reason.json` by `<Skills>/lantern-setup/references/reason.md`; you always write the guide.)
+    `pr` records it with no file lines (so no order or flow to write, and nothing of your record rules that is per changed file), and `verify
+    --require-pr --require-reason --require-order --require-flow --require-guide` is green on it. Do not report it red.
     **Write the review order**, from the diff (`git diff --name-only <target>...HEAD -- . ':!.lantern'` lists the files): `.ai/tmp/order.json`, a JSON array of every
     changed path, first = review first. One rule: the file that carries the core idea or contract
     (types, data model, public API) first, then the logic that uses it, then wiring/IPC/UI, then
@@ -409,46 +410,19 @@ the map records no model) and `## Procedure` step 3 first.
     The reviewer opens them from the step. Attach them to every step you honestly can and invent no
     link: a step no changed file stands behind gets none (the texts stay file-free; only `files` names
     them). `verify` warns when no step has any.
-    **Write the guide too**, the diff read as steps instead of files: `.ai/tmp/guide.json`, an object
-    `{"summary", "risk": {"level", "why"}, "steps": [{"title", "why", "careful", "hunks"}]}`.
-    `verify --require-guide` is red unless every hunk of `git diff -U0 <target>...HEAD` (outside `.lantern/`)
-    is in exactly one step, so write it from that diff. What makes it good:
-    - 1 to 8 steps, in reading order, foundations first: types and the core rule, then the code that
-      uses it, then wiring and UI, then tests, then docs and generated files.
-    - A step is a meaning ("a todo can be renamed"), never a file: one file may be split across steps,
-      and one step may gather hunks of several files.
-    - `why` is at most two sentences (240 characters): why a reader needs this step, not what the lines do.
-    - `careful: true` only where a reader must think: logic, money, security, contracts. Trivial glue,
-      renames, config and tests that mirror the code are `careful: false` (skim).
-    - `hunks`: a changed path (the whole file, the only way to cover a rename or a binary file) or
-      `{"path", "side": "new", "start", "end"}` for a range of new lines (`"side": "old"` for a pure deletion).
-      A hunk you list twice, or one that matches nothing, fails `verify`. `risk.level` is `low`, `medium` or `high`.
-    - `crucial` (optional): `[{"path", "why"}]`, each `why` one sentence saying what joins up there (`#crucial` lines; `lantern-setup`'s `references/format.md`). A crucial file is one where the PR's parts join up (it wires together the services, utilities or components the PR adds or changes) and that needs a closer explanation than the rest; one is enough, none is fine, and never decide by counting files or lines.
-    - Every map relation from a crucial file to another file the PR lists carries a one-sentence label (the relation label text in `.lantern/lang/<primary>/`) saying what that part does for the crucial file; `verify --require-guide` checks it.
-    Example:
-    ```json
-    {"summary": "A todo can be renamed, and the list shows the new text at once.",
-     "risk": {"level": "low", "why": "One new pure function; no stored data changes."},
-     "steps": [
-       {"title": "The rename rule", "why": "Everything else calls this. It must leave the other todos untouched.", "careful": true,
-        "hunks": [{"path": "src/todos.ts", "side": "new", "start": 40, "end": 47}]},
-       {"title": "Rename in the list and its test", "why": "Wires the rule to the input and proves it.", "careful": false,
-        "hunks": ["src/list.ts", "test/todos.test.ts"]}
-     ]}
-    ```
-    After any new commit, update guide.json so every hunk of the new diff is in one step (line ranges move), and re-run with it.
     **Write the description too**, so the Lantern card shows it without the host (a branch with no PR has none):
     `.ai/tmp/describe.json`, `{"what": [...], "before": [...], "after": [...], "verified": [...]}`,
     filled from what you write in the PR body (What this changes, Before / after, Verified with), in
     plain words. Each entry is one short paragraph or bullet of at most 400 characters, at most 8 per
     key; keys you have nothing for are left out. Never a cost table, a `<!-- -->` marker or the
     `delegate:cost` block: `pr` refuses them. Re-running keeps it; `verify` does not require it.
-11. `git add .lantern/prs/<id>.pr`, commit `chore: record pull request #<id> in the Lantern map`.
-    Only that file in it. (`pr` only: the local record is never committed.)
+11. `git add` the record files your record rules name (`.lantern/prs/<id>.pr` and what they add), commit `chore: record pull request #<id> in the Lantern map`.
+    Only those files in it. (`pr` only: the local record and what belongs to it are never committed.)
 12. **Push again, same branch, plain:** `git push origin HEAD:refs/heads/<type>/<slug>`. Never `--force`. (`pr` only.)
 13. `node <Skills>/lantern-sync/scripts/sync.mjs verify --base <target> --require-pr --require-reason --require-order --require-flow --require-guide --branch <type>/<slug>`
-    must be green (exit 0) before you report. Red (a hunk missing from the guide included): fix what it
-    prints, then **Re-entry**.
+    must be green (exit 0) before you report. Red: fix what it prints, then **Re-entry**. The command
+    is the same whatever the record mode: `verify` reads the mode itself, and your record rules say
+    what it demands.
 
 **Every push is plain.** Remote work is exactly: push your own branch, open one PR. Each push (the
 first, the Lantern record push of step 12, re-entry pushes, the reviewer-never-arrives push) is a plain
@@ -463,7 +437,7 @@ map commits' SHAs in the Report as unreviewed, and if `verify` goes red fix the 
 **Re-entry** (a red `verify`, or the orchestrator sends you back). Before step 9 the PR is not open:
 repeat from step 3, skipping what step 8 already did. **After** it is open, never repeat steps 8–9
 (the run folder is gone, the PR exists): redo steps 3–7, run step 10 again with the same arguments
-(it rewrites the record), then steps 11–13. A source fix after the PR is open goes through the green
+(it rewrites the record; what your record rules put after it follows it), then steps 11–13. A source fix after the PR is open goes through the green
 loop first (step 2), is pushed by the same plain push, and then follows this same path; uncommitted
 source that `verify` names is committed that way or discarded, never left. The PR body is not edited
 afterwards, so its `Lantern: N` footer may be stale; the Report carries the final count. With no host PR
@@ -474,7 +448,7 @@ the same holds without 9, 11 and 12: redo 3–7, then 10 and 13.
 Only when your agent type is `lantern-delegate-complex-opus-<level>` or `lantern-delegate-complex-fable-<level>`:
 the user chose a dearer model for a heavy task. You do the whole run yourself, exactly as written above:
 the code, the green loop, and with a `Lantern` block every step of "The Lantern steps" (the work list, the
-re-mapping, the areas and feature work, the PR record with its reasons, order, flow and description, the
+re-mapping, the areas and feature work, the PR record with everything your record rules ask for, the
 `verify`), the push and the pull request. The map's model policy (`lantern-setup`'s `## Model`) accepts
 Opus and Fable of any version (5.5 and 5.1 or newer are recommended, an older one only warns), so nothing is handed to another model. Only these differ:
 

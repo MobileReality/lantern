@@ -60,6 +60,7 @@ interface CcmwsBridge {
   extensionsCreate(project: string | null, slot: string, name: string, content: string, scope?: string): Promise<ExtensionsPanel>;
   extensionsSkillLinker(project: string | null, value: string | null): Promise<ExtensionsPanel>;
   extensionsImport(project: string | null): Promise<ExtensionsPanel>;
+  extensionsRecordMode(project: string | null, value: string): Promise<ExtensionsPanel>;
   skillsChooseDir(): Promise<string | null>;
   skillsClone(dir: string, remote?: string): Promise<{ ok: boolean; error?: string }>;
   skillsSync(): Promise<{ ok: boolean; error?: string }>;

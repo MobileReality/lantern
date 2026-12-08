@@ -51,7 +51,7 @@ Torn between heavy and not: it is not, and Sonnet takes it.
 | reviewer | `reviewer-complex` for a Fable delegate | Fable | the same |
 
 The delegate does the whole run, including the Lantern work (`sync.mjs finish`, the re-mapping, features and
-areas, the PR record with its guide, order and flow, `sync.mjs verify --require-guide`), because the heavy delegate already
+areas, the PR record with everything the record rules of the mode ask for, `sync.mjs verify`), because the heavy delegate already
 holds the context and the map's model policy accepts it (`$L/scripts/model.mjs floor`: Sonnet, Opus
 and Fable of any version; Sonnet 5.5, Opus 5.5 and Fable 5.1 or newer are recommended and a lower version
 only warns; Haiku is refused). Nothing is handed to a third agent. The
@@ -93,7 +93,7 @@ on an Opus one (`lint-reviewer.mjs` flags it as `delegate-type-on-wrong-model`).
   result never arrives is replaced by a fresh one of the same type that you spawn yourself, and the same "no
   fallback" rule holds.
 - **The map gate** is the same command, run in the delegate's worktree after it reports. `RED`: resume the
-  delegate with the exact output. Never fix the map yourself. Read the guide's `crucial` files and their sentences as `lantern-delegate` says: a crucial file is where the PR's parts join up and needs a closer explanation, with a one-sentence `why`, and each of its map relations to another listed file carries a one-sentence label; boilerplate or a diff-narrating sentence goes back.
+  delegate with the exact output. Never fix the map yourself. Read the record as `lantern-delegate` says, from the "At handover" section of the file `sync.mjs status` prints as `record-rules:`.
 - **Linters at handover.** The same four runs of `lantern-delegate`; `lint-reviewer.mjs` is the one that
   knows this skill: a review by a type other than the matching reviewer, a reviewer spawned with a `model` and
   a delegate type that ran on another model family are each a non-zero count (`review-not-by-reviewer`,

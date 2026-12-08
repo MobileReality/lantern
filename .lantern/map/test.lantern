@@ -202,6 +202,19 @@ test/delegate-e2e-harness.test.ts . test ed852dfdfbff
   = scripts/e2e-delegate/session.mjs
   = scripts/e2e-delegate/workspace.mjs
 
+test/delegate-e2e-record-modes.test.ts . test 59f64a2cd7c7
+#feature skill-checks
+  < skills/lantern-setup/scripts/prs.mjs#parsePr
+  < skills/lantern-sync/scripts/record-mode.mjs#readRecordMode
+  = scripts/e2e-delegate/checks.mjs
+  = scripts/e2e-delegate/plan.mjs
+  = scripts/e2e-delegate/projects.mjs
+  = scripts/e2e-delegate/report.mjs
+  = scripts/e2e-delegate/run.mjs
+  = scripts/e2e-delegate/session.mjs
+  = scripts/e2e-delegate/verify.mjs
+  = scripts/e2e-delegate/workspace.mjs
+
 test/delegate-edit-permissions.test.ts . test 9956416c8863
 #feature delegate-runs
   < scripts/lantern-bundle.mjs#installBundleGuarded
@@ -235,14 +248,14 @@ test/lantern-delegate-lint-reviewer.test.ts . test b98b884bab07
 #feature delegate-runs
   = skills/lantern-delegate/scripts/lint-reviewer.mjs
 
-test/lantern-delegate-check-skill-use.test.ts . test 4b6d542ec7f6
+test/lantern-delegate-check-skill-use.test.ts . test 7cfa4f25db46
 #feature delegate-runs
   < skills/lantern-delegate/scripts/bundled-skills.mjs
   = skills/lantern-delegate/scripts/check-skill-use.mjs
   = skills/lantern-delegate/scripts/required-skills.mjs
   < skills/lantern-delegate/protocol.md
 
-test/lantern-delegate-complex.test.ts . test 09d25326981e
+test/lantern-delegate-complex.test.ts . test 76a24d495c68
 #feature delegate-runs
   < skills/lantern-delegate-complex/SKILL.md
   < skills/lantern-delegate-complex/agents/lantern-delegate-complex-fable-high.md
@@ -1730,7 +1743,38 @@ test/lantern-sync-guide.test.ts . test 6c28cede8e09
   = test/helpers/git-repo.ts
   = test/helpers/lantern-plan-world.ts
 
-test/lantern-sync-resolution.test.ts . test f1a9391762fb
+test/lantern-sync-facts.test.ts . test be14f8c4f4ea
+#feature map-sync
+  = skills/lantern-sync/scripts/facts.mjs
+  = src/main/lantern-facts-parse.ts#parseFacts
+  = src/renderer/lib/lanternledgerspans.ts#symbolSpans
+  < src/shared/lantern-facts.ts
+
+test/lantern-record-rules.test.ts . test 12e82c612034
+#feature map-sync
+  = scripts/lantern-bundle.mjs
+  = skills/lantern-sync/scripts/record-mode.mjs
+  = skills/lantern-sync/scripts/record-rules.mjs
+  = skills/lantern-sync/scripts/sync.mjs
+  < skills/lantern-delegate-complex/SKILL.md
+  < skills/lantern-delegate/SKILL.md
+  < skills/lantern-delegate/protocol.md
+  < skills/lantern-sync/SKILL.md
+  < skills/lantern-sync/record/both.md
+  < skills/lantern-sync/record/flow.md
+  < skills/lantern-sync/record/ledger.md
+  = test/helpers/git-repo.ts
+  = test/helpers/lantern-plan-world.ts
+  = test/support/bundle-fixtures.ts
+
+test/lantern-sync-record-mode.test.ts . test 4a5b3d50461c
+#feature map-sync
+  = skills/lantern-sync/scripts/record-mode.mjs
+  = skills/lantern-sync/scripts/sync.mjs
+  = test/helpers/git-repo.ts
+  = test/helpers/lantern-plan-world.ts
+
+test/lantern-sync-resolution.test.ts . test 8f94250418c5
 #feature map-sync
   = skills/lantern-sync/scripts/sync.mjs
 
@@ -2317,6 +2361,10 @@ test/setup-claude-folder.test.ts . test 558c03a2b32f
 test/setup-popover.ts . test 6e7e0c0fadaf
   > test/support/popover-shim.ts#installPopoverShim
 
+test/setup-record-mode.ts . test 0d9ddd1e6576
+#feature map-sync
+  < skills/lantern-sync/scripts/record-mode.mjs#RECORD_MODE_ENV
+
 test/setup-process-guard.ts . test f66fce10b688
 #feature serve-web
   > test/support/process-guard.ts
@@ -2395,6 +2443,11 @@ test/skills-extras.test.ts . test 9cb8adee20ce
   = src/renderer/features/skills-extras.ts
   = src/renderer/features/skills-roles.ts#resetBoardUi
 
+test/skills-record-mode.test.ts . test 97a5b94b4408
+#feature skill-installer
+  = src/renderer/features/skills-extras.ts
+  = src/renderer/features/skills-roles.ts#resetBoardUi
+
 test/skills-linker-repo.test.ts . test 8b5d089bd9b8
 #feature skill-installer
   = src/main/extensions.ts#loadExtensionsPanel
@@ -2423,12 +2476,18 @@ test/skills-unconfigured.test.ts . test 664ce2aa4ace
   = src/main/skills.ts
   = src/renderer/features/skills.ts
 
-test/extensions-panel.test.ts . test b991342dccae
+test/extensions-panel.test.ts . test 8cc3945b6c4e
 #feature skill-installer
   < skills/lantern-delegate/scripts/bundled-skills.mjs
   = src/main/extensions.ts
   = src/main/skills.ts#installedNames
   = src/renderer/features/skills-state.ts#pickerSkills
+
+test/extensions-record-mode.test.ts . test 752c2c25de60
+#feature skill-installer
+  = skills/lantern-sync/scripts/record-mode.mjs#readRecordMode
+  = src/main/extensions-ipc.ts#registerExtensionsIpc
+  = src/main/extensions.ts
 
 test/extensions-project.test.ts . test 072a15ff261f
 #feature skill-installer

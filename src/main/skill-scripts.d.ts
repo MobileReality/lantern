@@ -23,6 +23,18 @@ declare module '*/lantern-delegate/scripts/extensions.mjs' {
   export function projectRootOf(dir: string): string;
 }
 
+declare module '*/lantern-sync/scripts/record-mode.mjs' {
+  export type RecordMode = 'flow' | 'ledger' | 'both';
+  export const RECORD_MODE: { readonly flow: 'flow'; readonly ledger: 'ledger'; readonly both: 'both' };
+  export const RECORD_MODES: readonly RecordMode[];
+  export const DEFAULT_RECORD_MODE: RecordMode;
+  export const RECORD_MODE_KEY: string;
+  export const RECORD_MODE_ENV: string;
+  export class RecordModeError extends Error {}
+  export function isRecordMode(value: unknown): value is RecordMode;
+  export function readRecordMode(options?: { home?: string; env?: Record<string, string | undefined> }): RecordMode;
+}
+
 declare module '*/lantern-delegate/scripts/rtk-detect.mjs' {
   export function detectRtk(options?: { projectDirs?: string[]; loginShell?: boolean }): Promise<import('../shared/rtk').RtkStatus>;
 }

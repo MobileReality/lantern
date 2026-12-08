@@ -144,12 +144,13 @@ src/renderer/features/skills-extras-step.ts . component 1c9018ac8fe0
   < src/shared/extension-slots.ts#ExtensionSlot
   < src/shared/lang/messages.ts#msg
 
-src/renderer/features/skills-extras.ts . component 900657ec95c9
+src/renderer/features/skills-extras.ts . component e7380575b6ee
 #feature skill-installer
   = src/preload/workspace.ts
   < src/renderer/features/skills-roles.ts#roleBoard
   < src/renderer/features/skills-rows.ts#scopeLabel
   < src/renderer/features/skills-rows.ts#slotLabel
+  < src/renderer/features/skills-segmented.ts#segmentedControl
   < src/renderer/features/skills-state.ts#canLinkIntoProject
   < src/renderer/features/skills-state.ts#linkProblems
   = src/renderer/lib/util.ts

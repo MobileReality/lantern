@@ -1,0 +1,106 @@
+lantern-pr 1
+# 160
+#title feat: give each record mode its own rules file
+#url https://github.com/MobileReality/lantern/pull/160
+#branch feat/record-rules-per-mode
+#base feat/pr-record-mode
+#opened 2026-12-08
+#head 23d25af132d6ffeaa404de7aa23531176c66cc75
+#describe what The record-mode setting now changes the instructions: every mode rule moved out of protocol.md and the SKILL.md files into one rules file per mode, and sync.mjs status prints the path of the file for the mode in force.
+#describe what The skill-use gate fails a delegate that ran the sync script without reading its mode's file in full, and flags a read of another mode's file.
+#describe before protocol.md carried flow, ledger and both as branches and the delegate picked one.
+#describe after The delegate reads one file, the one status prints as record-rules, and the protocol has no mode branch.
+#describe verified typecheck, lint, the full test run, the lantern-sync self-test and the offline skill-test of lantern-delegate.
++ skills/lantern-sync/record/both.md
++ skills/lantern-sync/record/flow.md
++ skills/lantern-sync/record/ledger.md
++ skills/lantern-sync/scripts/record-rules.mjs
++ test/lantern-record-rules.test.ts
+~ scripts/e2e-delegate/checks.mjs
+~ skills/lantern-delegate-complex/SKILL.md
+~ skills/lantern-delegate/SKILL.md
+~ skills/lantern-delegate/protocol.md
+~ skills/lantern-delegate/scripts/check-skill-use.mjs
+~ skills/lantern-delegate/scripts/permissions.mjs
+~ skills/lantern-sync/SKILL.md
+~ skills/lantern-sync/scripts/selftest.mjs
+~ skills/lantern-sync/scripts/sync.mjs
+~ test/lantern-delegate-check-skill-use.test.ts
+~ test/lantern-delegate-complex.test.ts
+#order skills/lantern-sync/record/flow.md
+#order skills/lantern-sync/record/ledger.md
+#order skills/lantern-sync/record/both.md
+#order skills/lantern-sync/scripts/record-rules.mjs
+#order skills/lantern-sync/scripts/sync.mjs
+#order skills/lantern-delegate/protocol.md
+#order skills/lantern-delegate/SKILL.md
+#order skills/lantern-sync/SKILL.md
+#order skills/lantern-delegate-complex/SKILL.md
+#order skills/lantern-delegate/scripts/check-skill-use.mjs
+#order scripts/e2e-delegate/checks.mjs
+#order skills/lantern-delegate/scripts/permissions.mjs
+#order test/lantern-record-rules.test.ts
+#order test/lantern-delegate-check-skill-use.test.ts
+#order test/lantern-delegate-complex.test.ts
+#order skills/lantern-sync/scripts/selftest.mjs
+#story A delegate reads only its own record rules
+#step actor A delegate
+#step action starts a mapped run and checks status
+#step subject the record rules of its mode
+#file skills/lantern-sync/scripts/sync.mjs
+#file skills/lantern-sync/scripts/record-rules.mjs
+#below interaction reads one file with the rules of its mode alone
+#file skills/lantern-sync/record/flow.md
+#file skills/lantern-sync/record/ledger.md
+#file skills/lantern-sync/record/both.md
+#below consequence every mode's rules in the protocol => only its own mode's rules
+#file skills/lantern-delegate/protocol.md
+#story The orchestrator reads the record by the mode
+#step actor An orchestrator
+#step action hands over a delegate's branch
+#step subject the record of that mode
+#file skills/lantern-delegate/SKILL.md
+#file skills/lantern-sync/SKILL.md
+#below interaction follows the handover section of the mode's file
+#below consequence one text for all modes => one handover text per mode
+#file skills/lantern-delegate-complex/SKILL.md
+#story The gate holds a delegate to its rules file
+#step actor The skill-use gate
+#step action checks a delegate's transcript
+#step subject the rules file it read
+#file skills/lantern-delegate/scripts/check-skill-use.mjs
+#file scripts/e2e-delegate/checks.mjs
+#below interaction fails a missing, partial or other-mode read
+#file test/lantern-delegate-check-skill-use.test.ts
+#below consequence any rules were enough => its own mode's file in full
+#file test/lantern-record-rules.test.ts
+#guide The record mode now changes the instructions: each mode has its own rules file, status names it, and the skill-use gate checks the delegate read it.
+#risk low Skill text and a transcript check; verify, the facts format and the app are untouched.
+#gstep careful One rules file per mode
+#gwhy These files are the new home of every mode rule; a delegate reads exactly one of them and never the others.
+#ghunk skills/lantern-sync/record/flow.md
+#ghunk skills/lantern-sync/record/ledger.md
+#ghunk skills/lantern-sync/record/both.md
+#gstep careful Status names the file of the mode in force
+#gwhy The delegate and the orchestrator find their file through status, so the path must follow the stored mode and the one-run override.
+#ghunk skills/lantern-sync/scripts/record-rules.mjs
+#ghunk skills/lantern-sync/scripts/sync.mjs
+#gstep skim Protocol and skills keep no mode branch
+#gwhy The protocol and the skill texts keep only what every mode shares and send the reader to the rules file.
+#ghunk skills/lantern-delegate/protocol.md
+#ghunk skills/lantern-delegate/SKILL.md
+#ghunk skills/lantern-sync/SKILL.md
+#ghunk skills/lantern-delegate-complex/SKILL.md
+#gstep careful The gate checks the rules file was read
+#gwhy A delegate that ran the sync script must have read its mode's file in full and no other mode's; the e2e harness asks the same.
+#ghunk skills/lantern-delegate/scripts/check-skill-use.mjs
+#ghunk scripts/e2e-delegate/checks.mjs
+#gstep skim Permissions follow the moved text
+#gwhy The edit rules name the file that now tells an agent to write each scratch file.
+#ghunk skills/lantern-delegate/scripts/permissions.mjs
+#gstep skim Tests and the self-test
+#gwhy They prove the path per mode, the one-file-per-mode shape, the branch-free texts and each outcome of the gate.
+#ghunk test/lantern-record-rules.test.ts
+#ghunk test/lantern-delegate-check-skill-use.test.ts
+#ghunk test/lantern-delegate-complex.test.ts
+#ghunk skills/lantern-sync/scripts/selftest.mjs

@@ -4,12 +4,15 @@ lantern 1
 skills/lantern-delegate/scripts/bundled-skills.mjs . util 7b5f4f364563
 #feature delegate-runs
 
-skills/lantern-delegate/scripts/check-skill-use.mjs . script 6c4a80240c71
+skills/lantern-delegate/scripts/check-skill-use.mjs . script 3c58b098b7ef
 #feature delegate-runs
   < skills/lantern-delegate/scripts/lint-skill-reads.mjs#segmentEvents
   < skills/lantern-delegate/scripts/required-skills.mjs#parseRoleArgs
+  < skills/lantern-delegate/scripts/required-skills.mjs#ROLE
   < skills/lantern-delegate/scripts/required-skills.mjs#roleRequirements
   < skills/lantern-delegate/scripts/skill-linker.mjs#configuredSkillLinkerPath
+  < skills/lantern-delegate/scripts/split-command.mjs#splitPipeline
+  < skills/lantern-sync/scripts/record-mode.mjs#readRecordMode
 
 skills/lantern-delegate/scripts/cost-block.mjs . pure 470c88d0bc44
 #feature delegate-runs
@@ -53,7 +56,7 @@ skills/lantern-delegate/scripts/lint-transcript.mjs . script c16f26715f74
   < skills/lantern-delegate/scripts/skill-linker.mjs#configuredSkillLinkerPath
   < skills/lantern-delegate/scripts/skill-linker.mjs#isSkillLinkerWord
 
-skills/lantern-delegate/scripts/permissions.mjs . util 9d6df27d4e73
+skills/lantern-delegate/scripts/permissions.mjs . util 757ff4397dfa
 #feature delegate-runs
 
 skills/lantern-delegate/scripts/pr-append-cost.mjs . script 9e3feb5e45cd
