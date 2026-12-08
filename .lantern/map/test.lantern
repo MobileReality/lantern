@@ -760,7 +760,7 @@ test/lantern-host-github.test.ts . test ac81e08f781c
   = test/helpers/git-repo.ts
   = test/helpers/host-world.ts
 
-test/lantern-ledger-view.test.ts . test c13df09de1fb
+test/lantern-ledger-view.test.ts . test 754e73c4e319
 #feature review-screen
   = src/main/lantern-facts-parse.ts#parseFacts
   = src/renderer/lib/lanternledgerview.ts#createLedgerView
