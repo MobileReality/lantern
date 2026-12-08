@@ -141,20 +141,20 @@ describe('comments in the Ledger', () => {
     expect(view.el.querySelectorAll('.lt-ledger-diff .lt-cm-mark')).toHaveLength(1);
   });
 
-  it('comments on lines of a wide side-by-side diff and puts the card under the pair, not inside a column', async () => {
+  it('comments on lines of a wide inline diff, which stays one column, and puts the card under the row', async () => {
     const view = mount();
     Object.defineProperty(view.el, 'clientWidth', { value: 1200, configurable: true });
-    click(view.el, `[data-ledger-diff="${FACT}"]`);
-    await vi.waitFor(() => expect(view.el.querySelector('.lt-ledger-sbs .lt-cm-add')).not.toBeNull());
-    const add = view.el.querySelector('.lt-ledger-sbs .lt-cm-add') as HTMLElement;
+    await openDiff(view);
+    expect(view.el.querySelector('.lt-ledger-sbs, .lt-ledger-cell')).toBeNull();
+    const add = view.el.querySelector('.lt-ledger-uni .lt-cm-add') as HTMLElement;
     const line = lineOfAdd(add);
 
     add.click();
-    save(view.el, 'Side by side.');
+    save(view.el, 'One column.');
 
     expect(stored()[0]).toMatchObject({ path: DRAG, start: line, end: line, place: { kind: 'diff', fact: FACT } });
-    const card = view.el.querySelector('.lt-ledger-sbs > .lt-cm-card') as HTMLElement;
-    expect(card.previousElementSibling?.className).toBe('lt-ledger-pair');
+    const card = view.el.querySelector('.lt-ledger-uni > .lt-cm-card') as HTMLElement;
+    expect(card.previousElementSibling?.classList.contains('lt-ledger-line')).toBe(true);
   });
 
   it('comments on lines in the Code drawer with the file path and the line range', async () => {

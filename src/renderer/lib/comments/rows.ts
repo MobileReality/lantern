@@ -25,10 +25,10 @@ const REVIEW_ROWS: RowShape = {
 };
 
 const LEDGER_ROWS: RowShape = {
-  rows: '.lt-ledger-line.is-added, .lt-ledger-line.is-context, .lt-ledger-cell.is-after.is-added, .lt-ledger-cell.is-after.is-context',
+  rows: '.lt-ledger-line.is-added, .lt-ledger-line.is-context',
   code: '.lt-ledger-src',
   number: (row) => row.querySelector<HTMLElement>('.lt-ledger-ln:not(.is-old)'),
-  anchor: (row) => row.closest<HTMLElement>('.lt-ledger-pair') ?? row,
+  anchor: (row) => row,
 };
 
 function lineNumber(row: HTMLElement, shape: RowShape) {

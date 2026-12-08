@@ -70,7 +70,7 @@ src/renderer/lib/comments/ledger.ts . component a886ab37c933
 src/renderer/lib/comments/note.ts . component dd5a2bac9ad2
 #feature review-comments
   < src/renderer/lib/util.ts#el
-src/renderer/lib/comments/rows.ts . util 231c12ee6e22
+src/renderer/lib/comments/rows.ts . util 022b3955eff0
 #feature review-comments
 src/renderer/lib/comments/tools.ts . component 8317288ccf1c
 #feature review-comments
