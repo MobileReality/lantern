@@ -770,6 +770,12 @@ test/lantern-host-github.test.ts . test ac81e08f781c
   = test/helpers/git-repo.ts
   = test/helpers/host-world.ts
 
+test/lantern-ledger-colour.test.ts . test f21db1b7c7d1
+#feature review-screen
+  = src/renderer/lib/lanternledgercolour.ts#colourLines
+  = src/renderer/lib/lanternledgerview.ts#createLedgerView
+  = src/main/lantern-facts-parse.ts#parseFacts
+
 test/lantern-ledger-comments.test.ts . test cc6a2a05148d
 #feature review-comments
   = src/main/lantern-facts-parse.ts#parseFacts
