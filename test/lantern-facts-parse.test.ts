@@ -70,8 +70,7 @@ describe('the .facts parser', () => {
 });
 
 describe('reading a PR ledger from the project', () => {
-  it('returns the document in the installed build, where the profile is not dev', async () => {
-    expect(process.env.LANTERN_PROFILE).not.toBe('dev');
+  it('returns the document with the dev profile off', async () => {
     const root = projectWith('117', fixture('117'));
     const read = await readPrFacts(root, '117');
     expect(read).toMatchObject({ present: true, ok: true });

@@ -247,7 +247,7 @@ function projectPart(projectRoot: string | null): ProjectPart {
   }
 }
 
-type RecordPart = Pick<ExtensionsPanel, 'recordMode' | 'recordModes' |'recordModeProblem'>;
+type RecordPart = Pick<ExtensionsPanel, 'recordMode' | 'recordModes' | 'recordModeProblem'>;
 
 function recordPart(home: string): RecordPart {
   const base = { recordModes: [...RECORD_MODES] };
