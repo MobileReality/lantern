@@ -202,6 +202,19 @@ test/delegate-e2e-harness.test.ts . test ed852dfdfbff
   = scripts/e2e-delegate/session.mjs
   = scripts/e2e-delegate/workspace.mjs
 
+test/delegate-e2e-record-modes.test.ts . test 59f64a2cd7c7
+#feature skill-checks
+  < skills/lantern-setup/scripts/prs.mjs#parsePr
+  < skills/lantern-sync/scripts/record-mode.mjs#readRecordMode
+  = scripts/e2e-delegate/checks.mjs
+  = scripts/e2e-delegate/plan.mjs
+  = scripts/e2e-delegate/projects.mjs
+  = scripts/e2e-delegate/report.mjs
+  = scripts/e2e-delegate/run.mjs
+  = scripts/e2e-delegate/session.mjs
+  = scripts/e2e-delegate/verify.mjs
+  = scripts/e2e-delegate/workspace.mjs
+
 test/delegate-edit-permissions.test.ts . test 9956416c8863
 #feature delegate-runs
   < scripts/lantern-bundle.mjs#installBundleGuarded

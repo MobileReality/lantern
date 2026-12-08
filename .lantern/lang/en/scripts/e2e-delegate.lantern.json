@@ -1,7 +1,7 @@
 {
   "text": {
-    "checks.mjs": "judges each end-to-end check of a delegate run from the mock pull requests, remote branches, script output, the comparison view of a branch record (guide included), the unlabelled crucial-file relations that verify reports, skills folder and session transcripts, including whether the delegate and the orchestrator each read their own extras in full by the required-skills list of their role (the delegate also its record rules of the current mode) and whether the dispatch prompt leaves the orchestrator extra out",
-    "checks.mjs gotcha": "the reviewer-unavailable verdict test is wording based and best effort; informational checks are flagged hard false",
+    "checks.mjs": "judges each end-to-end check of a delegate run from the mock pull requests, remote branches, script output, the comparison view of a branch record (guide included), the unlabelled crucial-file relations that verify reports, skills folder and session transcripts, including whether the delegate and the orchestrator each read their own extras in full by the required-skills list of their role (the delegate also its record rules of the project's record mode) and whether the dispatch prompt leaves the orchestrator extra out; for the record-mode projects it also checks that the delegate saw its mode in sync.mjs status, that the orchestrator read the mode's rules file, and that the pushed record carries what the mode asks (guide, reasons, order, flow, facts)",
+    "checks.mjs gotcha": "the reviewer-unavailable verdict test is wording based; in the record shape a guide stands in for reasons",
     "child.mjs": "stops a spawned child by its own pid and waits for a line on its output",
     "child.mjs gotcha": "refuses pid 1 or lower and a child that already exited, so it can never signal a broadcast pid",
     "execute.mjs": "runs the map build and orchestrator phases under the cost cap, then checks every project and builds the report",
@@ -9,15 +9,15 @@
     "fake-ssh.sh":"serves git over ssh for git@bitbucket.org:e2e/<name>.git from a local bare repository",
     "mock-bitbucket.mjs": "mocks the Bitbucket repository and pull request REST routes with an in-memory store and a dump route",
     "panel.mjs": "bundles the pull request panel and local comparison logic with esbuild and loads the pull requests and the branch comparison of a clone",
-    "plan.mjs": "parses the runner arguments and prints the plan with projects, checks, estimate and cost cap",
-    "projects.mjs": "defines the four dummy projects, one with a delegate extra and an orchestrator extra and one with a built-in skill switched off for the delegate, writes the neutral extra skills, and creates each project with a git repo and bare remote, pointing its settings at the fake Lantern socket",
+    "plan.mjs": "parses the runner arguments, selects the four standard projects or, with --record-modes, the three record-mode ones, and prints the plan with projects, checks, estimate and cost cap",
+    "projects.mjs": "defines the four dummy projects, one with a delegate extra and an orchestrator extra and one with a built-in skill switched off for the delegate, and the three record-mode copies of the todo project, one per record mode, writes the neutral extra skills, and creates each project with a git repo and bare remote, pointing its settings at the fake Lantern socket and, for a record-mode project, at its mode",
     "redirect-fetch.mjs": "rewrites fetch calls to the Bitbucket API so they reach the local mock",
     "report.mjs": "parses result lines, sums cost, derives call budgets, fingerprints the real extensions config before and after the run and renders the pass or fail report",
-    "run.mjs": "entry point that refuses to spend money without --yes, runs the live test and cleans up",
+    "run.mjs": "entry point that refuses to spend money without --yes, runs the live test and cleans up, or with --keep lists the kept projects and their modes",
     "run.mjs gotcha": "spends real money: only --dry-run is free",
-    "session.mjs": "builds the headless claude invocation, runs it with the project's isolated home, strips GitHub, Bitbucket, Atlassian and Lantern-injected credentials from its environment and enforces its timeout",
-    "verify.mjs": "runs the per-project checks the stored delivery calls for on the branch, whose PR record or local branch record is gated by the same verify flags (its output also judges the crucial-file labels), and, unless told to skip them, the session transcripts",
-    "workspace.mjs": "creates the temp workspace with the mock host, the fake Lantern socket, each project's stored delivery and an isolated home with its own extensions config and delegate permissions, and removes them with the test transcripts",
+    "session.mjs": "builds the headless claude invocation, runs it with the project's isolated home, strips GitHub, Bitbucket, Atlassian and Lantern-injected credentials and any record mode from its environment and enforces its timeout",
+    "verify.mjs": "runs the per-project checks the stored delivery calls for on the branch, whose PR record or local branch record is gated by the same verify flags (its output also judges the crucial-file labels), run under the project's record mode, plus the record shape of a record-mode project, and, unless told to skip them, the session transcripts",
+    "workspace.mjs": "creates the temp workspace with the mock host, the fake Lantern socket, each project's stored delivery and an isolated home with its own extensions config and delegate permissions, and removes them with the test transcripts, or with --keep fetches the remotes into the projects and lists them",
     "workspace.mjs gotcha": "deletes session transcript folders under the projects home, only those named after the temp project path"
   }
 }

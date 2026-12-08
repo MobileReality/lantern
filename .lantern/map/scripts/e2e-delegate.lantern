@@ -1,7 +1,7 @@
 lantern 1
 # scripts/e2e-delegate
 
-scripts/e2e-delegate/checks.mjs . util 759b71586b59
+scripts/e2e-delegate/checks.mjs . util 89214e12b291
 #feature skill-checks
   < scripts/lantern-bundle.mjs#BUNDLE_SKILLS
   < skills/lantern-delegate/scripts/bundled-skills.mjs#offEverywhere
@@ -12,7 +12,8 @@ scripts/e2e-delegate/checks.mjs . util 759b71586b59
   < skills/lantern-delegate/scripts/lint-transcript.mjs#lintPaths
   < skills/lantern-delegate/scripts/required-skills.mjs#requiredSkills
   < skills/lantern-delegate/scripts/required-skills.mjs#ROLE
-  < skills/lantern-sync/scripts/record-mode.mjs#readRecordMode
+  < skills/lantern-delegate/scripts/split-command.mjs#splitPipeline
+  < skills/lantern-sync/scripts/record-mode.mjs#recordNeeds
 scripts/e2e-delegate/child.mjs . util 9388c11f1e4a
 #feature skill-checks
 scripts/e2e-delegate/execute.mjs . service f13e95ca1d14
@@ -34,22 +35,25 @@ scripts/e2e-delegate/panel.mjs . util ff5e501176bc
 #feature skill-checks
   < src/main/lantern-local.ts#localPrs
   < src/main/lantern-prs.ts#fetchPrs
-scripts/e2e-delegate/plan.mjs . util 3f35526fc653
+scripts/e2e-delegate/plan.mjs . util cb7ff2fea63e
 #feature skill-checks
   < scripts/e2e-delegate/checks.mjs#CHECK_DOCS
+  < scripts/e2e-delegate/checks.mjs#RECORD_CHECK_DOCS
   < scripts/e2e-delegate/projects.mjs#extrasOf
   < scripts/e2e-delegate/projects.mjs#offOf
   < scripts/e2e-delegate/projects.mjs#orchestratorExtrasOf
   < scripts/e2e-delegate/projects.mjs#PROJECTS
+  < scripts/e2e-delegate/projects.mjs#RECORD_MODE_PROJECTS
   < scripts/e2e-delegate/report.mjs#planBudgets
-scripts/e2e-delegate/projects.mjs . config 74073d488f47
+scripts/e2e-delegate/projects.mjs . config 1e7707ebf515
 #feature skill-checks
+  < skills/lantern-sync/scripts/record-mode.mjs#RECORD_MODES
 scripts/e2e-delegate/redirect-fetch.mjs . script 711e7d18b82f
 #feature skill-checks
   > ext:bitbucket-api
-scripts/e2e-delegate/report.mjs . util 9299b8a74264
+scripts/e2e-delegate/report.mjs . util a09dcfa386b1
 #feature skill-checks
-scripts/e2e-delegate/run.mjs . script 844e0378ba34
+scripts/e2e-delegate/run.mjs . script 59aad6ae4598
 #feature skill-checks
   < scripts/e2e-delegate/child.mjs#stopChild
   < scripts/e2e-delegate/execute.mjs#executeAll
@@ -58,12 +62,14 @@ scripts/e2e-delegate/run.mjs . script 844e0378ba34
   < scripts/e2e-delegate/report.mjs#renderReport
   < scripts/e2e-delegate/report.mjs#withConfigGuard
   < scripts/e2e-delegate/workspace.mjs#createWorkspace
+  < scripts/e2e-delegate/workspace.mjs#fetchKeptRefs
+  < scripts/e2e-delegate/workspace.mjs#keptSummary
   < skills/lantern-delegate/scripts/extensions.mjs#extensionsPath
-scripts/e2e-delegate/session.mjs . util 89a3ea4350f8
+scripts/e2e-delegate/session.mjs . util cdfa5a0db975
 #feature skill-checks
   < scripts/e2e-delegate/child.mjs#stopChild
   < scripts/e2e-delegate/report.mjs#parseResultLines
-scripts/e2e-delegate/verify.mjs . service 7994b2fbf3b2
+scripts/e2e-delegate/verify.mjs . service 640bfcf7b24b
 #feature skill-checks
   < scripts/e2e-delegate/checks.mjs#checkCrucialLabels
   < scripts/e2e-delegate/checks.mjs#checkExtraReadInFull
@@ -72,6 +78,10 @@ scripts/e2e-delegate/verify.mjs . service 7994b2fbf3b2
   < scripts/e2e-delegate/checks.mjs#checkOrchExtraNotInBrief
   < scripts/e2e-delegate/checks.mjs#checkOrchExtraReadInFull
   < scripts/e2e-delegate/checks.mjs#checkPanelRecord
+  < scripts/e2e-delegate/checks.mjs#checkRecordHandoverRules
+  < scripts/e2e-delegate/checks.mjs#checkRecordRulesRead
+  < scripts/e2e-delegate/checks.mjs#checkRecordShape
+  < scripts/e2e-delegate/checks.mjs#checkRecordStatus
   < scripts/e2e-delegate/checks.mjs#checkReviewerSkillUse
   < scripts/e2e-delegate/checks.mjs#checkSyncVerify
   < scripts/e2e-delegate/panel.mjs#readLocalComparison
@@ -80,11 +90,14 @@ scripts/e2e-delegate/verify.mjs . service 7994b2fbf3b2
   < scripts/e2e-delegate/projects.mjs#MAIN_BRANCH
   < scripts/e2e-delegate/projects.mjs#offOf
   < scripts/e2e-delegate/projects.mjs#orchestratorExtrasOf
+  < scripts/e2e-delegate/projects.mjs#recordModeOf
   < scripts/e2e-delegate/workspace.mjs#fetchMockPrs
   < skills/lantern-delegate/scripts/preferences.mjs#DELIVERY
+  < skills/lantern-setup/scripts/prs.mjs#listPrs
+  < skills/lantern-sync/scripts/record-mode.mjs#recordNeeds
   > skills/lantern-setup/scripts/validate.mjs
   > skills/lantern-sync/scripts/sync.mjs
-scripts/e2e-delegate/workspace.mjs . service 484caf995580
+scripts/e2e-delegate/workspace.mjs . service 25217cc52532
 #feature skill-checks
   < scripts/e2e-delegate/checks.mjs#transcriptDirs
   < scripts/e2e-delegate/child.mjs#stopChild
