@@ -146,6 +146,8 @@ describe('the Flow beside the Ledger', () => {
 
   it('shows the Ledger full width and offers no Flow switch when the pull request has no flow', async () => {
     localStorage.setItem('lantern.ledger.flow', 'on');
+    const withFlow = await openLedger();
+    expect(withFlow.querySelector('[data-beside-flow]')).not.toBeNull();
     const root = await openLedger(null);
     expect(root.querySelector('[data-beside-flow]')).toBeNull();
     expect(main(root).classList.contains('lt-ledger-split')).toBe(false);
