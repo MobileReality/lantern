@@ -312,6 +312,7 @@ function renderBody(project: string, panel: Panel) {
       readPrFile: (pr, file) => window.ccmws.lanternPrFile(project, pr, file),
       readPrDiff: (pr, file, sides) => window.ccmws.lanternPrFileDiff(project, pr, file, sides),
       readPrStats: (pr) => window.ccmws.lanternPrFileStats(project, pr),
+      readPrFacts: (pr) => window.ccmws.lanternPrFacts(project, pr),
       readPrOverlay: (pr, lang) => window.ccmws.lanternPrOverlay(project, pr, lang),
       readMacro: () => window.ccmws.lanternMacro(project, app.lanternLang.get(project)),
       explain: projectExplainClient(project),

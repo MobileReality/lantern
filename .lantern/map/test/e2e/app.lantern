@@ -3,10 +3,11 @@ lantern 1
 
 test/e2e/app/harness.css . style 362b854f8fb3
 
-test/e2e/app/index.html . test ab425a2f8070
+test/e2e/app/index.html . test bb52c9af4c8e
   < src/renderer/floating.css
   < src/renderer/lantern-flow.css
   < src/renderer/lantern-guide.css
+  < src/renderer/lantern-ledger.css
   < src/renderer/lantern-macroview.css
   < src/renderer/lantern-prs.css
   < src/renderer/lantern-relation.css

@@ -3,7 +3,7 @@ lantern 1
 
 src/renderer/svg.d.ts . schema 0f5231031c58
 
-src/renderer/global.d.ts . schema 4544cc508980
+src/renderer/global.d.ts . schema 3f51bab68c51
   < src/main/cli.ts#CliStatus
   < src/main/dev-instance.ts#DevInstance
   < src/main/extensions.ts#ExtensionsPanel
@@ -19,6 +19,7 @@ src/renderer/global.d.ts . schema 4544cc508980
   < src/renderer/state.ts
   < src/shared/code-highlighting.ts
   < src/shared/diagnostics.ts#DiagnosticEntry
+  < src/shared/lantern-facts.ts#LedgerRead
   < src/shared/memory.ts#FreeMemoryResult
   < src/shared/memory.ts#MemorySnapshot
   < src/shared/pr-explain.ts#PrExplainDone
@@ -43,6 +44,9 @@ src/renderer/lantern-flow.css . style 4fb9bdd6395b
 #feature pr-flow
 
 src/renderer/lantern-guide.css . style 50284fedca9f
+#feature review-screen
+
+src/renderer/lantern-ledger.css . style b6f440adc90c
 #feature review-screen
 
 src/renderer/lantern-macroview.css . style 14604f7b1dc4
@@ -119,13 +123,14 @@ src/renderer/tray-popover.ts . entry 1e4549e11faa
 src/renderer/workspace.css . style a8fae8e7ef89
   < src/renderer/theme.css
 
-src/renderer/workspace.html . entry 9b946b98ebef
+src/renderer/workspace.html . entry 74fd3ac1731d
   < src/renderer/command-palette.css
   < src/renderer/diagnostics.css
   < src/renderer/floating.css
   < src/renderer/lantern-crucial.css
   < src/renderer/lantern-flow.css
   < src/renderer/lantern-guide.css
+  < src/renderer/lantern-ledger.css
   < src/renderer/lantern-macroview.css
   < src/renderer/lantern-plans.css
   < src/renderer/lantern-prs.css

@@ -26,6 +26,9 @@ src/shared/extension-problem.ts . pure 190f247188f9
 src/shared/extension-slots.ts . config ab1a031fde14
 #feature skill-installer
 
+src/shared/lantern-facts.ts . schema 6526da9c0428
+#feature review-screen
+
 src/shared/lantern-main-links.ts . pure 8ecc30147c85
 #feature macro-view
 

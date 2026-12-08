@@ -1,7 +1,7 @@
 import PR_ICON from '@renderer/assets/icons/pull-request.svg';
 import { esc } from './lanternctx';
 
-type ViewName = 'files' | 'macro' | 'flow';
+type ViewName = 'files' | 'macro' | 'flow' | 'ledger';
 
 interface ViewSegment {
   view: ViewName;

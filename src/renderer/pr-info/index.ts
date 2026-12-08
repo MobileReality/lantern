@@ -87,4 +87,4 @@ function prInfoHtml(pr: LanternPr, now: number) {
   return bylineHtml(pr, now, true) + footHtml(pr);
 }
 
-export { diffHtml, initials, localCard, prCard, prInfoHtml, stateClass };
+export { diffHtml, initials, localCard, prCard, prInfoHtml, stateClass, stateLabel };

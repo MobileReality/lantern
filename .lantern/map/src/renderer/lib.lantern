@@ -155,6 +155,51 @@ src/renderer/lib/lanternlayout.ts . pure a4fe75c2e3b7
   = src/renderer/lib/lanternscope.ts
   = src/renderer/lib/util.ts#fileLabel
 
+src/renderer/lib/lanternledgercode.ts . component 62ff4f292401
+#feature review-screen
+  < src/renderer/lib/lanternledgerdiff.ts#LedgerFileState
+  < src/renderer/lib/lanternledgerdiff.ts#LedgerSource
+  = src/renderer/lib/lanternledgerdiff.ts#spansOf
+  < src/renderer/lib/lanternledgerspans.ts#Span
+  < src/shared/lantern-facts.ts#LedgerFact
+
+src/renderer/lib/lanternledgerdiff.ts . util 2601e66ff7c6
+#feature review-screen
+  < src/main/lantern-prdiff.ts#PrFileDiff
+  < src/main/lantern-prfile.ts#PrFile
+  = src/renderer/lib/codeview.ts#parseDiffRows
+  = src/renderer/lib/lanternledgerspans.ts#symbolSpans
+  < src/shared/lantern-facts.ts#LedgerFact
+
+src/renderer/lib/lanternledgerhost.ts . state e4bb963b4d50
+#feature review-screen
+  < src/main/lantern.ts
+  = src/renderer/lib/lanternledgerview.ts#createLedgerView
+  < src/renderer/lib/lanterntoolbar.ts#ViewSegment
+  < src/renderer/lib/prdiffmodal.ts#ReadDiff
+  < src/renderer/lib/prfilereader.ts#ReadPrFile
+  < src/renderer/pr-info/index.ts#stateLabel
+  < src/shared/lantern-facts.ts#LedgerRead
+
+src/renderer/lib/lanternledgermodel.ts . pure 40492397aadd
+#feature review-screen
+  < src/shared/lantern-facts.ts#FACT_BLOCKS
+
+src/renderer/lib/lanternledgerspans.ts . pure 5af2b125d8b7
+#feature review-screen
+
+src/renderer/lib/lanternledgerstore.ts . util 8bc01108dae7
+#feature review-screen
+
+src/renderer/lib/lanternledgerview.ts . component 0d4e66fc8e72
+#feature review-screen
+  = src/renderer/lib/lanternledgercode.ts#createLedgerDrawer
+  = src/renderer/lib/lanternledgerdiff.ts#createLedgerSource
+  = src/renderer/lib/lanternledgerdiff.ts#factDiff
+  = src/renderer/lib/lanternledgermodel.ts#groupsOf
+  = src/renderer/lib/lanternledgerstore.ts#browserVerifyStore
+  < src/shared/lantern-facts.ts#LedgerRead
+
 src/renderer/lib/lanternlock.ts . component 1fbd951084c9
 #feature file-graph
   < src/renderer/lib/lanternctx.ts#SideContext
@@ -363,9 +408,11 @@ src/renderer/lib/lanternmacrosystemside.ts . component 42ab8036b439
   = src/renderer/lib/lanternmacro.ts#plural
   < src/renderer/lib/lanternmacrosystems.ts#SystemUses
 
-src/renderer/lib/lanternmacroview.ts . state e19dd0f1e426
+src/renderer/lib/lanternmacroview.ts . state 5144dc4efe22
 #feature macro-view
   < src/main/lantern-macro-load.ts#MacroLoad
+  = src/renderer/lib/lanternledgerhost.ts#ledgerSegment
+  < src/renderer/lib/lanternledgerhost.ts#LedgerBar
   < src/main/lantern.ts#LanternMap
   = src/renderer/lib/lanternflow.ts#flowSegment
   = src/renderer/lib/lanternflow.ts#flowAsideHtml
@@ -526,13 +573,15 @@ src/renderer/lib/lanterntile.ts . pure c03c6daf9d0c
 #feature file-graph
   < src/renderer/lib/lanternlayout.ts
 
-src/renderer/lib/lanterntoolbar.ts . component 76f76ed2899f
+src/renderer/lib/lanterntoolbar.ts . component c4817efdcbc1
 #feature file-graph
   = src/renderer/lib/lanternctx.ts#esc
 
-src/renderer/lib/lanternview.ts . component eee6c495da75
+src/renderer/lib/lanternview.ts . component fe3b41e68979
 #feature file-graph
   < src/main/lantern.ts
+  = src/renderer/lib/lanternledgerhost.ts#createLedgerHost
+  < src/shared/lantern-facts.ts#LedgerRead
   = src/renderer/lib/lanternfullview.ts#reportReviewing
   < src/main/local-reasons.ts#LocalReasonsResult
   > src/renderer/lib/codemodal.ts#openCodeModal

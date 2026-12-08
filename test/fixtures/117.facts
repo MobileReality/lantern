@@ -1,0 +1,112 @@
+lantern-facts 1
+# 117
+#title Scroll the PR chip strip by dragging or with the wheel
+#url https://github.com/MobileReality/lantern/pull/117
+#branch feat/pr-strip-drag-scroll
+#base b77a63c8ceb514bd352959b40f0b21dcaff776e0
+#head c1d40024fff77981401cafa0ace12855833c1a43
+#purpose Pasek chipów pull requestów da się przewinąć przeciągnięciem albo kółkiem myszy, a przeciągnięcie nigdy nie otwiera chipu.
+
+fact + drag.scrolls rules domain ticket app
+#say Przeciągnięcie paska chipów w bok przewija go dokładnie o tyle pikseli, o ile przesunął się wskaźnik.
+#was Przeciąganie nie przewijało paska; ruszały nim tylko kliknięcia chipów i klawisze strzałek (rekord PR-a).
+#why Pozycja paska = pozycja na starcie minus przesunięcie wskaźnika od startu, więc pasek „jedzie za ręką”.
+@ src/renderer/lib/dragscroll.ts#move
+@ src/renderer/lib/dragscroll.ts#"host.addEventListener('pointerdown'"
+@test test/lantern-pr-strip-drag.test.ts#"moves the strip by exactly 120px for a 120px drag"
+
+fact + drag.threshold rules decision agent app partial
+#say Ruch o najwyżej 4 px nie jest przeciąganiem: taki klik dalej otwiera chip.
+#was Nie było przeciągania, więc każde kliknięcie chipu go otwierało, niezależnie od drżenia ręki.
+#why Próg chroni zwykłe kliknięcie przed drżeniem ręki; liczbę 4 wybrał agent.
+#gap Testy sprawdzają klik bez ruchu (0 px) i ruch o 100–120 px; nic nie sprawdza 1–4 px ani granicy 4/5 px.
+@ src/renderer/lib/dragscroll.ts#DRAG_THRESHOLD
+@test test/lantern-pr-strip-drag.test.ts#"still opens the chip on a click without movement"
+
+fact + drag.no-open rules domain ticket app
+#say Puszczenie przycisku po przeciągnięciu nie otwiera chipu, nad którym akurat jest wskaźnik.
+#was Nie było przeciągania; kliknięcie chipu zawsze go otwierało.
+#why Kliknięcie, które przeglądarka wysyła po puszczeniu, jest przechwytywane w fazie capture i zatrzymywane, zanim dotrze do chipu.
+@ src/renderer/lib/dragscroll.ts#end
+@ src/renderer/lib/dragscroll.ts#"'click',"
+@test test/lantern-pr-strip-drag.test.ts#"scrolls by the drag distance and does not open the chip under the pointer"
+
+fact + drag.swallow-once rules decision agent app
+#say Zablokowane jest tylko kliknięcie z tej samej chwili; następne kliknięcie (po kolejnym obrocie pętli zdarzeń) znowu otwiera chip.
+#was Żadne kliknięcie w pasku nie było blokowane.
+#why Flaga „połknij klik” gaśnie w setTimeout 0, więc nie może zablokować paska na dłużej, nawet jeśli klik nie przyjdzie.
+@ src/renderer/lib/dragscroll.ts#"setTimeout(() => (swallow = false), 0)"
+@test test/lantern-pr-strip-drag.test.ts#"opens the chip on a click after a drag finished and the swallow lapsed"
+
+fact + wheel.vertical rules domain ticket app
+#say Pionowy obrót kółka nad paskiem przewija pasek w bok o tę samą liczbę pikseli i nie przewija niczego innego.
+#was Pionowe kółko nad paskiem nie przesuwało go w bok.
+@ src/renderer/lib/dragscroll.ts#"'wheel',"
+@test test/lantern-pr-strip-drag.test.ts#"turns a vertical wheel into sideways scrolling"
+
+fact + wheel.horizontal-untouched rules decision agent app
+#say Poziomy ruch kółka lub touchpada zostaje przeglądarce; pasek przechwytuje kółko tylko wtedy, gdy w ogóle jest co przewijać.
+#was Tak samo: poziomy gest obsługiwała przeglądarka (pasek ma overflow-x: auto).
+#why Dzięki temu touchpad przewija natywnie, a krótki pasek nie „zjada” przewijania strony.
+@ src/renderer/lib/dragscroll.ts#canScroll
+@test test/lantern-pr-strip-drag.test.ts#"leaves a horizontal wheel to the browser"
+
+fact + cursor.grab state decision agent app partial
+#say Kursor „łapki” pojawia się tylko nad paskiem, który da się przewinąć; w trakcie przeciągania jest „zaciśnięta łapka” i tekst się nie zaznacza.
+#was Nad paskiem był zwykły kursor (cursor: default na chipach); klas can-scroll i is-dragging nie było.
+#why Stan „da się przewinąć” jest liczony przy wjeździe wskaźnika na pasek, nie przy zmianie rozmiaru okna.
+#gap Test sprawdza tylko klasę can-scroll; wygląd kursora i brak zaznaczania (CSS) nie są niczym sprawdzane.
+@ src/renderer/lib/dragscroll.ts#"'pointerover'"
+@ src/renderer/lantern-prs.css#can-scroll
+@ src/renderer/lantern-prs.css#"cursor: grabbing"
+@test test/lantern-pr-strip-drag.test.ts#"shows grab only while the strip can scroll"
+
+fact + drag.chips-inert effects decision agent app partial
+#say Podczas przeciągania chipy nie reagują na wskaźnik (brak podświetleń i podpowiedzi pod kursorem).
+#was Chipy zawsze reagowały na wskaźnik; stanu przeciągania nie było.
+#gap Wynika tylko z reguły CSS pointer-events: none; żaden test tego nie sprawdza.
+@ src/renderer/lantern-prs.css#".pr-chips.is-dragging .pr-chip"
+
+fact + drag.left-button-only rules decision agent app partial
+#say Przeciąganie zaczyna tylko lewy przycisk, i tylko gdy pasek da się przewinąć; natywne przeciąganie elementów (np. linku) w pasku jest wyłączone.
+#was Żaden przycisk nie zaczynał przeciągania, a natywne dragstart w pasku nie było blokowane.
+#gap Brak testu dla prawego przycisku, dla paska bez przewijania i dla dragstart.
+@ src/renderer/lib/dragscroll.ts#"ev.button !== 0"
+@ src/renderer/lib/dragscroll.ts#"'dragstart'"
+
+fact + drag.window-listeners effects safety agent app partial
+#say Ruch wskaźnika jest śledzony na całym oknie tylko w trakcie przeciągania; puszczenie lub przerwanie (pointercancel) zawsze zdejmuje nasłuch.
+#was Pasek nie nasłuchiwał ruchu wskaźnika na oknie.
+#why Przeciąganie nie urywa się, gdy kursor wyjedzie poza pasek, i nie „przykleja się” po utracie wskaźnika.
+#gap Test kończy przeciąganie tylko przez pointerup; ścieżka pointercancel nie jest sprawdzona.
+@ src/renderer/lib/dragscroll.ts#"window.addEventListener('pointercancel', end)"
+@ src/renderer/lib/dragscroll.ts#"window.removeEventListener('pointercancel', end)"
+
+fact + mount.once dependencies decision agent app
+#say Mechanizm jest ogólny (host + selektor) i podpięty raz na kontenerze paska, więc działa dalej po każdym przerysowaniu chipów.
+#was Pasek nie miał mechanizmu przewijania poza kliknięciem chipu i klawiszami.
+#why Nasłuch siedzi na hoście i szuka paska przez closest(selector), zamiast wiązać się z elementami, które apply() podmienia.
+@ src/renderer/lib/dragscroll.ts#mountDragScroll
+@ src/renderer/lib/lanternprs.ts#"mountDragScroll(el, '.pr-chips')"
+
+ceremony test-harness
+#say Atrapa paska w teście: wymiary i scrollLeft nadpisane, bo jsdom nie liczy układu; pomocnicze zdarzenia wskaźnika.
+@ test/lantern-pr-strip-drag.test.ts#pr
+@ test/lantern-pr-strip-drag.test.ts#mount
+@ test/lantern-pr-strip-drag.test.ts#chip
+@ test/lantern-pr-strip-drag.test.ts#pointer
+@ test/lantern-pr-strip-drag.test.ts#"let el"
+@ test/lantern-pr-strip-drag.test.ts#"let onSelect"
+@ test/lantern-pr-strip-drag.test.ts#"let strip"
+@ test/lantern-pr-strip-drag.test.ts#beforeEach
+@ test/lantern-pr-strip-drag.test.ts#afterEach
+@ test/lantern-pr-strip-drag.test.ts#"describe('PR chip strip drag scroll'"
+@ test/lantern-pr-strip-drag.test.ts#"@vitest-environment"
+
+ceremony module-state
+#say Zmienne stanu przeciągania (pasek, start, flagi) trzymane w domknięciu.
+@ src/renderer/lib/dragscroll.ts#"let strip"
+@ src/renderer/lib/dragscroll.ts#"let startX"
+@ src/renderer/lib/dragscroll.ts#"let startLeft"
+@ src/renderer/lib/dragscroll.ts#"let dragging"
+@ src/renderer/lib/dragscroll.ts#"let swallow"

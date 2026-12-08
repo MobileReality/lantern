@@ -649,6 +649,12 @@ test/lantern-enumerate.test.ts . test 294ef8a24301
   = src/main/lantern-enumerate.ts
   = src/main/lantern.ts
 
+test/lantern-facts-parse.test.ts . test c0abb8385564
+#feature review-screen
+  = src/main/lantern-facts-parse.ts#parseFacts
+  = src/main/lantern-facts.ts#readPrFacts
+  = src/main/lantern-facts.ts#readRegisteredPrFacts
+
 test/lantern-flow-files-view.test.ts . test 20b5676d7809
 #feature pr-flow
   = src/main/lantern-pr-parse.ts#parsePrRecord
@@ -753,6 +759,13 @@ test/lantern-host-github.test.ts . test ac81e08f781c
   = test/helpers/fake-tokens.ts#fakeAtlassianToken
   = test/helpers/git-repo.ts
   = test/helpers/host-world.ts
+
+test/lantern-ledger-view.test.ts . test c13df09de1fb
+#feature review-screen
+  = src/main/lantern-facts-parse.ts#parseFacts
+  = src/renderer/lib/lanternledgerview.ts#createLedgerView
+  = src/renderer/lib/lanternview.ts#mountLanternView
+  = test/helpers/lantern-map.ts#mapOf
 
 test/lantern-lift.test.ts . test aff9340cafdb
 #feature file-graph

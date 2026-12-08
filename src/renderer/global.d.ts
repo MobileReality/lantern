@@ -5,6 +5,7 @@ import type { ProjectFile } from '../main/filecontent';
 import type { PrFileDiff, PrFileStats } from '../main/lantern-prdiff';
 import type { PrSides } from '../main/lantern-pr-revisions';
 import type { PrFile } from '../main/lantern-prfile';
+import type { LedgerRead } from '../shared/lantern-facts';
 import type { NotificationCard } from '../main/session-notification';
 import type { CardPrefs } from '../main/overlay';
 import type { CompareCommit, CompareRefs, CompareStat } from '../shared/local-review';
@@ -70,6 +71,7 @@ interface CcmwsBridge {
   lanternPrFile(project: string, pr: string, file: string): Promise<PrFile>;
   lanternPrFileDiff(project: string, pr: string, file: string, sides?: PrSides): Promise<PrFileDiff>;
   lanternPrFileStats(project: string, pr: string): Promise<PrFileStats>;
+  lanternPrFacts(project: string, pr: string): Promise<LedgerRead>;
   lanternPrOverlay(project: string, pr: string, lang?: string): Promise<LanternPrOverlay>;
   explainsList(project: string): Promise<MetaFileDto[]>;
   explainsRemove(project: string, name: string): Promise<MetaFileDto[]>;
