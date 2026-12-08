@@ -1,4 +1,3 @@
-import { colourLines } from './lanternledgercolour';
 import type { LedgerRow, LedgerSegment } from './lanternledgerdiff';
 
 const KIND_CLASS = { '+': 'is-added', '-': 'is-removed', ' ': 'is-context' } as const;
@@ -44,7 +43,6 @@ function segmentEl(segment: LedgerSegment, rows: readonly (LedgerRow | null)[]) 
   const part = el('div', 'lt-ledger-diff-part');
   part.append(el('p', 'lt-ledger-code-path', segment.file));
   if (rows.length) part.append(...(segment.fresh ? [newFileNoteEl()] : []), unifiedEl(rows));
-  void colourLines(part, segment.file);
   return part;
 }
 
