@@ -1,0 +1,82 @@
+lantern-pr 1
+# 154
+#title Ledger: one-column code, behaviour card in the drawer, motion, Expand all diffs
+#url https://github.com/MobileReality/lantern/pull/154
+#branch feat/ledger-one-column
+#base feat/ledger-comments
+#opened 2026-12-08
+#head 609252cad2d21f31df3bb5e6e7db9acdc4b9be1e
+#describe what Ledger code is one unified diff column everywhere; the drawer shows the fact's Before and After at its top; drawer and diffs animate unless reduced motion; an Expand all diffs toggle sits in the control bar.
+#describe before Wide views showed code as Before and After columns; no animation; one Diff click per fact.
+#describe after One column at any width; the drawer head follows the arrows; the toggle opens or closes the visible diffs.
+#describe verified pnpm run typecheck, pnpm run lint and pnpm test green; the new tests fail on the base source.
++ src/renderer/lib/lanternledgerdelta.ts
++ src/renderer/lib/lanternledgermotion.ts
+~ src/renderer/lantern-ledger.css
+~ src/renderer/lib/comments/rows.ts
+~ src/renderer/lib/lanternledgercode.ts
+~ src/renderer/lib/lanternledgerlines.ts
+~ src/renderer/lib/lanternledgerview.ts
+~ test/comments-ledger-rows.test.ts
+~ test/lantern-ledger-comments.test.ts
+~ test/lantern-ledger-view.test.ts
+#order src/renderer/lib/lanternledgerdelta.ts
+#order src/renderer/lib/lanternledgermotion.ts
+#order src/renderer/lib/lanternledgerlines.ts
+#order src/renderer/lib/comments/rows.ts
+#order src/renderer/lib/lanternledgercode.ts
+#order src/renderer/lib/lanternledgerview.ts
+#order src/renderer/lantern-ledger.css
+#order test/lantern-ledger-view.test.ts
+#order test/lantern-ledger-comments.test.ts
+#order test/comments-ledger-rows.test.ts
+#story Reading code in the Ledger
+#step actor A reviewer
+#file src/renderer/lib/lanternledgerview.ts
+#step action opens a fact's Diff or Code drawer
+#file src/renderer/lib/lanternledgercode.ts
+#step subject the code of that fact
+#file src/renderer/lib/lanternledgerlines.ts
+#below interaction Reads one unified column at any width
+#below consequence Before and After code columns => one column, old and new numbers
+#story Seeing what the fact says
+#step actor A reviewer
+#file src/renderer/lib/lanternledgercode.ts
+#step action opens the Code drawer, uses arrows
+#file src/renderer/lib/lanternledgerdelta.ts
+#step subject the drawer head
+#file src/renderer/lib/lanternledgerdelta.ts
+#below interaction Sees Before and After at the top
+#below consequence only the After text => the full Before and After card
+#story Opening every diff
+#step actor A reviewer
+#file src/renderer/lib/lanternledgerview.ts
+#step action presses Expand all diffs
+#file src/renderer/lib/lanternledgerview.ts
+#step subject the visible facts
+#file test/lantern-ledger-view.test.ts
+#below interaction Opens and closes them all in one click
+#below consequence one Diff click per fact => one toggle for the visible facts
+#guide Ledger code is one unified column, the drawer opens with the fact's Before and After, things animate, and one toggle opens every diff.
+#risk medium Drawer close now keeps the element rendered during a transition; hidden and inert are still set at once.
+#crucial src/renderer/lib/lanternledgerview.ts Joins the card, the motion helpers and the drawer into the list and owns the Expand all toggle.
+#gstep careful Code is one column
+#gwhy Side-by-side rows and their comment anchors are removed so every diff row is a unified line.
+#ghunk src/renderer/lib/lanternledgerlines.ts
+#ghunk src/renderer/lib/comments/rows.ts
+#ghunk test/comments-ledger-rows.test.ts
+#gstep careful Behaviour card in the drawer
+#gwhy The drawer head shows the same Before and After card as the row, and the drawer animates in and out.
+#ghunk src/renderer/lib/lanternledgerdelta.ts
+#ghunk src/renderer/lib/lanternledgercode.ts
+#gstep careful Motion and styles
+#gwhy The reduced-motion check and the CSS for the slide, fade and height animation.
+#ghunk src/renderer/lib/lanternledgermotion.ts
+#ghunk src/renderer/lantern-ledger.css
+#gstep careful Diff animation and Expand all
+#gwhy The view animates a diff open and shut and gets the toggle that acts on the visible facts.
+#ghunk src/renderer/lib/lanternledgerview.ts
+#gstep skim Tests
+#gwhy They fail on the base source and pin one column, the card, motion and the toggle.
+#ghunk test/lantern-ledger-view.test.ts
+#ghunk test/lantern-ledger-comments.test.ts

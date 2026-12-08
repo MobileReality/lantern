@@ -106,6 +106,25 @@ describe('the Flow beside the Ledger', () => {
     expect(root.querySelector('[data-beside-flow]')).toBeNull();
   });
 
+  it('labels the switch Flows', async () => {
+    const root = await openLedger();
+    expect((root.querySelector('[data-beside-flow]') as HTMLElement).textContent).toBe('Flows');
+  });
+
+  it('sits the Flows switch in the view group beside the Ledger tab and accents only the active view', async () => {
+    const root = await openLedger();
+    click(root, '[data-beside-flow]');
+    const group = root.querySelector('.lt-segs') as HTMLElement;
+    const toggle = group.querySelector('[data-beside-flow]') as HTMLElement;
+    expect(toggle.previousElementSibling).toBe(group.querySelector('[data-view="ledger"]'));
+    expect(root.querySelector('.lt-prctx.lt-beside')).toBeNull();
+    expect((group.querySelector('[data-view="flow"]') as HTMLElement).getAttribute('aria-pressed')).toBe('false');
+    expect((group.querySelector('[data-view="ledger"]') as HTMLElement).getAttribute('aria-pressed')).toBe('true');
+    const css = fs.readFileSync(path.join(__dirname, '..', 'src', 'renderer', 'lantern.css'), 'utf8');
+    expect(css.match(/\.lt-seg-pr \{[^}]*\}/)?.[0]).not.toContain('--lt-pr-open');
+    expect(css.match(/\.lt-seg-pr\[aria-pressed="true"\] \{[^}]*\}/)?.[0]).toContain('--lt-pr-open');
+  });
+
   it('puts the Ledger on the left and the Flow on the right, both shown at once', async () => {
     const root = await openLedger();
     click(root, '[data-beside-flow]');

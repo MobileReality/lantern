@@ -216,11 +216,10 @@ function createMacroMode(read: ReadMacro | undefined, redraw: () => void): Macro
       const segments: ViewSegment[] = [{ view: 'files', label: 'Files', count: files, on: !on && !flow?.on && !ledger?.on, tip: FILES_TITLE }];
       if (available(source)) segments.push({ view: 'macro', label: 'Macro', on, tip: graph && graph.level !== 'flat' ? MACRO_AREAS_TITLE : MACRO_TITLE, ...(rest ? { count: topCards } : {}) });
       if (flow) segments.push(flowSegment(flow, uid));
-      if (ledger) segments.push(ledgerSegment(ledger));
+      if (ledger) segments.push({ ...ledgerSegment(ledger), ...(ledger.on && besideFlow ? { after: besideFlowHtml(besideFlow.on) } : {}) });
       const prContext = on && marking ? prMarkingHtml(marking.pr, marking.on) : '';
       const crumbs = on && graph ? crumbsHtml(graph) : '';
-      const beside = ledger?.on && besideFlow ? besideFlowHtml(besideFlow.on) : '';
-      return `${viewSwitchHtml(segments, flow ? flowAsideHtml(flow, uid) : '')}${prContext}${beside}${crumbs}`;
+      return `${viewSwitchHtml(segments, flow ? flowAsideHtml(flow, uid) : '')}${prContext}${crumbs}`;
     },
   };
 }

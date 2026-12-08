@@ -96,7 +96,12 @@
 .lt-seg[aria-pressed="true"] { background: var(--lt-surface); color: var(--lt-ink); box-shadow: inset 0 -2px 0 var(--lt-glow); }
 .lt-seg[aria-pressed="true"] em { color: var(--lt-ink-2); }
 .lt-seg:focus-visible { outline: 2px solid var(--lt-glow); outline-offset: 1px; }
-.lt-seg-pr { margin-left: 3px; padding-left: 9px; border-left: 3px solid var(--lt-pr-open); border-radius: 0 4px 4px 0; }
+.lt-seg-pr { margin-left: 3px; padding-left: 9px; border-left: 3px solid transparent; border-radius: 0 4px 4px 0; }
+.lt-seg-pr[aria-pressed="true"] { border-left-color: var(--lt-pr-open); }
+.lt-seg-beside { padding-left: 8px; border-left: 1px solid var(--lt-rule); border-radius: 0 4px 4px 0; }
+.lt-seg-beside[aria-pressed="true"] { box-shadow: none; background: none; }
+.lt-seg-beside[aria-pressed="true"] .lt-switch { border-color: var(--lt-glow); background: var(--lt-glow-soft); }
+.lt-seg-beside[aria-pressed="true"] .lt-switch::after { transform: translateX(10px); background: var(--lt-glow); }
 .lt-seg-mark { display: inline-flex; color: var(--lt-ink-3); }
 .lt-seg[aria-pressed="true"] .lt-seg-mark { color: var(--lt-pr-open); }
 
