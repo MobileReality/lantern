@@ -155,17 +155,20 @@ src/renderer/lib/lanternlayout.ts . pure a4fe75c2e3b7
   = src/renderer/lib/lanternscope.ts
   = src/renderer/lib/util.ts#fileLabel
 
-src/renderer/lib/lanternledgercode.ts . component 7d4e25b38c8d
+src/renderer/lib/lanternledgercode.ts . component d109153b34cc
 #feature review-screen
   < src/renderer/lib/lanternledgerdiff.ts#LedgerFileState
   < src/renderer/lib/lanternledgerdiff.ts#LedgerRow
   < src/renderer/lib/lanternledgerdiff.ts#LedgerSource
+  = src/renderer/lib/lanternledgerdiff.ts#isFreshFile
   = src/renderer/lib/lanternledgerdiff.ts#spansOf
   = src/renderer/lib/lanternledgerlines.ts#lineEl
+  = src/renderer/lib/lanternledgerlines.ts#newFileNoteEl
+  = src/renderer/lib/lanternledgerlines.ts#sideBySideEl
   < src/renderer/lib/lanternledgerspans.ts#Span
   < src/shared/lantern-facts.ts#LedgerFact
 
-src/renderer/lib/lanternledgerdiff.ts . util 0a9f40a82c20
+src/renderer/lib/lanternledgerdiff.ts . util 50e03153f29f
 #feature review-screen
   < src/main/lantern-prdiff.ts#PrFileDiff
   < src/main/lantern-prfile.ts#PrFile
@@ -183,7 +186,7 @@ src/renderer/lib/lanternledgerhost.ts . state e4bb963b4d50
   < src/renderer/pr-info/index.ts#stateLabel
   < src/shared/lantern-facts.ts#LedgerRead
 
-src/renderer/lib/lanternledgerlines.ts . component f34802de4d48
+src/renderer/lib/lanternledgerlines.ts . component ee28b0a240f5
 #feature review-screen
   < src/renderer/lib/lanternledgerdiff.ts#LedgerRow
   < src/renderer/lib/lanternledgerdiff.ts#LedgerSegment
@@ -198,13 +201,14 @@ src/renderer/lib/lanternledgerspans.ts . pure 5af2b125d8b7
 src/renderer/lib/lanternledgerstore.ts . util 8bc01108dae7
 #feature review-screen
 
-src/renderer/lib/lanternledgerview.ts . component 80e99e4f7307
+src/renderer/lib/lanternledgerview.ts . component 96b5954f7ff6
 #feature review-screen
   = src/renderer/lib/lanternledgercode.ts#createLedgerDrawer
   = src/renderer/lib/lanternledgerdiff.ts#createLedgerSource
   = src/renderer/lib/lanternledgerdiff.ts#factDiff
   = src/renderer/lib/lanternledgerlines.ts#segmentEl
   = src/renderer/lib/lanternledgermodel.ts#groupsOf
+  = src/renderer/lib/lanternreview.ts#keepsItsArrows
   = src/renderer/lib/lanternledgerstore.ts#browserVerifyStore
   < src/shared/lantern-facts.ts#LedgerRead
 
@@ -541,7 +545,7 @@ src/renderer/lib/lanternrelview.ts . pure 9cc7d752f475
   < src/main/lantern.ts
   < src/renderer/lib/lanternlayout.ts
 
-src/renderer/lib/lanternreview.ts . component 5854df9b9f82
+src/renderer/lib/lanternreview.ts . component 07be797c86a3
 #feature review-screen
   = src/renderer/lib/lanterncrucial.ts#createCrucialView
   = src/renderer/lib/codemodal.ts#createCodeView

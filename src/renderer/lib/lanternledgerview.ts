@@ -6,6 +6,7 @@ import type { FactDiff, LedgerReaders, LedgerRow } from './lanternledgerdiff';
 import { segmentEl } from './lanternledgerlines';
 import { BLOCK_LABEL, CHANGE_LABEL, DECIDER_LABEL, FILTER_HINT, FILTER_KEYS, FILTER_LABEL, GROUPING_LABEL, REASON_HINT, REASON_LABEL, countsOf, groupsOf, hasTest, matches } from './lanternledgermodel';
 import type { FactGroup, FilterKey, Grouping } from './lanternledgermodel';
+import { keepsItsArrows } from './lanternreview';
 import { browserVerifyStore } from './lanternledgerstore';
 import type { VerifyStore } from './lanternledgerstore';
 
@@ -32,6 +33,7 @@ const GROUPING_KEY = 'lantern.ledger.grouping';
 const DIFF_SHOWN_ROWS = 30;
 const WIDE_DIFF_MIN = 1000;
 const GROUPINGS: readonly Grouping[] = ['block', 'where'];
+const SIDEWAYS = { ArrowLeft: -1, ArrowRight: 1 } as const;
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, text = '') {
   const node = document.createElement(tag);
@@ -108,7 +110,7 @@ function createLedgerView(opts: LedgerViewOptions): LedgerView {
   const source = createLedgerSource(opts.pr, opts);
   const store = opts.store ?? browserVerifyStore(opts.project, opts.pr);
   const drawer = createLedgerDrawer(source);
-  root.append(page, drawer.el);
+  root.append(page, drawer.backdrop, drawer.el);
   let doc: LedgerDoc | null = null;
   let identity: LedgerIdentity | undefined;
   let grouping = savedGrouping();
@@ -119,12 +121,13 @@ function createLedgerView(opts: LedgerViewOptions): LedgerView {
   const expanded = new Set<string>();
   let disposed = false;
   let wasWide = false;
+  let selected: string | undefined;
 
   const isWide = () => root.clientWidth >= WIDE_DIFF_MIN;
 
   function factEl(fact: LedgerFact) {
     const done = verified.has(fact.id);
-    const row = el('li', `lt-ledger-fact${done ? ' is-verified' : ''}`);
+    const row = el('li', `lt-ledger-fact${done ? ' is-verified' : ''}${fact.id === selected ? ' is-selected' : ''}`);
     row.dataset.fact = fact.id;
     const change = el('span', `lt-ledger-change is-${fact.change === '+' ? 'add' : fact.change === '~' ? 'mod' : 'del'}`, fact.change);
     change.dataset.tip = CHANGE_LABEL[fact.change];
@@ -216,12 +219,50 @@ function createLedgerView(opts: LedgerViewOptions): LedgerView {
     if (focus) root.querySelector<HTMLElement>(focus)?.focus({ preventScroll: true });
   }
 
+  function rowOf(id: string) {
+    return [...page.querySelectorAll<HTMLElement>('.lt-ledger-fact')].find((row) => row.dataset.fact === id);
+  }
+
+  function repaintFact(fact: LedgerFact, focus: string) {
+    const row = rowOf(fact.id);
+    if (!row) return;
+    row.replaceWith(factEl(fact));
+    root.querySelector<HTMLElement>(focus)?.focus({ preventScroll: true });
+  }
+
+  function select(id: string, scroll = false) {
+    selected = id;
+    for (const row of page.querySelectorAll('.lt-ledger-fact.is-selected')) row.classList.remove('is-selected');
+    const row = rowOf(id);
+    row?.classList.add('is-selected');
+    if (scroll) row?.scrollIntoView({ block: 'nearest' });
+  }
+
+  function visibleFacts() {
+    if (!doc) return [];
+    return groupsOf(
+      doc.facts.filter((f) => matches(f, active, verified)),
+      grouping,
+    ).flatMap((group) => group.facts);
+  }
+
+  function stepSelection(delta: -1 | 1) {
+    const facts = visibleFacts();
+    const at = facts.findIndex((f) => f.id === selected);
+    const next = facts[at < 0 ? 0 : Math.min(facts.length - 1, Math.max(0, at + delta))];
+    if (!next) return;
+    select(next.id, true);
+    if (drawer.isOpen()) drawer.open(next);
+  }
+
   async function toggleDiff(fact: LedgerFact) {
-    if (open.delete(fact.id)) return repaint(`[data-ledger-diff="${fact.id}"]`);
+    const diffButton = `[data-ledger-diff="${fact.id}"]`;
+    select(fact.id);
+    if (open.delete(fact.id)) return repaintFact(fact, diffButton);
     open.add(fact.id);
-    repaint(`[data-ledger-diff="${fact.id}"]`);
+    repaintFact(fact, diffButton);
     if (!diffs.has(fact.id)) diffs.set(fact.id, await factDiff(fact, source));
-    if (!disposed && open.has(fact.id)) repaint(`[data-ledger-diff="${fact.id}"]`);
+    if (!disposed && open.has(fact.id)) repaintFact(fact, diffButton);
   }
 
   function toggleVerified(id: string) {
@@ -260,19 +301,32 @@ function createLedgerView(opts: LedgerViewOptions): LedgerView {
     if (diffFact) return void toggleDiff(diffFact);
     const more = target.closest<HTMLElement>('button[data-ledger-more]');
     const moreRow = more?.closest<HTMLElement>('[data-fact]');
-    if (moreRow?.dataset.fact) {
-      expanded.add(moreRow.dataset.fact);
-      return repaint(`[data-ledger-diff="${moreRow.dataset.fact}"]`);
+    const moreFact = factOf(moreRow?.dataset.fact);
+    if (moreFact) {
+      expanded.add(moreFact.id);
+      return repaintFact(moreFact, `[data-ledger-diff="${moreFact.id}"]`);
     }
     const code = factOf(at('data-ledger-code')?.dataset.ledgerCode);
-    if (code) drawer.open(code);
+    if (!code) return;
+    select(code.id);
+    drawer.open(code);
   });
 
-  root.addEventListener('keydown', (ev) => {
-    if (ev.key !== 'Escape' || !drawer.isOpen()) return;
+  function onKey(ev: KeyboardEvent) {
+    if (!root.isConnected || root.closest('.hidden, [hidden]') || ev.defaultPrevented || document.querySelector('.modal:not(.hidden)')) return;
+    if (ev.key === 'Escape' && drawer.isOpen()) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      return drawer.close();
+    }
+    const delta = ev.key === 'ArrowLeft' || ev.key === 'ArrowRight' ? SIDEWAYS[ev.key] : 0;
+    if (!delta || ev.altKey || ev.ctrlKey || ev.metaKey || ev.shiftKey || keepsItsArrows(ev.target)) return;
+    ev.preventDefault();
     ev.stopPropagation();
-    drawer.close();
-  });
+    stepSelection(delta);
+  }
+
+  window.addEventListener('keydown', onKey, true);
 
   function show(read: LedgerRead, who?: LedgerIdentity) {
     identity = who;
@@ -308,6 +362,7 @@ function createLedgerView(opts: LedgerViewOptions): LedgerView {
     show,
     dispose() {
       disposed = true;
+      window.removeEventListener('keydown', onKey, true);
       resize?.disconnect();
     },
   };

@@ -32,7 +32,8 @@
 .lt-ledger-group-count { color: var(--lt-ink-3); font-style: normal; letter-spacing: 0; }
 .lt-ledger-facts { margin: 0; padding: 0; list-style: none; }
 .lt-ledger-fact { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 2px 12px; padding: 10px 8px 10px 4px; border-bottom: 1px solid var(--lt-rule); border-radius: var(--radius-sm); }
-.lt-ledger-fact:hover { background: var(--lt-panel); }
+.lt-ledger-fact:hover, .lt-ledger-fact.is-selected { background: var(--lt-panel); }
+.lt-ledger-fact.is-selected { box-shadow: inset 2px 0 var(--primary); }
 .lt-ledger-fact.is-verified .lt-ledger-now { color: var(--lt-ink-2); }
 .lt-ledger-change { padding-top: 1px; font: 700 var(--fs-md) var(--lt-mono); text-align: center; }
 .lt-ledger-change.is-add { color: var(--success); }
@@ -89,6 +90,7 @@
 .lt-ledger-cell { display: grid; grid-template-columns: 40px 16px minmax(0, 1fr); overflow: hidden; white-space: pre; font: var(--fs-sm) / 1.6 var(--lt-mono); }
 .lt-ledger-cell .lt-ledger-src { overflow: hidden; text-overflow: ellipsis; }
 .lt-ledger-cell.is-context .lt-ledger-src { color: var(--lt-ink-3); }
+.lt-ledger-cell.is-context.is-anchored .lt-ledger-src { color: var(--lt-ink); }
 .lt-ledger-cell.is-blank { background: repeating-linear-gradient(135deg, transparent 0 6px, var(--df-fold-bg) 6px 12px); }
 .lt-ledger-cell.is-added { background: var(--df-add-bg); box-shadow: inset 3px 0 0 var(--df-add-bar); }
 .lt-ledger-cell.is-removed { background: var(--df-del-bg); box-shadow: inset 3px 0 0 var(--df-del-bar); }
@@ -99,7 +101,9 @@
 .lt-ledger-line.is-added { background: var(--df-add-bg); box-shadow: inset 3px 0 0 var(--df-add-bar); }
 .lt-ledger-line.is-removed { background: var(--df-del-bg); box-shadow: inset 3px 0 0 var(--df-del-bar); }
 
-.lt-ledger-drawer { position: fixed; top: 0; right: 0; bottom: 0; z-index: 30; display: flex; flex-direction: column; width: min(560px, 46vw); min-width: 320px; background: var(--lt-panel); border-left: 1px solid var(--border-strong); box-shadow: -18px 0 36px rgba(0, 0, 0, 0.4); overflow: hidden; }
+.lt-ledger-backdrop { position: fixed; inset: 0; z-index: 29; background: rgba(0, 0, 0, 0.5); }
+.lt-ledger-backdrop[hidden] { display: none; }
+.lt-ledger-drawer { position: fixed; top: 0; left: 0; bottom: 0; z-index: 30; display: flex; flex-direction: column; width: min(980px, 72vw); min-width: 320px; background: var(--lt-panel); border-right: 1px solid var(--border-strong); box-shadow: 18px 0 36px rgba(0, 0, 0, 0.4); overflow: hidden; }
 .lt-ledger-drawer[hidden] { display: none; }
 .lt-ledger-drawer-head { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; background: var(--toolbar); border-bottom: 1px solid var(--lt-rule); }
 .lt-ledger-drawer-fact { flex: 1; margin: 0; font-size: var(--fs-md); line-height: 1.45; }
