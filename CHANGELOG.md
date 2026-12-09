@@ -18,18 +18,12 @@ All notable changes to Lantern are listed here. The format follows
 - A Flows switch beside the Ledger shows the pull request's flow, and the steps a fact belongs to
   light up.
 - Pull request review in Settings, listed with the other settings categories as option cards:
-  Guided PR Review, Ledger PR Review or Both. The Ledger and the choice are in the installed app.
+  Guided PR Review, Ledger PR Review or Both.
 
 ### Changed
 
 - Delegates write the record the chosen mode asks for: the flow, the ledger or both.
 - When a pull request adopts a local record, that record's facts move to the pull request's record.
-
-### Fixed
-
-- Ledger diffs stay scrollable once opened, keep your focus while they load, and the code drawer
-  opens on the right lines of long files and marks only genuinely new files as new.
-- On Windows the project's home folder is passed correctly to the git fetch the app runs.
 
 ## [0.6.1] - 2026-12-04
 
@@ -269,7 +263,8 @@ All notable changes to Lantern are listed here. The format follows
 - Issue templates and a pull request template.
 - GitHub pull request state in the review view.
 
-[Unreleased]: https://github.com/MobileReality/lantern/compare/v0.6.1...HEAD
+[Unreleased]: https://github.com/MobileReality/lantern/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/MobileReality/lantern/compare/v0.6.1...v0.7.0
 [0.6.1]: https://github.com/MobileReality/lantern/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/MobileReality/lantern/compare/v0.5.1...v0.6.0
 [0.5.1]: https://github.com/MobileReality/lantern/compare/v0.5.0...v0.5.1
