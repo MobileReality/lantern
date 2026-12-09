@@ -42,9 +42,9 @@ function ledgerSegment(bar: LedgerBar): ViewSegment {
 }
 
 function createLedgerHost(opts: LedgerHostOptions): LedgerHost {
-  const el = document.createElement('div');
-  el.className = 'lt-ledger-host';
-  el.hidden = true;
+  const host = document.createElement('div');
+  host.className = 'lt-ledger-host';
+  host.hidden = true;
   const reads = new Map<string, LedgerRead>();
   const asked = new Set<string>();
   const views = new Map<string, LedgerView>();
@@ -90,15 +90,15 @@ function createLedgerHost(opts: LedgerHostOptions): LedgerHost {
   }
 
   return {
-    el,
+    el: host,
     available,
     request,
     paint(pr) {
       const read = pr ? reads.get(pr.id) : undefined;
-      if (!pr || !read?.present) return el.replaceChildren();
+      if (!pr || !read?.present) return host.replaceChildren();
       const view = viewFor(pr);
       view.show(read, { state: stateLabel(pr), stateClass: stateClass(pr), title: pr.title, branch: pr.branch });
-      el.replaceChildren(view.el);
+      host.replaceChildren(view.el);
     },
     bar: (pr, on) => (available(pr) ? { on } : null),
     fact: (pr) => (pr && available(pr) ? viewFor(pr).current() : null),

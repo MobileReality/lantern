@@ -155,7 +155,7 @@ src/renderer/lib/lanternlayout.ts . pure a4fe75c2e3b7
   = src/renderer/lib/lanternscope.ts
   = src/renderer/lib/util.ts#fileLabel
 
-src/renderer/lib/lanternledgercode.ts . component 66d7e9ee41e6
+src/renderer/lib/lanternledgercode.ts . component ee4d215de583
 #feature review-screen
   < src/renderer/lib/fixrequests/model.ts#LinePlace
   = src/renderer/lib/lanternledgercolour.ts#colourLines
@@ -169,6 +169,7 @@ src/renderer/lib/lanternledgercode.ts . component 66d7e9ee41e6
   = src/renderer/lib/lanternledgerlines.ts#newFileNoteEl
   < src/renderer/lib/lanternledgerspans.ts#Span
   = src/renderer/lib/lanternmove.ts#motionOn
+  < src/renderer/lib/util.ts#el
   < src/shared/lantern-facts.ts#LedgerFact
 
 src/renderer/lib/lanternledgercolour.ts . component 32ac51e4151c
@@ -177,8 +178,9 @@ src/renderer/lib/lanternledgercolour.ts . component 32ac51e4151c
   = src/renderer/lib/codeview.ts#langFor
   = src/renderer/lib/diffview.ts#diffLexicalLines
 
-src/renderer/lib/lanternledgerdelta.ts . component ec679f0a62ce
+src/renderer/lib/lanternledgerdelta.ts . component b1444f2815e8
 #feature review-screen
+  < src/renderer/lib/util.ts#el
   < src/shared/lantern-facts.ts#LedgerFact
 
 src/renderer/lib/lanternledgerdiff.ts . util 50e03153f29f
@@ -195,7 +197,7 @@ src/renderer/lib/lanternledgerflow.ts . util 8ebd09dacf7a
   = src/renderer/lib/lanternflow.ts#stepKey
   < src/shared/lantern-facts.ts#LedgerFact
 
-src/renderer/lib/lanternledgerhost.ts . state 1bbe1e71ff6c
+src/renderer/lib/lanternledgerhost.ts . state e42f47d6fa35
 #feature review-screen
   < src/main/lantern.ts
   < src/renderer/lib/fixrequests/store.ts#FixStores
@@ -207,10 +209,11 @@ src/renderer/lib/lanternledgerhost.ts . state 1bbe1e71ff6c
   < src/shared/lantern-facts.ts#LedgerFact
   < src/shared/lantern-facts.ts#LedgerRead
 
-src/renderer/lib/lanternledgerlines.ts . component 927ef8ae3557
+src/renderer/lib/lanternledgerlines.ts . component ee3a9ae98cb7
 #feature review-screen
   < src/renderer/lib/lanternledgerdiff.ts#LedgerRow
   < src/renderer/lib/lanternledgerdiff.ts#LedgerSegment
+  < src/renderer/lib/util.ts#el
 
 src/renderer/lib/lanternledgermodel.ts . pure 40492397aadd
 #feature review-screen
@@ -225,7 +228,7 @@ src/renderer/lib/lanternledgerspans.ts . pure 5af2b125d8b7
 src/renderer/lib/lanternledgerstore.ts . util 05224c68e0b8
 #feature review-screen
 
-src/renderer/lib/lanternledgerview.ts . component 35d409e29add
+src/renderer/lib/lanternledgerview.ts . component d1020708f360
 #feature review-screen
   = src/renderer/lib/comments/ledger.ts#createLedgerComments
   < src/renderer/lib/fixrequests/model.ts#FixItem
@@ -242,6 +245,7 @@ src/renderer/lib/lanternledgerview.ts . component 35d409e29add
   = src/renderer/lib/lanternreview.ts#runFileStep
   = src/renderer/lib/lanternledgerstore.ts#browserVerifyStore
   = src/renderer/lib/textselection.ts#isSelectingWithin
+  < src/renderer/lib/util.ts#el
   < src/shared/lantern-facts.ts#LedgerRead
 
 src/renderer/lib/lanternlock.ts . component 1fbd951084c9

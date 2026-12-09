@@ -8,6 +8,7 @@ import { colourLines } from './lanternledgercolour';
 import { lineEl, newFileNoteEl } from './lanternledgerlines';
 import { motionOn } from './lanternmove';
 import type { Span } from './lanternledgerspans';
+import { el } from './util';
 
 interface CodeLine {
   row: LedgerRow;
@@ -33,13 +34,6 @@ const MAX_SPANS = 4;
 const MAX_SPAN_LINES = 70;
 const BEYOND_LOADED = 'These lines are beyond the part of this file that was loaded.';
 const ROLE_LABEL: Record<string, string> = { code: 'Code', test: 'Test', doc: 'Doc', context: 'Context' };
-
-function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, text = '') {
-  const node = document.createElement(tag);
-  node.className = cls;
-  if (text) node.textContent = text;
-  return node;
-}
 
 function linesOf(state: LedgerFileState): CodeLine[] {
   if (!state.changed) return (state.text ?? '').replace(/\r\n/g, '\n').split('\n').map((text, at) => ({ row: { kind: ' ', old: at + 1, now: at + 1, at: at + 1, text }, gone: [] }));

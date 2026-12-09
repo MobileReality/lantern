@@ -529,6 +529,19 @@ describe('the Ledger of pull request 117', () => {
       expect(document.activeElement).toBe(input);
     });
 
+    it('keeps focus where the user moved it while the diff was still loading', async () => {
+      let release: (value: PrFileDiff) => void = () => {};
+      const held = new Promise<PrFileDiff>((resolve) => { release = resolve; });
+      const view = mount(present('117'), { readDiff: () => held });
+      const input = document.createElement('input');
+      document.body.append(input);
+      click(view.el, '[data-ledger-diff="drag.scrolls"]');
+      input.focus();
+      release({ ok: true, diff: DRAG_DIFF, truncated: false, binary: false });
+      await vi.waitFor(() => expect(view.el.querySelector('[data-fact="drag.scrolls"] .lt-ledger-diff')).not.toBeNull());
+      expect(document.activeElement).toBe(input);
+    });
+
     it('puts focus back on the Diff button when the user left it there', async () => {
       prefers(false);
       vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
