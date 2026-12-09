@@ -93,6 +93,25 @@ describe('the pull request review section of Settings', () => {
     expect(section()?.querySelector('.st-record-problem')?.textContent).toContain('must be one of');
   });
 
+  it('keeps the problem line empty when the save worked but the extensions report something else', async () => {
+    await open();
+    extensionsRecordMode.mockResolvedValueOnce(panel({ mode: 'ledger', error: 'Could not drop the removed skill.' }));
+    choices()[1].click();
+    await settled();
+    expect(section()?.querySelector('[role="alert"]')?.textContent).toBe('');
+    expect(section()?.querySelector('.st-record-saved')?.textContent).toMatch(/Pull request review: /);
+  });
+
+  it('shows each option as a card with its description and no tooltip', async () => {
+    await open();
+    const cards = [...dialog().querySelectorAll<HTMLElement>('[data-panel="pr-record"] label.st-record-choice')];
+    expect(cards).toHaveLength(3);
+    for (const card of cards) {
+      expect(card.dataset.tip).toBeUndefined();
+      expect(card.querySelector('.st-record-tip')?.textContent).not.toBe('');
+    }
+  });
+
   it('falls back to the last saved value, not the opening one, when a later save fails', async () => {
     await open();
     choices()[1].click();
