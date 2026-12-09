@@ -5,7 +5,7 @@ lantern-pr 1
 #branch fix/facts-follow-record
 #base feat/behaviour-ledger
 #opened 2026-12-09
-#head 764c21048aef3236f03e28f4b00eabfa577e8902
+#head 0916cb5520d6cb8116fa2923ae93040adc38ba26
 #describe what A record's .facts file is copied where the record is mirrored or carried, and deleted where the record is dismissed or adopted.
 #describe before dismiss left 42.facts behind; carry copied only the .branch file.
 #describe after The facts move and go with the record.
