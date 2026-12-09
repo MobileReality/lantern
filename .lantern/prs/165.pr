@@ -5,7 +5,7 @@ lantern-pr 1
 #branch fix/record-mode-judged-by-status
 #base feat/behaviour-ledger
 #opened 2026-12-09
-#head e7f60323a477f57342f04178b7aa072b1df8e07f
+#head 7be05ad48efde078fd3f91a309e5497aa5133b8e
 #describe what The handover check judges a delegate by the record mode its own status printed, and verify accepts --record-mode.
 #describe what The sync skill, delegate README and primitives map now agree with the record modes.
 #describe before A run that printed flow and followed flow.md failed when the setting had since become ledger.
