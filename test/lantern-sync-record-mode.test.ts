@@ -129,6 +129,20 @@ describe('sync.mjs verify under each record mode', () => {
     expect(sync('flow', 'verify', '--base', 'main', '--branch', BRANCH, '--require-pr', '--require-reason', '--require-order', '--require-flow').status).toBe(0);
   });
 
+  it('--record-mode judges by the given mode whatever the setting says', () => {
+    expect(record('--flow-file', tmpFile('flow.json', [story])).status).toBe(0);
+    const asGiven = (setting: string, given: string) => sync(setting, 'verify', '--base', 'main', '--branch', BRANCH, '--require-pr', '--require-reason', '--require-order', '--require-flow', '--require-guide', '--record-mode', given);
+    const flowRun = asGiven('ledger', 'flow');
+    expect(flowRun.status).toBe(1);
+    expect(flowRun.stdout).toMatch(/no guide/);
+    expect(flowRun.stdout).not.toMatch(/facts/);
+    const ledgerRun = asGiven('flow', 'ledger');
+    expect(ledgerRun.status).toBe(1);
+    expect(ledgerRun.stdout).toContain(`${FACTS}: missing`);
+    expect(ledgerRun.stdout).not.toMatch(/no guide/);
+    expect(asGiven('flow', 'nope').status).toBe(2);
+  });
+
   it('ledger demands the facts and the flow but not the guide', () => {
     expect(record().status).toBe(0);
     const noFlow = gate('ledger');

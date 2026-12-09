@@ -360,6 +360,35 @@ describe('check-skill-use holds a delegate to the record rules of the current mo
     expect(run([...passingCalls(), status(), read(rules('ledger'))], [], 'a1', world).status).toBe(0);
   });
 
+  describe('when the setting changed after the run started', () => {
+    const answered = (id: string, mode: string) => ({ type: 'tool_result', tool_use_id: id, content: `lantern-sync status: 3 records\nrecord-mode: ${mode}\nrecord-rules: ${rules(mode)}\n` });
+    const statusOf = (id: string) => ({ ...status(), id });
+
+    it.each([
+      ['flow', 'ledger'],
+      ['ledger', 'flow'],
+      ['both', 'ledger'],
+    ])('judges a run whose status printed %s by %s rules though the setting now says %s', (printed, now) => {
+      const calls = [statusOf('t1'), answered('t1', printed), read(rules(printed))];
+      const r = delegate(calls, now);
+      expect(findings(r.out)).toEqual([]);
+      expect(r.status).toBe(0);
+      expect(r.out).toContain(`record-mode: ${printed} (printed by the run's own sync.mjs status)`);
+    });
+
+    it('still fails a run that never read the rules of the mode it was given', () => {
+      const r = delegate([statusOf('t1'), answered('t1', 'flow'), read(rules('ledger'))], 'ledger');
+      expect(r.status).toBe(1);
+      expect(findings(r.out)).toEqual(['record-rules-wrong-mode record/ledger.md', 'record-rules-not-read record/flow.md']);
+    });
+
+    it('ignores a record-mode line that is not the answer to a status call', () => {
+      const r = delegate([statusOf('t1'), answered('t2', 'flow'), read(rules('ledger'))], 'ledger');
+      expect(r.status).toBe(0);
+      expect(r.out).not.toContain('printed by');
+    });
+  });
+
   it('does not mistake a record folder of the project for the sync skill\'s', () => {
     const r = delegate([status(), read(rules('ledger')), read('/project/record/both.md'), bash('cat /project/record/flow.md')], 'ledger');
     expect(r.status).toBe(0);

@@ -422,7 +422,8 @@ the map records no model) and `## Procedure` step 3 first.
 13. `node <Skills>/lantern-sync/scripts/sync.mjs verify --base <target> --require-pr --require-reason --require-order --require-flow --require-guide --branch <type>/<slug>`
     must be green (exit 0) before you report. Red: fix what it prints, then **Re-entry**. The command
     is the same whatever the record mode: `verify` reads the mode itself, and your record rules say
-    what it demands.
+    what it demands. If the setting changed since your step 1 printed `record-mode: <mode>`, add
+    `--record-mode <mode>` with the printed one; you follow the rules of the mode you were given.
 
 **Every push is plain.** Remote work is exactly: push your own branch, open one PR. Each push (the
 first, the Lantern record push of step 12, re-entry pushes, the reviewer-never-arrives push) is a plain
