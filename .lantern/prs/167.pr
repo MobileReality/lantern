@@ -1,0 +1,40 @@
+lantern-pr 1
+# 167
+#title Show pull request review options as cards
+#url https://github.com/MobileReality/lantern/pull/167
+#branch fix/record-option-cards
+#base feat/behaviour-ledger
+#opened 2026-12-09
+#head 0748c76c6e4d29344c11d46ec96a53082aa108af
+#describe what The three Pull request review options in Settings are cards with their description always visible and the radio centred on the name.
+#describe what After a save, the problem line shows an error only when the record mode did not save.
+#describe before Options were plain radios with a tooltip; any error from the extensions response showed as a problem.
+#describe after Each option is a clickable card; an unrelated extensions warning after a successful save stays out of the problem line.
+#describe verified pnpm run typecheck, pnpm run lint and pnpm test are green.
+~ src/renderer/features/record-panel.ts
+~ src/renderer/settings.css
+~ test/settings-record-panel.test.ts
+#order src/renderer/features/record-panel.ts
+#order src/renderer/settings.css
+#order test/settings-record-panel.test.ts
+#story Choosing how pull requests are reviewed
+#step actor A Lantern user
+#file src/renderer/features/record-panel.ts
+#step action opens Settings, Pull request review
+#file src/renderer/features/record-panel.ts
+#step subject the three review options
+#file src/renderer/settings.css
+#file test/settings-record-panel.test.ts
+#below interaction picks an option by clicking anywhere on its card
+#below consequence an unrelated warning looked like a failed save => only a record-mode problem shows after a save
+#guide The review options are cards with their description visible, and an unrelated warning no longer shows as a failed save.
+#risk low Renderer-only change to one Settings panel; the record-mode write is untouched.
+#gstep careful Cards and the save problem rule
+#gwhy The panel builds each option with its description, and shows a returned error only when the chosen mode did not save.
+#ghunk src/renderer/features/record-panel.ts
+#gstep skim Card layout
+#gwhy A grid keeps the radio centred on the option name while the description sits beneath it.
+#ghunk src/renderer/settings.css
+#gstep skim Tests for both
+#gwhy Proves an unrelated error leaves the problem line empty and that each card carries a description and no tooltip.
+#ghunk test/settings-record-panel.test.ts
