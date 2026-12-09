@@ -6,6 +6,11 @@ All notable changes to Lantern are listed here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Every file a pull request changes now appears in its Ledger: the facts are refused, and the check
+  is red, while a changed file is anchored by no fact or ceremony.
+
 ## [0.7.1] - 2026-12-09
 
 ### Fixed

@@ -11,6 +11,8 @@ const syncScript = path.join(here, 'sync.mjs');
 const setupDir = path.join(path.dirname(skillDir), 'lantern-setup');
 const L = await import(pathToFileURL(path.join(setupDir, 'scripts', 'lib.mjs')).href);
 
+const Facts = await import(pathToFileURL(path.join(here, 'facts.mjs')).href);
+
 const MODEL = 'claude-sonnet-5-5';
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lantern-sync-selftest-'));
 let repo = path.join(tmp, 'project');
@@ -419,6 +421,7 @@ function recordModes() {
         ['a symbol the file lacks', { purpose: 'p', facts: [{ ...fact, anchors: [{ path: 'src/a.ts', symbol: 'MISSING' }] }] }, /"MISSING" does not appear/],
         ['no purpose', { facts: [fact] }, /purpose is missing/],
         ['two facts with one id', { purpose: 'p', facts: [fact, fact] }, /used twice/],
+        ['a changed file that no fact or ceremony anchors', { purpose: 'p', facts: [{ ...fact, anchors: [fact.anchors[0]] }] }, /^\s*src\/a\.test\.ts: changed but anchored by no fact or ceremony/m],
     ]) {
         const refused = writeFacts(value);
         check(`facts refuses ${label} and writes nothing`, refused.status === 2 && pattern.test(refused.stderr) && !exists('.lantern/prs/12.facts'), refused.stderr);
@@ -430,6 +433,11 @@ function recordModes() {
     check('facts writes the file with the record meta, #head and the code anchor as a bare @', written.status === 0 && factsText.startsWith('lantern-facts 1\n# 12\n#title feat: cap a\n') && factsText.includes(`#head ${head}`) && factsText.includes('#branch feat/limit') && factsText.includes('fact + a.cap rules domain ticket app\n') && factsText.includes('@ src/a.ts#LIMIT') && factsText.includes('@test src/a.test.ts#"caps at five"'), written.stderr + factsText);
     const checked = sync('check-facts', '--base', 'main');
     check('check-facts is GREEN on the written file', checked.status === 0, checked.stdout);
+    const factOnly = writeFacts({ purpose: 'a is capped at five.', facts: [fact] });
+    check('facts accepts changed files anchored only by a fact, with the map files under .lantern/ exempt', factOnly.status === 0, factOnly.stderr);
+    const ceremonyOnly = writeFacts({ purpose: 'a is capped at five.', facts: [{ ...fact, anchors: [fact.anchors[0]] }], ceremony: [{ id: 'tests', say: 'The test file is new.', anchors: [{ role: 'test', path: 'src/a.test.ts' }] }] });
+    check('facts accepts a changed file anchored only by a ceremony', ceremonyOnly.status === 0, ceremonyOnly.stderr);
+    check('facts writes the good file again', writeFacts(good).status === 0);
     const ledgerGreen = syncAs('ledger', ...gate);
     check('modes: under ledger verify is GREEN with the facts and no guide', ledgerGreen.status === 0, ledgerGreen.stdout);
     check('modes: flow ignores the facts and stays RED only on the guide', syncAs('flow', ...gate).stdout === flowUnset.stdout);
@@ -448,7 +456,12 @@ function recordModes() {
     write('.lantern/prs/12.facts', factsText.replace(/#why .*\n/, ''));
     const noWhy = sync('check-facts', '--base', 'main');
     check('check-facts is RED on a fact with no #why', noWhy.status === 1 && /fact a\.cap has no #why/.test(noWhy.stdout), noWhy.stdout);
+    write('.lantern/prs/12.facts', factsText.replace('@test src/a.test.ts#"caps at five"\n', '').replace(/\nceremony tests[\s\S]*$/, '\n'));
+    const unanchored = sync('check-facts', '--base', 'main');
+    check('check-facts is RED on a changed file no fact or ceremony anchors', unanchored.status === 1 && /src\/a\.test\.ts: changed but anchored by no fact or ceremony/.test(unanchored.stdout) && /1 problem/.test(unanchored.stdout), unanchored.stdout);
     write('.lantern/prs/12.facts', factsText);
+    const exempt = Facts.factsSemanticProblems(Facts.parseFacts(factsText), { changed: new Set(['src/a.ts', 'src/a.test.ts', '.lantern/map/src.lantern', '.lantern/lang/en/src.json']), removed: new Set(), readHead: () => 'LIMIT "caps at five"', readBase: () => null });
+    check('facts: a changed file under .lantern/ needs no anchor', exempt.length === 0, exempt.join('\n'));
 
     write('src/a.ts', 'export const LIMIT = 6;\nexport const a = LIMIT;\n');
     git('add', 'src/a.ts');
