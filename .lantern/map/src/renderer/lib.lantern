@@ -796,7 +796,7 @@ src/renderer/lib/semantic-limit-notice.ts . component b0a8ff5b5628
 #feature code-insight
   < src/shared/code-highlighting.ts#SemanticHighlightResult
 
-src/renderer/lib/settings-editor.ts . component 9208137a669f
+src/renderer/lib/settings-editor.ts . component f7c7c37c8147
   = src/renderer/lib/settings-search.ts
   < src/shared/settings-registry.ts#SETTINGS
   < src/shared/settings-schema.ts#NumberSetting

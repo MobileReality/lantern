@@ -2321,7 +2321,7 @@ test/settings-reasons.test.ts . test dcd34486b0c4
   < src/shared/settings-registry.ts#SETTING_DEFAULTS
   < src/main/settings-model.ts#isValidValue
 
-test/settings-record-panel.test.ts . test c702eab2b72b
+test/settings-record-panel.test.ts . test fb5a51830a88
 #feature skill-installer
   = src/renderer/features/record-panel.ts
   = src/renderer/features/settings.ts
