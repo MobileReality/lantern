@@ -202,7 +202,7 @@ test/delegate-e2e-harness.test.ts . test ed852dfdfbff
   = scripts/e2e-delegate/session.mjs
   = scripts/e2e-delegate/workspace.mjs
 
-test/delegate-e2e-record-modes.test.ts . test 59f64a2cd7c7
+test/delegate-e2e-record-modes.test.ts . test 8b332a4d9128
 #feature skill-checks
   < skills/lantern-setup/scripts/prs.mjs#parsePr
   < skills/lantern-sync/scripts/record-mode.mjs#readRecordMode
