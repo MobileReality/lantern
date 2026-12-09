@@ -12,14 +12,13 @@ const errorMessage = (error: unknown) => (error instanceof Error ? error.message
 
 function choice(mode: RecordMode, checked: boolean, onPick: () => void): HTMLElement {
   const label = el('label', 'st-record-choice');
-  label.dataset.tip = msg(`settingsRecord.${mode}Tip`);
   const radio = document.createElement('input');
   radio.type = 'radio';
   radio.name = 'pr-record-mode';
   radio.value = mode;
   radio.checked = checked;
   radio.addEventListener('change', () => radio.checked && onPick());
-  label.append(radio, el('span', 'st-record-label', msg(`settingsRecord.${mode}`)));
+  label.append(radio, el('span', 'st-record-label', msg(`settingsRecord.${mode}`)), el('span', 'st-record-tip', msg(`settingsRecord.${mode}Tip`)));
   return label;
 }
 
@@ -31,7 +30,6 @@ async function mountRecordPanel(section: HTMLElement): Promise<boolean> {
   } catch {
     return false;
   }
-  section.dataset.recordSection = 'true';
   const desc = el('p', 'st-desc', msg('settingsRecord.hint'));
   const group = el('div', 'st-record');
   group.setAttribute('role', 'radiogroup');
@@ -52,8 +50,9 @@ async function mountRecordPanel(section: HTMLElement): Promise<boolean> {
       const next = await window.ccmws.extensionsRecordMode(project, mode);
       state = next;
       show(next);
-      saved.textContent = next.error ? '' : msg('settingsRecord.saved', { mode: msg(`settingsRecord.${mode}`) });
-      if (next.error) problem.textContent = next.error;
+      const refused = next.recordMode !== mode;
+      saved.textContent = refused ? '' : msg('settingsRecord.saved', { mode: msg(`settingsRecord.${mode}`) });
+      if (refused && next.error) problem.textContent = next.error;
     } catch (error) {
       show(state);
       saved.textContent = '';
