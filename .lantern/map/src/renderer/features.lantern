@@ -50,7 +50,7 @@ src/renderer/features/explain.ts . component 8d84de6f1aef
   = src/renderer/commands/index.ts#registerCommand
   < src/shared/project-data.ts#EXPLAINS_DIR
 
-src/renderer/features/lantern.ts . component e997c9cb29f8
+src/renderer/features/lantern.ts . component d1575605af16
 #feature file-graph
   < src/main/lantern.ts
   < src/main/setup-progress.ts
@@ -105,6 +105,15 @@ src/renderer/features/provider-control.ts . component e3d438ce1096
   = src/renderer/popover/index.ts#rovingFocus
   < src/renderer/state.ts#app
 
+src/renderer/features/record-panel.ts . component 2f95ca68e235
+#feature skill-installer
+  < src/main/extensions.ts#ExtensionsPanel
+  = src/preload/workspace.ts#extensionsRecordMode
+  < src/renderer/lib/settings-editor.ts#SettingsPanel
+  < src/renderer/lib/util.ts#el
+  < src/renderer/state.ts#activeProjectPath
+  < src/shared/lang/messages.ts#msg
+
 src/renderer/features/rtk-panel.ts . component 9cc9770a6850
   = src/preload/workspace.ts#rtkStatus
   < src/renderer/lib/settings-editor.ts#SettingsPanel
@@ -119,8 +128,9 @@ src/renderer/features/server-load.ts . component aa84e39c548a
   = src/renderer/features/load-screen.ts
   = src/renderer/lib/editorload.ts
 
-src/renderer/features/settings.ts . component 83a8981e57ff
+src/renderer/features/settings.ts . component 314fc86f2dfe
   < src/renderer/features/cli-panel.ts#cliPanel
+  < src/renderer/features/record-panel.ts#recordPanel
   < src/renderer/features/rtk-panel.ts#rtkPanel
   > src/renderer/lib/notification-sound.ts#playSound
   = src/renderer/lib/settings-editor.ts#mountSettingsEditor

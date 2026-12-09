@@ -174,6 +174,10 @@ test/comments-layer.test.ts . test 8ddc6d20d09f
   = src/renderer/lib/comments/layer.ts
   = test/helpers/comment-body.ts
 
+test/comments-ledger-rows.test.ts . test 1e03d177b9ad
+#feature review-comments
+  = src/renderer/lib/comments/rows.ts#lineRows
+
 test/comments-note.test.ts . test 211741042964
 #feature review-comments
   = src/renderer/lib/comments/note.ts
@@ -197,6 +201,19 @@ test/delegate-e2e-harness.test.ts . test 083f90565f38
   = scripts/e2e-delegate/report.mjs
   = scripts/e2e-delegate/run.mjs
   = scripts/e2e-delegate/session.mjs
+  = scripts/e2e-delegate/workspace.mjs
+
+test/delegate-e2e-record-modes.test.ts . test 8b332a4d9128
+#feature skill-checks
+  < skills/lantern-setup/scripts/prs.mjs#parsePr
+  < skills/lantern-sync/scripts/record-mode.mjs#readRecordMode
+  = scripts/e2e-delegate/checks.mjs
+  = scripts/e2e-delegate/plan.mjs
+  = scripts/e2e-delegate/projects.mjs
+  = scripts/e2e-delegate/report.mjs
+  = scripts/e2e-delegate/run.mjs
+  = scripts/e2e-delegate/session.mjs
+  = scripts/e2e-delegate/verify.mjs
   = scripts/e2e-delegate/workspace.mjs
 
 test/delegate-edit-permissions.test.ts . test 2ece29a94eab
@@ -233,14 +250,14 @@ test/lantern-delegate-lint-reviewer.test.ts . test b98b884bab07
 #feature delegate-runs
   = skills/lantern-delegate/scripts/lint-reviewer.mjs
 
-test/lantern-delegate-check-skill-use.test.ts . test 1770ba66bc9e
+test/lantern-delegate-check-skill-use.test.ts . test 94e79ffbdfc2
 #feature delegate-runs
   < skills/lantern-delegate/scripts/bundled-skills.mjs
   = skills/lantern-delegate/scripts/check-skill-use.mjs
   = skills/lantern-delegate/scripts/required-skills.mjs
   < skills/lantern-delegate/protocol.md
 
-test/lantern-delegate-complex.test.ts . test 09d25326981e
+test/lantern-delegate-complex.test.ts . test 76a24d495c68
 #feature delegate-runs
   < skills/lantern-delegate-complex/SKILL.md
   < skills/lantern-delegate-complex/agents/lantern-delegate-complex-fable-high.md
@@ -419,6 +436,12 @@ test/fix-requests-format.test.ts . test 39b6e46a9c61
 test/fix-requests-intent.test.ts . test 4766a75a4d28
 #feature review-comments
   = src/renderer/lib/fixrequests/intent.ts#intentOf
+
+test/fix-requests-place.test.ts . test 302ca21f9682
+#feature review-comments
+  = src/renderer/lib/fixrequests/format.ts#formatFixRequests
+  = src/renderer/lib/fixrequests/model.ts#parseItems
+  = src/renderer/lib/fixrequests/store.ts#createFixStores
 
 test/fix-requests-store.test.ts . test 4ffad7bb28ae
 #feature review-comments
@@ -653,6 +676,12 @@ test/lantern-enumerate.test.ts . test 294ef8a24301
   = src/main/lantern-enumerate.ts
   = src/main/lantern.ts
 
+test/lantern-facts-parse.test.ts . test f206ffaaa242
+#feature review-screen
+  = src/main/lantern-facts-parse.ts#parseFacts
+  = src/main/lantern-facts.ts#readPrFacts
+  = src/main/lantern-facts.ts#readRegisteredPrFacts
+
 test/lantern-flow-files-view.test.ts . test 20b5676d7809
 #feature pr-flow
   = src/main/lantern-pr-parse.ts#parsePrRecord
@@ -757,6 +786,37 @@ test/lantern-host-github.test.ts . test ac81e08f781c
   = test/helpers/fake-tokens.ts#fakeAtlassianToken
   = test/helpers/git-repo.ts
   = test/helpers/host-world.ts
+
+test/lantern-ledger-colour.test.ts . test e9fddbd2b433
+#feature review-screen
+  = src/renderer/lib/lanternledgercolour.ts#colourLines
+  = src/renderer/lib/lanternledgerlines.ts#segmentEl
+  < src/renderer/lib/lanternledgerdiff.ts#LedgerRow
+  = src/renderer/lib/lanternledgerview.ts#createLedgerView
+  = src/main/lantern-facts-parse.ts#parseFacts
+
+test/lantern-ledger-comments.test.ts . test cc6a2a05148d
+#feature review-comments
+  = src/main/lantern-facts-parse.ts#parseFacts
+  = src/renderer/lib/fixrequests/store.ts#storageKey
+  = src/renderer/lib/lanternledgerview.ts#createLedgerView
+  = src/renderer/lib/lanternview.ts#mountLanternView
+  = test/helpers/lantern-map.ts#mapOf
+
+test/lantern-ledger-flow-beside.test.ts . test 5a33548340e9
+#feature review-screen
+  = src/main/lantern-facts-parse.ts#parseFacts
+  = src/renderer/lib/lanternledgerflow.ts#touchedSteps
+  = src/renderer/lib/lanternview.ts#mountLanternView
+  = test/helpers/lantern-macro-fixture.ts
+  = test/helpers/lantern-map.ts#mapOf
+
+test/lantern-ledger-view.test.ts . test 255316aa2085
+#feature review-screen
+  = src/main/lantern-facts-parse.ts#parseFacts
+  = src/renderer/lib/lanternledgerview.ts#createLedgerView
+  = src/renderer/lib/lanternview.ts#mountLanternView
+  = test/helpers/lantern-map.ts#mapOf
 
 test/lantern-lift.test.ts . test aff9340cafdb
 #feature file-graph
@@ -1688,7 +1748,38 @@ test/lantern-sync-guide.test.ts . test a902881fea4a
   = test/helpers/git-repo.ts
   = test/helpers/lantern-plan-world.ts
 
-test/lantern-sync-resolution.test.ts . test f1a9391762fb
+test/lantern-sync-facts.test.ts . test be14f8c4f4ea
+#feature map-sync
+  = skills/lantern-sync/scripts/facts.mjs
+  = src/main/lantern-facts-parse.ts#parseFacts
+  = src/renderer/lib/lanternledgerspans.ts#symbolSpans
+  < src/shared/lantern-facts.ts
+
+test/lantern-record-rules.test.ts . test 690fe32f4e11
+#feature map-sync
+  = scripts/lantern-bundle.mjs
+  = skills/lantern-sync/scripts/record-mode.mjs
+  = skills/lantern-sync/scripts/record-rules.mjs
+  = skills/lantern-sync/scripts/sync.mjs
+  < skills/lantern-delegate-complex/SKILL.md
+  < skills/lantern-delegate/SKILL.md
+  < skills/lantern-delegate/protocol.md
+  < skills/lantern-sync/SKILL.md
+  < skills/lantern-sync/record/both.md
+  < skills/lantern-sync/record/flow.md
+  < skills/lantern-sync/record/ledger.md
+  = test/helpers/git-repo.ts
+  = test/helpers/lantern-plan-world.ts
+  = test/support/bundle-fixtures.ts
+
+test/lantern-sync-record-mode.test.ts . test 32f3f75e4f9a
+#feature map-sync
+  = skills/lantern-sync/scripts/record-mode.mjs
+  = skills/lantern-sync/scripts/sync.mjs
+  = test/helpers/git-repo.ts
+  = test/helpers/lantern-plan-world.ts
+
+test/lantern-sync-resolution.test.ts . test 8f94250418c5
 #feature map-sync
   = skills/lantern-sync/scripts/sync.mjs
 
@@ -2239,6 +2330,13 @@ test/settings-reasons.test.ts . test dcd34486b0c4
   < src/shared/settings-registry.ts#SETTING_DEFAULTS
   < src/main/settings-model.ts#isValidValue
 
+test/settings-record-panel.test.ts . test fb5a51830a88
+#feature skill-installer
+  = src/renderer/features/record-panel.ts
+  = src/renderer/features/settings.ts
+  = src/renderer/lib/settings-state.ts
+  < src/shared/settings-registry.ts#SETTING_DEFAULTS
+
 test/settings-registry.test.ts . test 9f72c6f530ee
   = src/main/settings-model.ts#isValidValue
   = src/shared/settings-registry.ts
@@ -2278,6 +2376,10 @@ test/setup-claude-folder.test.ts . test 558c03a2b32f
 
 test/setup-popover.ts . test 6e7e0c0fadaf
   > test/support/popover-shim.ts#installPopoverShim
+
+test/setup-record-mode.ts . test 0d9ddd1e6576
+#feature map-sync
+  < skills/lantern-sync/scripts/record-mode.mjs#RECORD_MODE_ENV
 
 test/setup-process-guard.ts . test f66fce10b688
 #feature serve-web
@@ -2358,6 +2460,11 @@ test/skills-extras.test.ts . test 9cb8adee20ce
   = src/renderer/features/skills-extras.ts
   = src/renderer/features/skills-roles.ts#resetBoardUi
 
+test/skills-record-mode.test.ts . test efd2c76b1fac
+#feature skill-installer
+  = src/renderer/features/skills-extras.ts
+  = src/renderer/features/skills-roles.ts#resetBoardUi
+
 test/skills-linker-repo.test.ts . test 8b5d089bd9b8
 #feature skill-installer
   = src/main/extensions.ts#loadExtensionsPanel
@@ -2386,13 +2493,19 @@ test/skills-unconfigured.test.ts . test 664ce2aa4ace
   = src/main/skills.ts
   = src/renderer/features/skills.ts
 
-test/extensions-panel.test.ts . test b642e0d87d48
+test/extensions-panel.test.ts . test 32a954985f89
 #feature skill-installer
   < skills/lantern-delegate/scripts/bundled-skills.mjs
   = src/main/extensions.ts
   = src/main/skills.ts#installedNames
   = src/renderer/features/skills-state.ts#pickerSkills
   < test/helpers/platform.ts#POSIX
+
+test/extensions-record-mode.test.ts . test 7630300e5485
+#feature skill-installer
+  = skills/lantern-sync/scripts/record-mode.mjs#readRecordMode
+  = src/main/extensions-ipc.ts#registerExtensionsIpc
+  = src/main/extensions.ts
 
 test/extensions-project.test.ts . test 0b0d86811faa
 #feature skill-installer

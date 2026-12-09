@@ -1,0 +1,50 @@
+lantern-pr 1
+# 156
+#title Draw the Ledger verify button as a circle-check icon
+#url https://github.com/MobileReality/lantern/pull/156
+#branch feat/ledger-verify-icon
+#base feat/behaviour-ledger
+#opened 2026-12-08
+#head 2306dd6ba412ba324bce244de6ed7d90c76df6d0
+#describe what The Ledger verify button now shows a circle-check icon instead of ? or a tick.
+#describe before The button showed a lone ? when unverified and a tick when verified.
+#describe after The button shows a circle with a faint check, and a bold check on the green background once verified. Labels, tips and keyboard behaviour are unchanged.
+#describe verified typecheck, lint and a jsdom test that the button holds an svg, no text, and flips aria-pressed and icon on click.
++ src/renderer/assets/icons/verify-done.svg
++ src/renderer/assets/icons/verify-open.svg
+~ src/renderer/lantern-ledger.css
+~ src/renderer/lib/lanternledgerview.ts
+~ test/lantern-ledger-view.test.ts
+#order src/renderer/assets/icons/verify-open.svg
+#order src/renderer/assets/icons/verify-done.svg
+#order src/renderer/lib/lanternledgerview.ts
+#order src/renderer/lantern-ledger.css
+#order test/lantern-ledger-view.test.ts
+#reason src/renderer/assets/icons/verify-done.svg Lockfile, asset or generated file; nothing to reason about beyond its source.
+#reason src/renderer/assets/icons/verify-open.svg Lockfile, asset or generated file; nothing to reason about beyond its source.
+#story Marking a fact as verified
+#step actor A reviewer
+#step action clicks the check button on a fact row
+#file src/renderer/lib/lanternledgerview.ts
+#step subject the fact
+#below interaction Sees at a glance that the button verifies, and whether it is done
+#file src/renderer/assets/icons/verify-open.svg
+#file src/renderer/assets/icons/verify-done.svg
+#file test/lantern-ledger-view.test.ts
+#below consequence A lone ? that read as help => A circle-check icon that turns solid when verified
+#guide The Ledger's verify button shows a circle-check icon instead of a bare question mark or tick.
+#risk low Presentation only; the button keeps its attributes, hook and click handling.
+#gstep skim The two icons
+#gwhy Unverified is a circle with a faint check, verified is the same with a bold check, so state reads at a glance.
+#ghunk src/renderer/assets/icons/verify-open.svg
+#ghunk src/renderer/assets/icons/verify-done.svg
+#gstep careful The button draws the icon for its state
+#gwhy The only behavioural change: the label text is replaced by the bundled icon while aria-pressed, labels and tips stay as they were.
+#ghunk src/renderer/lib/lanternledgerview.ts +3-4
+#ghunk src/renderer/lib/lanternledgerview.ts +179-180
+#gstep skim Centre the icon in the button
+#gwhy Keeps the button the same size and border as its neighbours now that it holds an icon, not text.
+#ghunk src/renderer/lantern-ledger.css +69-70
+#gstep skim Tests for the icon and its states
+#gwhy Proves the button has an icon and no text, and that a click flips aria-pressed and the icon.
+#ghunk test/lantern-ledger-view.test.ts

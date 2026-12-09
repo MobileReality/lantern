@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { DELIVERY } from '../../skills/lantern-delegate/scripts/preferences.mjs';
+import { RECORD_MODE, RECORD_MODE_ENV } from '../../skills/lantern-sync/scripts/record-mode.mjs';
 import { stopChild } from '../e2e-delegate/child.mjs';
 import { PROJECTS_HOME } from '../e2e-delegate/execute.mjs';
 import { binLaunch } from '../e2e-delegate/session.mjs';
@@ -117,6 +118,7 @@ export async function runSkill(opts, { bin, log = console.log, projectsHome } = 
   process.once('SIGINT', onSignal);
   process.once('SIGTERM', onSignal);
   try {
+    if (!opts.live) process.env[RECORD_MODE_ENV] = RECORD_MODE.flow;
     const agentBin = opts.live ? bin : writeFakeClaude(path.join(tmp, 'fake-claude.mjs'), { scenario: opts.fake, costUsd: opts.fakeCost });
     const ctx = {
       tmp,

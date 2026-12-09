@@ -66,7 +66,11 @@ function mountOverviewDrawer(grid: HTMLElement, uid: string, onChange: OverviewC
   };
 }
 
-function overviewButtonHtml(open: boolean, id: string) {
+function overviewButtonHtml(open: boolean, id: string, held = false) {
+  if (held) {
+    const toggle = panelToggleHtml({ icon: OVERVIEW_ICON, label: msg('overview.open'), kind: 'lt-overview-toggle', attrs: `data-overview disabled aria-expanded="false" aria-controls="${id}"` });
+    return `<span class="lt-overview-held" data-tip="${msg('overview.held')}">${toggle}</span>`;
+  }
   const attrs = `data-overview aria-expanded="${open}" aria-controls="${id}" data-tip="${msg(open ? 'overview.close' : 'overview.label')}"`;
   return panelToggleHtml({ icon: OVERVIEW_ICON, label: msg('overview.open'), kind: 'lt-overview-toggle', attrs });
 }

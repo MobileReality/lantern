@@ -21,6 +21,7 @@ import { readProjectFile } from './filecontent';
 import { projectIdent } from './project-ident';
 import { readRegisteredPrFileDiff, readRegisteredPrFileStats } from './lantern-prdiff';
 import { readRegisteredPrFile } from './lantern-prfile';
+import { readRegisteredPrFacts } from './lantern-facts';
 import { loadRegisteredPrOverlay } from './lantern-proverlay';
 import { enterPr, refreshPrData, warmPrs } from './lantern-pr-warm';
 import { readRegisteredMacro } from './lantern-macro-load';
@@ -917,6 +918,8 @@ ipcMain.handle('lantern:pr-file-stats', fromWorkspace((_e, { project, pr } = {})
   readRegisteredPrFileStats(isRegisteredDir, project, pr)));
 ipcMain.handle('lantern:pr-overlay', fromWorkspace((_e, { project, pr, lang } = {}) =>
   loadRegisteredPrOverlay(isRegisteredDir, project, pr, typeof lang === 'string' ? lang : undefined)));
+ipcMain.handle('lantern:pr-facts', fromWorkspace((_e, { project, pr } = {}) =>
+  readRegisteredPrFacts(isRegisteredDir, project, pr)));
 ipcMain.handle('lantern:pr-file', fromWorkspace((_e, { project, pr, file } = {}) =>
   readRegisteredPrFile(isRegisteredDir, project, pr, file)));
 ipcMain.handle(PR_EXPLAIN_START, fromWorkspace((e, request: unknown) => {

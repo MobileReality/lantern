@@ -1,0 +1,145 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { parseFacts as appParse } from '../src/main/lantern-facts-parse';
+import { symbolSpans } from '../src/renderer/lib/lanternledgerspans';
+import * as shared from '../src/shared/lantern-facts';
+import * as skill from '../skills/lantern-sync/scripts/facts.mjs';
+
+const FIXTURES = path.join(__dirname, 'fixtures');
+const fixture = (id: string) => fs.readFileSync(path.join(FIXTURES, `${id}.facts`), 'utf8');
+const withoutWhere = (facts: { where?: string }[]) => facts.map(({ where: _where, ...fact }) => fact);
+
+const FACT = { id: 'a.cap', change: '+', block: 'rules', reason: 'domain', decided: 'agent', guess: true, scope: 'app', partial: true, say: 'a is at most five.', why: 'Callers size a buffer by it.', gap: 'No test checks six.', anchors: [{ path: 'src/a.ts', symbol: 'LIMIT' }, { role: 'test', path: 'test/a.test.ts', symbol: '"caps at five"' }] };
+const META = { id: '7', title: 'feat: cap a', url: 'https://example.invalid/pr/7', branch: 'feat/cap', base: 'a'.repeat(40), head: 'b'.repeat(40) };
+
+describe('the skill reads .facts exactly as the app does', () => {
+  it('shares every vocabulary with the app', () => {
+    expect(skill.FACT_BLOCKS).toEqual(shared.FACT_BLOCKS);
+    expect(skill.FACT_REASONS).toEqual(shared.FACT_REASONS);
+    expect(skill.FACT_DECIDERS).toEqual(shared.FACT_DECIDERS);
+    expect(skill.FACT_SCOPES).toEqual(shared.FACT_SCOPES);
+    expect(skill.FACT_CHANGES).toEqual(shared.FACT_CHANGES);
+    expect(skill.CODE_ROLE).toBe(shared.CODE_ROLE);
+    expect(skill.FACT_ROLES).toContain(shared.TEST_ROLE);
+  });
+
+  it.each(['109', '117', '138'])('parses %s.facts to the same document', (id) => {
+    const app = appParse(fixture(id));
+    const ours = skill.parseFacts(fixture(id));
+    expect(ours.error).toBe(app.error);
+    expect({ ...ours.doc, facts: withoutWhere(ours.doc?.facts ?? []) }).toEqual(app.doc);
+  });
+
+  it.each([
+    ['a wrong first line', 'not-facts\n'],
+    ['an unknown block', 'lantern-facts 1\nfact + a.b nope domain agent app\n#say x\n@ src/a.ts#a\n'],
+    ['an unknown reason', 'lantern-facts 1\nfact + a.b rules vibes agent app\n#say x\n@ src/a.ts#a\n'],
+    ['an unknown decider', 'lantern-facts 1\nfact + a.b rules domain someone app\n#say x\n@ src/a.ts#a\n'],
+    ['an unknown scope', 'lantern-facts 1\nfact + a.b rules domain agent moon\n#say x\n@ src/a.ts#a\n'],
+    ['a bad change mark', 'lantern-facts 1\nfact * a.b rules domain agent app\n#say x\n@ src/a.ts#a\n'],
+    ['a fact with no sentence', 'lantern-facts 1\nfact + a.b rules domain agent app\n@ src/a.ts#a\n'],
+    ['a partial fact with no gap', 'lantern-facts 1\nfact + a.b rules domain agent app partial\n#say x\n@ src/a.ts#a\n'],
+    ['a changed fact with no was', 'lantern-facts 1\nfact ~ a.b rules domain agent app\n#say x\n@ src/a.ts#a\n'],
+    ['a fact with no code anchor', 'lantern-facts 1\nfact + a.b rules domain agent app\n#say x\n@test src/a.test.ts#a\n'],
+    ['a duplicate id', 'lantern-facts 1\nfact + a.b rules domain agent app\n#say x\n@ src/a.ts#a\nfact + a.b rules domain agent app\n#say y\n@ src/a.ts#a\n'],
+    ['an unknown key in a fact', 'lantern-facts 1\nfact + a.b rules domain agent app\n#say x\n#because y\n@ src/a.ts#a\n'],
+    ['an anchor outside a fact', 'lantern-facts 1\n@ src/a.ts#a\n'],
+    ['an unreadable line', 'lantern-facts 1\nwhat is this\n'],
+    ['an empty file', ''],
+  ])('refuses %s with the app parser message', (_label, text) => {
+    const app = appParse(text);
+    const ours = skill.parseFacts(text);
+    expect(app.doc).toBeNull();
+    expect(ours.doc).toBeNull();
+    expect(ours.error).toBe(app.error);
+  });
+
+  it.each([
+    ['a bare identifier', 'export const LIMIT = 5;\n', 'LIMIT'],
+    ['a method', 'class A {\n  run() {}\n}\n', 'run'],
+    ['a quoted line', "it('caps at five', () => {});\n", '"caps at five"'],
+    ['a name inside a longer word', 'export const LIMITS = 5;\n', 'LIMIT'],
+    ['a dashed neighbour', 'const x = "my-limit";\n', 'limit'],
+    ['a missing quote', 'nothing here\n', '"caps"'],
+  ])('finds a symbol in %s as the view does', (_label, text, symbol) => {
+    expect(skill.symbolFound(text, symbol)).toBe(symbolSpans(text, symbol, 'src/a.ts').length > 0);
+  });
+});
+
+describe('writing .facts from JSON', () => {
+  it('writes a file the app parser reads back field for field', () => {
+    const built = skill.factsText({ purpose: 'a is capped.', facts: [FACT], ceremony: [{ id: 'tests', say: 'The test is new.', anchors: [{ role: 'test', path: 'test/a.test.ts' }] }] }, META);
+    expect(built.problems).toEqual([]);
+    const read = appParse(built.text as string);
+    expect(read.error).toBeNull();
+    expect(read.doc).toMatchObject({ id: '7', title: 'feat: cap a', branch: 'feat/cap', head: META.head, purpose: 'a is capped.' });
+    expect(read.doc?.facts).toEqual([
+      {
+        id: 'a.cap',
+        change: '+',
+        block: 'rules',
+        reason: 'domain',
+        decided: 'agent',
+        decidedGuess: true,
+        scope: 'app',
+        partial: true,
+        say: FACT.say,
+        was: '',
+        why: FACT.why,
+        gap: FACT.gap,
+        anchors: [
+          { role: 'code', path: 'src/a.ts', symbol: 'LIMIT' },
+          { role: 'test', path: 'test/a.test.ts', symbol: '"caps at five"' },
+        ],
+      },
+    ]);
+  });
+
+  it.each([
+    ['an unknown block', { block: 'nope' }, /block is "nope"/],
+    ['an unknown decider', { decided: 'boss' }, /decided is "boss"/],
+    ['no why', { why: '' }, /why is missing/],
+    ['no say', { say: undefined }, /say is missing/],
+    ['a say over two lines', { say: 'one\ntwo' }, /control character/],
+    ['a path with a space', { anchors: [{ path: 'src/my file.ts' }] }, /no space and no #/],
+    ['an unknown role', { anchors: [FACT.anchors[0], { role: 'spec', path: 'x.ts' }] }, /role is "spec"/],
+    ['a bad id', { id: 'a b' }, /\.id must be/],
+  ])('refuses %s', (_label, change, pattern) => {
+    const built = skill.factsText({ purpose: 'p', facts: [{ ...FACT, ...change }] }, META);
+    expect(built.text).toBeNull();
+    expect(built.problems.join('\n')).toMatch(pattern);
+  });
+});
+
+describe('checking .facts against the change', () => {
+  const files: Record<string, Record<string, string>> = {
+    head: { 'src/a.ts': 'export const LIMIT = 5;\n', 'test/a.test.ts': "it('caps at five', () => {});\n", 'docs/old.md': '# notes\n' },
+    base: { 'src/gone.ts': 'export function legacyCap() {}\n' },
+  };
+  const ctx = { changed: new Set(['src/a.ts', 'test/a.test.ts', 'src/gone.ts']), removed: new Set(['src/gone.ts']), readHead: (p: string) => files.head[p] ?? null, readBase: (p: string) => files.base[p] ?? null };
+  const problemsOf = (fact: Record<string, unknown>) => {
+    const built = skill.factsText({ purpose: 'p', facts: [{ ...FACT, ...fact }] }, META);
+    expect(built.problems).toEqual([]);
+    return skill.factsSemanticProblems(skill.parseFacts(built.text as string), ctx).join('\n');
+  };
+
+  it('accepts anchors to changed code, a removed file read at the base, and context outside the diff', () => {
+    expect(problemsOf({ anchors: [FACT.anchors[0], { path: 'src/gone.ts', symbol: 'legacyCap' }, { role: 'context', path: 'docs/old.md' }] })).toBe('');
+  });
+
+  it.each([
+    ['a code anchor outside the diff', [{ path: 'docs/old.md' }], /docs\/old\.md: the file is not in this pull request's diff/],
+    ['an anchor to a file that is nowhere', [FACT.anchors[0], { role: 'doc', path: 'docs/ghost.md' }], /neither in the diff nor in the branch/],
+    ['a symbol the file lacks', [{ path: 'src/a.ts', symbol: 'MAX' }], /"MAX" does not appear in the file/],
+  ])('refuses %s', (_label, anchors, pattern) => {
+    expect(problemsOf({ anchors })).toMatch(pattern);
+  });
+
+  it('refuses a hand-written fact with no why or an unknown role', () => {
+    const text = `lantern-facts 1\n# 7\n#branch feat/cap\nfact + a.cap rules domain agent app\n#say a is capped.\n@ src/a.ts#LIMIT\n@spec src/a.ts\n`;
+    const problems = skill.factsSemanticProblems(skill.parseFacts(text), ctx).join('\n');
+    expect(problems).toMatch(/fact a\.cap has no #why/);
+    expect(problems).toMatch(/unknown role "spec"/);
+  });
+});

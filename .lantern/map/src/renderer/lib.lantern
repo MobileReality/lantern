@@ -118,7 +118,7 @@ src/renderer/lib/lanterndetail.ts . component 594f824af1a9
   = src/renderer/lib/lanternlock.ts#lockBarHtml
   = src/renderer/lib/lanternscope.ts#platformLabel
 
-src/renderer/lib/lanternflow.ts . component d9c2f4b3bd2b
+src/renderer/lib/lanternflow.ts . component 389d778c61d9
 #feature pr-flow
   < src/main/lantern.ts
   = src/renderer/lib/lanternctx.ts#esc
@@ -154,6 +154,99 @@ src/renderer/lib/lanternlayout.ts . pure a4fe75c2e3b7
   < src/renderer/lib/lanternprofile.ts#Layer
   = src/renderer/lib/lanternscope.ts
   = src/renderer/lib/util.ts#fileLabel
+
+src/renderer/lib/lanternledgercode.ts . component ee4d215de583
+#feature review-screen
+  < src/renderer/lib/fixrequests/model.ts#LinePlace
+  = src/renderer/lib/lanternledgercolour.ts#colourLines
+  = src/renderer/lib/lanternledgerdelta.ts#deltaEl
+  < src/renderer/lib/lanternledgerdiff.ts#LedgerFileState
+  < src/renderer/lib/lanternledgerdiff.ts#LedgerRow
+  < src/renderer/lib/lanternledgerdiff.ts#LedgerSource
+  = src/renderer/lib/lanternledgerdiff.ts#isFreshFile
+  = src/renderer/lib/lanternledgerdiff.ts#spansOf
+  = src/renderer/lib/lanternledgerlines.ts#lineEl
+  = src/renderer/lib/lanternledgerlines.ts#newFileNoteEl
+  < src/renderer/lib/lanternledgerspans.ts#Span
+  = src/renderer/lib/lanternmove.ts#motionOn
+  < src/renderer/lib/util.ts#el
+  < src/shared/lantern-facts.ts#LedgerFact
+
+src/renderer/lib/lanternledgercolour.ts . component 32ac51e4151c
+#feature review-screen
+  < src/renderer/lib/codeview.ts#DiffRow
+  = src/renderer/lib/codeview.ts#langFor
+  = src/renderer/lib/diffview.ts#diffLexicalLines
+
+src/renderer/lib/lanternledgerdelta.ts . component b1444f2815e8
+#feature review-screen
+  < src/renderer/lib/util.ts#el
+  < src/shared/lantern-facts.ts#LedgerFact
+
+src/renderer/lib/lanternledgerdiff.ts . util 50e03153f29f
+#feature review-screen
+  < src/main/lantern-prdiff.ts#PrFileDiff
+  < src/main/lantern-prfile.ts#PrFile
+  = src/renderer/lib/codeview.ts#parseDiffRows
+  = src/renderer/lib/lanternledgerspans.ts#symbolSpans
+  < src/shared/lantern-facts.ts#LedgerFact
+
+src/renderer/lib/lanternledgerflow.ts . util 8ebd09dacf7a
+#feature review-screen
+  < src/main/lantern.ts
+  = src/renderer/lib/lanternflow.ts#stepKey
+  < src/shared/lantern-facts.ts#LedgerFact
+
+src/renderer/lib/lanternledgerhost.ts . state e42f47d6fa35
+#feature review-screen
+  < src/main/lantern.ts
+  < src/renderer/lib/fixrequests/store.ts#FixStores
+  = src/renderer/lib/lanternledgerview.ts#createLedgerView
+  < src/renderer/lib/lanterntoolbar.ts#ViewSegment
+  < src/renderer/lib/prdiffmodal.ts#ReadDiff
+  < src/renderer/lib/prfilereader.ts#ReadPrFile
+  < src/renderer/pr-info/index.ts#stateLabel
+  < src/shared/lantern-facts.ts#LedgerFact
+  < src/shared/lantern-facts.ts#LedgerRead
+
+src/renderer/lib/lanternledgerlines.ts . component ee3a9ae98cb7
+#feature review-screen
+  < src/renderer/lib/lanternledgerdiff.ts#LedgerRow
+  < src/renderer/lib/lanternledgerdiff.ts#LedgerSegment
+  < src/renderer/lib/util.ts#el
+
+src/renderer/lib/lanternledgermodel.ts . pure 40492397aadd
+#feature review-screen
+  < src/shared/lantern-facts.ts#FACT_BLOCKS
+
+src/renderer/lib/lanternledgermotion.ts . util 069ffbb86b11
+#feature review-screen
+
+src/renderer/lib/lanternledgerspans.ts . pure 5af2b125d8b7
+#feature review-screen
+
+src/renderer/lib/lanternledgerstore.ts . util 05224c68e0b8
+#feature review-screen
+
+src/renderer/lib/lanternledgerview.ts . component d1020708f360
+#feature review-screen
+  = src/renderer/lib/comments/ledger.ts#createLedgerComments
+  < src/renderer/lib/fixrequests/model.ts#FixItem
+  < src/renderer/lib/fixrequests/store.ts#FixStores
+  = src/renderer/lib/lanternledgercode.ts#createLedgerDrawer
+  = src/renderer/lib/lanternledgercolour.ts#colourLines
+  = src/renderer/lib/lanternledgerdelta.ts#deltaEl
+  = src/renderer/lib/lanternledgerdiff.ts#createLedgerSource
+  = src/renderer/lib/lanternledgerdiff.ts#factDiff
+  = src/renderer/lib/lanternledgerlines.ts#segmentEl
+  = src/renderer/lib/lanternledgermodel.ts#groupsOf
+  = src/renderer/lib/lanternledgermotion.ts#afterMotion
+  = src/renderer/lib/lanternmove.ts#motionOn
+  = src/renderer/lib/lanternreview.ts#runFileStep
+  = src/renderer/lib/lanternledgerstore.ts#browserVerifyStore
+  = src/renderer/lib/textselection.ts#isSelectingWithin
+  < src/renderer/lib/util.ts#el
+  < src/shared/lantern-facts.ts#LedgerRead
 
 src/renderer/lib/lanternlock.ts . component 1fbd951084c9
 #feature file-graph
@@ -206,7 +299,7 @@ src/renderer/lib/lanternmacrocurrent.ts . pure b9fa93645729
   = src/renderer/lib/lanternmacropr.ts#blockOfNew
   < src/renderer/lib/lanternmacroview.ts#MacroFrame
 
-src/renderer/lib/lanternmacrodrawer.ts . component eb1f2bd2795d
+src/renderer/lib/lanternmacrodrawer.ts . component b92f40f4cc7a
 #feature macro-view
   = src/renderer/lib/lanterntoolbar.ts#panelToggleHtml
   = src/renderer/lib/modal-focus.ts#focusableIn
@@ -363,13 +456,16 @@ src/renderer/lib/lanternmacrosystemside.ts . component 42ab8036b439
   = src/renderer/lib/lanternmacro.ts#plural
   < src/renderer/lib/lanternmacrosystems.ts#SystemUses
 
-src/renderer/lib/lanternmacroview.ts . state e19dd0f1e426
+src/renderer/lib/lanternmacroview.ts . state 81c9b7dc5644
 #feature macro-view
   < src/main/lantern-macro-load.ts#MacroLoad
+  = src/renderer/lib/lanternledgerhost.ts#ledgerSegment
+  < src/renderer/lib/lanternledgerhost.ts#LedgerBar
   < src/main/lantern.ts#LanternMap
   = src/renderer/lib/lanternflow.ts#flowSegment
   = src/renderer/lib/lanternflow.ts#flowAsideHtml
   = src/renderer/lib/lanterntoolbar.ts#viewSwitchHtml
+  = src/renderer/lib/lanterntoolbar.ts#besideFlowHtml
   = src/renderer/lib/lanterntoolbar.ts#prMarkingHtml
   < src/renderer/lib/lanterntoolbar.ts#ViewSegment
   = src/renderer/lib/lanternmacrofoundation.ts#foundationNear
@@ -486,7 +582,7 @@ src/renderer/lib/lanternrelview.ts . pure 9cc7d752f475
   < src/main/lantern.ts
   < src/renderer/lib/lanternlayout.ts
 
-src/renderer/lib/lanternreview.ts . component 5854df9b9f82
+src/renderer/lib/lanternreview.ts . component 07be797c86a3
 #feature review-screen
   = src/renderer/lib/lanterncrucial.ts#createCrucialView
   = src/renderer/lib/codemodal.ts#createCodeView
@@ -526,13 +622,20 @@ src/renderer/lib/lanterntile.ts . pure c03c6daf9d0c
 #feature file-graph
   < src/renderer/lib/lanternlayout.ts
 
-src/renderer/lib/lanterntoolbar.ts . component 76f76ed2899f
+src/renderer/lib/lanterntoolbar.ts . component d6519615b722
 #feature file-graph
   = src/renderer/lib/lanternctx.ts#esc
 
-src/renderer/lib/lanternview.ts . component eee6c495da75
+src/renderer/lib/lanternview.ts . component 482fc3defce3
 #feature file-graph
   < src/main/lantern.ts
+  = src/renderer/lib/fixrequests/store.ts#createFixStores
+  = src/renderer/lib/lanternledgerhost.ts#createLedgerHost
+  = src/renderer/lib/lanternledgerflow.ts#syncTouched
+  = src/renderer/lib/lanternledgerflow.ts#touchedSteps
+  = src/renderer/lib/lanternledgerstore.ts#saveFlowBeside
+  = src/renderer/lib/lanternledgerstore.ts#savedFlowBeside
+  < src/shared/lantern-facts.ts#LedgerRead
   = src/renderer/lib/lanternfullview.ts#reportReviewing
   < src/main/local-reasons.ts#LocalReasonsResult
   > src/renderer/lib/codemodal.ts#openCodeModal
@@ -693,7 +796,7 @@ src/renderer/lib/semantic-limit-notice.ts . component b0a8ff5b5628
 #feature code-insight
   < src/shared/code-highlighting.ts#SemanticHighlightResult
 
-src/renderer/lib/settings-editor.ts . component e88b280bb92c
+src/renderer/lib/settings-editor.ts . component f7c7c37c8147
   = src/renderer/lib/settings-search.ts
   < src/shared/settings-registry.ts#SETTINGS
   < src/shared/settings-schema.ts#NumberSetting

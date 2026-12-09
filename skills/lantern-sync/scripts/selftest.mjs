@@ -25,7 +25,10 @@ const env = {
     GIT_AUTHOR_EMAIL: 'selftest@example.invalid',
     GIT_COMMITTER_NAME: 'Selftest',
     GIT_COMMITTER_EMAIL: 'selftest@example.invalid',
+    HOME: path.join(tmp, 'home'),
+    USERPROFILE: path.join(tmp, 'home'),
 };
+delete env.LANTERN_RECORD_MODE;
 
 let failures = 0;
 let count = 0;
@@ -337,6 +340,143 @@ function plainProject() {
     git('commit', '-q', '-m', 'chore: base');
 }
 
+function homeWithMode(mode) {
+    const home = path.join(tmp, `home-${mode ?? 'unset'}`);
+    fs.mkdirSync(path.join(home, '.claude'), { recursive: true });
+    if (mode !== null) fs.writeFileSync(path.join(home, '.claude', 'lantern-extensions.json'), JSON.stringify({ delegate: [], record: mode }));
+    return home;
+}
+
+function syncAs(mode, ...args) {
+    const home = homeWithMode(mode);
+    const result = spawnSync(process.execPath, [syncScript, ...args], { cwd: repo, env: { ...env, HOME: home, USERPROFILE: home }, encoding: 'utf8' });
+    return { status: result.status, stdout: result.stdout, stderr: result.stderr };
+}
+
+function recordModes() {
+    useRepo('record-modes');
+    plainProject();
+    git('checkout', '-q', '-b', 'feat/limit');
+    write('src/a.ts', 'export const LIMIT = 5;\nexport const a = LIMIT;\n');
+    write('src/a.test.ts', "it('caps at five', () => {});\n");
+    git('add', 'src/a.ts', 'src/a.test.ts');
+    git('commit', '-q', '-m', 'feat: cap a at five');
+    spec.set('src/a.test.ts', { role: 'test' });
+    writeMapDir('src');
+    git('add', '.lantern');
+    git('commit', '-q', '-m', 'chore: update the Lantern map');
+    const reasons = ['--reason', 'src/a.ts=The cap keeps a below the limit callers expect.', '--reason', 'src/a.test.ts=Proves the cap.'];
+    const story = { title: 'A caller reads a capped value', steps: [{ kind: 'actor', text: 'Caller', files: ['src/a.ts'] }, { kind: 'action', text: 'reads' }, { kind: 'subject', text: 'the value' }], below: [{ kind: 'consequence', old: 'any value', new: 'at most five' }] };
+    const flowFile = path.join(tmp, 'modes-flow.json');
+    fs.writeFileSync(flowFile, JSON.stringify([story]));
+    const prArgs = ['pr', '12', '--url', 'https://bitbucket.org/acme/p/pull-requests/12', '--title', 'feat: cap a', '--base', 'main', ...reasons, '--order', 'src/a.ts', '--order', 'src/a.test.ts'];
+    const noFlowRecord = sync(...prArgs);
+    check('modes: pr writes a record with reasons and order and no flow or guide', noFlowRecord.status === 0, noFlowRecord.stderr);
+    const gate = ['verify', '--base', 'main', '--require-pr', '--require-reason', '--require-order', '--require-flow', '--require-guide'];
+
+    const ledgerNoFlow = syncAs('ledger', ...gate);
+    check('modes: under ledger a record without a flow is RED on the flow', ledgerNoFlow.status === 1 && /no flow/.test(ledgerNoFlow.stdout), ledgerNoFlow.stdout);
+    const withFlow = sync(...prArgs, '--flow-file', flowFile);
+    check('modes: pr adds the flow', withFlow.status === 0, withFlow.stderr);
+
+    const flowUnset = syncAs(null, ...gate);
+    const flowSet = syncAs('flow', ...gate);
+    check('modes: unset is flow: RED on the missing guide, nothing about facts, no record-mode line', flowUnset.status === 1 && /no guide/.test(flowUnset.stdout) && !/facts|record-mode/.test(flowUnset.stdout), flowUnset.stdout);
+    check('modes: flow set explicitly prints exactly what unset prints', flowSet.status === flowUnset.status && flowSet.stdout === flowUnset.stdout, flowSet.stdout);
+    const status = syncAs('ledger', 'status');
+    check('modes: status prints the record mode', status.status === 0 && /^record-mode: ledger$/m.test(status.stdout), status.stdout);
+    check('modes: status prints flow when unset', /^record-mode: flow$/m.test(syncAs(null, 'status').stdout));
+    const rulesLine = (result) => /^record-rules: (.+)$/m.exec(result.stdout)?.[1];
+    const rulesDir = path.join(path.dirname(syncScript), '..', 'record');
+    check('modes: status prints the rules file of the mode, and that file exists', rulesLine(status) === path.resolve(rulesDir, 'ledger.md') && fs.existsSync(rulesLine(status)), status.stdout);
+    check('modes: status prints the flow rules file when unset', rulesLine(syncAs(null, 'status')) === path.resolve(rulesDir, 'flow.md'));
+    check('modes: status prints the both rules file', rulesLine(syncAs('both', 'status')) === path.resolve(rulesDir, 'both.md'));
+
+    const ledgerMissing = syncAs('ledger', ...gate);
+    check('modes: under ledger verify is RED without the facts and does not ask for the guide', ledgerMissing.status === 1 && /\.lantern\/prs\/12\.facts: missing/.test(ledgerMissing.stdout) && !/no guide/.test(ledgerMissing.stdout) && /^record-mode: ledger/m.test(ledgerMissing.stdout), ledgerMissing.stdout);
+    const ledgerNoRequire = syncAs('ledger', 'verify', '--base', 'main');
+    check('modes: under ledger verify without --require-pr does not demand the facts', ledgerNoRequire.status === 0, ledgerNoRequire.stdout);
+    const bothMissing = syncAs('both', ...gate);
+    check('modes: under both verify is RED on the guide and on the facts', bothMissing.status === 1 && /no guide/.test(bothMissing.stdout) && /12\.facts: missing/.test(bothMissing.stdout), bothMissing.stdout);
+
+    const fact = { id: 'a.cap', change: '+', block: 'rules', reason: 'domain', decided: 'ticket', scope: 'app', say: 'a is never above five.', why: 'Callers size a buffer by it.', anchors: [{ path: 'src/a.ts', symbol: 'LIMIT' }, { role: 'test', path: 'src/a.test.ts', symbol: '"caps at five"' }] };
+    const factsFile = path.join(tmp, 'facts.json');
+    const writeFacts = (value) => {
+        fs.writeFileSync(factsFile, JSON.stringify(value));
+        return sync('facts', '--base', 'main', '--facts-file', factsFile);
+    };
+    for (const [label, value, pattern] of [
+        ['an unknown block', { purpose: 'p', facts: [{ ...fact, block: 'nope' }] }, /block is "nope"/],
+        ['an unknown reason', { purpose: 'p', facts: [{ ...fact, reason: 'vibes' }] }, /reason is "vibes"/],
+        ['a fact with no say', { purpose: 'p', facts: [{ ...fact, say: '' }] }, /say is missing/],
+        ['a fact with no why', { purpose: 'p', facts: [{ ...fact, why: undefined }] }, /why is missing/],
+        ['a changed fact with no was', { purpose: 'p', facts: [{ ...fact, change: '~' }] }, /was is missing/],
+        ['a partial fact with no gap', { purpose: 'p', facts: [{ ...fact, partial: true }] }, /gap is missing/],
+        ['a fact with no code anchor', { purpose: 'p', facts: [{ ...fact, anchors: [fact.anchors[1]] }] }, /needs at least one code anchor/],
+        ['an unknown anchor role', { purpose: 'p', facts: [{ ...fact, anchors: [...fact.anchors, { role: 'spec', path: 'src/a.ts' }] }] }, /role is "spec"/],
+        ['a code anchor outside the diff', { purpose: 'p', facts: [{ ...fact, anchors: [{ path: 'src/b.ts', symbol: 'b' }] }] }, /src\/b\.ts: the file is not in this pull request's diff/],
+        ['an anchor to a file that is nowhere', { purpose: 'p', facts: [{ ...fact, anchors: [...fact.anchors, { role: 'context', path: 'src/ghost.ts' }] }] }, /neither in the diff nor in the branch/],
+        ['a symbol the file lacks', { purpose: 'p', facts: [{ ...fact, anchors: [{ path: 'src/a.ts', symbol: 'MISSING' }] }] }, /"MISSING" does not appear/],
+        ['no purpose', { facts: [fact] }, /purpose is missing/],
+        ['two facts with one id', { purpose: 'p', facts: [fact, fact] }, /used twice/],
+    ]) {
+        const refused = writeFacts(value);
+        check(`facts refuses ${label} and writes nothing`, refused.status === 2 && pattern.test(refused.stderr) && !exists('.lantern/prs/12.facts'), refused.stderr);
+    }
+    const good = { purpose: 'a is capped at five.', facts: [fact], ceremony: [{ id: 'tests', say: 'The test file is new.', anchors: [{ role: 'test', path: 'src/a.test.ts' }] }] };
+    const written = writeFacts(good);
+    const factsText = exists('.lantern/prs/12.facts') ? read('.lantern/prs/12.facts') : '';
+    const head = git('rev-list', '-1', 'HEAD', '--', '.', ':(exclude).lantern');
+    check('facts writes the file with the record meta, #head and the code anchor as a bare @', written.status === 0 && factsText.startsWith('lantern-facts 1\n# 12\n#title feat: cap a\n') && factsText.includes(`#head ${head}`) && factsText.includes('#branch feat/limit') && factsText.includes('fact + a.cap rules domain ticket app\n') && factsText.includes('@ src/a.ts#LIMIT') && factsText.includes('@test src/a.test.ts#"caps at five"'), written.stderr + factsText);
+    const checked = sync('check-facts', '--base', 'main');
+    check('check-facts is GREEN on the written file', checked.status === 0, checked.stdout);
+    const ledgerGreen = syncAs('ledger', ...gate);
+    check('modes: under ledger verify is GREEN with the facts and no guide', ledgerGreen.status === 0, ledgerGreen.stdout);
+    check('modes: flow ignores the facts and stays RED only on the guide', syncAs('flow', ...gate).stdout === flowUnset.stdout);
+    const bothNoGuide = syncAs('both', ...gate);
+    check('modes: under both the facts pass and the guide is still missing', bothNoGuide.status === 1 && /no guide/.test(bothNoGuide.stdout) && !/facts/.test(bothNoGuide.stdout.replace(/^record-mode.*$/m, '')), bothNoGuide.stdout);
+    const guideFile = path.join(tmp, 'modes-guide.json');
+    fs.writeFileSync(guideFile, JSON.stringify({ summary: 'a is capped.', risk: { level: 'low', why: 'One constant.' }, steps: [{ title: 'The cap', why: 'The rule.', careful: false, hunks: ['src/a.ts', 'src/a.test.ts'] }] }));
+    const guided = sync(...prArgs, '--guide-file', guideFile);
+    check('modes: pr adds the guide', guided.status === 0, guided.stderr);
+    const bothGreen = syncAs('both', ...gate);
+    check('modes: under both verify is GREEN with guide and facts', bothGreen.status === 0, bothGreen.stdout);
+
+    write('.lantern/prs/12.facts', factsText.replace('rules domain', 'rules vibes'));
+    const tampered = syncAs('ledger', ...gate);
+    check('modes: a facts file the app would refuse is RED with the parser message', tampered.status === 1 && /unknown reason "vibes"/.test(tampered.stdout), tampered.stdout);
+    write('.lantern/prs/12.facts', factsText.replace(/#why .*\n/, ''));
+    const noWhy = sync('check-facts', '--base', 'main');
+    check('check-facts is RED on a fact with no #why', noWhy.status === 1 && /fact a\.cap has no #why/.test(noWhy.stdout), noWhy.stdout);
+    write('.lantern/prs/12.facts', factsText);
+
+    write('src/a.ts', 'export const LIMIT = 6;\nexport const a = LIMIT;\n');
+    git('add', 'src/a.ts');
+    git('commit', '-q', '-m', 'fix: cap a at six');
+    writeMapDir('src');
+    git('add', '.lantern/map', '.lantern/lang');
+    git('commit', '-q', '-m', 'chore: update the Lantern map');
+    const notRecorded = sync('facts', '--base', 'main', '--facts-file', factsFile);
+    check('facts refuses to write before the record follows the new head', notRecorded.status === 1 && /re-run sync\.mjs pr first/.test(notRecorded.stderr), notRecorded.stderr);
+    sync(...prArgs);
+    const staleFacts = syncAs('ledger', ...gate);
+    check('modes: facts of an older head are RED', staleFacts.status === 1 && /12\.facts: #head is .*re-run sync\.mjs facts/.test(staleFacts.stdout), staleFacts.stdout);
+    const rewritten = sync('facts', '--base', 'main', '--facts-file', factsFile);
+    check('modes: re-running facts follows the head and verify is GREEN again', rewritten.status === 0 && syncAs('ledger', ...gate).status === 0, rewritten.stderr);
+
+    for (const [label, config] of [
+        ['an unknown value', { record: 'ledgers' }],
+        ['a value that is not a string', { record: ['ledger'] }],
+    ]) {
+        const home = path.join(tmp, `home-bad-${label.length}`);
+        fs.mkdirSync(path.join(home, '.claude'), { recursive: true });
+        fs.writeFileSync(path.join(home, '.claude', 'lantern-extensions.json'), JSON.stringify(config));
+        const loud = spawnSync(process.execPath, [syncScript, ...gate], { cwd: repo, env: { ...env, HOME: home, USERPROFILE: home }, encoding: 'utf8' });
+        const statusLoud = spawnSync(process.execPath, [syncScript, 'status'], { cwd: repo, env: { ...env, HOME: home, USERPROFILE: home }, encoding: 'utf8' });
+        check(`modes: ${label} fails verify and status loudly`, loud.status === 2 && /must be one of flow, ledger, both/.test(loud.stderr) && statusLoud.status === 2, loud.stderr + loud.stdout);
+    }
+}
+
 function mapOnlyAndStacked() {
     useRepo('map-only');
     plainProject();
@@ -408,6 +548,46 @@ function missingReasonsAndExemptFiles() {
     git('commit', '-q', '-m', 'chore: hand-edit the record');
     const red = sync('verify', '--base', 'main', '--branch', 'feat/why', '--require-pr');
     check('why gate: a hand-written record with no reasons is RED without --require-reason, naming only the non-exempt file', red.status === 1 && /1 of 3 changed file\(s\) have no reason \(src\/b\.ts\)/.test(red.stdout), red.stdout);
+}
+
+function localRecordFacts() {
+    useRepo('local-facts');
+    plainProject();
+    git('checkout', '-q', '-b', 'feat/solo');
+    write('src/b.ts', 'export const LIMIT = 5;\n');
+    git('add', 'src/b.ts');
+    git('commit', '-q', '-m', 'feat: cap b');
+    writeMapDir('src');
+    git('add', '.lantern');
+    git('commit', '-q', '-m', 'chore: update the Lantern map');
+    git('checkout', '-q', 'main');
+    const wt = path.join(tmp, 'local-facts-worktree');
+    git('worktree', 'add', '-q', '--detach', wt, 'feat/solo');
+    const recordRel = '.lantern/local/feat__solo.branch';
+    const factsRel = '.lantern/local/feat__solo.facts';
+    const record = sync('pr', '--base', 'main', '--branch', 'feat/solo', '--reason', 'src/b.ts=Caps b.', '--order', 'src/b.ts', '--root', wt);
+    check('local facts: pr writes the local record and mirrors it, with no facts to mirror', record.status === 0 && exists(recordRel) && !exists(factsRel), record.stderr);
+    const factsJson = path.join(tmp, 'local-facts.json');
+    fs.writeFileSync(factsJson, JSON.stringify({ purpose: 'b is capped at five.', facts: [{ id: 'b.cap', change: '+', block: 'rules', reason: 'domain', decided: 'ticket', scope: 'app', say: 'b is never above five.', why: 'Callers size a buffer by it.', anchors: [{ path: 'src/b.ts', symbol: 'LIMIT' }] }] }));
+    const facts = sync('facts', '--base', 'main', '--branch', 'feat/solo', '--facts-file', factsJson, '--root', wt);
+    check('local facts: facts writes the file beside the local record', facts.status === 0 && fs.existsSync(path.join(wt, factsRel)), facts.stderr);
+    check('local facts: the mirror in the main checkout receives the facts', exists(factsRel) && read(factsRel) === fs.readFileSync(path.join(wt, factsRel), 'utf8'));
+    fs.rmSync(path.join(repo, recordRel));
+    fs.rmSync(path.join(repo, factsRel), { force: true });
+    const carried = sync('carry', '--from', wt, '--branch', 'feat/solo');
+    check('local facts: carry copies the facts with the record', carried.status === 0 && exists(recordRel) && exists(factsRel) && read(factsRel) === fs.readFileSync(path.join(wt, factsRel), 'utf8'), carried.stderr);
+    fs.rmSync(path.join(wt, factsRel));
+    const carriedBare = sync('carry', '--from', wt, '--branch', 'feat/solo');
+    check('local facts: carry copies nothing when the source has no facts and drops a stale copy', carriedBare.status === 0 && exists(recordRel) && !exists(factsRel), carriedBare.stderr);
+    const refacts = sync('facts', '--base', 'main', '--branch', 'feat/solo', '--facts-file', factsJson, '--root', wt);
+    check('local facts: facts writes them again and the mirror follows', refacts.status === 0 && exists(factsRel), refacts.stderr);
+    const localFacts = fs.readFileSync(path.join(wt, factsRel), 'utf8');
+    const adopted = sync('pr', '77', '--url', 'https://github.com/acme/p/pull/77', '--title', 'feat: cap b', '--base', 'main', '--branch', 'feat/solo', '--root', wt);
+    const prFacts = path.join(wt, '.lantern/prs/77.facts');
+    const movedText = fs.existsSync(prFacts) ? fs.readFileSync(prFacts, 'utf8') : '';
+    check('local facts: adopting the record moves the facts to the PR and gives them its id, title and url', adopted.status === 0 && movedText.startsWith('lantern-facts 1\n# 77\n#title feat: cap b\n#url https://github.com/acme/p/pull/77\n') && movedText.endsWith(localFacts.split('\n').slice(1).join('\n')), adopted.stderr + movedText);
+    check('local facts: adopting removes the local facts in the worktree and the mirror', !fs.existsSync(path.join(wt, factsRel)) && !fs.existsSync(path.join(wt, recordRel)) && !exists(factsRel) && !exists(recordRel), adopted.stdout);
+    git('worktree', 'remove', '--force', wt);
 }
 
 function recordForAnOpenPr() {
@@ -825,7 +1005,9 @@ try {
     write('.lantern/prs/9.pr', goodPr.replace('# 42', '# 9').replace(/^#branch .*$/m, '#branch other/nine'));
     const refused0 = sync('pr', '9', '--url', 'https://x.test/9', '--title', 't', '--base', 'main', '--branch', 'other/nine');
     check('pr is not refused for an id that is not dismissed', refused0.status === 0, refused0.stderr);
+    write('.lantern/prs/42.facts', 'lantern-facts 1\n');
     const dismissed1 = sync('dismiss', '42', '9');
+    check('dismiss deletes the .facts of a dismissed record, and a record with none dismisses cleanly', dismissed1.status === 0 && !exists('.lantern/prs/42.facts') && /deleted \.lantern\/prs\/42\.facts/.test(dismissed1.stdout), dismissed1.stdout + dismissed1.stderr);
     check('dismiss deletes the records and creates the file with its header, ids sorted', dismissed1.status === 0 && !exists('.lantern/prs/42.pr') && !exists('.lantern/prs/9.pr') && read('.lantern/prs/dismissed') === `${HEADER}\n9\n42\n`, dismissed1.stdout + dismissed1.stderr + (exists('.lantern/prs/dismissed') ? read('.lantern/prs/dismissed') : ''));
     const snapshot = read('.lantern/prs/dismissed');
     const dismissed2 = sync('dismiss', '42', '9');
@@ -901,9 +1083,11 @@ try {
     oldMapMeetsMarkdown();
     mapOnlyAndStacked();
     recordForAnOpenPr();
+    localRecordFacts();
     missingReasonsAndExemptFiles();
     vocabularyOnVerify();
     strayAfterSeed();
+    recordModes();
 } finally {
     if (process.env.SELFTEST_KEEP) console.log(`kept ${tmp}`);
     else fs.rmSync(tmp, { recursive: true, force: true });

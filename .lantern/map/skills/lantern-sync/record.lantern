@@ -1,0 +1,18 @@
+lantern 1
+# skills/lantern-sync/record
+
+skills/lantern-sync/record/both.md . skill 155bc4f84483
+#feature map-sync
+  @ skills/lantern-setup/references/reason.md
+  @ skills/lantern-sync/references/facts.md
+  @ skills/lantern-sync/scripts/sync.mjs
+
+skills/lantern-sync/record/flow.md . skill 9be3015e0631
+#feature map-sync
+  @ skills/lantern-setup/references/reason.md
+
+skills/lantern-sync/record/ledger.md . skill 5949337fa60a
+#feature map-sync
+  @ skills/lantern-setup/references/reason.md
+  @ skills/lantern-sync/references/facts.md
+  @ skills/lantern-sync/scripts/sync.mjs

@@ -1,0 +1,14 @@
+{
+ "text": {
+  "both.md": "The only record rules a delegate or orchestrator follows under record mode both: write the guide and the Behaviour Ledger facts, stage both files, expect verify to demand both, and read the guide and the facts at handover",
+  "both.md @ skills/lantern-setup/references/reason.md": "the reasons a record with no guide still needs",
+  "both.md @ skills/lantern-sync/references/facts.md": "how each fact is written",
+  "both.md @ skills/lantern-sync/scripts/sync.mjs": "the facts command that writes them after pr",
+  "flow.md": "The only record rules a delegate or orchestrator follows under record mode flow, the default: write the guide that reads the diff as steps, stage the record alone, expect verify to demand the guide, and read the guide at handover",
+  "flow.md @ skills/lantern-setup/references/reason.md": "the reasons a record with no guide still needs",
+  "ledger.md": "The only record rules a delegate or orchestrator follows under record mode ledger: write a reason for every changed file and the Behaviour Ledger facts instead of a guide, stage the record and its facts, and read the reasons and the facts at handover",
+  "ledger.md @ skills/lantern-setup/references/reason.md": "how each reason is written",
+  "ledger.md @ skills/lantern-sync/references/facts.md": "how each fact is written",
+  "ledger.md @ skills/lantern-sync/scripts/sync.mjs": "the facts command that writes them after pr"
+ }
+}

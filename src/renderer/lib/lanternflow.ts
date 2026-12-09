@@ -154,7 +154,7 @@ function rowHtml(pr: FlowSubject, story: number, row: FlowRow, cls: string, labe
   const items = steps.map((step, i) => {
     const key = stepKey(story, row, i);
     const on = key === picked;
-    return `<li class="lt-flow-step lt-flow-${step.kind}${on ? ' lt-flow-picked' : ''}" data-kind="${step.kind}">${i > 0 ? '<span class="lt-flow-arrow" aria-hidden="true">→</span>' : ''}${cellHtml(pr, step, key, on, draw)}</li>`;
+    return `<li class="lt-flow-step lt-flow-${step.kind}${on ? ' lt-flow-picked' : ''}" data-kind="${step.kind}" data-flow-key="${key}">${i > 0 ? '<span class="lt-flow-arrow" aria-hidden="true">→</span>' : ''}${cellHtml(pr, step, key, on, draw)}</li>`;
   });
   return `<ol class="${cls}" ${label}>${items.join('')}</ol>`;
 }
@@ -190,5 +190,5 @@ function syncPick(host: ParentNode, picked: string | null) {
   });
 }
 
-export { flowAsideHtml, flowBar, flowHtml, flowSegment, flowOf, flowReason, pickedStep, syncPick, syncReading };
+export { flowAsideHtml, flowBar, flowHtml, flowSegment, flowOf, flowReason, pickedStep, stepKey, syncPick, syncReading };
 export type { FlowBar, FlowDraw, FlowSubject, PickedStep };

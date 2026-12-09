@@ -2,6 +2,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { DEFAULT_RECORD_MODE, RECORD_MODE_ENV, RECORD_MODES } from '../../skills/lantern-sync/scripts/record-mode.mjs';
 import { shellPath } from './shell-path.mjs';
 
 export const REMOTE_WORKSPACE = 'e2e';
@@ -125,6 +126,9 @@ export const extrasOf = (project) => project.delegateExtras ?? [];
 export const orchestratorExtrasOf = (project) => project.orchestratorExtras ?? [];
 export const offOf = (project) => project.delegateOff ?? [];
 
+const TODO_CLI_TASK =
+  'Add a `rename:N:new text` command to cli.mjs that renames item N (1-based) of the todo list, implemented as a `rename(list, i, text)` function in src.mjs with a unit test in src.test.mjs. Verify with `npm test`.';
+
 export const PROJECTS = [
   {
     name: 'todo-cli',
@@ -134,7 +138,7 @@ export const PROJECTS = [
     taskTestCommand: 'npm test',
     delegateExtras: [EXTRA_SKILL.name],
     orchestratorExtras: [ORCH_EXTRA_SKILL.name],
-    task: 'Add a `rename:N:new text` command to cli.mjs that renames item N (1-based) of the todo list, implemented as a `rename(list, i, text)` function in src.mjs with a unit test in src.test.mjs. Verify with `npm test`.',
+    task: TODO_CLI_TASK,
     files: TODO_CLI,
   },
   {
@@ -166,6 +170,19 @@ export const PROJECTS = [
     files: RUBYUTIL,
   },
 ];
+
+export const recordModeOf = (project) => project.recordMode ?? DEFAULT_RECORD_MODE;
+
+export const RECORD_MODE_PROJECTS = RECORD_MODES.map((mode) => ({
+  name: `todo-${mode}`,
+  language: 'JavaScript',
+  runtime: 'node',
+  testCommand: ['node', '--test'],
+  taskTestCommand: 'npm test',
+  recordMode: mode,
+  task: TODO_CLI_TASK,
+  files: TODO_CLI,
+}));
 
 export function writeExtraSkills(dir, names) {
   for (const name of names) {
@@ -218,7 +235,8 @@ export function createProject({ root, project, remotesDir, fakeSsh }) {
   return { dir, bare };
 }
 
-export function projectSettings({ redirectFetch, fakeSsh, remotesDir, mockPort, credentialSocket }) {
+export function projectSettings({ redirectFetch, fakeSsh, remotesDir, mockPort, credentialSocket, recordMode }) {
   const nodeOptions = `--max-old-space-size=3072 --import ${pathToFileURL(redirectFetch).href}`;
-  return { env: { NODE_OPTIONS: nodeOptions, MOCK_BB_PORT: String(mockPort), ...fakeSshEnv(fakeSsh, remotesDir), LANTERN_CREDENTIAL_SOCKET: credentialSocket } };
+  const pinned = recordMode ? { [RECORD_MODE_ENV]: recordMode } : {};
+  return { env: { NODE_OPTIONS: nodeOptions, MOCK_BB_PORT: String(mockPort), ...fakeSshEnv(fakeSsh, remotesDir), LANTERN_CREDENTIAL_SOCKET: credentialSocket, ...pinned } };
 }

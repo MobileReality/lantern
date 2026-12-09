@@ -56,6 +56,7 @@ contextBridge.exposeInMainWorld('ccmws', {
   extensionsCreate: (project: string | null, slot: string, name: string, content: string, scope?: string) => ipcRenderer.invoke('extensions:create', { project, slot, name, content, scope }),
   extensionsSkillLinker: (project: string | null, value: string | null) => ipcRenderer.invoke('extensions:skillLinker', { project, value }),
   extensionsImport: (project: string | null) => ipcRenderer.invoke('extensions:import', { project }),
+  extensionsRecordMode: (project: string | null, value: string) => ipcRenderer.invoke('extensions:recordMode', { project, value }),
   skillsChooseDir: () => ipcRenderer.invoke('skills:choose-dir'),
   skillsClone: (dir: string, remote?: string) => ipcRenderer.invoke('skills:clone', dir, remote),
   skillsSync: () => ipcRenderer.invoke('skills:sync'),
@@ -69,6 +70,7 @@ contextBridge.exposeInMainWorld('ccmws', {
   lanternPrOverlay: (project: string, pr: string, lang?: string) => ipcRenderer.invoke('lantern:pr-overlay', { project, pr, lang }),
   lanternPrFileDiff: (project: string, pr: string, file: string, sides?: PrSides) => ipcRenderer.invoke('lantern:pr-file-diff', { project, pr, file, sides }),
   lanternPrFileStats: (project: string, pr: string) => ipcRenderer.invoke('lantern:pr-file-stats', { project, pr }),
+  lanternPrFacts: (project: string, pr: string) => ipcRenderer.invoke('lantern:pr-facts', { project, pr }),
 
   explainsList: (project: string) => ipcRenderer.invoke('explains:list', project),
   explainsRemove: (project: string, name: string) => ipcRenderer.invoke('explains:remove', { project, name }),

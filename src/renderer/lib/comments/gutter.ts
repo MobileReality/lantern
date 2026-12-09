@@ -1,9 +1,10 @@
 import { el } from '../util';
-import { lineOf, lineRows, rowOfNode, spanBetween } from './rows';
-import type { LineRow, LineSpan } from './rows';
+import { REVIEW_ROWS, lineOf, lineRows, rowOfNode, spanBetween } from './rows';
+import type { LineRow, LineSpan, RowShape } from './rows';
 
 interface GutterOptions {
   body: HTMLElement;
+  shape?: RowShape;
   onPreview(span: LineSpan | null): void;
   onComment(span: LineSpan): void;
 }
@@ -17,7 +18,7 @@ interface Gutter {
 const PRIMARY_BUTTON = 0;
 
 function createGutter(options: GutterOptions): Gutter {
-  const { body } = options;
+  const { body, shape = REVIEW_ROWS } = options;
   const add = el('button', 'lt-cm-add');
   add.type = 'button';
   add.tabIndex = 0;
@@ -25,18 +26,18 @@ function createGutter(options: GutterOptions): Gutter {
   let anchor: number | null = null;
   let drag: { from: number } | null = null;
 
-  const currentLine = () => (row ? lineOf(row) : null);
+  const currentLine = () => (row ? lineOf(row, shape) : null);
 
   function place(next: HTMLElement | undefined) {
-    const line = next ? lineOf(next) : null;
+    const line = next ? lineOf(next, shape) : null;
     if (!next || line === null) return;
     row = next;
-    next.querySelectorAll('.ln')[1]?.append(add);
+    shape.number(next)?.append(add);
     add.setAttribute('aria-label', `Comment on line ${line}`);
   }
 
   function move(delta: number): number | undefined {
-    const rows: LineRow[] = lineRows(body);
+    const rows: LineRow[] = lineRows(body, shape);
     const at = rows.findIndex((each) => each.row === row);
     const next = rows[Math.min(rows.length - 1, Math.max(0, at + delta))];
     if (!next) return undefined;
@@ -56,12 +57,12 @@ function createGutter(options: GutterOptions): Gutter {
   }
 
   function lineUnder(target: EventTarget | null) {
-    const hit = rowOfNode(target as Node | null);
-    return hit ? lineOf(hit) : null;
+    const hit = rowOfNode(target as Node | null, shape);
+    return hit ? lineOf(hit, shape) : null;
   }
 
   function onOver(ev: PointerEvent) {
-    const hit = rowOfNode(ev.target as Node | null);
+    const hit = rowOfNode(ev.target as Node | null, shape);
     if (drag || !hit || hit === row) return;
     const held = document.activeElement === add;
     place(hit);
@@ -129,10 +130,10 @@ function createGutter(options: GutterOptions): Gutter {
 
   return {
     ensure() {
-      if (!add.isConnected || !body.contains(add)) place(lineRows(body)[0]?.row);
+      if (!add.isConnected || !body.contains(add)) place(lineRows(body, shape)[0]?.row);
     },
     focusLine(line) {
-      const rows = lineRows(body);
+      const rows = lineRows(body, shape);
       place((rows.find((each) => each.line === line) ?? rows[0])?.row);
       add.focus({ preventScroll: true });
     },

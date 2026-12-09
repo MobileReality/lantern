@@ -1,0 +1,42 @@
+lantern-pr 1
+# 155
+#title Colour Ledger code lines like the review
+#url https://github.com/MobileReality/lantern/pull/155
+#branch feat/ledger-syntax-colour
+#base feat/behaviour-ledger
+#opened 2026-12-08
+#head c8fcf036749a67a179d7f4188713eb6a36243095
+#describe what Code lines in the Ledger's inline Diff and Code drawer get the same syntax colours as the PR review.
+#describe before Ledger code lines were plain text.
+#describe after They draw plain first, then colour in; unknown languages and oversized files stay plain.
+#describe verified typecheck, lint and the full test run are green; the new test fails without the change.
++ src/renderer/lib/lanternledgercolour.ts
++ test/lantern-ledger-colour.test.ts
+~ src/renderer/lib/lanternledgercode.ts
+~ src/renderer/lib/lanternledgerlines.ts
+#order src/renderer/lib/lanternledgercolour.ts
+#order src/renderer/lib/lanternledgerlines.ts
+#order src/renderer/lib/lanternledgercode.ts
+#order test/lantern-ledger-colour.test.ts
+#story Ledger code reads in colour
+#step actor A reviewer
+#step action opens a fact's Diff or Code in
+#file src/renderer/lib/lanternledgerlines.ts
+#file src/renderer/lib/lanternledgercode.ts
+#step subject the Ledger
+#file src/renderer/lib/lanternledgercolour.ts
+#below interaction can read the code in the same colours as the review
+#file test/lantern-ledger-colour.test.ts
+#below consequence plain Ledger code lines => Ledger code lines coloured like the review
+#guide Ledger code lines are syntax-coloured with the review's highlighter.
+#risk low Only the inner markup of code spans changes, after a plain first draw; the review is untouched.
+#gstep careful Colour the drawn lines
+#gwhy Reuses the review's lexical highlighter and swaps in token markup only while the line's text is unchanged.
+#ghunk src/renderer/lib/lanternledgercolour.ts
+#gstep skim Start it for diffs and the drawer
+#gwhy Wires the colouring to each inline diff part and to the drawer's code.
+#ghunk src/renderer/lib/lanternledgerlines.ts
+#ghunk src/renderer/lib/lanternledgercode.ts
+#gstep skim Prove it with a mocked highlighter
+#gwhy Shows token markup lands on diff and drawer lines and unknown languages stay plain.
+#ghunk test/lantern-ledger-colour.test.ts

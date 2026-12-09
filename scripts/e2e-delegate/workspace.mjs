@@ -10,7 +10,7 @@ import { EXTENSION_SLOT, ExtensionsError, readSkillLinker, setExtensions, setSki
 import { defaultSkillRoots, settingsSnippet } from '../../skills/lantern-delegate/scripts/permissions.mjs';
 import { DELIVERY, setPreference } from '../../skills/lantern-delegate/scripts/preferences.mjs';
 import { configuredSkillLinkerPath } from '../../skills/lantern-delegate/scripts/skill-linker.mjs';
-import { createProject, extrasOf, offOf, orchestratorExtrasOf, projectSettings, writeExtraSkills } from './projects.mjs';
+import { createProject, extrasOf, fakeSshEnv, offOf, orchestratorExtrasOf, projectSettings, writeExtraSkills } from './projects.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const REPO_ROOT = path.resolve(HERE, '..', '..');
@@ -100,7 +100,7 @@ export async function createWorkspace(projects, { holder = {}, install = install
       ws.projects.push({ ...project, dir, bare, home });
       install(dir, home);
       writeExtraSkills(dir, [...extrasOf(project), ...orchestratorExtrasOf(project)]);
-      writeSettings(dir, projectSettings({ redirectFetch: REDIRECT_FETCH, fakeSsh: FAKE_SSH, remotesDir, mockPort: ws.mock.port, credentialSocket: ws.lantern.socketPath }));
+      writeSettings(dir, projectSettings({ redirectFetch: REDIRECT_FETCH, fakeSsh: FAKE_SSH, remotesDir, mockPort: ws.mock.port, credentialSocket: ws.lantern.socketPath, recordMode: project.recordMode }));
       setPreference(dir, 'delivery', delivery);
     }
   } catch (err) {
@@ -108,6 +108,16 @@ export async function createWorkspace(projects, { holder = {}, install = install
     throw err;
   }
   return ws;
+}
+
+export function fetchKeptRefs(ws) {
+  for (const project of ws.projects) {
+    spawnSync('git', ['fetch', '-q', 'origin'], { cwd: project.dir, env: { ...process.env, ...fakeSshEnv(FAKE_SSH, ws.remotesDir) }, encoding: 'utf8' });
+  }
+}
+
+export function keptSummary(ws) {
+  return [`kept ${ws.root}`, ...ws.projects.map((p) => `  ${p.name}${p.recordMode ? ` (record mode ${p.recordMode})` : ''}: ${p.dir}`)];
 }
 
 export function disposeWorkspace(ws, { keep, projectsHome }) {

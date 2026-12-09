@@ -1,0 +1,45 @@
+lantern-pr 1
+# 166
+#title fix: keep focus where the user moved it while a Ledger diff loads
+#url https://github.com/MobileReality/lantern/pull/166
+#branch fix/ledger-diff-focus-shared-el
+#base feat/behaviour-ledger
+#opened 2026-12-09
+#head 483802381370951cc715f63428fc45c8a1f5e861
+#describe what A Ledger diff that finishes loading restores focus only if it is still on the Diff button, the fact row or body.
+#describe what The Before to After card and its neighbours use the shared el helper instead of local copies.
+#describe before Focus jumped back to the Diff button when a slow diff finished loading.
+#describe after Focus stays on the element the user moved it to. The card's DOM is unchanged.
+#describe verified pnpm run typecheck, pnpm run lint and pnpm test are green; the new test fails on the base.
+~ src/renderer/lib/lanternledgercode.ts
+~ src/renderer/lib/lanternledgerdelta.ts
+~ src/renderer/lib/lanternledgerhost.ts
+~ src/renderer/lib/lanternledgerlines.ts
+~ src/renderer/lib/lanternledgerview.ts
+~ test/lantern-ledger-view.test.ts
+#order src/renderer/lib/lanternledgerview.ts
+#order src/renderer/lib/lanternledgerdelta.ts
+#order src/renderer/lib/lanternledgercode.ts
+#order src/renderer/lib/lanternledgerlines.ts
+#order src/renderer/lib/lanternledgerhost.ts
+#order test/lantern-ledger-view.test.ts
+#story Opening a diff that loads slowly
+#step actor A reviewer
+#file src/renderer/lib/lanternledgerview.ts
+#step action opens a fact's diff, then clicks elsewhere
+#step subject while the diff is still loading
+#file test/lantern-ledger-view.test.ts
+#below interaction keeps typing where they moved focus
+#below consequence Focus jumped back to Diff => Focus stays where they put it
+#guide A slow Ledger diff no longer steals focus, and the card builds its elements with the shared helper.
+#risk low One call swapped for an existing helper; the rest is a local helper removed in favour of the shared one.
+#gstep careful Focus stays where the user put it
+#gwhy After the diff loads, focus returns to the Diff button only if it is still on the button, the row or body. The test holds the load back to prove it.
+#ghunk src/renderer/lib/lanternledgerview.ts
+#ghunk test/lantern-ledger-view.test.ts
+#gstep skim One shared element helper
+#gwhy Four local copies of el are replaced by the shared one; the host only renames its local variable.
+#ghunk src/renderer/lib/lanternledgercode.ts
+#ghunk src/renderer/lib/lanternledgerdelta.ts
+#ghunk src/renderer/lib/lanternledgerlines.ts
+#ghunk src/renderer/lib/lanternledgerhost.ts

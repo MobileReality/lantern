@@ -17,7 +17,7 @@ interface ToolsState {
 }
 
 interface ToolsHandlers {
-  onFile(): void;
+  onFile?(): void;
   onCopy(): void;
   onChoice(choice: CopyChoice): void;
   onOpen(item: FixItem): void;
@@ -138,7 +138,7 @@ function createCommentTools(handlers: ToolsHandlers): CommentTools {
   const live = el('span', 'lt-cm-announce');
   live.setAttribute('role', 'status');
   const commentGroup = el('span', 'lt-cm-split');
-  commentGroup.append(file, list);
+  commentGroup.append(...(handlers.onFile ? [file] : []), list);
   const copyGroup = el('span', 'lt-cm-split lt-cm-copy-group');
   copyGroup.append(copy, choiceWrap);
   root.append(commentGroup, copyGroup, pop, live);
@@ -168,7 +168,7 @@ function createCommentTools(handlers: ToolsHandlers): CommentTools {
     pop.replaceChildren(...(sorted.length ? groupByPath(sorted).map(popGroup) : [el('p', 'lt-cm-pop-empty', TEXT.empty)]));
   }
 
-  file.addEventListener('click', () => handlers.onFile());
+  file.addEventListener('click', () => handlers.onFile?.());
   copy.addEventListener('click', () => handlers.onCopy());
   function tipChoice() {
     if (isCopyChoice(choice.value)) choiceWrap.dataset.tip = `${TEXT.choiceTitle}: ${choiceText(choice.value)}`;

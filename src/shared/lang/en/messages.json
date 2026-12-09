@@ -7,7 +7,8 @@
   "overview": {
     "open": "Overview",
     "close": "Close overview",
-    "label": "Project overview"
+    "label": "Project overview",
+    "held": "Closed while the Ledger is shown: the Ledger already carries that UI"
   },
   "counts": {
     "accounts": { "one": "{count} account", "other": "{count} accounts" }
@@ -322,6 +323,7 @@
       "folderSeveral": "The folder {path} holds several skill linkers ({names}); enter the path of one of them."
     },
     "skillLinkerPath": "The skillLinker setting must be an absolute path to the script, not {value}.",
+    "recordModeInvalid": "The pull request record must be one of {modes}, not {value}.",
     "importUnreadable": "The list {file} could not be read: {reason}",
     "importBadSlot": "The {slot} list in {file} must be a list of skill names.",
     "noProject": "Open a project first: the skill is written into its .claude/skills folder.",
@@ -470,6 +472,20 @@
       "button": "Import list",
       "hint": "Pick a JSON file with delegate, orchestrator, reviewer and skillLinker. It fills the Lantern skills slots and the skill linker path; skills already there and always-on ones are skipped."
     }
+  },
+  "settingsRecord": {
+    "title": "Pull request review",
+    "keywords": "pull request review guided ledger both behaviour ledger record flow guide delegate",
+    "hint": "What the Lantern skills write for every pull request, in every project.",
+    "flow": "Guided PR Review",
+    "ledger": "Ledger PR Review",
+    "both": "Both",
+    "flowTip": "The flow, the review order and the per-file guide (the default).",
+    "ledgerTip": "The flow, the review order and the Behaviour Ledger facts, with no guide.",
+    "bothTip": "The flow, the review order, the per-file guide and the Behaviour Ledger facts.",
+    "problem": "The saved pull request review setting cannot be read, so delegates stop until it is fixed: {problem}",
+    "saved": "Pull request review: {mode}.",
+    "saveFailed": "The pull request review setting could not be saved: {reason}"
   },
   "updates": {
     "menu": "Check for Updates…",

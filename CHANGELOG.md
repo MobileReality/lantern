@@ -6,6 +6,11 @@ All notable changes to Lantern are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- The Pull request review choice in Settings (Guided PR Review, Ledger PR Review or Both) and the
+  Behaviour Ledger view of a pull request that has a `.facts` file are available in the installed app.
+
 ## [0.6.1] - 2026-12-04
 
 ### Fixed

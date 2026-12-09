@@ -1,7 +1,7 @@
 lantern 1
 # skills/lantern-delegate-complex
 
-skills/lantern-delegate-complex/SKILL.md . skill fdb21c679b3d
+skills/lantern-delegate-complex/SKILL.md . skill 26cd87d65b54
 #feature delegate-runs
   @ skills/lantern-delegate/SKILL.md
   @ skills/lantern-delegate/protocol.md

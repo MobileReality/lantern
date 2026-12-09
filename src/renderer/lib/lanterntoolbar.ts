@@ -1,7 +1,7 @@
 import PR_ICON from '@renderer/assets/icons/pull-request.svg';
 import { esc } from './lanternctx';
 
-type ViewName = 'files' | 'macro' | 'flow';
+type ViewName = 'files' | 'macro' | 'flow' | 'ledger';
 
 interface ViewSegment {
   view: ViewName;
@@ -11,6 +11,7 @@ interface ViewSegment {
   count?: number;
   pr?: boolean;
   describedBy?: string;
+  after?: string;
 }
 
 const MARK_ON_TITLE = 'Showing what the pull request touches. Hide it to see the plain Macro view.';
@@ -20,7 +21,7 @@ function segmentHtml(segment: ViewSegment) {
   const count = segment.count === undefined ? '' : ` <em>${segment.count}</em>`;
   const icon = segment.pr ? `<i class="lt-seg-mark">${PR_ICON}</i>` : '';
   const disabled = segment.describedBy ? ` disabled aria-describedby="${segment.describedBy}"` : '';
-  return `<button class="lt-seg${segment.pr ? ' lt-seg-pr' : ''}" data-view="${segment.view}" aria-pressed="${segment.on}" data-tip="${esc(segment.tip)}"${disabled}>${icon}${segment.label}${count}</button>`;
+  return `<button class="lt-seg${segment.pr ? ' lt-seg-pr' : ''}" data-view="${segment.view}" aria-pressed="${segment.on}" data-tip="${esc(segment.tip)}"${disabled}>${icon}${segment.label}${count}</button>${segment.after ?? ''}`;
 }
 
 function viewSwitchHtml(segments: readonly ViewSegment[], after = '') {
@@ -30,6 +31,13 @@ function viewSwitchHtml(segments: readonly ViewSegment[], after = '') {
 function prMarkingHtml(pr: string, on: boolean) {
   const label = `Pull request #${esc(pr)}`;
   return `<div class="lt-prctx" role="group" aria-label="${label}"><span class="lt-prctx-id" aria-hidden="true">${PR_ICON}#${esc(pr)}</span><button class="lt-prmark" data-prmark aria-pressed="${on}" data-tip="${on ? MARK_ON_TITLE : MARK_OFF_TITLE}"><i class="lt-switch" aria-hidden="true"></i>Mark changes</button></div>`;
+}
+
+const BESIDE_ON_TITLE = 'The Flow of this pull request sits beside the Ledger. Hover or select a fact to light its steps.';
+const BESIDE_OFF_TITLE = 'Show the Flow of this pull request beside the Ledger';
+
+function besideFlowHtml(on: boolean) {
+  return `<button class="lt-seg lt-seg-beside" data-beside-flow aria-pressed="${on}" data-tip="${on ? BESIDE_ON_TITLE : BESIDE_OFF_TITLE}"><i class="lt-switch" aria-hidden="true"></i>Flows</button>`;
 }
 
 interface PanelToggle {
@@ -45,5 +53,5 @@ function panelToggleHtml({ icon, label, kind, attrs, count }: PanelToggle) {
   return `<button class="lt-panel-toggle ${kind}" ${attrs}><i class="lt-panel-icon">${icon}</i><span>${esc(label)}${tally}</span></button>`;
 }
 
-export { panelToggleHtml, prMarkingHtml, viewSwitchHtml };
+export { besideFlowHtml, panelToggleHtml, prMarkingHtml, viewSwitchHtml };
 export type { ViewName, ViewSegment };

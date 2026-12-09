@@ -1,0 +1,40 @@
+lantern-pr 1
+# 176
+#title Fix the Windows home and fetch environment in the record-mode tests
+#url https://github.com/MobileReality/lantern/pull/176
+#branch fix/windows-home-and-fetch-env
+#base feat/behaviour-ledger
+#opened 2026-12-09
+#head 8a079e2bb51b77d6ce8a4d0af9e89dc26fe43d17
+#describe what A fake home now sets USERPROFILE beside HOME, and fetchKeptRefs builds its environment through fakeSshEnv.
+#describe before On Windows the stored record mode was not found and the kept-project fetch saw only main.
+#describe after The record-mode checks and the kept-project fetch use the same values on every system.
+#describe verified typecheck, lint, pnpm test and the lantern-sync selftest pass on macOS; Windows is confirmed by CI.
+~ scripts/e2e-delegate/workspace.mjs
+~ skills/lantern-sync/scripts/selftest.mjs
+~ test/lantern-record-rules.test.ts
+~ test/lantern-sync-record-mode.test.ts
+#order skills/lantern-sync/scripts/selftest.mjs
+#order scripts/e2e-delegate/workspace.mjs
+#order test/lantern-record-rules.test.ts
+#order test/lantern-sync-record-mode.test.ts
+#story Record mode on Windows
+#step actor A maintainer
+#file test/lantern-record-rules.test.ts
+#file test/lantern-sync-record-mode.test.ts
+#step action runs the checks on Windows
+#file skills/lantern-sync/scripts/selftest.mjs
+#step subject the stored record mode and the kept projects
+#file scripts/e2e-delegate/workspace.mjs
+#below interaction Trust the checks on every operating system
+#below consequence Windows read flow whatever was stored => Windows reads the stored mode
+#guide Record-mode checks find their stored mode file on Windows, and the kept-project fetch reaches its remotes there.
+#risk low Only test and harness environments change; no product behaviour does.
+#gstep careful A fake home that Windows reads
+#gwhy os.homedir() reads USERPROFILE on Windows, so a home given through HOME alone was never found and the mode fell back to flow.
+#ghunk skills/lantern-sync/scripts/selftest.mjs
+#ghunk test/lantern-record-rules.test.ts
+#ghunk test/lantern-sync-record-mode.test.ts
+#gstep skim Fetch through the shared fake-ssh environment
+#gwhy The hand-built values skipped the Windows path wrapping that fakeSshEnv applies, so the fetch saw only main.
+#ghunk scripts/e2e-delegate/workspace.mjs

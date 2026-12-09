@@ -48,8 +48,7 @@ describe('lantern-sync setup discovery', () => {
   it('infers Codex from an installed .agents skill path and honors CODEX_HOME', () => {
     writeDecoy('.claude');
     const installedScript = path.join(root, 'project', '.agents', 'skills', 'lantern-sync', 'scripts', 'sync.mjs');
-    fs.mkdirSync(path.dirname(installedScript), { recursive: true });
-    fs.copyFileSync(SYNC, installedScript);
+    fs.cpSync(path.dirname(SYNC), path.dirname(installedScript), { recursive: true });
     const selected = path.join(root, 'codex-home', 'skills', 'lantern-setup');
     fs.mkdirSync(path.dirname(selected), { recursive: true });
     fs.symlinkSync(SETUP, selected);

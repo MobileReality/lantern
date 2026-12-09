@@ -7,7 +7,8 @@ export interface SettingsPanel {
   id: string;
   title: string;
   keywords: readonly string[];
-  mount(section: HTMLElement): void;
+  group?: 'settings' | 'integrations';
+  mount(section: HTMLElement): void | Promise<boolean>;
 }
 
 export interface SettingsEditorDeps {
@@ -313,6 +314,15 @@ export function mountSettingsEditor(
     return tocButton;
   }
 
+  function dropPanel(panel: SettingsPanel, section: HTMLElement, panelButton: HTMLButtonElement): void {
+    section.remove();
+    panelButton.remove();
+    tocButtons.splice(tocButtons.indexOf(panelButton), 1);
+    panelSections.splice(panelSections.findIndex((entry) => entry.section === section), 1);
+    if (category === panel.id) category = null;
+    applyFilter();
+  }
+
   for (const group of groupByCategory(SETTINGS)) {
     const section = el('section', 'st-section');
     section.append(el('h3', 'st-group', group.category.title));
@@ -330,22 +340,28 @@ export function mountSettingsEditor(
     list.append(section);
     toc.append(tocButtonFor(group.category.id, group.category.title));
   }
-  if (deps.panels?.length) {
+  function addPanel(panel: SettingsPanel, tocParent: HTMLElement): void {
+    const section = el('section', 'st-section st-panel');
+    section.dataset.panel = panel.id;
+    section.append(el('h3', 'st-group', panel.title));
+    const available = panel.mount(section);
+    panelSections.push({ panel, section });
+    list.append(section);
+    const panelButton = tocButtonFor(panel.id, panel.title);
+    tocParent.append(panelButton);
+    if (available) void available.then((isAvailable) => isAvailable || dropPanel(panel, section, panelButton), () => dropPanel(panel, section, panelButton));
+  }
+  const allPanels = deps.panels ?? [];
+  for (const panel of allPanels.filter((candidate) => candidate.group === 'settings')) addPanel(panel, toc);
+  const integrationPanels = allPanels.filter((candidate) => candidate.group !== 'settings');
+  if (integrationPanels.length) {
     const panelToc = el('div', 'st-toc-group');
     panelToc.setAttribute('role', 'group');
     panelToc.setAttribute('aria-label', PANELS_LABEL);
     const label = el('span', 'st-toc-label', PANELS_LABEL);
     label.setAttribute('aria-hidden', 'true');
     panelToc.append(label);
-    for (const panel of deps.panels) {
-      const section = el('section', 'st-section st-panel');
-      section.dataset.panel = panel.id;
-      section.append(el('h3', 'st-group', panel.title));
-      panel.mount(section);
-      panelSections.push({ panel, section });
-      list.append(section);
-      panelToc.append(tocButtonFor(panel.id, panel.title));
-    }
+    for (const panel of integrationPanels) addPanel(panel, panelToc);
     toc.append(panelToc);
   }
   list.append(empty);

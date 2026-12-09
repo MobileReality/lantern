@@ -1,0 +1,74 @@
+lantern-pr 1
+# 161
+#title Add a record-mode variant to the delegate e2e harness
+#url https://github.com/MobileReality/lantern/pull/161
+#branch feat/record-modes-e2e
+#base feat/record-rules-per-mode
+#opened 2026-12-08
+#head 60989d72d3cf20923d4e716ad26952d9d913b0e8
+#describe what The e2e delegate harness gets a --record-modes variant: three fresh projects, one per record mode, each judged against the rules of its own mode.
+#describe before The harness ran four projects in the default record mode only.
+#describe after --record-modes --dry-run prints the three-project plan; a ledger delegate that read flow.md, or wrote a guide and no facts, now fails.
+#describe verified Typecheck, lint, the two e2e harness test files and the dry run pass; the live run was not executed (about 6 USD).
++ test/delegate-e2e-record-modes.test.ts
+~ scripts/e2e-delegate/README.md
+~ scripts/e2e-delegate/checks.mjs
+~ scripts/e2e-delegate/plan.mjs
+~ scripts/e2e-delegate/projects.mjs
+~ scripts/e2e-delegate/report.mjs
+~ scripts/e2e-delegate/run.mjs
+~ scripts/e2e-delegate/session.mjs
+~ scripts/e2e-delegate/verify.mjs
+~ scripts/e2e-delegate/workspace.mjs
+#order scripts/e2e-delegate/projects.mjs
+#order scripts/e2e-delegate/checks.mjs
+#order scripts/e2e-delegate/verify.mjs
+#order scripts/e2e-delegate/plan.mjs
+#order scripts/e2e-delegate/report.mjs
+#order scripts/e2e-delegate/session.mjs
+#order scripts/e2e-delegate/workspace.mjs
+#order scripts/e2e-delegate/run.mjs
+#order test/delegate-e2e-record-modes.test.ts
+#order scripts/e2e-delegate/README.md
+#story A maintainer proves every record mode in one run
+#step actor A maintainer
+#step action starts the e2e harness with the record-modes flag
+#step subject three fresh projects, one per record mode
+#file scripts/e2e-delegate/projects.mjs
+#file scripts/e2e-delegate/plan.mjs
+#file scripts/e2e-delegate/workspace.mjs
+#below interaction sees per mode whether the delegate and the record followed the rules
+#file scripts/e2e-delegate/checks.mjs
+#file scripts/e2e-delegate/verify.mjs
+#file test/delegate-e2e-record-modes.test.ts
+#below consequence the harness only covered the default record mode => flow, ledger and both are each judged in one run
+#story A maintainer keeps the projects to look at them
+#step actor A maintainer
+#step action adds --keep to the run
+#step subject the three finished projects
+#file scripts/e2e-delegate/run.mjs
+#file scripts/e2e-delegate/workspace.mjs
+#below interaction opens each project in the dev app from the printed path
+#below consequence kept projects had no listing and no branch to open => each project is listed with its mode and its branch is fetched
+#guide The e2e harness can run one project per record mode and judge each mode's rules and record.
+#risk low Test tooling only; the live run is paid and was not executed here.
+#gstep skim Three projects pinned to a mode
+#gwhy Each mode needs its own project so the runs stay parallel and never share a setting; the mode travels in the project's own env.
+#ghunk scripts/e2e-delegate/projects.mjs
+#ghunk scripts/e2e-delegate/session.mjs
+#ghunk scripts/e2e-delegate/report.mjs
+#gstep careful The checks that judge a mode
+#gwhy These decide pass or fail per mode: the status output, the rules file read, and the record shape. They reuse check-skill-use findings instead of a second reader.
+#ghunk scripts/e2e-delegate/checks.mjs
+#gstep careful Running them on the pushed branch
+#gwhy The mode must reach verify and check-facts, or they would judge the branch under the wrong setting.
+#ghunk scripts/e2e-delegate/verify.mjs
+#gstep skim The flag, the plan and keeping projects
+#gwhy Entry points a maintainer touches: the flag with its dry-run plan, and the project listing under --keep.
+#ghunk scripts/e2e-delegate/plan.mjs
+#ghunk scripts/e2e-delegate/run.mjs
+#ghunk scripts/e2e-delegate/workspace.mjs
+#gstep skim Tests and docs
+#gwhy Pass and fail fixtures per mode prove the checks can fail, and the README gives the cost estimate.
+#ghunk test/delegate-e2e-record-modes.test.ts
+#ghunk scripts/e2e-delegate/README.md
