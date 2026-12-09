@@ -1,0 +1,379 @@
+lantern-pr 1
+# 175
+#title feat: Behaviour Ledger
+#url https://github.com/MobileReality/lantern/pull/175
+#branch feat/behaviour-ledger
+#base main
+#opened 2026-12-09
+#head 93721717808de07401c50ac4d769a1455ca483d8
+#describe what The Behaviour Ledger: a view of a pull request's behaviour facts with the Flow beside it, diffs in a drawer and review comments.
+#describe what A global Pull request review setting (Guided, Ledger or Both) in Settings, shipped in the installed build.
+#describe what lantern-sync writes and checks a .facts file, delegates follow per-mode record rules, and a three-mode delegate end-to-end run proves them.
+#describe what main is merged in with its conflicts resolved.
+#describe before Review was guided steps over a list of changed files.
+#describe after Review can follow behaviour facts, the guide, or both, as the person chose.
+#describe verified typecheck, lint, pnpm test, the lantern-sync selftest and the lantern-delegate skill test all pass; the merge's conflict resolutions were reviewed.
++ skills/lantern-sync/record/both.md
++ skills/lantern-sync/record/flow.md
++ skills/lantern-sync/record/ledger.md
++ skills/lantern-sync/references/facts.md
++ skills/lantern-sync/scripts/facts.mjs
++ skills/lantern-sync/scripts/record-mode.mjs
++ skills/lantern-sync/scripts/record-rules.mjs
++ src/main/lantern-facts-parse.ts
++ src/main/lantern-facts.ts
++ src/renderer/assets/icons/verify-done.svg
++ src/renderer/assets/icons/verify-open.svg
++ src/renderer/features/record-panel.ts
++ src/renderer/lantern-ledger.css
++ src/renderer/lib/comments/copy.ts
++ src/renderer/lib/comments/flash.ts
++ src/renderer/lib/comments/ledger.ts
++ src/renderer/lib/fixrequests/place.ts
++ src/renderer/lib/lanternledgercode.ts
++ src/renderer/lib/lanternledgercolour.ts
++ src/renderer/lib/lanternledgerdelta.ts
++ src/renderer/lib/lanternledgerdiff.ts
++ src/renderer/lib/lanternledgerflow.ts
++ src/renderer/lib/lanternledgerhost.ts
++ src/renderer/lib/lanternledgerlines.ts
++ src/renderer/lib/lanternledgermodel.ts
++ src/renderer/lib/lanternledgermotion.ts
++ src/renderer/lib/lanternledgerspans.ts
++ src/renderer/lib/lanternledgerstore.ts
++ src/renderer/lib/lanternledgerview.ts
++ src/shared/lantern-facts.ts
++ test/comments-ledger-rows.test.ts
++ test/delegate-e2e-record-modes.test.ts
++ test/extensions-record-mode.test.ts
++ test/fix-requests-place.test.ts
++ test/fixtures/109.facts
++ test/fixtures/117.facts
++ test/fixtures/138.facts
++ test/lantern-facts-parse.test.ts
++ test/lantern-ledger-colour.test.ts
++ test/lantern-ledger-comments.test.ts
++ test/lantern-ledger-flow-beside.test.ts
++ test/lantern-ledger-view.test.ts
++ test/lantern-record-rules.test.ts
++ test/lantern-sync-facts.test.ts
++ test/lantern-sync-record-mode.test.ts
++ test/settings-record-panel.test.ts
++ test/setup-record-mode.ts
++ test/skills-record-mode.test.ts
+~ CHANGELOG.md
+~ docs/primitives.md
+~ scripts/e2e-delegate/README.md
+~ scripts/e2e-delegate/checks.mjs
+~ scripts/e2e-delegate/plan.mjs
+~ scripts/e2e-delegate/projects.mjs
+~ scripts/e2e-delegate/report.mjs
+~ scripts/e2e-delegate/run.mjs
+~ scripts/e2e-delegate/session.mjs
+~ scripts/e2e-delegate/verify.mjs
+~ scripts/e2e-delegate/workspace.mjs
+~ scripts/esbuild.mjs
+~ scripts/skill-test/run.mjs
+~ skills/lantern-delegate-complex/SKILL.md
+~ skills/lantern-delegate/README.md
+~ skills/lantern-delegate/SKILL.md
+~ skills/lantern-delegate/protocol.md
+~ skills/lantern-delegate/scripts/check-skill-use.mjs
+~ skills/lantern-delegate/scripts/permissions.mjs
+~ skills/lantern-sync/SKILL.md
+~ skills/lantern-sync/scripts/selftest.mjs
+~ skills/lantern-sync/scripts/sync.mjs
+~ src/main/extensions-ipc.ts
+~ src/main/extensions.ts
+~ src/main/main.ts
+~ src/main/skill-scripts.d.ts
+~ src/preload/workspace.ts
+~ src/renderer/features/lantern.ts
+~ src/renderer/features/settings.ts
+~ src/renderer/global.d.ts
+~ src/renderer/lantern.css
+~ src/renderer/lib/comments/card.ts
+~ src/renderer/lib/comments/controller.ts
+~ src/renderer/lib/comments/gutter.ts
+~ src/renderer/lib/comments/layer.ts
+~ src/renderer/lib/comments/rows.ts
+~ src/renderer/lib/comments/tools.ts
+~ src/renderer/lib/fixrequests/format.ts
+~ src/renderer/lib/fixrequests/model.ts
+~ src/renderer/lib/fixrequests/store.ts
+~ src/renderer/lib/lanternflow.ts
+~ src/renderer/lib/lanternmacrodrawer.ts
+~ src/renderer/lib/lanternmacroview.ts
+~ src/renderer/lib/lanternreview.ts
+~ src/renderer/lib/lanterntoolbar.ts
+~ src/renderer/lib/lanternview.ts
+~ src/renderer/lib/settings-editor.ts
+~ src/renderer/pr-info/index.ts
+~ src/renderer/settings.css
+~ src/renderer/workspace.html
+~ src/shared/lang/en/messages.json
+~ test/e2e/app/index.html
+~ test/extensions-panel.test.ts
+~ test/lantern-delegate-check-skill-use.test.ts
+~ test/lantern-delegate-complex.test.ts
+~ test/lantern-sync-resolution.test.ts
+~ vitest.config.ts
+#order src/shared/lantern-facts.ts
+#order src/main/lantern-facts-parse.ts
+#order src/main/lantern-facts.ts
+#order skills/lantern-sync/references/facts.md
+#order skills/lantern-sync/scripts/facts.mjs
+#order skills/lantern-sync/scripts/record-mode.mjs
+#order skills/lantern-sync/scripts/record-rules.mjs
+#order skills/lantern-sync/record/both.md
+#order skills/lantern-sync/record/flow.md
+#order skills/lantern-sync/record/ledger.md
+#order skills/lantern-sync/scripts/sync.mjs
+#order skills/lantern-sync/SKILL.md
+#order skills/lantern-sync/scripts/selftest.mjs
+#order skills/lantern-delegate/scripts/check-skill-use.mjs
+#order skills/lantern-delegate/scripts/permissions.mjs
+#order skills/lantern-delegate/SKILL.md
+#order skills/lantern-delegate/README.md
+#order skills/lantern-delegate/protocol.md
+#order skills/lantern-delegate-complex/SKILL.md
+#order src/main/extensions.ts
+#order src/main/extensions-ipc.ts
+#order src/main/main.ts
+#order src/main/skill-scripts.d.ts
+#order src/preload/workspace.ts
+#order src/renderer/global.d.ts
+#order src/renderer/features/record-panel.ts
+#order src/renderer/features/settings.ts
+#order src/renderer/lib/settings-editor.ts
+#order src/renderer/settings.css
+#order src/shared/lang/en/messages.json
+#order src/renderer/workspace.html
+#order scripts/esbuild.mjs
+#order src/renderer/lib/lanternledgermodel.ts
+#order src/renderer/lib/lanternledgerstore.ts
+#order src/renderer/lib/lanternledgerhost.ts
+#order src/renderer/lib/lanternledgerview.ts
+#order src/renderer/lib/lanternledgerdiff.ts
+#order src/renderer/lib/lanternledgerdelta.ts
+#order src/renderer/lib/lanternledgerlines.ts
+#order src/renderer/lib/lanternledgerspans.ts
+#order src/renderer/lib/lanternledgercode.ts
+#order src/renderer/lib/lanternledgercolour.ts
+#order src/renderer/lib/lanternledgerflow.ts
+#order src/renderer/lib/lanternledgermotion.ts
+#order src/renderer/lantern-ledger.css
+#order src/renderer/assets/icons/verify-done.svg
+#order src/renderer/assets/icons/verify-open.svg
+#order src/renderer/lib/lanternview.ts
+#order src/renderer/lib/lanternflow.ts
+#order src/renderer/lib/lanternmacrodrawer.ts
+#order src/renderer/lib/lanternmacroview.ts
+#order src/renderer/lib/lanternreview.ts
+#order src/renderer/lib/lanterntoolbar.ts
+#order src/renderer/lantern.css
+#order src/renderer/features/lantern.ts
+#order src/renderer/pr-info/index.ts
+#order test/e2e/app/index.html
+#order src/renderer/lib/comments/card.ts
+#order src/renderer/lib/comments/controller.ts
+#order src/renderer/lib/comments/copy.ts
+#order src/renderer/lib/comments/flash.ts
+#order src/renderer/lib/comments/gutter.ts
+#order src/renderer/lib/comments/layer.ts
+#order src/renderer/lib/comments/ledger.ts
+#order src/renderer/lib/comments/rows.ts
+#order src/renderer/lib/comments/tools.ts
+#order src/renderer/lib/fixrequests/format.ts
+#order src/renderer/lib/fixrequests/model.ts
+#order src/renderer/lib/fixrequests/place.ts
+#order src/renderer/lib/fixrequests/store.ts
+#order scripts/e2e-delegate/README.md
+#order scripts/e2e-delegate/checks.mjs
+#order scripts/e2e-delegate/plan.mjs
+#order scripts/e2e-delegate/projects.mjs
+#order scripts/e2e-delegate/report.mjs
+#order scripts/e2e-delegate/run.mjs
+#order scripts/e2e-delegate/session.mjs
+#order scripts/e2e-delegate/verify.mjs
+#order scripts/e2e-delegate/workspace.mjs
+#order scripts/skill-test/run.mjs
+#order test/comments-ledger-rows.test.ts
+#order test/delegate-e2e-record-modes.test.ts
+#order test/extensions-panel.test.ts
+#order test/extensions-record-mode.test.ts
+#order test/fix-requests-place.test.ts
+#order test/fixtures/109.facts
+#order test/fixtures/117.facts
+#order test/fixtures/138.facts
+#order test/lantern-delegate-check-skill-use.test.ts
+#order test/lantern-delegate-complex.test.ts
+#order test/lantern-facts-parse.test.ts
+#order test/lantern-ledger-colour.test.ts
+#order test/lantern-ledger-comments.test.ts
+#order test/lantern-ledger-flow-beside.test.ts
+#order test/lantern-ledger-view.test.ts
+#order test/lantern-record-rules.test.ts
+#order test/lantern-sync-facts.test.ts
+#order test/lantern-sync-record-mode.test.ts
+#order test/lantern-sync-resolution.test.ts
+#order test/settings-record-panel.test.ts
+#order test/setup-record-mode.ts
+#order test/skills-record-mode.test.ts
+#order vitest.config.ts
+#order docs/primitives.md
+#order CHANGELOG.md
+#reason src/renderer/assets/icons/verify-done.svg Lockfile, asset or generated file; nothing to reason about beyond its source.
+#reason src/renderer/assets/icons/verify-open.svg Lockfile, asset or generated file; nothing to reason about beyond its source.
+#story A reviewer reads behaviour, not files
+#step actor A reviewer
+#step action opens a pull request in Lantern
+#file src/renderer/lib/lanternview.ts
+#file src/renderer/lib/lanternledgerview.ts
+#step subject its Ledger of behaviour facts
+#file src/main/lantern-facts.ts
+#file src/renderer/lib/lanternledgerflow.ts
+#below interaction Reads each fact beside the Flow, opens its diff and comments on it
+#file src/renderer/lib/comments/ledger.ts
+#below consequence Review meant reading a list of changed files => Review follows facts about what the app now does
+#story A person chooses how pull requests are reviewed
+#step actor A person
+#step action picks Guided, Ledger or Both in Settings
+#file src/renderer/features/record-panel.ts
+#step subject the pull request review of every project
+#file src/main/extensions.ts
+#below interaction Sees the chosen review on each pull request, in the installed app too
+#below consequence Only the guided review existed => Ledger and Both are available beside Guided
+#file test/settings-record-panel.test.ts
+#story Delegates record what the chosen mode needs
+#step actor A delegate
+#step action records its pull request
+#file skills/lantern-sync/scripts/sync.mjs
+#file skills/lantern-sync/scripts/facts.mjs
+#step subject the record of its branch
+#file skills/lantern-sync/scripts/record-mode.mjs
+#below interaction Follows only the rules file of the mode, and verify checks that mode
+#file skills/lantern-sync/record/ledger.md
+#below consequence Every record carried a guide => A record carries the guide, the facts or both
+#file scripts/e2e-delegate/verify.mjs
+#guide The Behaviour Ledger reaches main: a pull request is read as behaviour facts, the mode is chosen in Settings, and delegates record what it needs.
+#risk medium A large feature across the app, the sync scripts and the delegate protocol, already reviewed in 23 sub-pull requests; this merge only adds main's changes.
+#gstep careful What a fact is and how it is written
+#gwhy Everything else reads or writes this format, so a wrong rule here breaks the Ledger and the gate together.
+#ghunk src/shared/lantern-facts.ts
+#ghunk src/main/lantern-facts-parse.ts
+#ghunk src/main/lantern-facts.ts
+#ghunk skills/lantern-sync/references/facts.md
+#ghunk skills/lantern-sync/scripts/facts.mjs
+#gstep careful The record mode and its rules per mode
+#gwhy The mode decides what a pull request record must carry and what verify demands, for delegates and the orchestrator alike.
+#ghunk skills/lantern-sync/scripts/record-mode.mjs
+#ghunk skills/lantern-sync/scripts/record-rules.mjs
+#ghunk skills/lantern-sync/record/both.md
+#ghunk skills/lantern-sync/record/flow.md
+#ghunk skills/lantern-sync/record/ledger.md
+#ghunk skills/lantern-sync/scripts/sync.mjs
+#ghunk skills/lantern-sync/SKILL.md
+#ghunk skills/lantern-sync/scripts/selftest.mjs
+#ghunk skills/lantern-delegate/scripts/check-skill-use.mjs
+#ghunk skills/lantern-delegate/scripts/permissions.mjs
+#ghunk skills/lantern-delegate/SKILL.md
+#ghunk skills/lantern-delegate/README.md
+#ghunk skills/lantern-delegate/protocol.md
+#ghunk skills/lantern-delegate-complex/SKILL.md
+#gstep skim Pull request review choice in Settings
+#gwhy The person picks Guided, Ledger or Both once; it is saved globally and ships in the installed build.
+#ghunk src/main/extensions.ts
+#ghunk src/main/extensions-ipc.ts
+#ghunk src/main/main.ts
+#ghunk src/main/skill-scripts.d.ts
+#ghunk src/preload/workspace.ts
+#ghunk src/renderer/global.d.ts
+#ghunk src/renderer/features/record-panel.ts
+#ghunk src/renderer/features/settings.ts
+#ghunk src/renderer/lib/settings-editor.ts
+#ghunk src/renderer/settings.css
+#ghunk src/shared/lang/en/messages.json
+#ghunk src/renderer/workspace.html
+#ghunk scripts/esbuild.mjs
+#gstep careful The Ledger view with the Flow beside it
+#gwhy The screen where a reviewer reads facts, opens diffs in a drawer and sees which flow steps a fact touches.
+#ghunk src/renderer/lib/lanternledgermodel.ts
+#ghunk src/renderer/lib/lanternledgerstore.ts
+#ghunk src/renderer/lib/lanternledgerhost.ts
+#ghunk src/renderer/lib/lanternledgerview.ts
+#ghunk src/renderer/lib/lanternledgerdiff.ts
+#ghunk src/renderer/lib/lanternledgerdelta.ts
+#ghunk src/renderer/lib/lanternledgerlines.ts
+#ghunk src/renderer/lib/lanternledgerspans.ts
+#ghunk src/renderer/lib/lanternledgercode.ts
+#ghunk src/renderer/lib/lanternledgercolour.ts
+#ghunk src/renderer/lib/lanternledgerflow.ts
+#ghunk src/renderer/lib/lanternledgermotion.ts
+#ghunk src/renderer/lantern-ledger.css
+#ghunk src/renderer/assets/icons/verify-done.svg
+#ghunk src/renderer/assets/icons/verify-open.svg
+#ghunk src/renderer/lib/lanternview.ts
+#ghunk src/renderer/lib/lanternflow.ts
+#ghunk src/renderer/lib/lanternmacrodrawer.ts
+#ghunk src/renderer/lib/lanternmacroview.ts
+#ghunk src/renderer/lib/lanternreview.ts
+#ghunk src/renderer/lib/lanterntoolbar.ts
+#ghunk src/renderer/lantern.css
+#ghunk src/renderer/features/lantern.ts
+#ghunk src/renderer/pr-info/index.ts
+#ghunk test/e2e/app/index.html
+#gstep skim Comments and fix requests on Ledger lines
+#gwhy A reviewer can comment on a fact's code and collect the comments as fix requests.
+#ghunk src/renderer/lib/comments/card.ts
+#ghunk src/renderer/lib/comments/controller.ts
+#ghunk src/renderer/lib/comments/copy.ts
+#ghunk src/renderer/lib/comments/flash.ts
+#ghunk src/renderer/lib/comments/gutter.ts
+#ghunk src/renderer/lib/comments/layer.ts
+#ghunk src/renderer/lib/comments/ledger.ts
+#ghunk src/renderer/lib/comments/rows.ts
+#ghunk src/renderer/lib/comments/tools.ts
+#ghunk src/renderer/lib/fixrequests/format.ts
+#ghunk src/renderer/lib/fixrequests/model.ts
+#ghunk src/renderer/lib/fixrequests/place.ts
+#ghunk src/renderer/lib/fixrequests/store.ts
+#gstep careful The three-mode delegate end-to-end run
+#gwhy Proves each record mode end to end, and keeps main's Windows path handling in the harness.
+#ghunk scripts/e2e-delegate/README.md
+#ghunk scripts/e2e-delegate/checks.mjs
+#ghunk scripts/e2e-delegate/plan.mjs
+#ghunk scripts/e2e-delegate/projects.mjs
+#ghunk scripts/e2e-delegate/report.mjs
+#ghunk scripts/e2e-delegate/run.mjs
+#ghunk scripts/e2e-delegate/session.mjs
+#ghunk scripts/e2e-delegate/verify.mjs
+#ghunk scripts/e2e-delegate/workspace.mjs
+#ghunk scripts/skill-test/run.mjs
+#gstep skim Tests, fixtures, docs and changelog
+#gwhy The checks that keep the feature honest, and the notes for readers and for the release.
+#ghunk test/comments-ledger-rows.test.ts
+#ghunk test/delegate-e2e-record-modes.test.ts
+#ghunk test/extensions-panel.test.ts
+#ghunk test/extensions-record-mode.test.ts
+#ghunk test/fix-requests-place.test.ts
+#ghunk test/fixtures/109.facts
+#ghunk test/fixtures/117.facts
+#ghunk test/fixtures/138.facts
+#ghunk test/lantern-delegate-check-skill-use.test.ts
+#ghunk test/lantern-delegate-complex.test.ts
+#ghunk test/lantern-facts-parse.test.ts
+#ghunk test/lantern-ledger-colour.test.ts
+#ghunk test/lantern-ledger-comments.test.ts
+#ghunk test/lantern-ledger-flow-beside.test.ts
+#ghunk test/lantern-ledger-view.test.ts
+#ghunk test/lantern-record-rules.test.ts
+#ghunk test/lantern-sync-facts.test.ts
+#ghunk test/lantern-sync-record-mode.test.ts
+#ghunk test/lantern-sync-resolution.test.ts
+#ghunk test/settings-record-panel.test.ts
+#ghunk test/setup-record-mode.ts
+#ghunk test/skills-record-mode.test.ts
+#ghunk vitest.config.ts
+#ghunk docs/primitives.md
+#ghunk CHANGELOG.md
