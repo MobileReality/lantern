@@ -97,7 +97,7 @@ src/renderer/overlay.ts . entry f8eb3b4d6a60
   > src/renderer/lib/overlay-cards.ts#mountOverlay
   < src/renderer/lib/util.ts#byId
 
-src/renderer/settings.css . style c511b4b5cc21
+src/renderer/settings.css . style a51a62a1b495
 
 src/renderer/state.ts . state b7d0fb62c8e6
   < src/renderer/lib/editorload.ts
