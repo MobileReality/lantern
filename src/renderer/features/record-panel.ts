@@ -68,5 +68,6 @@ export const recordPanel: SettingsPanel = {
   id: 'pr-record',
   title: msg('settingsRecord.title'),
   keywords: msg('settingsRecord.keywords').split(' '),
+  group: 'settings',
   mount: mountRecordPanel,
 };
