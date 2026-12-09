@@ -1,0 +1,60 @@
+lantern-pr 1
+# 165
+#title Judge a delegate by the record mode its own status printed
+#url https://github.com/MobileReality/lantern/pull/165
+#branch fix/record-mode-judged-by-status
+#base feat/behaviour-ledger
+#opened 2026-12-09
+#head e7f60323a477f57342f04178b7aa072b1df8e07f
+#describe what The handover check judges a delegate by the record mode its own status printed, and verify accepts --record-mode.
+#describe what The sync skill, delegate README and primitives map now agree with the record modes.
+#describe before A run that printed flow and followed flow.md failed when the setting had since become ledger.
+#describe after Such a run passes; a transcript with no status line is judged by the setting as before.
+#describe verified typecheck, lint, pnpm test, the sync selftest and the lantern-delegate skill test.
+~ docs/primitives.md
+~ skills/lantern-delegate/README.md
+~ skills/lantern-delegate/SKILL.md
+~ skills/lantern-delegate/protocol.md
+~ skills/lantern-delegate/scripts/check-skill-use.mjs
+~ skills/lantern-sync/SKILL.md
+~ skills/lantern-sync/scripts/sync.mjs
+~ test/delegate-e2e-record-modes.test.ts
+~ test/lantern-delegate-check-skill-use.test.ts
+~ test/lantern-sync-record-mode.test.ts
+#order skills/lantern-delegate/scripts/check-skill-use.mjs
+#order skills/lantern-sync/scripts/sync.mjs
+#order test/lantern-delegate-check-skill-use.test.ts
+#order test/lantern-sync-record-mode.test.ts
+#order test/delegate-e2e-record-modes.test.ts
+#order skills/lantern-sync/SKILL.md
+#order skills/lantern-delegate/SKILL.md
+#order skills/lantern-delegate/protocol.md
+#order skills/lantern-delegate/README.md
+#order docs/primitives.md
+#story The user changes the setting mid-run
+#step actor The orchestrator
+#file skills/lantern-delegate/scripts/check-skill-use.mjs
+#step action checks a finished delegate's handover
+#step subject the delegate's record of its run
+#file skills/lantern-sync/scripts/sync.mjs
+#below interaction Judge the run by the mode it was given
+#below consequence A flow run came back red under a ledger setting => It passes when it followed its own mode
+#file test/lantern-delegate-check-skill-use.test.ts
+#guide A delegate's handover is judged by the record mode its own status printed, not by the setting at check time.
+#risk low Handover checks only; what each mode demands is unchanged and the app is untouched.
+#gstep careful The mode a run was given
+#gwhy The check reads the mode off the run's own status answer, and verify can be told that mode. Without a status line nothing changes.
+#ghunk skills/lantern-delegate/scripts/check-skill-use.mjs
+#ghunk skills/lantern-sync/scripts/sync.mjs
+#gstep skim Proof for both
+#gwhy Tests show a flow run passes under a ledger setting and the reverse, and that verify honours the given mode.
+#ghunk test/lantern-delegate-check-skill-use.test.ts
+#ghunk test/lantern-sync-record-mode.test.ts
+#ghunk test/delegate-e2e-record-modes.test.ts
+#gstep skim The docs agree
+#gwhy The skills tell orchestrator and delegate to use the printed mode, the README sentence matches the modes, and the primitives map names the record setting and its files.
+#ghunk skills/lantern-sync/SKILL.md
+#ghunk skills/lantern-delegate/SKILL.md
+#ghunk skills/lantern-delegate/protocol.md
+#ghunk skills/lantern-delegate/README.md
+#ghunk docs/primitives.md
