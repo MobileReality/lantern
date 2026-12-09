@@ -3,33 +3,11 @@ import { msg, msgCount } from '@shared/lang/messages';
 import { el } from '../lib/util';
 import { type BoardActions, forgetPendingFocus, rememberFocus, restoreFocus, roleBoard } from './skills-roles';
 import { slotLabel, scopeLabel } from './skills-rows';
-import { segmentedControl } from './skills-segmented';
 import { canLinkIntoProject, type ExtrasState, linkProblems } from './skills-state';
 
-type RecordMode = 'flow' | 'ledger' | 'both';
-type RecordState = { recordMode?: RecordMode | null; recordModes?: RecordMode[]; recordModeShown?: boolean; recordModeProblem?: string | null };
-type Panel = ExtrasState & RecordState & { skillLinker: string | null; skillLinkerState: SkillLinkerState; skillLinkerProblem?: string | null; skillLinkerPath?: string | null; skillLinkerFromRepo?: boolean; skillLinkerSkills?: number; skillLinkerRoles?: number; projectError?: string | null; error: string | null };
+type Panel = ExtrasState & { skillLinker: string | null; skillLinkerState: SkillLinkerState; skillLinkerProblem?: string | null; skillLinkerPath?: string | null; skillLinkerFromRepo?: boolean; skillLinkerSkills?: number; skillLinkerRoles?: number; projectError?: string | null; error: string | null };
 type View = 'lantern' | 'linker';
-type LinkerActions = { setSkillLinker: (value: string | null) => void; setRecordMode: (value: RecordMode) => void };
-
-function recordSection(state: Panel, actions: LinkerActions) {
-  const section = el('div', 'sk-extras-slot sk-record');
-  section.dataset.record = 'true';
-  const modes = state.recordModes ?? [];
-  const control = segmentedControl<RecordMode | ''>({
-    label: msg('skillsExtras.record.title'),
-    className: 'sk-record-modes',
-    zone: 'record',
-    value: state.recordMode ?? '',
-    options: modes.map((value) => ({ value, label: msg(`skillsExtras.record.${value}`), tip: msg(`skillsExtras.record.${value}Tip`) })),
-    onSelect: (value) => {
-      if (value && value !== state.recordMode) actions.setRecordMode(value);
-    },
-  });
-  section.append(el('div', 'sk-role-name sk-extras-title', msg('skillsExtras.record.title')), el('div', 'sk-set-note', msg('skillsExtras.record.hint')), control);
-  if (state.recordModeProblem) section.append(alertLine(msg('skillsExtras.record.problem', { problem: state.recordModeProblem })));
-  return section;
-}
+type LinkerActions = { setSkillLinker: (value: string | null) => void };
 
 export interface ExtrasHooks {
   linked?: (listing: unknown) => void;
@@ -96,7 +74,6 @@ function renderPanel(host: HTMLElement, view: View, state: Panel, repoSkills: re
   host.replaceChildren();
   for (const text of [state.error, state.projectError]) if (text) host.append(alertLine(text));
   host.append(view === 'linker' ? linkerSection(state, actions) : roleBoard(state, repoSkills, actions));
-  if (view === 'lantern' && state.recordModeShown) host.append(recordSection(state, actions));
   if (role && role === boardOf(host)?.dataset.board) {
     BOARD_COLUMNS.forEach((column, at) => {
       const list = columnList(host, column);
@@ -169,7 +146,6 @@ async function mountView(view: View, host: HTMLElement, project: string | null, 
           if (!next.error) hooks.linkerSaved?.();
         },
       ),
-    setRecordMode: (value) => void run(() => window.ccmws.extensionsRecordMode(project, value), msg('skillsExtras.record.saved', { mode: msg(`skillsExtras.record.${value}`) })),
     importList: () => void run(() => window.ccmws.extensionsImport(project)),
     addSkill,
   };

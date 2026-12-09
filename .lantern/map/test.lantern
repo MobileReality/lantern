@@ -672,7 +672,7 @@ test/lantern-enumerate.test.ts . test 294ef8a24301
   = src/main/lantern-enumerate.ts
   = src/main/lantern.ts
 
-test/lantern-facts-parse.test.ts . test c0abb8385564
+test/lantern-facts-parse.test.ts . test f206ffaaa242
 #feature review-screen
   = src/main/lantern-facts-parse.ts#parseFacts
   = src/main/lantern-facts.ts#readPrFacts
@@ -807,7 +807,7 @@ test/lantern-ledger-flow-beside.test.ts . test 5a33548340e9
   = test/helpers/lantern-macro-fixture.ts
   = test/helpers/lantern-map.ts#mapOf
 
-test/lantern-ledger-view.test.ts . test 254cad9d4ef7
+test/lantern-ledger-view.test.ts . test 93aad4b244ce
 #feature review-screen
   = src/main/lantern-facts-parse.ts#parseFacts
   = src/renderer/lib/lanternledgerview.ts#createLedgerView
@@ -2321,6 +2321,13 @@ test/settings-reasons.test.ts . test dcd34486b0c4
   < src/shared/settings-registry.ts#SETTING_DEFAULTS
   < src/main/settings-model.ts#isValidValue
 
+test/settings-record-panel.test.ts . test ef49b7e6c4fb
+#feature skill-installer
+  = src/renderer/features/record-panel.ts
+  = src/renderer/features/settings.ts
+  = src/renderer/lib/settings-state.ts
+  < src/shared/settings-registry.ts#SETTING_DEFAULTS
+
 test/settings-registry.test.ts . test 9f72c6f530ee
   = src/main/settings-model.ts#isValidValue
   = src/shared/settings-registry.ts
@@ -2443,7 +2450,7 @@ test/skills-extras.test.ts . test 9cb8adee20ce
   = src/renderer/features/skills-extras.ts
   = src/renderer/features/skills-roles.ts#resetBoardUi
 
-test/skills-record-mode.test.ts . test 97a5b94b4408
+test/skills-record-mode.test.ts . test efd2c76b1fac
 #feature skill-installer
   = src/renderer/features/skills-extras.ts
   = src/renderer/features/skills-roles.ts#resetBoardUi
@@ -2476,14 +2483,14 @@ test/skills-unconfigured.test.ts . test 664ce2aa4ace
   = src/main/skills.ts
   = src/renderer/features/skills.ts
 
-test/extensions-panel.test.ts . test 8cc3945b6c4e
+test/extensions-panel.test.ts . test 7b2dd2f56d76
 #feature skill-installer
   < skills/lantern-delegate/scripts/bundled-skills.mjs
   = src/main/extensions.ts
   = src/main/skills.ts#installedNames
   = src/renderer/features/skills-state.ts#pickerSkills
 
-test/extensions-record-mode.test.ts . test 752c2c25de60
+test/extensions-record-mode.test.ts . test 7630300e5485
 #feature skill-installer
   = skills/lantern-sync/scripts/record-mode.mjs#readRecordMode
   = src/main/extensions-ipc.ts#registerExtensionsIpc

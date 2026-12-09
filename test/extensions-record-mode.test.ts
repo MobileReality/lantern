@@ -28,7 +28,6 @@ describe('the pull request record setting in the app', () => {
     expect(panel.recordMode).toBe('flow');
     expect(panel.recordModes).toEqual(['flow', 'ledger', 'both']);
     expect(panel.recordModeProblem).toBeNull();
-    expect(panel.recordModeShown).toBe(false);
     expect(fs.existsSync(extensionsPath(home))).toBe(false);
   });
 

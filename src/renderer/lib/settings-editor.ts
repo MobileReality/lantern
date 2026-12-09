@@ -7,7 +7,7 @@ export interface SettingsPanel {
   id: string;
   title: string;
   keywords: readonly string[];
-  mount(section: HTMLElement): void;
+  mount(section: HTMLElement): void | Promise<boolean>;
 }
 
 export interface SettingsEditorDeps {
@@ -313,6 +313,15 @@ export function mountSettingsEditor(
     return tocButton;
   }
 
+  function dropPanel(panel: SettingsPanel, section: HTMLElement, panelButton: HTMLButtonElement): void {
+    section.remove();
+    panelButton.remove();
+    tocButtons.splice(tocButtons.indexOf(panelButton), 1);
+    panelSections.splice(panelSections.findIndex((entry) => entry.section === section), 1);
+    if (category === panel.id) category = null;
+    applyFilter();
+  }
+
   for (const group of groupByCategory(SETTINGS)) {
     const section = el('section', 'st-section');
     section.append(el('h3', 'st-group', group.category.title));
@@ -341,10 +350,12 @@ export function mountSettingsEditor(
       const section = el('section', 'st-section st-panel');
       section.dataset.panel = panel.id;
       section.append(el('h3', 'st-group', panel.title));
-      panel.mount(section);
+      const available = panel.mount(section);
       panelSections.push({ panel, section });
       list.append(section);
-      panelToc.append(tocButtonFor(panel.id, panel.title));
+      const panelButton = tocButtonFor(panel.id, panel.title);
+      panelToc.append(panelButton);
+      if (available) void available.then((isAvailable) => isAvailable || dropPanel(panel, section, panelButton), () => dropPanel(panel, section, panelButton));
     }
     toc.append(panelToc);
   }

@@ -438,18 +438,6 @@
       "save": "Save",
       "back": "Back"
     },
-    "record": {
-      "title": "Pull request record",
-      "hint": "What the Lantern skills write for every pull request, in every project.",
-      "flow": "Flow",
-      "ledger": "Ledger",
-      "both": "Both",
-      "flowTip": "The flow, the review order and the guide (the default).",
-      "ledgerTip": "The flow, the review order and the Behaviour Ledger facts, with no guide.",
-      "bothTip": "The flow, the review order, the guide and the Behaviour Ledger facts.",
-      "problem": "The saved pull request record cannot be read, so delegates stop until it is fixed: {problem}",
-      "saved": "Pull request record: {mode}."
-    },
     "loadFailed": "Extras could not be loaded.",
     "saveFailed": "Extras could not be saved: {reason}",
     "linkFailed": "{name} could not be linked into this project, so nothing was changed. {reason}",
@@ -484,6 +472,20 @@
       "button": "Import list",
       "hint": "Pick a JSON file with delegate, orchestrator, reviewer and skillLinker. It fills the Lantern skills slots and the skill linker path; skills already there and always-on ones are skipped."
     }
+  },
+  "settingsRecord": {
+    "title": "Pull request review",
+    "keywords": "pull request review guided ledger both behaviour ledger record flow guide delegate",
+    "hint": "What the Lantern skills write for every pull request, in every project.",
+    "flow": "Guided PR Review",
+    "ledger": "Ledger PR Review",
+    "both": "Both",
+    "flowTip": "The flow, the review order and the per-file guide (the default).",
+    "ledgerTip": "The flow, the review order and the Behaviour Ledger facts, with no guide.",
+    "bothTip": "The flow, the review order, the per-file guide and the Behaviour Ledger facts.",
+    "problem": "The saved pull request review setting cannot be read, so delegates stop until it is fixed: {problem}",
+    "saved": "Pull request review: {mode}.",
+    "saveFailed": "The pull request review setting could not be saved: {reason}"
   },
   "updates": {
     "menu": "Check for Updates…",

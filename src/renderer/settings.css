@@ -213,6 +213,14 @@
 .rtk-hook:empty,
 .rtk-error:empty { display: none; }
 .rtk-error { margin: 8px 0 0; color: var(--warning); font-size: var(--fs-sm); user-select: text; }
+.st-record { display: flex; flex-direction: column; gap: 8px; }
+.st-record-choice { display: flex; align-items: center; gap: 8px; cursor: default; }
+.st-record-problem,
+.st-record-saved { margin: 8px 0 0; font-size: var(--fs-sm); user-select: text; }
+.st-record-problem { color: var(--warning); }
+.st-record-saved { color: var(--muted); }
+.st-record-problem:empty,
+.st-record-saved:empty { display: none; }
 .cli-guide {
   margin: 12px 0 0;
   padding: 10px 12px;

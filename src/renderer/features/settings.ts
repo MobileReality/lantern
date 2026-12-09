@@ -1,5 +1,6 @@
 import { mountSettingsEditor } from '../lib/settings-editor';
 import { cliPanel } from './cli-panel';
+import { recordPanel } from './record-panel';
 import { rtkPanel } from './rtk-panel';
 import { onSettingsChanged, settingsSnapshot } from '../lib/settings-state';
 import { el } from '../lib/util';
@@ -77,7 +78,7 @@ function openSettings(opener: Element | null): void {
       const kind = SOUND_FOR_SETTING.get(key);
       if (kind) playSound(kind, value as NotificationTimbre, settingsSnapshot().values['notifications.volume'] / 100);
     },
-    panels: [cliPanel, rtkPanel],
+    panels: [cliPanel, rtkPanel, recordPanel],
   });
   const unsubscribe = onSettingsChanged(() => editor.refresh(settingsSnapshot()));
 
