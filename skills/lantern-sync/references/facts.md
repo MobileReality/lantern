@@ -71,7 +71,8 @@ Every changed file (added, modified, removed or the old path of a rename, outsid
 anchored by at least one fact or ceremony, or `facts` refuses and `check-facts` is RED, naming the file
 (`<path>: changed but anchored by no fact or ceremony`). A file that carries behaviour goes on the fact it
 serves, as an extra anchor on that fact: a type the fact uses, a module that wires it in. Only a file with
-no behaviour goes into a ceremony.
+no behaviour goes into a ceremony. A file whose path has a space, a tab or a `#` cannot be written as an
+anchor, so it is exempt from this rule.
 
 A reader of the facts alone should know what the product now does differently and why; a reader who opens
 an anchor should land on the lines that make it true. Mark `partial` honestly instead of anchoring a test

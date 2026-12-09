@@ -462,6 +462,8 @@ function recordModes() {
     write('.lantern/prs/12.facts', factsText);
     const exempt = Facts.factsSemanticProblems(Facts.parseFacts(factsText), { changed: new Set(['src/a.ts', 'src/a.test.ts', '.lantern/map/src.lantern', '.lantern/lang/en/src.json']), removed: new Set(), readHead: () => 'LIMIT "caps at five"', readBase: () => null });
     check('facts: a changed file under .lantern/ needs no anchor', exempt.length === 0, exempt.join('\n'));
+    const unwritable = Facts.factsSemanticProblems(Facts.parseFacts(factsText), { changed: new Set(['src/a.ts', 'src/a.test.ts', 'docs/My Notes.md', 'docs/notes#1.md', 'docs/tab\there.md']), removed: new Set(), readHead: () => 'LIMIT "caps at five"', readBase: () => null });
+    check('facts: a changed file whose path cannot be an anchor (space, tab, #) is exempt, so the record can be GREEN', unwritable.length === 0, unwritable.join('\n'));
 
     write('src/a.ts', 'export const LIMIT = 6;\nexport const a = LIMIT;\n');
     git('add', 'src/a.ts');

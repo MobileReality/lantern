@@ -63,7 +63,7 @@ block, reason, decider and scope that fit, a code anchor on the changed lines th
 test anchor where a test proves it, `partial` with its `gap` where nothing does. Every changed file
 outside `.lantern/` must be anchored: a file that carries behaviour (a type or a module import a fact
 needs) is an extra anchor on the fact it serves, and only a file with no behaviour goes into a ceremony.
-Facts cover behaviour, not one fact per file. Then:
+A path with a space, a tab or a `#` cannot be an anchor and is exempt. Facts cover behaviour, not one fact per file. Then:
 
 ```bash
 node <Skills>/lantern-sync/scripts/sync.mjs facts --base <target> --branch <type>/<slug> --facts-file .ai/tmp/facts.json

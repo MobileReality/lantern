@@ -150,7 +150,7 @@ export function factsSemanticProblems(parsed, { changed, removed, readHead, read
     }
     const anchored = new Set([...parsed.doc.facts, ...parsed.ceremonies].flatMap((owner) => owner.anchors.map((anchor) => anchor.path)));
     for (const file of [...changed].sort()) {
-        if (!file.startsWith(LANTERN_PREFIX) && !anchored.has(file)) problems.push(`${file}: changed but anchored by no fact or ceremony`);
+        if (!file.startsWith(LANTERN_PREFIX) && ANCHOR_PATH.test(file) && !anchored.has(file)) problems.push(`${file}: changed but anchored by no fact or ceremony`);
     }
     return problems;
 }
