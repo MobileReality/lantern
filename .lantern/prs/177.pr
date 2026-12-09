@@ -1,0 +1,15 @@
+lantern-pr 1
+# 177
+#title Release 0.7.0
+#url https://github.com/MobileReality/lantern/pull/177
+#branch chore/release-0.7.0
+#base main
+#opened 2026-12-09
+#describe what The version is 0.7.0 and the changelog lists what landed since 0.6.1 under a dated 0.7.0 section.
+#describe before The changelog had a two-line Unreleased entry and the version was 0.6.1.
+#describe after The 0.7.0 section covers the Behaviour Ledger, the Pull request review setting and the delegate record changes.
+#describe verified typecheck and lint pass; no code changed.
+~ CHANGELOG.md
+~ package.json
+#order package.json
+#order CHANGELOG.md
