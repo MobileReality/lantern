@@ -125,7 +125,16 @@ describe('checking .facts against the change', () => {
   };
 
   it('accepts anchors to changed code, a removed file read at the base, and context outside the diff', () => {
-    expect(problemsOf({ anchors: [FACT.anchors[0], { path: 'src/gone.ts', symbol: 'legacyCap' }, { role: 'context', path: 'docs/old.md' }] })).toBe('');
+    expect(problemsOf({ anchors: [...FACT.anchors, { path: 'src/gone.ts', symbol: 'legacyCap' }, { role: 'context', path: 'docs/old.md' }] })).toBe('');
+  });
+
+  it('refuses a changed file that no fact or ceremony anchors, and exempts .lantern/', () => {
+    const text = 'lantern-facts 1\n# 7\nfact + a.cap rules domain agent app\n#say a is capped.\n#why Callers size a buffer.\n@ src/a.ts#LIMIT\n';
+    const changed = new Set([...ctx.changed, '.lantern/map/src.lantern']);
+    const withCeremony = `${text}\nceremony tests\n#say The test is new.\n@test test/a.test.ts\n@ src/gone.ts\n`;
+    const problems = (body: string) => skill.factsSemanticProblems(skill.parseFacts(body), { ...ctx, changed }).join('\n');
+    expect(problems(text)).toBe('src/gone.ts: changed but anchored by no fact or ceremony\ntest/a.test.ts: changed but anchored by no fact or ceremony');
+    expect(problems(withCeremony)).toBe('');
   });
 
   it.each([
