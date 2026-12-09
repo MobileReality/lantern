@@ -18,7 +18,17 @@ lantern-pr 1
 #reason package.json The version is 0.7.1
 #story Release 0.7.1
 #step actor A maintainer
+#file package.json
+#file CHANGELOG.md
 #step action merges the release pull request
 #step subject Lantern's version and changelog
 #below interaction Can tag v0.7.1 to publish the build
 #below consequence Version is 0.7.0 => Version is 0.7.1 with a dated changelog entry
+#guide Version bump to 0.7.1 and the changelog entry that dates it.
+#risk low Metadata only; no code changed.
+#gstep skim Bump the version
+#gwhy The package version becomes 0.7.1.
+#ghunk package.json
+#gstep skim Date the changelog
+#gwhy The Unreleased fix moves under 0.7.1 and the compare links follow.
+#ghunk CHANGELOG.md
