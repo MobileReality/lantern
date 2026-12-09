@@ -26,6 +26,7 @@ const env = {
     GIT_COMMITTER_NAME: 'Selftest',
     GIT_COMMITTER_EMAIL: 'selftest@example.invalid',
     HOME: path.join(tmp, 'home'),
+    USERPROFILE: path.join(tmp, 'home'),
 };
 delete env.LANTERN_RECORD_MODE;
 
@@ -347,7 +348,8 @@ function homeWithMode(mode) {
 }
 
 function syncAs(mode, ...args) {
-    const result = spawnSync(process.execPath, [syncScript, ...args], { cwd: repo, env: { ...env, HOME: homeWithMode(mode) }, encoding: 'utf8' });
+    const home = homeWithMode(mode);
+    const result = spawnSync(process.execPath, [syncScript, ...args], { cwd: repo, env: { ...env, HOME: home, USERPROFILE: home }, encoding: 'utf8' });
     return { status: result.status, stdout: result.stdout, stderr: result.stderr };
 }
 
@@ -469,8 +471,8 @@ function recordModes() {
         const home = path.join(tmp, `home-bad-${label.length}`);
         fs.mkdirSync(path.join(home, '.claude'), { recursive: true });
         fs.writeFileSync(path.join(home, '.claude', 'lantern-extensions.json'), JSON.stringify(config));
-        const loud = spawnSync(process.execPath, [syncScript, ...gate], { cwd: repo, env: { ...env, HOME: home }, encoding: 'utf8' });
-        const statusLoud = spawnSync(process.execPath, [syncScript, 'status'], { cwd: repo, env: { ...env, HOME: home }, encoding: 'utf8' });
+        const loud = spawnSync(process.execPath, [syncScript, ...gate], { cwd: repo, env: { ...env, HOME: home, USERPROFILE: home }, encoding: 'utf8' });
+        const statusLoud = spawnSync(process.execPath, [syncScript, 'status'], { cwd: repo, env: { ...env, HOME: home, USERPROFILE: home }, encoding: 'utf8' });
         check(`modes: ${label} fails verify and status loudly`, loud.status === 2 && /must be one of flow, ledger, both/.test(loud.stderr) && statusLoud.status === 2, loud.stderr + loud.stdout);
     }
 }

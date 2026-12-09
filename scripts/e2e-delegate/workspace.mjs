@@ -10,7 +10,7 @@ import { EXTENSION_SLOT, ExtensionsError, readSkillLinker, setExtensions, setSki
 import { defaultSkillRoots, settingsSnippet } from '../../skills/lantern-delegate/scripts/permissions.mjs';
 import { DELIVERY, setPreference } from '../../skills/lantern-delegate/scripts/preferences.mjs';
 import { configuredSkillLinkerPath } from '../../skills/lantern-delegate/scripts/skill-linker.mjs';
-import { createProject, extrasOf, offOf, orchestratorExtrasOf, projectSettings, writeExtraSkills } from './projects.mjs';
+import { createProject, extrasOf, fakeSshEnv, offOf, orchestratorExtrasOf, projectSettings, writeExtraSkills } from './projects.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const REPO_ROOT = path.resolve(HERE, '..', '..');
@@ -112,7 +112,7 @@ export async function createWorkspace(projects, { holder = {}, install = install
 
 export function fetchKeptRefs(ws) {
   for (const project of ws.projects) {
-    spawnSync('git', ['fetch', '-q', 'origin'], { cwd: project.dir, env: { ...process.env, GIT_SSH_COMMAND: FAKE_SSH, E2E_REMOTES: ws.remotesDir }, encoding: 'utf8' });
+    spawnSync('git', ['fetch', '-q', 'origin'], { cwd: project.dir, env: { ...process.env, ...fakeSshEnv(FAKE_SSH, ws.remotesDir) }, encoding: 'utf8' });
   }
 }
 

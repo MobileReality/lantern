@@ -20,7 +20,7 @@ function homeWith(config: unknown) {
 }
 
 function childEnv(home: string) {
-  const env: NodeJS.ProcessEnv = { ...process.env, HOME: home, LANTERN_LANG: 'en', GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_SYSTEM: '/dev/null' };
+  const env: NodeJS.ProcessEnv = { ...process.env, HOME: home, USERPROFILE: home, LANTERN_LANG: 'en', GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_SYSTEM: '/dev/null' };
   delete env[RECORD_MODE_ENV];
   return env;
 }
