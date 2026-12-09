@@ -5,7 +5,7 @@ lantern-pr 1
 #branch feat/ledger-every-file-anchored
 #base origin/main
 #opened 2026-12-09
-#head 01a2e3b574700b8cf1536b179ea9d9b2107b27ab
+#head 0e6242672e3f38f45c0dacf1482ef58da86b1599
 #describe what A Ledger record must now account for every changed file: facts that leave a changed file (outside .lantern/) anchored by no fact or ceremony are refused, and check-facts goes red.
 #describe before Facts only had to cover behaviour; a new type or a module import could be missing from the Ledger and check-facts stayed green.
 #describe after Each unanchored file is named: `<path>: changed but anchored by no fact or ceremony`. Behaviour files go on their fact as an extra anchor; only files with no behaviour go into a ceremony.
