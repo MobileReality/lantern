@@ -192,10 +192,14 @@ src/main/lantern-facts-parse.ts . pure 7f81f2bbc62c
 #feature review-screen
   < src/shared/lantern-facts.ts
 
-src/main/lantern-facts.ts . service 051c94a2f459
+src/main/lantern-facts.ts . service 68507b3f1804
 #feature review-screen
   < src/shared/project-data.ts#LANTERN_DIR
   = src/main/lantern-facts-parse.ts#parseFacts
+  = src/main/lantern-git.ts#git
+  = src/main/lantern-pr-revisions.ts#resolvePrRevisions
+  = src/main/lantern-pr-revisions.ts#unreadableReason
+  = src/main/lantern-prs.ts#loadPrsDetailed
   < src/shared/lantern-facts.ts#LedgerRead
 
 src/main/lantern-flow-parse.ts . pure dcda799708e6

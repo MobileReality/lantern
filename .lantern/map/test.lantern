@@ -682,6 +682,11 @@ test/lantern-facts-parse.test.ts . test f206ffaaa242
   = src/main/lantern-facts.ts#readPrFacts
   = src/main/lantern-facts.ts#readRegisteredPrFacts
 
+test/lantern-facts-remote.test.ts . test d0f9f1b5b91a
+#feature review-screen
+  = src/main/lantern-facts.ts#readPrFacts
+  = src/main/lantern-facts.ts#readRegisteredPrFacts
+
 test/lantern-flow-files-view.test.ts . test 20b5676d7809
 #feature pr-flow
   = src/main/lantern-pr-parse.ts#parsePrRecord
