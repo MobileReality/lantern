@@ -143,4 +143,31 @@ describe('the pull request review section of Settings', () => {
     search.dispatchEvent(new Event('input', { bubbles: true }));
     expect(section()?.hidden).toBe(false);
   });
+
+  describe('its place in the dialog', () => {
+    const tocLabel = () => [...dialog().querySelectorAll<HTMLElement>('.st-toc-label')].find((node) => node.textContent === 'Integrations')!;
+    const tocButton = (id: string) => dialog().querySelector<HTMLButtonElement>(`.st-toc-item[data-category="${id}"]`)!;
+    const follows = (a: Node, b: Node) => Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+
+    it('is listed with the settings categories, before the Integrations label and outside its group', async () => {
+      await open();
+      expect(follows(tocButton('pr-record'), tocLabel())).toBe(true);
+      expect(tocLabel().parentElement!.contains(tocButton('pr-record'))).toBe(false);
+      expect(tocLabel().parentElement!.contains(tocButton('cli'))).toBe(true);
+      expect(tocLabel().parentElement!.contains(tocButton('rtk'))).toBe(true);
+    });
+
+    it('has its section before the CLI section', async () => {
+      await open();
+      const cli = dialog().querySelector<HTMLElement>('.st-panel[data-panel="cli"]')!;
+      expect(follows(section()!, cli)).toBe(true);
+    });
+
+    it('filters to its section when its button is clicked', async () => {
+      await open();
+      tocButton('pr-record').click();
+      expect(section()?.hidden).toBe(false);
+      expect(dialog().querySelector<HTMLElement>('.st-panel[data-panel="cli"]')?.hidden).toBe(true);
+    });
+  });
 });

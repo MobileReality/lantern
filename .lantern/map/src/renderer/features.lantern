@@ -105,7 +105,7 @@ src/renderer/features/provider-control.ts . component e3d438ce1096
   = src/renderer/popover/index.ts#rovingFocus
   < src/renderer/state.ts#app
 
-src/renderer/features/record-panel.ts . component be1ac82c24b1
+src/renderer/features/record-panel.ts . component 2f95ca68e235
 #feature skill-installer
   < src/main/extensions.ts#ExtensionsPanel
   = src/preload/workspace.ts#extensionsRecordMode

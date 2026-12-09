@@ -1,0 +1,38 @@
+lantern-pr 1
+# 174
+#title Move Pull request review into the settings categories
+#url https://github.com/MobileReality/lantern/pull/174
+#branch feat/settings-pr-review-placement
+#base feat/behaviour-ledger
+#opened 2026-12-09
+#head 3ae8c3ba283a3963e900a4d4e3a8ffe3df1892c0
+#describe what Pull request review is now the last settings category in the Settings contents list, no longer under Integrations; its section moves with it.
+#describe before Contents: categories, then Integrations with CLI, RTK and Pull request review.
+#describe after Contents: categories including Pull request review, then Integrations with CLI and RTK.
+#describe verified typecheck, lint and the full test run are green; the new placement tests fail on the base.
+~ src/renderer/features/record-panel.ts
+~ src/renderer/lib/settings-editor.ts
+~ test/settings-record-panel.test.ts
+#order src/renderer/lib/settings-editor.ts
+#order src/renderer/features/record-panel.ts
+#order test/settings-record-panel.test.ts
+#story Finding pull request review in Settings
+#step actor A user
+#step action opens Settings and reads the contents list
+#step subject the Pull request review entry
+#file src/renderer/lib/settings-editor.ts
+#file src/renderer/features/record-panel.ts
+#below interaction clicks it to see only its cards
+#file test/settings-record-panel.test.ts
+#below consequence It was listed under Integrations => It is the last settings category
+#guide Pull request review is listed with the settings categories instead of under Integrations.
+#risk low Only the order of two existing lists changes; the panel itself is untouched.
+#gstep careful Panels can choose their group
+#gwhy The editor must place a settings-group panel after the categories and keep the rest under Integrations.
+#ghunk src/renderer/lib/settings-editor.ts
+#gstep skim The record panel joins the settings group
+#gwhy One declaration moves its contents entry and section.
+#ghunk src/renderer/features/record-panel.ts
+#gstep skim A DOM test pins the placement
+#gwhy Proves the TOC and section order and the click filter on the real panel list.
+#ghunk test/settings-record-panel.test.ts
