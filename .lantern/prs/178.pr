@@ -1,0 +1,29 @@
+lantern-pr 1
+# 178
+#title fix: show the Ledger for a PR whose facts are only on its remote branch
+#url https://github.com/MobileReality/lantern/pull/178
+#branch fix/ledger-facts-from-remote-branch
+#base main
+#opened 2026-12-09
+#head de9e4bf0cc43cb33eae1abed7402786b855cf804
+#describe what The Ledger tab shows for a pull request whose facts file is only on its remote branch or in its merge result; a copy on disk still wins.
+#describe before A pull request whose checkout was on another branch had no Ledger tab.
+#describe after The facts are read from the pull request's branch, or its merge result, when they are not on disk.
+#describe verified pnpm run typecheck, pnpm lint and pnpm test, all green.
++ test/lantern-facts-remote.test.ts
+~ CHANGELOG.md
+~ src/main/lantern-facts.ts
+#order src/main/lantern-facts.ts
+#order test/lantern-facts-remote.test.ts
+#order CHANGELOG.md
+#reason test/lantern-facts-remote.test.ts Pins the remote-branch and merged-PR reads, and that disk, size and parse handling are unchanged.
+#reason CHANGELOG.md Records the fix under Unreleased.
+#reason src/main/lantern-facts.ts Falls back to git for the facts file so a pull request off the checked-out branch still gets its Ledger.
+#story A reviewer opens a pull request from another branch
+#step actor A reviewer
+#file src/main/lantern-facts.ts
+#step action opens
+#step subject a pull request whose branch is not checked out
+#below interaction can read its Ledger
+#below consequence no Ledger tab without the branch => Ledger tab from the remote branch
+#file test/lantern-facts-remote.test.ts
