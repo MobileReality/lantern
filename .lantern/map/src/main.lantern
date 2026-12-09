@@ -122,7 +122,7 @@ src/main/extensions-ignore.ts . service b2e425fbe813
   < src/shared/extension-slots.ts#EXTENSIONS_FOLDER
   < src/shared/lang/messages.ts#msg
 
-src/main/extensions-ipc.ts . handler ceae8e8424b7
+src/main/extensions-ipc.ts . handler e95e993ef6d8
 #feature skill-installer
   = src/main/extensions-ignore.ts#guardProjectFile
   = src/main/extensions.ts#createExtensionSkill
@@ -130,10 +130,11 @@ src/main/extensions-ipc.ts . handler ceae8e8424b7
   = src/main/extensions.ts#loadExtensionsPanel
   = src/main/extensions.ts#moveExtension
   = src/main/extensions.ts#saveExtensionsSlot
+  = src/main/extensions.ts#saveRecordMode
   = src/main/extensions.ts#saveSkillLinker
   < src/shared/extension-slots.ts#EXTENSION_SCOPE
 
-src/main/extensions.ts . service f57457608cd6
+src/main/extensions.ts . service 2f943cf9b0a0
 #feature skill-installer
   < src/main/skills-catalogue.ts#catalogueSummary
   < src/shared/extension-problem.ts#extraProblemMessage
@@ -151,6 +152,7 @@ src/main/extensions.ts . service f57457608cd6
   < skills/lantern-delegate/scripts/extensions.mjs#projectRootOf
   < skills/lantern-delegate/scripts/skill-linker.mjs#resolveSkillLinker
   < skills/lantern-delegate/scripts/skill-linker.mjs#resolveLinkerPath
+  < skills/lantern-sync/scripts/record-mode.mjs#readRecordMode
 
 src/main/filecontent.ts . service cdd4322abaa0
 #feature code-insight
@@ -185,6 +187,16 @@ src/main/lantern-enumerate.ts . service cfe32c766db2
   = src/main/lantern-batch.ts
   = src/main/lantern-ignore.ts
   < scripts/lantern-bundle.mjs
+
+src/main/lantern-facts-parse.ts . pure 7f81f2bbc62c
+#feature review-screen
+  < src/shared/lantern-facts.ts
+
+src/main/lantern-facts.ts . service 051c94a2f459
+#feature review-screen
+  < src/shared/project-data.ts#LANTERN_DIR
+  = src/main/lantern-facts-parse.ts#parseFacts
+  < src/shared/lantern-facts.ts#LedgerRead
 
 src/main/lantern-flow-parse.ts . pure dcda799708e6
 #feature pr-flow
@@ -489,7 +501,7 @@ src/main/lantern.ts . service ce57c170d070
 src/main/last-window.ts . util 4467717adf73
 #feature projects-hub
 
-src/main/main.ts . entry b124ff2f1631
+src/main/main.ts . entry 84237958e669
   = src/main/cli-user-install.ts
   < src/main/cli-user-port.ts#cliPort
   = src/main/last-window.ts#createLastWindowHandler
@@ -541,6 +553,7 @@ src/main/main.ts . entry b124ff2f1631
   = src/main/skills.ts
   = src/main/extensions-ipc.ts#registerExtensionsIpc
   = src/main/filecontent.ts
+  = src/main/lantern-facts.ts#readRegisteredPrFacts
   = src/main/lantern-prdiff.ts
   = src/main/lantern-prfile.ts
   = src/main/lantern-proverlay.ts
@@ -864,10 +877,11 @@ src/main/setup-state.ts . service 7dbff2739a68
   < src/main/setup-progress.ts
   < src/main/settings.ts
 
-src/main/skill-scripts.d.ts . schema b8e3daf0c47f
+src/main/skill-scripts.d.ts . schema 10be6d7b3f13
   < skills/lantern-delegate/scripts/bundled-skills.mjs
   < skills/lantern-delegate/scripts/extensions.mjs
   < skills/lantern-delegate/scripts/skill-linker.mjs
+  < skills/lantern-sync/scripts/record-mode.mjs
   < skills/lantern-plan/scripts/plan-format.mjs
   < src/shared/rtk.ts#RtkStatus
   < skills/lantern-plan/scripts/plan-flow.mjs
