@@ -1,0 +1,30 @@
+lantern-pr 1
+# 164
+#title fix: lantern-sync copies and deletes a record's facts with it
+#url https://github.com/MobileReality/lantern/pull/164
+#branch fix/facts-follow-record
+#base feat/behaviour-ledger
+#opened 2026-12-09
+#head 764c21048aef3236f03e28f4b00eabfa577e8902
+#describe what A record's .facts file is copied where the record is mirrored or carried, and deleted where the record is dismissed or adopted.
+#describe before dismiss left 42.facts behind; carry copied only the .branch file.
+#describe after The facts move and go with the record.
+#describe verified typecheck, lint, selftest (232 assertions); new tests fail on the base.
+~ skills/lantern-sync/scripts/selftest.mjs
+~ skills/lantern-sync/scripts/sync.mjs
+#order skills/lantern-sync/scripts/sync.mjs
+#order skills/lantern-sync/scripts/selftest.mjs
+#story A record's facts travel with it
+#step actor Delegate
+#file skills/lantern-sync/scripts/sync.mjs
+#step action writes or dismisses a record
+#step subject its facts file
+#below consequence facts left behind or not copied => facts copied or deleted with it
+#guide A record's .facts file is copied and deleted wherever the record is.
+#risk low Local file copies and deletes next to records, covered by selftest.
+#gstep careful Facts follow the record
+#gwhy Mirror, carry, facts, dismiss and adoption must treat the facts as part of the record.
+#ghunk skills/lantern-sync/scripts/sync.mjs
+#gstep skim Tests for both
+#gwhy Prove dismiss deletes facts and mirror/carry copies them.
+#ghunk skills/lantern-sync/scripts/selftest.mjs
