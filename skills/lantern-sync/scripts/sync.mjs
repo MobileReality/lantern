@@ -301,30 +301,40 @@ function mainCheckout(root) {
     return fs.existsSync(path.join(main, LANTERN_DIR)) ? main : null;
 }
 
-function siblingFactsRel(recordRel) {
-    return `${recordRel.slice(0, recordRel.lastIndexOf('.'))}${Facts.FACTS_EXT}`;
+function copyFacts(fromRoot, toRoot, from, to) {
+    const source = path.join(fromRoot, factsRel(from));
+    const target = path.join(toRoot, factsRel(to));
+    if (!fs.existsSync(source)) {
+        fs.rmSync(target, { force: true });
+        return;
+    }
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.writeFileSync(target, fs.readFileSync(source));
 }
 
-function copyFacts(fromRoot, toRoot, recordRel) {
-    const factsRel = siblingFactsRel(recordRel);
-    const source = path.join(fromRoot, factsRel);
-    const target = path.join(toRoot, factsRel);
-    if (fs.existsSync(source)) fs.writeFileSync(target, fs.readFileSync(source));
-    else fs.rmSync(target, { force: true });
+function adoptFacts(root, from, to) {
+    const source = path.join(root, factsRel(from));
+    if (!fs.existsSync(source)) return;
+    const [header, ...rest] = fs.readFileSync(source, 'utf8').split('\n');
+    const identity = [`# ${to.id}`, `#title ${to.title}`, `#url ${to.url}`];
+    const target = path.join(root, factsRel(to));
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.writeFileSync(target, [header, ...identity, ...rest].join('\n'));
+    fs.rmSync(source);
 }
 
-function removeFacts(root, recordRel) {
-    fs.rmSync(path.join(root, siblingFactsRel(recordRel)), { force: true });
+function removeFacts(root, record) {
+    fs.rmSync(path.join(root, factsRel(record)), { force: true });
 }
 
-function mirrorRecord(root, rel, text) {
+function mirrorRecord(root, rel, text, record) {
     const main = mainCheckout(root);
     if (!main) return null;
     try {
         fs.mkdirSync(path.join(main, LOCAL_DIR), { recursive: true });
         fs.writeFileSync(path.join(main, LOCAL_DIR, '.gitignore'), '*\n');
         fs.writeFileSync(path.join(main, rel), text);
-        copyFacts(root, main, rel);
+        copyFacts(root, main, record, record);
     } catch {
         return null;
     }
@@ -988,12 +998,12 @@ function cmdPr(root, positional, flags) {
     fs.writeFileSync(abs, text);
     if (adopted) {
         fs.unlinkSync(localAbs);
-        removeFacts(root, localRel);
+        adoptFacts(root, adopted, { kind: 'pr', id, title, url });
         const main = mainCheckout(root);
         if (main && fs.existsSync(path.join(main, localRel))) fs.unlinkSync(path.join(main, localRel));
-        if (main) removeFacts(main, localRel);
+        if (main) removeFacts(main, adopted);
     }
-    const mirrored = noPr ? mirrorRecord(root, rel, text) : null;
+    const mirrored = noPr ? mirrorRecord(root, rel, text, { kind: 'branch', branch }) : null;
     const flowFiles = flow.reduce((sum, story) => sum + [...story.steps, ...story.below].filter((step) => step.files?.length).length, 0);
     const report = { file: rel, id: id ?? null, branch, base, head, added: cs.added.length, modified: cs.modified.length, removed: cs.removed.length, reasons: reasons.size, ordered: order.length, flow: flow.length, flowSteps: flowFiles, described: D.describeRecordLines(description).length, guideSteps: guide ? guide.steps.length : 0, plans };
     const planned = plans.length ? `, ticks ${plans.map((ref) => `${ref.slug} ${ref.item}`).join(', ')}` : '';
@@ -1072,7 +1082,7 @@ function cmdCarry(root, flags) {
     fs.mkdirSync(path.join(root, LOCAL_DIR), { recursive: true });
     fs.writeFileSync(path.join(root, LOCAL_DIR, '.gitignore'), '*\n');
     fs.writeFileSync(path.join(root, rel), text);
-    copyFacts(from, root, rel);
+    copyFacts(from, root, record, record);
     return { report: { file: rel, from, branch, files: record.files.length }, human: [`copied ${rel} for branch ${branch} (${record.files.length} files) from ${from}; it stays out of git, the Lantern app and plan.mjs status read it here`] };
 }
 
@@ -1092,10 +1102,10 @@ function cmdDismiss(root, ids) {
         for (const ref of P.parsePr(fs.readFileSync(path.join(root, rel), 'utf8'), rel).plans) ticks.push({ id, ...ref });
         fs.unlinkSync(path.join(root, rel));
         deleted.push(rel);
-        const factsRel = siblingFactsRel(rel);
-        if (fs.existsSync(path.join(root, factsRel))) {
-            removeFacts(root, rel);
-            deleted.push(factsRel);
+        const record = { kind: 'pr', id };
+        if (fs.existsSync(path.join(root, factsRel(record)))) {
+            removeFacts(root, record);
+            deleted.push(factsRel(record));
         }
     }
     const text = P.serializeDismissed([...known, ...normalized]);
@@ -1292,7 +1302,7 @@ function cmdFacts(root, flags) {
     if (semantic.length) throw new SyncError(`refusing to write ${rel}:\n  ${semantic.join('\n  ')}`);
     fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
     fs.writeFileSync(path.join(root, rel), built.text);
-    if (record.kind !== 'pr') mirrorRecord(root, record.file, fs.readFileSync(path.join(root, record.file), 'utf8'));
+    if (record.kind !== 'pr') mirrorRecord(root, record.file, fs.readFileSync(path.join(root, record.file), 'utf8'), record);
     const facts = parsed.doc.facts;
     const report = { file: rel, branch, head, facts: facts.length, partial: facts.filter((fact) => fact.partial).length, ceremonies: parsed.ceremonies.length };
     const next = record.kind === 'pr' ? `next: git add ${rel} together with ${record.file}; commit and plain git push (never force).` : `next: ${rel} is never committed (its folder is ignored).`;

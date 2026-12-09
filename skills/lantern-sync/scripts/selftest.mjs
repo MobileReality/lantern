@@ -577,6 +577,14 @@ function localRecordFacts() {
     fs.rmSync(path.join(wt, factsRel));
     const carriedBare = sync('carry', '--from', wt, '--branch', 'feat/solo');
     check('local facts: carry copies nothing when the source has no facts and drops a stale copy', carriedBare.status === 0 && exists(recordRel) && !exists(factsRel), carriedBare.stderr);
+    const refacts = sync('facts', '--base', 'main', '--branch', 'feat/solo', '--facts-file', factsJson, '--root', wt);
+    check('local facts: facts writes them again and the mirror follows', refacts.status === 0 && exists(factsRel), refacts.stderr);
+    const localFacts = fs.readFileSync(path.join(wt, factsRel), 'utf8');
+    const adopted = sync('pr', '77', '--url', 'https://github.com/acme/p/pull/77', '--title', 'feat: cap b', '--base', 'main', '--branch', 'feat/solo', '--root', wt);
+    const prFacts = path.join(wt, '.lantern/prs/77.facts');
+    const movedText = fs.existsSync(prFacts) ? fs.readFileSync(prFacts, 'utf8') : '';
+    check('local facts: adopting the record moves the facts to the PR and gives them its id, title and url', adopted.status === 0 && movedText.startsWith('lantern-facts 1\n# 77\n#title feat: cap b\n#url https://github.com/acme/p/pull/77\n') && movedText.endsWith(localFacts.split('\n').slice(1).join('\n')), adopted.stderr + movedText);
+    check('local facts: adopting removes the local facts in the worktree and the mirror', !fs.existsSync(path.join(wt, factsRel)) && !fs.existsSync(path.join(wt, recordRel)) && !exists(factsRel) && !exists(recordRel), adopted.stdout);
     git('worktree', 'remove', '--force', wt);
 }
 
