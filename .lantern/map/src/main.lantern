@@ -130,10 +130,9 @@ src/main/extensions-ipc.ts . handler e95e993ef6d8
   = src/main/extensions.ts#saveSkillLinker
   < src/shared/extension-slots.ts#EXTENSION_SCOPE
 
-src/main/extensions.ts . service 3d348b330f5e
+src/main/extensions.ts . service 2f943cf9b0a0
 #feature skill-installer
   < src/main/skills-catalogue.ts#catalogueSummary
-  < src/shared/config.ts#DEV_PROFILE
   < src/shared/extension-problem.ts#extraProblemMessage
   < src/shared/extension-problem.ts#offProblemMessage
   < src/shared/extension-slots.ts#EXTENSION_SCOPE
@@ -189,9 +188,8 @@ src/main/lantern-facts-parse.ts . pure 7f81f2bbc62c
 #feature review-screen
   < src/shared/lantern-facts.ts
 
-src/main/lantern-facts.ts . service 83fa6dbe4bc7
+src/main/lantern-facts.ts . service 051c94a2f459
 #feature review-screen
-  < src/shared/config.ts#DEV_PROFILE
   < src/shared/project-data.ts#LANTERN_DIR
   = src/main/lantern-facts-parse.ts#parseFacts
   < src/shared/lantern-facts.ts#LedgerRead

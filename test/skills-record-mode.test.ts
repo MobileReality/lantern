@@ -26,7 +26,6 @@ function fakeIpc() {
     skillLinkerRoles: 0,
     recordMode: 'flow',
     recordModes: ['flow', 'ledger', 'both'],
-    recordModeShown: true,
     recordModeProblem: null,
     error: null,
   } as ExtensionsPanel;

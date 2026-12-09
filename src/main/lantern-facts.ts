@@ -1,6 +1,5 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { DEV_PROFILE } from '../shared/config';
 import { LANTERN_DIR } from '../shared/project-data';
 import { parseFacts } from './lantern-facts-parse';
 import type { LedgerRead } from '../shared/lantern-facts';
@@ -11,16 +10,12 @@ const PR_ID = /^\d{1,12}$/;
 const MAX_FACTS_BYTES = 1024 * 1024;
 const ABSENT: LedgerRead = { present: false };
 
-interface FactsOptions {
-  dev?: boolean;
-}
-
 function unreadable(error: string): LedgerRead {
   return { present: true, ok: false, error };
 }
 
-async function readPrFacts(project: unknown, prId: unknown, { dev = DEV_PROFILE }: FactsOptions = {}): Promise<LedgerRead> {
-  if (!dev || typeof project !== 'string' || !project.trim() || typeof prId !== 'string' || !PR_ID.test(prId)) return ABSENT;
+async function readPrFacts(project: unknown, prId: unknown): Promise<LedgerRead> {
+  if (typeof project !== 'string' || !project.trim() || typeof prId !== 'string' || !PR_ID.test(prId)) return ABSENT;
   const file = path.join(path.resolve(project), FACTS_DIR, `${prId}${FACTS_EXT}`);
   let size: number;
   try {
@@ -39,9 +34,9 @@ async function readPrFacts(project: unknown, prId: unknown, { dev = DEV_PROFILE 
   }
 }
 
-async function readRegisteredPrFacts(isRegistered: (dir: string) => boolean, project: unknown, prId: unknown, options?: FactsOptions): Promise<LedgerRead> {
+async function readRegisteredPrFacts(isRegistered: (dir: string) => boolean, project: unknown, prId: unknown): Promise<LedgerRead> {
   if (typeof project !== 'string' || !project.trim() || !isRegistered(project)) return ABSENT;
-  return readPrFacts(project, prId, options);
+  return readPrFacts(project, prId);
 }
 
 export { readPrFacts, readRegisteredPrFacts };

@@ -70,38 +70,33 @@ describe('the .facts parser', () => {
 });
 
 describe('reading a PR ledger from the project', () => {
-  it('returns the document on the dev profile', async () => {
+  it('returns the document with the dev profile off', async () => {
     const root = projectWith('117', fixture('117'));
-    const read = await readPrFacts(root, '117', { dev: true });
+    const read = await readPrFacts(root, '117');
     expect(read).toMatchObject({ present: true, ok: true });
     expect(read.present && read.ok && read.doc.facts).toHaveLength(11);
   });
 
-  it('finds nothing when the profile is not dev, whatever the file says', async () => {
-    const root = projectWith('117', fixture('117'));
-    expect(await readPrFacts(root, '117', { dev: false })).toEqual({ present: false });
-  });
-
   it('finds nothing without a file for that pull request', async () => {
     const root = projectWith('117', fixture('117'));
-    expect(await readPrFacts(root, '118', { dev: true })).toEqual({ present: false });
+    expect(await readPrFacts(root, '118')).toEqual({ present: false });
   });
 
   it('refuses an id that is not a pull request number', async () => {
     const root = projectWith('117', fixture('117'));
-    expect(await readPrFacts(root, '../117', { dev: true })).toEqual({ present: false });
+    expect(await readPrFacts(root, '../117')).toEqual({ present: false });
   });
 
   it('turns a malformed file into one error line instead of throwing', async () => {
     const root = projectWith('9', 'lantern-facts 1\nnonsense\n');
-    const read = await readPrFacts(root, '9', { dev: true });
+    const read = await readPrFacts(root, '9');
     expect(read).toMatchObject({ present: true, ok: false });
     expect(read.present && !read.ok && read.error).toContain('cannot read');
   });
 
   it('answers only for a registered project', async () => {
     const root = projectWith('117', fixture('117'));
-    expect(await readRegisteredPrFacts(() => false, root, '117', { dev: true })).toEqual({ present: false });
-    expect(await readRegisteredPrFacts(() => true, root, '117', { dev: true })).toMatchObject({ present: true, ok: true });
+    expect(await readRegisteredPrFacts(() => false, root, '117')).toEqual({ present: false });
+    expect(await readRegisteredPrFacts(() => true, root, '117')).toMatchObject({ present: true, ok: true });
   });
 });

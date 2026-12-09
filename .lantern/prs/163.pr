@@ -1,0 +1,82 @@
+lantern-pr 1
+# 163
+#title Show the PR review switch and the Ledger in every build
+#url https://github.com/MobileReality/lantern/pull/163
+#branch feat/ledger-in-every-build
+#base feat/pr-review-in-settings
+#opened 2026-12-09
+#head 3f90bac22f0688571ba0e7322d1d48caffeccab5
+#describe what The Pull request review switch in Settings and the Behaviour Ledger view are available in the installed app, not only in the dev profile.
+#describe what A user who never opens the setting still gets Guided PR Review, and a pull request without a facts file shows no Ledger toggle.
+#describe before The Settings section was hidden and the facts reader returned nothing outside the dev profile.
+#describe after The section shows with its three choices and the facts file of a pull request is read in every build.
+#describe verified typecheck, lint, the full test run and the lantern-sync selftest all pass.
+~ CHANGELOG.md
+~ skills/lantern-delegate/SKILL.md
+~ skills/lantern-sync/SKILL.md
+~ src/main/extensions.ts
+~ src/main/lantern-facts.ts
+~ src/renderer/features/record-panel.ts
+~ test/extensions-panel.test.ts
+~ test/extensions-record-mode.test.ts
+~ test/lantern-facts-parse.test.ts
+~ test/lantern-ledger-view.test.ts
+~ test/settings-record-panel.test.ts
+~ test/skills-record-mode.test.ts
+#order src/main/extensions.ts
+#order src/main/lantern-facts.ts
+#order src/renderer/features/record-panel.ts
+#order test/settings-record-panel.test.ts
+#order test/lantern-facts-parse.test.ts
+#order test/lantern-ledger-view.test.ts
+#order test/extensions-panel.test.ts
+#order test/extensions-record-mode.test.ts
+#order test/skills-record-mode.test.ts
+#order skills/lantern-sync/SKILL.md
+#order skills/lantern-delegate/SKILL.md
+#order CHANGELOG.md
+#story Choosing the review type in the installed app
+#step actor A Lantern user
+#step action opens Settings in the installed app
+#step subject the Pull request review section
+#file src/main/extensions.ts
+#file src/renderer/features/record-panel.ts
+#file test/settings-record-panel.test.ts
+#below interaction picks Guided PR Review, Ledger PR Review or Both
+#below consequence The section was only in the dev build => The section shows in every build
+#story Seeing the Ledger of a pull request
+#step actor A reviewer
+#step action opens a pull request that has a facts file
+#step subject its review screen
+#file src/main/lantern-facts.ts
+#file test/lantern-facts-parse.test.ts
+#file test/lantern-ledger-view.test.ts
+#below interaction switches to the Ledger next to Flow
+#below consequence The facts were ignored outside dev => The Ledger toggle shows when facts exist
+#guide The Pull request review switch in Settings and the Behaviour Ledger view now work in the installed app, not only in the dev profile.
+#risk low Only gates were removed; the default stays Guided PR Review and a PR with no facts file shows no Ledger.
+#gstep careful The gates are gone
+#gwhy The panel no longer says whether to show the switch and the facts reader no longer checks the profile, so both builds behave alike. Nothing else about the modes or the Ledger changes.
+#ghunk src/main/extensions.ts -11
+#ghunk src/main/extensions.ts -35
+#ghunk src/main/extensions.ts +250
+#ghunk src/main/extensions.ts +253
+#ghunk src/main/lantern-facts.ts -3
+#ghunk src/main/lantern-facts.ts -14-17
+#ghunk src/main/lantern-facts.ts +17-18
+#ghunk src/main/lantern-facts.ts +37
+#ghunk src/main/lantern-facts.ts +39
+#ghunk src/renderer/features/record-panel.ts -34
+#gstep skim Tests now expect the switch and facts everywhere
+#gwhy The hidden-outside-dev tests become tests that the section with its three labels shows and that facts are read with the dev flag off.
+#ghunk test/lantern-facts-parse.test.ts
+#ghunk test/settings-record-panel.test.ts
+#ghunk test/lantern-ledger-view.test.ts
+#ghunk test/extensions-panel.test.ts
+#ghunk test/extensions-record-mode.test.ts
+#ghunk test/skills-record-mode.test.ts
+#gstep skim Docs stop calling it dev-only
+#gwhy The skills and the changelog told readers the switch was dev-only.
+#ghunk CHANGELOG.md
+#ghunk skills/lantern-delegate/SKILL.md
+#ghunk skills/lantern-sync/SKILL.md
