@@ -56,7 +56,7 @@ the delegate to this folder's `protocol.md`, whose "Opus and Fable delegates" se
 differences are written for the delegate.
 
 - **Whole run.** The delegate does everything itself: the code, the green loop, `sync.mjs finish` and the
-  re-mapping, features and areas, the PR record with its order, flow and description and what the record mode adds (the guide, the facts, or both), `sync.mjs verify`, the
+  re-mapping, features and areas, the PR record with its order, flow and description and what the record mode adds (the guide, the reasons and the facts, or the guide and the facts), `sync.mjs verify`, the
   push and the pull request. The model policy of `lantern-setup` accepts Sonnet, Opus and Fable of any
   version (5.5, 5.5 and 5.1 or newer are recommended and an older one only warns), so no mapper or other agent is involved; the `--model` of `finish` is the delegate's own exact
   id.
