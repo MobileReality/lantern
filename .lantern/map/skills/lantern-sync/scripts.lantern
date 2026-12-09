@@ -23,7 +23,7 @@ skills/lantern-sync/scripts/selftest.mjs . test 7aeb4999af87
   = skills/lantern-setup/scripts/validate.mjs
   = skills/lantern-sync/scripts/sync.mjs
 
-skills/lantern-sync/scripts/sync.mjs . script b12bb415609a
+skills/lantern-sync/scripts/sync.mjs . script 6580b1029ac2
 #feature map-sync
 #see-also skills/lantern-setup/scripts/prs.mjs
   = ext:git

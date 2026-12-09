@@ -248,7 +248,7 @@ test/lantern-delegate-lint-reviewer.test.ts . test b98b884bab07
 #feature delegate-runs
   = skills/lantern-delegate/scripts/lint-reviewer.mjs
 
-test/lantern-delegate-check-skill-use.test.ts . test 7cfa4f25db46
+test/lantern-delegate-check-skill-use.test.ts . test 3e0cbcbded6b
 #feature delegate-runs
   < skills/lantern-delegate/scripts/bundled-skills.mjs
   = skills/lantern-delegate/scripts/check-skill-use.mjs
@@ -1767,7 +1767,7 @@ test/lantern-record-rules.test.ts . test 12e82c612034
   = test/helpers/lantern-plan-world.ts
   = test/support/bundle-fixtures.ts
 
-test/lantern-sync-record-mode.test.ts . test 4a5b3d50461c
+test/lantern-sync-record-mode.test.ts . test df61e1512ad6
 #feature map-sync
   = skills/lantern-sync/scripts/record-mode.mjs
   = skills/lantern-sync/scripts/sync.mjs
