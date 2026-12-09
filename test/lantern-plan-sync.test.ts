@@ -35,6 +35,7 @@ function buildProject(subfolder = '') {
   write(root, '.lantern/lang/en/src.lantern.json', '{"text":{"a.ts":"entry","b.ts":"helper","a.ts = src/b.ts":"calls"}}\n');
   writeMap(lib.hashFile(root, 'src/b.ts'));
   git(repoDir, ['init', '-q', '-b', 'main']);
+  git(repoDir, ['config', 'core.autocrlf', 'false']);
   commitAll('base', '.');
   expect(runPlan(root, 'new', SLUG, '--title', 'Change b', '--goal', 'b changes.').status).toBe(0);
   for (const args of [
@@ -61,8 +62,8 @@ beforeEach(async () => {
   buildProject();
 });
 
-afterEach(() => {
-  removeDir(repoDir);
+afterEach(async () => {
+  await removeDir(repoDir);
 });
 
 describe('sync.mjs pr --plan --item', () => {
@@ -155,8 +156,8 @@ describe('sync.mjs verify and plans', () => {
     expect(run.stdout).not.toMatch(/plan/i);
   });
 
-  it('fails for a touched plan when the project is a subfolder of the git repository', () => {
-    removeDir(repoDir);
+  it('fails for a touched plan when the project is a subfolder of the git repository', async () => {
+    await removeDir(repoDir);
     buildProject('app');
     pr('--plan', SLUG, '--item', 's1.1');
     commitRecord();

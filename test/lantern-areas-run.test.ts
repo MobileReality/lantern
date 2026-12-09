@@ -5,6 +5,7 @@ import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { areaSpec } from './helpers/lantern-areas-fixtures';
 import { makeVocabProject, removeVocabProjects } from './helpers/lantern-vocab-project';
+import { POSIX } from './helpers/platform';
 
 vi.setConfig({ testTimeout: 60_000 });
 
@@ -112,7 +113,7 @@ describe('areas.mjs lookup run with a --reader', () => {
 });
 
 describe('areas.mjs lookup run with the claude call', () => {
-  it('runs one tool-less call per packet, outside the project, without ELECTRON_RUN_AS_NODE', () => {
+  it.skipIf(!POSIX)('runs one tool-less call per packet, outside the project, without ELECTRON_RUN_AS_NODE', () => {
     const bin = tmp();
     fs.writeFileSync(path.join(bin, 'claude'), FAKE_CLAUDE, { mode: 0o755 });
     const r = run([], { CLAUDE_BIN: path.join(bin, 'claude'), CALLS_DIR: bin, ELECTRON_RUN_AS_NODE: '1' });
@@ -129,7 +130,7 @@ describe('areas.mjs lookup run with the claude call', () => {
     expect(r.stdout).toContain('cost: $0.0400 over 8 calls');
   });
 
-  it('takes the model from --model', () => {
+  it.skipIf(!POSIX)('takes the model from --model', () => {
     const bin = tmp();
     fs.writeFileSync(path.join(bin, 'claude'), FAKE_CLAUDE, { mode: 0o755 });
     run(['--model', 'claude-opus-5'], { CLAUDE_BIN: path.join(bin, 'claude'), CALLS_DIR: bin });

@@ -18,9 +18,9 @@ const MAX_REPLY_BYTES = 16384;
 const BAD_REPLY = 'bad-reply';
 
 const USER_DATA_ROOT = Object.freeze({
-  darwin: ({ home }) => path.join(home, 'Library', 'Application Support'),
+  darwin: ({ home }) => path.posix.join(home, 'Library', 'Application Support'),
   win32: ({ home, env }) => env.APPDATA || path.join(home, 'AppData', 'Roaming'),
-  linux: ({ home, env }) => env.XDG_CONFIG_HOME || path.join(home, '.config'),
+  linux: ({ home, env }) => env.XDG_CONFIG_HOME || path.posix.join(home, '.config'),
 });
 
 const REASON_MESSAGES = Object.freeze({
@@ -36,7 +36,7 @@ const present = (env, name) => typeof env[name] === 'string' && env[name].trim()
 const locationOf = (profileSuffix, { env, platform, home, username }) => {
   if (platform === 'win32') return `${PIPE_PREFIX}${PIPE_NAME}-${username}${profileSuffix}`;
   const root = (USER_DATA_ROOT[platform] ?? USER_DATA_ROOT.linux)({ home, env });
-  return path.join(root, `${APP_DIR}${profileSuffix}`, SOCKET_FILE);
+  return path.posix.join(root, `${APP_DIR}${profileSuffix}`, SOCKET_FILE);
 };
 
 export function socketPaths({ env, platform = process.platform, home = os.homedir(), username = os.userInfo().username }) {

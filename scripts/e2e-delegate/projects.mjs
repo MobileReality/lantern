@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { DEFAULT_RECORD_MODE, RECORD_MODE_ENV, RECORD_MODES } from '../../skills/lantern-sync/scripts/record-mode.mjs';
+import { shellPath } from './shell-path.mjs';
 
 export const REMOTE_WORKSPACE = 'e2e';
 export const MAIN_BRANCH = 'main';
@@ -212,10 +213,14 @@ function git(cwd, args, env) {
   return res.stdout;
 }
 
+export function fakeSshEnv(fakeSsh, remotesDir) {
+  return { GIT_SSH_COMMAND: shellPath(fakeSsh), E2E_REMOTES: shellPath(remotesDir) };
+}
+
 export function createProject({ root, project, remotesDir, fakeSsh }) {
   const dir = path.join(root, 'projects', project.name);
   const bare = path.join(remotesDir, `${project.name}.git`);
-  const env = { GIT_SSH_COMMAND: fakeSsh, E2E_REMOTES: remotesDir };
+  const env = fakeSshEnv(fakeSsh, remotesDir);
   fs.mkdirSync(dir, { recursive: true });
   writeProjectFiles(dir, project);
   git(dir, ['init', '-q', '-b', MAIN_BRANCH]);
@@ -233,5 +238,5 @@ export function createProject({ root, project, remotesDir, fakeSsh }) {
 export function projectSettings({ redirectFetch, fakeSsh, remotesDir, mockPort, credentialSocket, recordMode }) {
   const nodeOptions = `--max-old-space-size=3072 --import ${pathToFileURL(redirectFetch).href}`;
   const pinned = recordMode ? { [RECORD_MODE_ENV]: recordMode } : {};
-  return { env: { NODE_OPTIONS: nodeOptions, MOCK_BB_PORT: String(mockPort), GIT_SSH_COMMAND: fakeSsh, E2E_REMOTES: remotesDir, LANTERN_CREDENTIAL_SOCKET: credentialSocket, ...pinned } };
+  return { env: { NODE_OPTIONS: nodeOptions, MOCK_BB_PORT: String(mockPort), ...fakeSshEnv(fakeSsh, remotesDir), LANTERN_CREDENTIAL_SOCKET: credentialSocket, ...pinned } };
 }

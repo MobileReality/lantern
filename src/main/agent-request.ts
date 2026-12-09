@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { AgentKind } from './agent';
 import { isPlanFixTarget } from '../shared/lantern-plan-fix';
+import { samePath } from './projectroot';
 
 const KINDS = new Set<AgentKind>(['plan-fix', 'lantern', 'lantern-refresh']);
 
@@ -17,7 +18,7 @@ function existingDirectory(value: unknown) {
 function registeredProject(value: unknown, projectPaths: string[]) {
   const dir = existingDirectory(value);
   if (!dir) return null;
-  return projectPaths.find((p) => path.resolve(p) === dir) || null;
+  return projectPaths.find((p) => samePath(path.resolve(p), dir)) || null;
 }
 
 function safeAgentRequest(value: unknown, projectPaths: string[]) {

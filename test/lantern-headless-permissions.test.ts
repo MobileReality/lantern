@@ -133,8 +133,9 @@ describe('the prompt names the step a model skipped and the commands it may type
   });
 
   it('types the skill and project paths out, so a worker can copy them into every command', () => {
-    expect(prompt).toContain(`Project root: ${PROJECT}. Skill folder: ${PROJECT}/.claude/skills/lantern-setup.`);
-    expect(prompt).toContain(`node ${PROJECT}/.claude/skills/lantern-setup/scripts/plan.mjs ${PROJECT} status`);
+    const skill = path.join(PROJECT, '.claude', 'skills', 'lantern-setup');
+    expect(prompt).toContain(`Project root: ${PROJECT}. Skill folder: ${skill}.`);
+    expect(prompt).toContain(`node ${skill}/scripts/plan.mjs ${PROJECT} status`);
     expect(prompt).toMatch(/refuses cd, shell variables/);
     expect(prompt).toContain('Put the same rule and the literal paths in the brief of every lantern-mapper worker');
   });
@@ -142,6 +143,6 @@ describe('the prompt names the step a model skipped and the commands it may type
   it('is the same for Set up and Refresh, and for Codex with its own skills folder', () => {
     const setup = buildPrompt('lantern', 'English', undefined, 'claude', PROJECT);
     for (const text of [setup, prompt]) for (const piece of ['step 4a', '--require-areas', 'Skill folder:', '--out .lantern/.project/areas']) expect(text).toContain(piece);
-    expect(buildPrompt('lantern', 'English', undefined, 'codex', PROJECT)).toContain(`Skill folder: ${PROJECT}/.agents/skills/lantern-setup.`);
+    expect(buildPrompt('lantern', 'English', undefined, 'codex', PROJECT)).toContain(`Skill folder: ${path.join(PROJECT, '.agents', 'skills', 'lantern-setup')}.`);
   });
 });

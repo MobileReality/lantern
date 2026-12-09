@@ -1,0 +1,15 @@
+lantern-pr 1
+# 141
+#title chore: release 0.6.1
+#url https://github.com/MobileReality/lantern/pull/141
+#branch chore/release-0.6.1
+#base main
+#opened 2026-12-04
+#head 40c4dc87092b6009463e39b241b6979d54873b07
+#summary Release 0.6.1 with the Windows fixes from #121 and #138
+~ CHANGELOG.md
+~ package.json
+#order package.json
+#order CHANGELOG.md
+#reason CHANGELOG.md The 0.6.1 section: Windows path case, areas reader and plan-check fixes, unit tests on Windows in CI
+#reason package.json Version 0.6.1 for the release

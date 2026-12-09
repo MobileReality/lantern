@@ -7,10 +7,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 // @ts-expect-error plain ES module, no declarations
 import { BUNDLE_SKILLS } from '../scripts/lantern-bundle.mjs';
 // @ts-expect-error plain ES module, no declarations
+import { shellPath } from '../scripts/e2e-delegate/shell-path.mjs';
+// @ts-expect-error plain ES module, no declarations
 import { HOST_SKILL, hostScript, runHostSkill, skillRoots } from '../skills/lantern-delegate/scripts/host-skill.mjs';
 import { createRouter, startFakeHost } from './helpers/fake-host';
 import type { Route } from './helpers/fake-host';
-import { shortFolder, startFakeLantern } from './helpers/fake-lantern';
+import { shortFolder, socketPathIn, startFakeLantern } from './helpers/fake-lantern';
+import { REDIRECT } from './helpers/platform';
 
 vi.setConfig({ testTimeout: 30_000 });
 
@@ -20,7 +23,6 @@ const SCRIPTS = path.join(SKILLS, 'lantern-delegate', 'scripts');
 const PREFLIGHT = path.join(SCRIPTS, 'preflight.mjs');
 const PR_CREATE = path.join(SCRIPTS, 'pr-create.mjs');
 const PR_APPEND_COST = path.join(SCRIPTS, 'pr-append-cost.mjs');
-const REDIRECT = path.join(__dirname, 'helpers', 'redirect-fetch.mjs');
 const BUNDLED = BUNDLE_SKILLS.map((skill: { name: string }) => skill.name) as string[];
 const ORCHESTRATOR = ['my-extra', 'second-extra'];
 const HOST_SKILLS = Object.values(HOST_SKILL).map((host) => (host as { skill: string }).skill);
@@ -122,7 +124,7 @@ function makeRepo(name: string, remoteUrl: string, branches: string[] = ['main']
   git(work, 'remote', 'add', 'origin', remoteUrl);
   const fakeSsh = path.join(tmp, `${name}-ssh.sh`);
   fs.writeFileSync(fakeSsh, `#!/bin/sh\ncase "$2" in\n  git-receive-pack*) exec git-receive-pack '${bare}' ;;\n  *) exec git-upload-pack '${bare}' ;;\nesac\n`, { mode: 0o755 });
-  git(work, 'config', 'core.sshCommand', fakeSsh);
+  git(work, 'config', 'core.sshCommand', shellPath(fakeSsh));
   for (const branch of branches) git(work, 'push', '-q', 'origin', `HEAD:refs/heads/${branch}`);
   return { work, bare };
 }
@@ -178,7 +180,7 @@ describe('finding and running the host skill', () => {
   it('looks beside the delegate skill first, then in the project .claude/skills and .agents/skills and the home ones', () => {
     const roots = skillRoots({ cwd: '/work/project', home: '/home/me' });
     expect(roots[0]).toBe(SKILLS);
-    expect(roots.slice(1)).toEqual(['/work/project/.claude/skills', '/work/project/.agents/skills', '/home/me/.claude/skills', '/home/me/.agents/skills']);
+    expect(roots.slice(1)).toEqual([path.join('/work/project', '.claude/skills'), path.join('/work/project', '.agents/skills'), path.join('/home/me', '.claude/skills'), path.join('/home/me', '.agents/skills')]);
   });
 
   it.each([['.claude'], ['.agents']])('finds the script in a project %s/skills folder', (folder) => {
@@ -263,7 +265,7 @@ describe.each(CASES)('preflight with the $host host skill', (c) => {
   it('takes the credentials from the running Lantern when the environment has none, and says so without printing them', async () => {
     registry();
     const { work } = makeRepo('r', c.origin);
-    const socket = path.join(shortFolder('dlh-'), 'l.sock');
+    const socket = socketPathIn(shortFolder('dlh-'), 'l.sock');
     const lantern = await startFakeLantern(socket, { ok: true, env: c.granted });
     const res = await node(PREFLIGHT, ['--target', 'main', '--repo-dir', work, '--no-api'], session(), env({ LANTERN_CREDENTIAL_SOCKET: socket }));
     expect(line(res.out, 'ok   credentials')).toContain('(from the Lantern credential socket');
@@ -351,7 +353,7 @@ describe.each(CASES)('pr-create through the $host host skill, with no credential
     fs.writeFileSync(path.join(tmp, 'body.md'), 'Why it matters');
     const router = createRouter(options.routes ?? [c.lookup, c.create, ...c.scopes]);
     const host = await startFakeHost(router);
-    const socketPath = path.join(shortFolder('dlh-'), 'l.sock');
+    const socketPath = socketPathIn(shortFolder('dlh-'), 'l.sock');
     const lantern = await startFakeLantern(socketPath, { ok: true, env: c.granted });
     const env = cleanEnv({ LANTERN_TEST_HOST: host.origin, NODE_OPTIONS: `--import ${REDIRECT}`, ...(options.socket === false ? {} : { LANTERN_CREDENTIAL_SOCKET: socketPath }), ...options.env });
     const args = [c.slug.first, 'acme', c.slug.repo, 'widgets', '--target', 'main', '--branch', 'feat/delegate-x', '--title', 'Add the thing', '--body-file', path.join(tmp, 'body.md'), ...extra];
@@ -414,7 +416,7 @@ describe.each(CASES)('pr-append-cost through the $host host skill', (c) => {
     fs.writeFileSync(table, '| agent | cost |\n|---|---|\n| run | $1.23 |\n');
     const router = createRouter([c.readPr(description), { method: c.write, url: c.pr, reply: { body: {} } }]);
     const host = await startFakeHost(router);
-    const socketPath = path.join(shortFolder('dlh-'), 'l.sock');
+    const socketPath = socketPathIn(shortFolder('dlh-'), 'l.sock');
     await startFakeLantern(socketPath, { ok: true, env: c.granted });
     const env = cleanEnv({ LANTERN_TEST_HOST: host.origin, NODE_OPTIONS: `--import ${REDIRECT}`, LANTERN_CREDENTIAL_SOCKET: socketPath });
     const res = await node(PR_APPEND_COST, ['--pr', c.pr.split('/').at(-1) as string, '--table-file', table], work, env);

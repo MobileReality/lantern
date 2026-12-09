@@ -1,6 +1,6 @@
-import path from 'node:path';
 import { CREDENTIAL_REFUSAL } from '@shared/auth-kinds';
 import type { CredentialRefusal } from '@shared/auth-kinds';
+import { pathFor } from '../platform-path';
 import { isProviderId } from './providers';
 import type { ProviderId } from './providers';
 
@@ -39,7 +39,7 @@ type CredentialReply = CredentialGranted | CredentialRefused;
 
 function credentialSocketPath({ userData, platform, username, dev }: SocketLocation): string {
   if (platform === 'win32') return `${PIPE_PREFIX}${PIPE_NAME}-${username}${dev ? DEV_SUFFIX : ''}`;
-  return path.join(userData, SOCKET_FILE);
+  return pathFor(platform).join(userData, SOCKET_FILE);
 }
 
 function parseCredentialRequest(line: string): CredentialRequest | null {

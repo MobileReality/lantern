@@ -26,7 +26,7 @@ skills/lantern-setup/scripts/areas-propose.mjs . service d02613e17577
 #feature product-areas
   = skills/lantern-setup/scripts/areas-snapshot.mjs
 
-skills/lantern-setup/scripts/areas-reader.mjs . service e5ad03ef10e6
+skills/lantern-setup/scripts/areas-reader.mjs . service 3e51df0ab0c2
 #feature product-areas
 
 skills/lantern-setup/scripts/areas-required.mjs . service 7753f36cf2e9

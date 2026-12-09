@@ -1,16 +1,18 @@
 lantern 1
 # src/main
 
-src/main/agent-codex.ts . ai 5b036441d81b
+src/main/agent-codex.ts . ai d3ebcb665c28
 #feature agent-runs
   < src/main/agent.ts#AgentEvent
+  < src/main/platform-path.ts#pathFor
   < src/main/provider.ts#isSessionId
   = ext:codex-cli
 
-src/main/agent-request.ts . middleware b637e59060f6
+src/main/agent-request.ts . middleware b627bc966b04
 #feature agent-runs
   < src/main/agent.ts#AgentKind
   < src/shared/lantern-plan-fix.ts#isPlanFixTarget
+  < src/main/projectroot.ts#samePath
 
 src/main/agent.ts . ai 1d87dd0a869d
 #feature agent-runs
@@ -48,8 +50,9 @@ src/main/bundle.ts . service 053ccd160c7b
   = scripts/lantern-bundle.mjs
   < src/shared/config.ts#DEV_PROFILE
 
-src/main/claude-bin.ts . service 48bdda2e03a8
+src/main/claude-bin.ts . service cb5a5217908a
 #feature agent-runs
+  < src/main/platform-path.ts#pathFor
 
 src/main/claude-poll.ts . service 08d47300a4c0
 #feature session-monitoring
@@ -64,8 +67,9 @@ src/main/cli-user-port.ts . gateway 616cb65b26f3
   < src/main/cli-user-install.ts#CliPort
   = ext:windows-registry
 
-src/main/cli.ts . service b2d2cc527ec4
+src/main/cli.ts . service bf77819ee91a
 #feature projects-hub
+  < src/main/platform-path.ts#pathFor
   < src/shared/shell-quote.ts#shellQuote
   = ext:osascript
   < src/shared/local-review.ts#parseCompareSpec
@@ -118,7 +122,7 @@ src/main/extensions-ignore.ts . service b2e425fbe813
   < src/shared/extension-slots.ts#EXTENSIONS_FOLDER
   < src/shared/lang/messages.ts#msg
 
-src/main/extensions-ipc.ts . handler e95e993ef6d8
+src/main/extensions-ipc.ts . handler ceae8e8424b7
 #feature skill-installer
   = src/main/extensions-ignore.ts#guardProjectFile
   = src/main/extensions.ts#createExtensionSkill
@@ -126,11 +130,10 @@ src/main/extensions-ipc.ts . handler e95e993ef6d8
   = src/main/extensions.ts#loadExtensionsPanel
   = src/main/extensions.ts#moveExtension
   = src/main/extensions.ts#saveExtensionsSlot
-  = src/main/extensions.ts#saveRecordMode
   = src/main/extensions.ts#saveSkillLinker
   < src/shared/extension-slots.ts#EXTENSION_SCOPE
 
-src/main/extensions.ts . service 2f943cf9b0a0
+src/main/extensions.ts . service f57457608cd6
 #feature skill-installer
   < src/main/skills-catalogue.ts#catalogueSummary
   < src/shared/extension-problem.ts#extraProblemMessage
@@ -148,7 +151,6 @@ src/main/extensions.ts . service 2f943cf9b0a0
   < skills/lantern-delegate/scripts/extensions.mjs#projectRootOf
   < skills/lantern-delegate/scripts/skill-linker.mjs#resolveSkillLinker
   < skills/lantern-delegate/scripts/skill-linker.mjs#resolveLinkerPath
-  < skills/lantern-sync/scripts/record-mode.mjs#readRecordMode
 
 src/main/filecontent.ts . service cdd4322abaa0
 #feature code-insight
@@ -183,16 +185,6 @@ src/main/lantern-enumerate.ts . service cfe32c766db2
   = src/main/lantern-batch.ts
   = src/main/lantern-ignore.ts
   < scripts/lantern-bundle.mjs
-
-src/main/lantern-facts-parse.ts . pure 7f81f2bbc62c
-#feature review-screen
-  < src/shared/lantern-facts.ts
-
-src/main/lantern-facts.ts . service 051c94a2f459
-#feature review-screen
-  < src/shared/project-data.ts#LANTERN_DIR
-  = src/main/lantern-facts-parse.ts#parseFacts
-  < src/shared/lantern-facts.ts#LedgerRead
 
 src/main/lantern-flow-parse.ts . pure dcda799708e6
 #feature pr-flow
@@ -497,7 +489,7 @@ src/main/lantern.ts . service ce57c170d070
 src/main/last-window.ts . util 4467717adf73
 #feature projects-hub
 
-src/main/main.ts . entry 9b239b5d93ef
+src/main/main.ts . entry b124ff2f1631
   = src/main/cli-user-install.ts
   < src/main/cli-user-port.ts#cliPort
   = src/main/last-window.ts#createLastWindowHandler
@@ -518,6 +510,7 @@ src/main/main.ts . entry 9b239b5d93ef
   = src/main/auth/ipc.ts#registerAuthIpc
   = src/main/lantern-host-origin.ts#codeHostOf
   < src/main/projectroot.ts#resolveRoot
+  < src/main/projectroot.ts#samePath
   = src/main/agent-request.ts#registeredProject
   = src/main/agent-request.ts#safeAgentRequest
   = src/main/cli.ts
@@ -548,7 +541,6 @@ src/main/main.ts . entry 9b239b5d93ef
   = src/main/skills.ts
   = src/main/extensions-ipc.ts#registerExtensionsIpc
   = src/main/filecontent.ts
-  = src/main/lantern-facts.ts#readRegisteredPrFacts
   = src/main/lantern-prdiff.ts
   = src/main/lantern-prfile.ts
   = src/main/lantern-proverlay.ts
@@ -694,6 +686,9 @@ src/main/overlay.ts . service 56ac8a99105f
 src/main/permission-consent.ts . service 9c6dcc47eafe
 #feature skill-installer
 
+src/main/platform-path.ts . pure 5f1b64425c28
+#feature agent-runs
+
 src/main/popout.ts . service 62de6a344953
 #feature code-insight
   < src/renderer/workspace.html
@@ -744,11 +739,11 @@ src/main/prockill.ts . util 330af0492743
 src/main/proctree.ts . pure fde7a8aeace4
 #feature serve-web
 
-src/main/projectroot.ts . service 26ab035f1ebc
+src/main/projectroot.ts . service 56ba19f59de4
 #feature projects-hub
   = src/main/subagent.ts
 
-src/main/projects.ts . service ec471cb994e8
+src/main/projects.ts . service ab918d97f376
 #feature projects-hub
   = src/main/metadir.ts#writeDataFile
   = src/main/state.ts
@@ -782,7 +777,7 @@ src/main/serveweb-code-paths.ts . pure e97c99e06c88
 src/main/serveweb-failure.ts . pure 012f37ae6ce7
 #feature serve-web
 
-src/main/serveweb-launch.ts . pure 190dae082020
+src/main/serveweb-launch.ts . pure 91a61d8b2815
 #feature serve-web
 
 src/main/serveweb-license.ts . service 38a85a457793
@@ -869,11 +864,10 @@ src/main/setup-state.ts . service 7dbff2739a68
   < src/main/setup-progress.ts
   < src/main/settings.ts
 
-src/main/skill-scripts.d.ts . schema 10be6d7b3f13
+src/main/skill-scripts.d.ts . schema b8e3daf0c47f
   < skills/lantern-delegate/scripts/bundled-skills.mjs
   < skills/lantern-delegate/scripts/extensions.mjs
   < skills/lantern-delegate/scripts/skill-linker.mjs
-  < skills/lantern-sync/scripts/record-mode.mjs
   < skills/lantern-plan/scripts/plan-format.mjs
   < src/shared/rtk.ts#RtkStatus
   < skills/lantern-plan/scripts/plan-flow.mjs
@@ -915,8 +909,9 @@ src/main/tray-popover.ts . service a13152f10000
   < src/shared/tray-action.ts#parseTrayAction
   < src/shared/tray-model.ts#TrayModel
 
-src/main/window-icon.ts . pure 0db979072650
+src/main/window-icon.ts . pure 5d6f89e23e28
 #feature projects-hub
+  < src/main/platform-path.ts#pathFor
 
 src/main/windows.ts . service e1ecb680abb8
 #feature projects-hub

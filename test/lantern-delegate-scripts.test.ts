@@ -2,9 +2,12 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 // @ts-expect-error plain ES module, no declarations
 import { BUNDLE_SKILLS } from '../scripts/lantern-bundle.mjs';
+// @ts-expect-error plain ES module, no declarations
+import { shellPath } from '../scripts/e2e-delegate/shell-path.mjs';
 // @ts-expect-error plain ES module, no declarations
 import { COST_BLOCK_NAME, costContent } from '../skills/lantern-delegate/scripts/cost-block.mjs';
 // @ts-expect-error plain ES module, no declarations
@@ -67,7 +70,7 @@ function makeRepo({ name, branches, remoteUrl = REMOTE_URL, rewrite = false }: R
   } else {
     const fakeSsh = path.join(tmp, `${name}-ssh.sh`);
     fs.writeFileSync(fakeSsh, `#!/bin/sh\ncase "$2" in\n  git-receive-pack*) exec git-receive-pack '${bare}' ;;\n  *) exec git-upload-pack '${bare}' ;;\nesac\n`, { mode: 0o755 });
-    git(work, 'config', 'core.sshCommand', fakeSsh);
+    git(work, 'config', 'core.sshCommand', shellPath(fakeSsh));
   }
   for (const branch of branches) git(work, 'push', '-q', 'origin', `HEAD:refs/heads/${branch}`);
   return work;
@@ -95,7 +98,7 @@ function pathWithoutSkillLinker() {
 }
 
 function sessionEnv(home: string, extra: NodeJS.ProcessEnv = {}) {
-  const env: NodeJS.ProcessEnv = { ...process.env, HOME: home, PATH: pathWithoutSkillLinker(), SKILL_LINKER: linkerStub };
+  const env: NodeJS.ProcessEnv = { ...process.env, HOME: home, USERPROFILE: home, PATH: pathWithoutSkillLinker(), SKILL_LINKER: linkerStub };
   delete env.SKILLS_REPO;
   for (const name of ['BITBUCKET_EMAIL', 'BITBUCKET_API_TOKEN', 'GITHUB_TOKEN', 'LANTERN_CREDENTIAL_SOURCE', 'LANTERN_CREDENTIAL_PROVIDERS', 'LANTERN_CREDENTIAL_SOCKET', 'LANTERN_PROFILE', 'GIT_COMMIT_NAME', 'GIT_COMMIT_EMAIL', 'GIT_CONFIG_GLOBAL', 'GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE']) delete env[name];
   return { ...env, ...extra };
@@ -179,7 +182,7 @@ describe('preflight --repo-dir', () => {
     expect(res.code).toBe(1);
     const failure = line(res.out, 'FAIL host');
     expect(failure).toContain('git@bitbucket.org:ws/repo.git');
-    expect(failure).toContain(`${tmp}/repo.git`);
+    expect(failure).toContain(path.join(tmp, 'repo.git'));
     expect(failure).toMatch(/host is unknown/);
   });
 
@@ -1101,7 +1104,7 @@ describe('skill linker resolution and the required-skills lists', () => {
   });
 
   it('keeps the bundled part of the required list equal to BUNDLE_SKILLS without the planning skills', () => {
-    const res = spawnSync(process.execPath, ['--input-type=module', '-e', `import { BUNDLED_SKILLS } from ${JSON.stringify(path.join(SCRIPTS, 'bundled-skills.mjs'))}; import { PLANNING_SKILL_NAMES } from ${JSON.stringify(path.join(SCRIPTS, '..', '..', 'lantern-plan', 'scripts', 'planning-skills.mjs'))}; console.log(JSON.stringify({ BUNDLED_SKILLS, PLANNING_SKILL_NAMES }));`], { encoding: 'utf8' });
+    const res = spawnSync(process.execPath, ['--input-type=module', '-e', `import { BUNDLED_SKILLS } from ${JSON.stringify(pathToFileURL(path.join(SCRIPTS, 'bundled-skills.mjs')).href)}; import { PLANNING_SKILL_NAMES } from ${JSON.stringify(pathToFileURL(path.join(SCRIPTS, '..', '..', 'lantern-plan', 'scripts', 'planning-skills.mjs')).href)}; console.log(JSON.stringify({ BUNDLED_SKILLS, PLANNING_SKILL_NAMES }));`], { encoding: 'utf8' });
     const { BUNDLED_SKILLS, PLANNING_SKILL_NAMES } = JSON.parse(res.stdout);
     const bundle = BUNDLE_SKILLS.map((s: { name: string }) => s.name);
     expect(bundle.filter((name: string) => !PLANNING_SKILL_NAMES.includes(name))).toEqual(BUNDLED_SKILLS);

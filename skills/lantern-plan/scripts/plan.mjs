@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { ARGS_PROBLEM, ArgsError, parseArgs } from '../../lantern-setup/scripts/cli-args.mjs';
-import { MAP_DIR } from '../../lantern-setup/scripts/lib.mjs';
+import { MAP_DIR, toPosix } from '../../lantern-setup/scripts/lib.mjs';
 import { flowFromJson } from '../../lantern-setup/scripts/prflow.mjs';
 import { planState, sectionStates } from './plan-approval.mjs';
 import { checkPlan } from './plan-check.mjs';
@@ -106,7 +106,7 @@ function cmdAdd({ root, positional, flags }) {
 function checkOne(root, map, ref) {
     const file = resolvePlanPath(root, ref);
     const parsed = readPlanFile(file);
-    const label = path.relative(root, file) || file;
+    const label = toPosix(path.relative(root, file)) || file;
     if (parsed.errors.length) return { plan: label, ok: false, errors: parsed.errors, warnings: parsed.warnings };
     const result = checkPlan(root, map, parsed.plan);
     const errors = result.errors.map((text) => say(LINE.LOCATED, { where: label, text }));

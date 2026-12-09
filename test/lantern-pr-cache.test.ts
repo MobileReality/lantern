@@ -5,7 +5,7 @@ import { readPrFile } from '../src/main/lantern-prfile';
 import { readPrFileDiff } from '../src/main/lantern-prdiff';
 import { enterPr, fetchAndWarmPrs, refreshPrData, warmPrs } from '../src/main/lantern-pr-warm';
 import { dropPrCache, loadPrs, loadPrsDetailed, revalidatePrs } from '../src/main/lantern-prs';
-import { branchOff, commitFile, commitRecord, git, makeWorld, mergeNoFf, prRecord, write } from './helpers/git-repo';
+import { branchOff, commitFile, commitRecord, git, makeWorld, mergeNoFf, prRecord, removeTmp, write } from './helpers/git-repo';
 import type { World } from './helpers/git-repo';
 
 vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
@@ -37,9 +37,9 @@ beforeEach(() => {
   forget();
 });
 
-afterEach(() => {
+afterEach(async () => {
   dropPrCache(world.project);
-  fs.rmSync(world.dir, { recursive: true, force: true });
+  await removeTmp(world.dir);
 });
 
 function openBranch(id: number, branch: string) {
@@ -184,7 +184,7 @@ describe('the cache of loadPrsDetailed', () => {
       expect(scans()).toBe(0);
     } finally {
       dropPrCache(other.project);
-      fs.rmSync(other.dir, { recursive: true, force: true });
+      await removeTmp(other.dir);
     }
   });
 

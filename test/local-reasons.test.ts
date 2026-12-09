@@ -75,7 +75,7 @@ describe('generated reasons for a local comparison', () => {
     return createLocalReasonsService({
       userData: path.join(tools, 'userData'),
       language: () => 'English',
-      run: { prepareLaunch: (args) => ({ command: fake.bin, args }), scratchDir: path.join(tools, 'scratch') },
+      run: { prepareLaunch: (args) => fake.launch(args), scratchDir: path.join(tools, 'scratch') },
       limits: () => limits,
       log: (line) => logs.push(line),
     });

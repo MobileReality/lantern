@@ -5,6 +5,7 @@ import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { CODEX_EVENTS } from '../src/main/codex-event';
 import { commands, ensureToken, install, paths, powershellQuote, shQuote, status, uninstall } from '../src/main/codex-hooks';
+import { POSIX } from './helpers/platform';
 
 let root: string;
 let userData: string;
@@ -43,12 +44,12 @@ describe('Codex hook token and commands', () => {
     const second = ensureToken(target());
     expect(first).toMatch(/^[a-f0-9]{48}$/);
     expect(second).toBe(first);
-    expect(fs.statSync(target().tokenFile).mode & 0o777).toBe(0o600);
+    if (POSIX) expect(fs.statSync(target().tokenFile).mode & 0o777).toBe(0o600);
   });
 
   it('quotes POSIX values and keeps Windows paths inside an encoded literal script', () => {
     const value = "a path's %value%! ^ &";
-    expect(execFileSync('/bin/sh', ['-c', `set -- ${shQuote(value)}; printf %s "$1"`], { encoding: 'utf8' })).toBe(value);
+    expect(execFileSync('sh', ['-c', `set -- ${shQuote(value)}; printf %s "$1"`], { encoding: 'utf8' })).toBe(value);
     expect(powershellQuote(value)).toBe("'a path''s %value%! ^ &'");
     const generated = commands(target());
     expect(generated.command).toContain("'\"'\"'");
@@ -80,7 +81,7 @@ describe('Codex hooks config', () => {
     const first = install(target());
     expect(first).toMatchObject({ changed: true, configured: true });
     expect(status(target()).configured).toBe(true);
-    expect(fs.statSync(target().configFile).mode & 0o777).toBe(0o644);
+    if (POSIX) expect(fs.statSync(target().configFile).mode & 0o777).toBe(0o644);
     expect(backups()).toHaveLength(1);
     expect(JSON.parse(fs.readFileSync(path.join(codexHome, backups()[0]), 'utf8'))).toEqual(original);
     const installed = JSON.parse(fs.readFileSync(target().configFile, 'utf8'));
@@ -95,7 +96,7 @@ describe('Codex hooks config', () => {
     expect(ownedByEvent.SessionEnd).toMatchObject({ timeout: 3 });
     expect(ownedByEvent.PermissionRequest).toMatchObject({ async: true, timeout: 2 });
     expect(ownedByEvent.Stop).toMatchObject({ async: true, timeout: 2 });
-    for (const name of ['codex.sh', 'codex.ps1']) expect(fs.statSync(path.join(target().scriptsDir, name)).mode & 0o777).toBe(0o700);
+    if (POSIX) for (const name of ['codex.sh', 'codex.ps1']) expect(fs.statSync(path.join(target().scriptsDir, name)).mode & 0o777).toBe(0o700);
 
     const second = install(target());
     expect(second).toMatchObject({ changed: false, configured: true });

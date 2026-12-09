@@ -13,6 +13,7 @@ const makeLinker = (name: string) => {
   return file;
 };
 const LINKER = makeLinker('my-linker');
+const LINKER_IN_BASH = LINKER.split(path.sep).join('/');
 
 const bash = (command: string) => ({ type: 'tool_use', name: 'Bash', input: { command } });
 const read = (file_path: string) => ({ type: 'tool_use', name: 'Read', input: { file_path } });
@@ -30,30 +31,30 @@ function run(calls: object[], extra: string[] = [], linker: string = LINKER) {
 
 describe('lint-skill-reads', () => {
   it('passes when a link is followed by a Read of its SKILL.md', () => {
-    const r = run([bash(`${LINKER} . --skill typescript`), read(skillFile('typescript'))]);
+    const r = run([bash(`${LINKER_IN_BASH} . --skill typescript`), read(skillFile('typescript'))]);
     expect(r.status).toBe(0);
     expect(r.out).toContain('0 linked skill(s) never read out of 1');
   });
 
   it('accepts a Bash cat of the SKILL.md', () => {
-    const r = run([bash(`${LINKER} . --skill biome`), bash('cat .claude/skills/biome/SKILL.md')]);
+    const r = run([bash(`${LINKER_IN_BASH} . --skill biome`), bash('cat .claude/skills/biome/SKILL.md')]);
     expect(r.status).toBe(0);
   });
 
   it('fails a link with no later read', () => {
-    const r = run([bash(`${LINKER} . --skill typescript`), bash('ls')]);
+    const r = run([bash(`${LINKER_IN_BASH} . --skill typescript`), bash('ls')]);
     expect(r.status).toBe(1);
     expect(r.out).toMatch(/agent-a1\.jsonl:1 skill-not-read typescript/);
   });
 
   it('fails when the read came only before the link', () => {
-    const r = run([read(skillFile('typescript')), bash(`${LINKER} . --skill typescript`)]);
+    const r = run([read(skillFile('typescript')), bash(`${LINKER_IN_BASH} . --skill typescript`)]);
     expect(r.status).toBe(1);
     expect(r.out).toContain('skill-not-read typescript');
   });
 
   it('needs one read per skill when a command links two', () => {
-    const calls = [bash(`${LINKER} . --skill biome --skill zod-schemas`), read(skillFile('biome'))];
+    const calls = [bash(`${LINKER_IN_BASH} . --skill biome --skill zod-schemas`), read(skillFile('biome'))];
     const r = run(calls);
     expect(r.status).toBe(1);
     expect(r.out).toContain('skill-not-read zod-schemas');
@@ -62,13 +63,13 @@ describe('lint-skill-reads', () => {
   });
 
   it('does not count a read of a different skill', () => {
-    const r = run([bash(`${LINKER} . --skill typescript`), read(skillFile('biome'))]);
+    const r = run([bash(`${LINKER_IN_BASH} . --skill typescript`), read(skillFile('biome'))]);
     expect(r.status).toBe(1);
     expect(r.out).toContain('skill-not-read typescript');
   });
 
   describe('compound commands', () => {
-    const lk = (n: string) => bash(`${LINKER} . --skill ${n} 2>&1 | tail -3`);
+    const lk = (n: string) => bash(`${LINKER_IN_BASH} . --skill ${n} 2>&1 | tail -3`);
 
     it('counts cat piped to head, then a chain with ;', () => {
       const r = run([
@@ -81,9 +82,9 @@ describe('lint-skill-reads', () => {
 
     it('finds links in a chain and several files in one cat, still reporting the unread one', () => {
       const r = run([
-        bash(`${LINKER} . --skill typescript 2>&1 | tail -3; ls; git log --format='%s%n%b' origin/main`),
-        bash(`${LINKER} . --skill team-conventions`),
-        bash(`${LINKER} . --skill lantern-commit`),
+        bash(`${LINKER_IN_BASH} . --skill typescript 2>&1 | tail -3; ls; git log --format='%s%n%b' origin/main`),
+        bash(`${LINKER_IN_BASH} . --skill team-conventions`),
+        bash(`${LINKER_IN_BASH} . --skill lantern-commit`),
         bash("cat .claude/skills/team-conventions/SKILL.md .claude/skills/lantern-commit/SKILL.md; git log --format='%s%n%b' origin/main..HEAD;"),
       ]);
       expect(r.status).toBe(1);
@@ -98,11 +99,11 @@ describe('lint-skill-reads', () => {
     });
 
     it('accepts a read later in the same command as the link', () => {
-      expect(run([bash(`${LINKER} . --skill x; cat .claude/skills/x/SKILL.md`)]).status).toBe(0);
+      expect(run([bash(`${LINKER_IN_BASH} . --skill x; cat .claude/skills/x/SKILL.md`)]).status).toBe(0);
     });
 
     it('does not count a read earlier in the same command', () => {
-      expect(run([bash(`cat .claude/skills/x/SKILL.md; ${LINKER} . --skill x`)]).status).toBe(1);
+      expect(run([bash(`cat .claude/skills/x/SKILL.md; ${LINKER_IN_BASH} . --skill x`)]).status).toBe(1);
     });
 
     it('does not count another skill, a read before the link, or a redirection', () => {
@@ -131,7 +132,7 @@ describe('lint-skill-reads', () => {
 
   describe('for-loops over a literal list', () => {
     const names = ['typescript', 'biome', 'zod-schemas', 'package-manager'];
-    const linkAll = names.map((n) => bash(`${LINKER} . --skill ${n}`));
+    const linkAll = names.map((n) => bash(`${LINKER_IN_BASH} . --skill ${n}`));
     const loop = (list: string, body: string) => bash(`for s in ${list}; do ${body}; done`);
 
     it('counts the pyutil loop for every skill in the list', () => {
@@ -195,7 +196,7 @@ describe('lint-skill-reads', () => {
     });
 
     it('treats a quoted > as a word and < file as a read', () => {
-      const lk = bash(`${LINKER} . --skill x`);
+      const lk = bash(`${LINKER_IN_BASH} . --skill x`);
       expect(run([lk, bash('grep ">" .claude/skills/x/SKILL.md')]).status).toBe(0);
       expect(run([lk, bash('cat < .claude/skills/x/SKILL.md')]).status).toBe(0);
       expect(run([lk, bash('echo > .claude/skills/x/SKILL.md')]).status).toBe(1);
@@ -203,7 +204,7 @@ describe('lint-skill-reads', () => {
   });
 
   it('prints JSON with --json', () => {
-    const r = run([bash(`${LINKER} . --skill typescript`)], ['--json']);
+    const r = run([bash(`${LINKER_IN_BASH} . --skill typescript`)], ['--json']);
     expect(r.status).toBe(1);
     expect(JSON.parse(r.out).violations[0]).toMatchObject({ rule: 'skill-not-read', skill: 'typescript', line: 1 });
   });

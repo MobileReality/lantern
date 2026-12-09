@@ -62,6 +62,7 @@ function buildProject() {
   git(root, ['checkout', '-q', '-b', BRANCH]);
   write(root, 'src/b.ts', withEdits);
   fs.chmodSync(path.join(root, 'src/a.ts'), 0o755);
+  git(root, ['update-index', '--chmod=+x', 'src/a.ts']);
   git(root, ['mv', 'src/old.ts', 'src/moved.ts']);
   fs.mkdirSync(path.join(root, 'assets'));
   fs.writeFileSync(path.join(root, 'assets/logo.png'), PNG);

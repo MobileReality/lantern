@@ -7,6 +7,7 @@ import { BUNDLE_SKILLS } from '../scripts/lantern-bundle.mjs';
 import { settingsSnippet } from '../skills/lantern-delegate/scripts/permissions.mjs';
 import { makeRepo } from './support/bundle-fixtures';
 import { fakeRtk, HOOK_SETTINGS, treeHash, writeSettings } from './support/rtk-fixtures';
+import { POSIX } from './helpers/platform';
 
 const PREFLIGHT = path.join(__dirname, '..', 'skills', 'lantern-delegate', 'scripts', 'preflight.mjs');
 const INSTALLER = path.join(__dirname, '..', 'scripts', 'install-skills.mjs');
@@ -90,7 +91,7 @@ describe('preflight without RTK', () => {
     expect(fs.existsSync(path.join(tmp, 'shell-ran'))).toBe(false);
   });
 
-  it('prints a note, not a failure, for an rtk that has no gain', () => {
+  it.skipIf(!POSIX)('prints a note, not a failure, for an rtk that has no gain', () => {
     fakeRtk(bin, { gain: false });
     const res = preflight();
     expect(lineOf(res.out, 'note rtk:')).toContain('is not RTK');
@@ -100,7 +101,7 @@ describe('preflight without RTK', () => {
 });
 
 describe('preflight with a fake RTK', () => {
-  it('prints ok with path, version and edition', () => {
+  it.skipIf(!POSIX)('prints ok with path, version and edition', () => {
     const file = fakeRtk(bin);
     const res = preflight();
     expect(lineOf(res.out, 'ok   rtk:')).toBe(`ok   rtk: ${file} 1.0.1 full`);
@@ -125,7 +126,7 @@ describe('preflight with a fake RTK', () => {
     expect(res.code).toBe(0);
   });
 
-  it('leaves every file under HOME unchanged and keeps the probe off the default database', () => {
+  it.skipIf(!POSIX)('leaves every file under HOME unchanged and keeps the probe off the default database', () => {
     fakeRtk(bin);
     writeSettings(home, 'settings.json', HOOK_SETTINGS);
     fs.writeFileSync(path.join(home, '.gitconfig'), '[user]\n\tname = T\n');
@@ -148,7 +149,7 @@ describe('preflight with a fake RTK', () => {
 });
 
 describe('install-skills RTK line', () => {
-  it('ends with the same status line as preflight', () => {
+  it.skipIf(!POSIX)('ends with the same status line as preflight', () => {
     const file = fakeRtk(bin);
     const { out } = install();
     expect(out.at(-1)).toBe(`ok   rtk: ${file} 1.0.1 full`);

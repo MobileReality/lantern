@@ -1,0 +1,274 @@
+lantern-pr 1
+# 138
+#title test: make the unit tests pass on Windows (#125)
+#url https://github.com/MobileReality/lantern/pull/138
+#branch ci/windows-fixes-all
+#base main
+#opened 2026-12-04
+#head 85a5c407f01df88d01eedb44a3ee8dfdb54c11f7
+#describe what Brings the unit tests to green on Windows and adds a test (windows-2022) job to CI.
+#describe what Folds in the closed pull requests #122, #126, #127, #130 to #137, and fixes the failures left after them.
+#describe before The unit tests ran only on Linux and macOS; on windows-2022, 362 of them failed.
+#describe before A timed-out area reader kept running on Windows, and the socket paths for macOS and Linux came out with backslashes there.
+#describe after All unit tests pass on windows-2022, and every pull request runs them there.
+#describe after Linux and macOS results are unchanged.
+#describe verified CI run 47300752329: check, coverage, e2e, the three builds and test (windows-2022) all green; 7239 passed, 0 failed on Windows.
++ scripts/e2e-delegate/shell-path.mjs
++ src/main/platform-path.ts
++ test/helpers/fake-bin.ts
++ test/helpers/platform.ts
+~ .gitattributes
+~ .github/workflows/ci.yml
+~ CONTRIBUTING.md
+~ scripts/e2e-delegate/fake-lantern.mjs
+~ scripts/e2e-delegate/projects.mjs
+~ scripts/e2e-delegate/session.mjs
+~ scripts/skill-test/fake-agent.mjs
+~ scripts/skill-test/run.mjs
+~ scripts/skill-test/slices.mjs
+~ skills/lantern-bitbucket/scripts/lantern-socket.mjs
+~ skills/lantern-github/scripts/lantern-socket.mjs
+~ skills/lantern-jira/scripts/lantern-socket.mjs
+~ skills/lantern-plan/scripts/plan.mjs
+~ skills/lantern-setup/scripts/areas-reader.mjs
+~ src/main/agent-codex.ts
+~ src/main/auth/credential-socket.ts
+~ src/main/claude-bin.ts
+~ src/main/cli.ts
+~ src/main/serveweb-launch.ts
+~ src/main/window-icon.ts
+~ test/agent-start.test.ts
+~ test/bundled-skills-standalone.test.ts
+~ test/ci-workflow.test.ts
+~ test/cli.test.ts
+~ test/codex-hooks.test.ts
+~ test/credential-server.test.ts
+~ test/credential-socket-e2e.test.ts
+~ test/delegate-e2e-harness.test.ts
+~ test/delegate-edit-permissions.test.ts
+~ test/extensions-panel.test.ts
+~ test/extensions-project.test.ts
+~ test/helpers/credential-world.ts
+~ test/helpers/fake-claude.ts
+~ test/helpers/fake-lantern.ts
+~ test/helpers/git-repo.ts
+~ test/helpers/lantern-plan-world.ts
+~ test/helpers/lantern-vocab-project.ts
+~ test/hook-cleanup.test.ts
+~ test/install-skills.test.ts
+~ test/integration-skills-lantern-socket.test.ts
+~ test/integration-skills-pr-commands.test.ts
+~ test/integration-skills-standalone.test.ts
+~ test/lantern-areas-run.test.ts
+~ test/lantern-bundle-permissions.test.ts
+~ test/lantern-delegate-check-skill-use.test.ts
+~ test/lantern-delegate-commit-identity.test.ts
+~ test/lantern-delegate-host-skills.test.ts
+~ test/lantern-delegate-lint-transcript.test.ts
+~ test/lantern-delegate-scripts.test.ts
+~ test/lantern-delegate-skill-reads.test.ts
+~ test/lantern-headless-permissions.test.ts
+~ test/lantern-macro.test.ts
+~ test/lantern-model.test.ts
+~ test/lantern-permissions-triggers.test.ts
+~ test/lantern-plan-sync.test.ts
+~ test/lantern-pr-cache.test.ts
+~ test/lantern-prs.test.ts
+~ test/lantern-run-flow.test.ts
+~ test/lantern-sync-guide.test.ts
+~ test/lantern-sync-record-mirror.test.ts
+~ test/local-reasons.test.ts
+~ test/memory-summary.test.ts
+~ test/old-package-name.test.ts
+~ test/pr-explain-sections.test.ts
+~ test/pr-explain-service.test.ts
+~ test/prockill-scope.test.ts
+~ test/release-workflow.test.ts
+~ test/rtk-detect.test.ts
+~ test/rtk-preflight.test.ts
+~ test/scanner.test.ts
+~ test/session-context.test.ts
+~ test/skill-test-harness.test.ts
+~ test/webview-hardening.test.ts
+~ test/windows.test.ts
+#order .gitattributes
+#order .github/workflows/ci.yml
+#order src/main/agent-codex.ts
+#order src/main/auth/credential-socket.ts
+#order src/main/claude-bin.ts
+#order src/main/cli.ts
+#order src/main/platform-path.ts
+#order src/main/serveweb-launch.ts
+#order src/main/window-icon.ts
+#order scripts/e2e-delegate/fake-lantern.mjs
+#order scripts/e2e-delegate/projects.mjs
+#order scripts/e2e-delegate/session.mjs
+#order scripts/e2e-delegate/shell-path.mjs
+#order scripts/skill-test/fake-agent.mjs
+#order scripts/skill-test/run.mjs
+#order scripts/skill-test/slices.mjs
+#order skills/lantern-bitbucket/scripts/lantern-socket.mjs
+#order skills/lantern-github/scripts/lantern-socket.mjs
+#order skills/lantern-jira/scripts/lantern-socket.mjs
+#order skills/lantern-plan/scripts/plan.mjs
+#order skills/lantern-setup/scripts/areas-reader.mjs
+#order test/helpers/credential-world.ts
+#order test/helpers/fake-bin.ts
+#order test/helpers/fake-claude.ts
+#order test/helpers/fake-lantern.ts
+#order test/helpers/git-repo.ts
+#order test/helpers/lantern-plan-world.ts
+#order test/helpers/lantern-vocab-project.ts
+#order test/helpers/platform.ts
+#order test/agent-start.test.ts
+#order test/bundled-skills-standalone.test.ts
+#order test/ci-workflow.test.ts
+#order test/cli.test.ts
+#order test/codex-hooks.test.ts
+#order test/credential-server.test.ts
+#order test/credential-socket-e2e.test.ts
+#order test/delegate-e2e-harness.test.ts
+#order test/delegate-edit-permissions.test.ts
+#order test/extensions-panel.test.ts
+#order test/extensions-project.test.ts
+#order test/hook-cleanup.test.ts
+#order test/install-skills.test.ts
+#order test/integration-skills-lantern-socket.test.ts
+#order test/integration-skills-pr-commands.test.ts
+#order test/integration-skills-standalone.test.ts
+#order test/lantern-areas-run.test.ts
+#order test/lantern-bundle-permissions.test.ts
+#order test/lantern-delegate-check-skill-use.test.ts
+#order test/lantern-delegate-commit-identity.test.ts
+#order test/lantern-delegate-host-skills.test.ts
+#order test/lantern-delegate-lint-transcript.test.ts
+#order test/lantern-delegate-scripts.test.ts
+#order test/lantern-delegate-skill-reads.test.ts
+#order test/lantern-headless-permissions.test.ts
+#order test/lantern-macro.test.ts
+#order test/lantern-model.test.ts
+#order test/lantern-permissions-triggers.test.ts
+#order test/lantern-plan-sync.test.ts
+#order test/lantern-pr-cache.test.ts
+#order test/lantern-prs.test.ts
+#order test/lantern-run-flow.test.ts
+#order test/lantern-sync-guide.test.ts
+#order test/lantern-sync-record-mirror.test.ts
+#order test/local-reasons.test.ts
+#order test/memory-summary.test.ts
+#order test/old-package-name.test.ts
+#order test/pr-explain-sections.test.ts
+#order test/pr-explain-service.test.ts
+#order test/prockill-scope.test.ts
+#order test/release-workflow.test.ts
+#order test/rtk-detect.test.ts
+#order test/rtk-preflight.test.ts
+#order test/scanner.test.ts
+#order test/session-context.test.ts
+#order test/skill-test-harness.test.ts
+#order test/webview-hardening.test.ts
+#order test/windows.test.ts
+#order CONTRIBUTING.md
+#reason scripts/e2e-delegate/shell-path.mjs Writes a path with forward slashes so sh keeps it when git runs the fake ssh
+#reason src/main/platform-path.ts New: pathFor gives the path rules of a named platform, moved out of claude-bin.ts
+#reason test/helpers/fake-bin.ts New: writes a node script as a startable program, a .cmd shim plus .js on Windows, and plans its launch
+#reason test/helpers/platform.ts Holds the POSIX check, the null git config path and the fetch redirect URL that several tests defined each on their own
+#reason .gitattributes Checks out text files with LF everywhere so a shebang never ends in CR on Windows
+#reason .github/workflows/ci.yml Push runs only on main, and a new push to a pull request cancels its older run
+#reason CONTRIBUTING.md Says CI runs on pull requests and pushes to main, and cancels a superseded run
+#reason scripts/e2e-delegate/fake-lantern.mjs Adds socketPathIn: a socket file on POSIX, a named pipe per folder on Windows
+#reason scripts/e2e-delegate/projects.mjs Sets GIT_SSH_COMMAND and E2E_REMOTES through fakeSshEnv, so fixtures push on Windows
+#reason scripts/e2e-delegate/session.mjs Adds binLaunch: a .mjs stand-in for claude runs through node, as Windows ignores shebangs
+#reason scripts/skill-test/fake-agent.mjs Imports the fake agent through pathToFileURL, as file:// plus a Windows path is no valid URL
+#reason scripts/skill-test/run.mjs Writes the fake as fake-claude.mjs and runs it and the --version probe through binLaunch
+#reason scripts/skill-test/slices.mjs Uses fakeSshEnv for the ls-remote check of the delegate rig
+#reason skills/lantern-bitbucket/scripts/lantern-socket.mjs Derives the macOS and Linux socket path with POSIX rules, as the app does, so it keeps forward slashes on any machine.
+#reason skills/lantern-github/scripts/lantern-socket.mjs Derives the macOS and Linux socket path with POSIX rules, as the app does, so it keeps forward slashes on any machine.
+#reason skills/lantern-jira/scripts/lantern-socket.mjs Derives the macOS and Linux socket path with POSIX rules, as the app does, so it keeps forward slashes on any machine.
+#reason skills/lantern-plan/scripts/plan.mjs check names plan files with forward slashes, as the rest of the map does, instead of the backslashes path.relative gives on Windows.
+#reason skills/lantern-setup/scripts/areas-reader.mjs Ends a timed-out reader's whole tree with taskkill on Windows; killing only the shell left it running and its scratch folder busy.
+#reason src/main/agent-codex.ts The macOS and Linux candidates join and split PATH with POSIX rules; the Windows ones keep the host rules
+#reason src/main/auth/credential-socket.ts Builds the macOS and Linux socket path with POSIX rules through pathFor, so it keeps forward slashes on any machine.
+#reason src/main/claude-bin.ts Imports pathFor from platform-path.ts instead of defining it
+#reason src/main/cli.ts scriptPath joins with the rules of the platform it is given
+#reason src/main/serveweb-launch.ts Uses POSIX path rules: direct launch runs only on macOS and Linux
+#reason src/main/window-icon.ts windowIconPath joins with the rules of the platform it is given
+#reason test/agent-start.test.ts Expects the child itself killed on Windows, which has no process groups, and gives the child_process mock a no-op execFile for taskkill.
+#reason test/bundled-skills-standalone.test.ts Names skill files with forward slashes and reads loop.sh's executable bit from git, which keeps it on every platform.
+#reason test/ci-workflow.test.ts Pins the push-to-main trigger and the per-pull-request cancel
+#reason test/cli.test.ts Builds its temp folder with realpathSync.native, as the app resolves the project argument
+#reason test/codex-hooks.test.ts Checks POSIX permission bits on macOS and Linux only, and runs the quoting check with sh from PATH instead of /bin/sh.
+#reason test/credential-server.test.ts Takes its POSIX check from the shared test helper instead of defining it again
+#reason test/credential-socket-e2e.test.ts Passes the fetch redirect to --import as a file URL and gives git /dev/null as its global config, both of which Windows needs.
+#reason test/delegate-e2e-harness.test.ts Builds the fake ssh env with fakeSshEnv, imports the redirect by file URL, runs fake ssh through sh and names fake claude .mjs.
+#reason test/delegate-edit-permissions.test.ts Uses the long temp folder name, since the installer writes rules for the real path and Windows may hand out a short 8.3 one.
+#reason test/extensions-panel.test.ts Checks that a plain file is not an executable skill linker on macOS and Linux only; Windows has no executable bit.
+#reason test/extensions-project.test.ts Resolves temp folders with realpathSync.native and replaces a worktree's hidden .git file, which Windows refuses to overwrite.
+#reason test/helpers/credential-world.ts Gives each world its own user, because the Windows pipe is named after the user
+#reason test/helpers/fake-claude.ts Installs the fake claude with installNodeBin and offers launch(args) through the app's launcher
+#reason test/helpers/fake-lantern.ts Listens on socketPathIn paths, skips mkdir for a pipe and fails at once when listen fails
+#reason test/helpers/git-repo.ts Adds removeTmp: an async removal that retries, so background git work can finish on Windows.
+#reason test/helpers/lantern-plan-world.ts Retries folder removal: Windows refuses to remove one a just-finished CLI still holds
+#reason test/helpers/lantern-vocab-project.ts Names snapshotted .lantern files with forward slashes, as the scripts report them.
+#reason test/hook-cleanup.test.ts Checks the settings file's 0600 mode on macOS and Linux only; Windows has no POSIX permission bits.
+#reason test/install-skills.test.ts Checks the installed loop.sh's executable bit on macOS and Linux only; Windows has none on the file.
+#reason test/integration-skills-lantern-socket.test.ts Builds socket paths with socketPathIn, runs the Linux user-data tests on POSIX only, and compares the macOS and Linux locations as POSIX paths.
+#reason test/integration-skills-pr-commands.test.ts Builds the fake Lantern socket path with socketPathIn
+#reason test/integration-skills-standalone.test.ts Passes the fetch redirect to --import as a file URL and gives git /dev/null as its global config, both of which Windows needs.
+#reason test/lantern-areas-run.test.ts The claude-call tests run only on POSIX: the script needs a real .exe on Windows
+#reason test/lantern-bundle-permissions.test.ts Resolves the temp folder and project with realpathSync.native, as the app writes its rules
+#reason test/lantern-delegate-check-skill-use.test.ts Names the skill linker with forward slashes in fake Bash commands, where an unquoted backslash is an escape.
+#reason test/lantern-delegate-commit-identity.test.ts Builds the fake Lantern socket path with socketPathIn
+#reason test/lantern-delegate-host-skills.test.ts Points ssh at the fake with forward slashes, uses socketPathIn, imports the redirect by file URL and joins expected roots natively.
+#reason test/lantern-delegate-lint-transcript.test.ts Passes the script and folder to sh with forward slashes, since sh reads an unquoted backslash as an escape.
+#reason test/lantern-delegate-scripts.test.ts Points ssh at the fake with forward slashes, sets USERPROFILE beside HOME, expects the native repo path and imports by file URL.
+#reason test/lantern-delegate-skill-reads.test.ts Fake Bash commands name the linker with forward slashes, since an unquoted backslash is an escape in Bash.
+#reason test/lantern-headless-permissions.test.ts Expects the skill folder joined natively, as the prompt builds it
+#reason test/lantern-macro.test.ts Passes map file names with forward slashes to the parser, as the app does.
+#reason test/lantern-model.test.ts Imports lib.mjs by file URL in the node -e probe, since import() reads a Windows drive letter as a URL scheme.
+#reason test/lantern-permissions-triggers.test.ts Resolves the temp folder and project with realpathSync.native, as the app writes its rules
+#reason test/lantern-plan-sync.test.ts Turns off core.autocrlf in the test repo, which made git status briefly report a file as modified after a checkout on Windows.
+#reason test/lantern-pr-cache.test.ts Removes temp repos with removeTmp, which retries without blocking while background git work ends.
+#reason test/lantern-prs.test.ts Removes temp repos with removeTmp, which retries without blocking while background git work ends.
+#reason test/lantern-run-flow.test.ts Runs that reach the areas blind lookup run only on POSIX, where CLAUDE_BIN names the fake
+#reason test/lantern-sync-guide.test.ts Marks src/a.ts executable in the git index too, since git on Windows does not read file modes.
+#reason test/lantern-sync-record-mirror.test.ts Turns off core.autocrlf in the test repo, so git status does not briefly report a checked-out file as modified, and prints verify output on failure.
+#reason test/local-reasons.test.ts Starts the fake claude through fake.launch, the same launcher the app uses
+#reason test/memory-summary.test.ts Expects native separators in the parent/folder project names
+#reason test/old-package-name.test.ts Resolves the probe file with path.resolve, which keeps a temp path on another Windows drive whole.
+#reason test/pr-explain-sections.test.ts Starts the fake claude through fake.launch, the same launcher the app uses
+#reason test/pr-explain-service.test.ts Starts the fake claude through fake.launch, the same launcher the app uses
+#reason test/prockill-scope.test.ts Runs the process-table walk on macOS and Linux only; on Windows killTree hands the tree to taskkill.
+#reason test/release-workflow.test.ts Checks the API key's 0600 mode on macOS and Linux only, and accepts sha256sum's binary-mode marker, which it writes on Windows.
+#reason test/rtk-detect.test.ts Tests that run a fake rtk or sh run only on POSIX: Windows takes only rtk.exe or rtk.com
+#reason test/rtk-preflight.test.ts Tests that run a fake rtk run only on POSIX: Windows takes only rtk.exe or rtk.com
+#reason test/scanner.test.ts Writes the agents-listing fixture CLI with installNodeBin so Windows can start it
+#reason test/session-context.test.ts Expects native separators where the code builds a relative or transcript path
+#reason test/skill-test-harness.test.ts Writes .mjs stand-ins with file URLs; the execute-bit check runs only on POSIX
+#reason test/webview-hardening.test.ts Builds the allowed page URL with pathToFileURL, as the app checks it
+#reason test/windows.test.ts Builds its temp folder with realpathSync.native and expects the workspace page path joined natively, as the window loads it.
+#story Windows CI runs the unit tests
+#step action CI checks out the repository with LF line endings
+#file .gitattributes
+#step action The test (windows-2022) job runs pnpm test
+#file .github/workflows/ci.yml
+#step consequence The unit tests ran only on Linux and macOS. => Every pull request also runs them on Windows.
+#story Code builds a path for a named platform
+#step action macOS and Linux paths are joined with POSIX rules
+#file src/main/platform-path.ts
+#file src/main/auth/credential-socket.ts
+#file src/main/cli.ts
+#file src/main/window-icon.ts
+#file src/main/serveweb-launch.ts
+#file src/main/claude-bin.ts
+#step consequence On a Windows machine they came out with backslashes. => They keep forward slashes on any machine.
+#story An area reader times out on Windows
+#step action areas.mjs ends the reader after its timeout
+#file skills/lantern-setup/scripts/areas-reader.mjs
+#step consequence Only the shell died, and cleanup crashed on a busy folder. => taskkill ends the tree and the run reports the timeout.
+#story A test starts a fake tool on Windows
+#step action Fake binaries are a .js file with a .cmd shim, or a .mjs file
+#file test/helpers/fake-bin.ts
+#file scripts/e2e-delegate/session.mjs
+#file scripts/skill-test/run.mjs
+#step consequence Windows could not start a shebang script. => Node starts the stand-in on every platform.

@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { POSIX } from './helpers/platform';
 
 const userData = vi.hoisted(() => '/tmp/lantern-hook-test-user-data');
 vi.mock('electron', () => ({ app: { getPath: () => userData } }));
@@ -117,7 +118,7 @@ describe('legacy hook cleanup', () => {
     expect(writeFileSync.mock.calls.some(([target]) => target === file)).toBe(false);
     writeFileSync.mockRestore();
     expect(JSON.parse(fs.readFileSync(file, 'utf8'))).toEqual({ theme: 'dark' });
-    expect(fs.statSync(file).mode & 0o777).toBe(0o600);
+    if (POSIX) expect(fs.statSync(file).mode & 0o777).toBe(0o600);
     expect(fs.readdirSync(temp).filter((name) => name.endsWith('.tmp'))).toEqual([]);
   });
 });

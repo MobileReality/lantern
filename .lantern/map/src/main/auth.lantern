@@ -32,9 +32,10 @@ src/main/auth/credential-server.ts . handler cceb09591b42
   = src/main/auth/redact.ts#createLog
   < src/shared/auth-kinds.ts#CREDENTIAL_REFUSAL
   < src/shared/lang/messages.ts#msg
-src/main/auth/credential-socket.ts . schema 68c6b5d2ea34
+src/main/auth/credential-socket.ts . schema c202683a23ec
 #feature integrations
   < src/main/auth/providers.ts#isProviderId
+  < src/main/platform-path.ts#pathFor
   < src/shared/auth-kinds.ts#CREDENTIAL_REFUSAL
 src/main/auth/electron-cipher.ts . gateway ed7f3b4829c8
 #feature integrations
