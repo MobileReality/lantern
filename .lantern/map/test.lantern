@@ -1755,7 +1755,7 @@ test/lantern-sync-facts.test.ts . test be14f8c4f4ea
   = src/renderer/lib/lanternledgerspans.ts#symbolSpans
   < src/shared/lantern-facts.ts
 
-test/lantern-record-rules.test.ts . test 12e82c612034
+test/lantern-record-rules.test.ts . test 690fe32f4e11
 #feature map-sync
   = scripts/lantern-bundle.mjs
   = skills/lantern-sync/scripts/record-mode.mjs
@@ -1772,7 +1772,7 @@ test/lantern-record-rules.test.ts . test 12e82c612034
   = test/helpers/lantern-plan-world.ts
   = test/support/bundle-fixtures.ts
 
-test/lantern-sync-record-mode.test.ts . test df61e1512ad6
+test/lantern-sync-record-mode.test.ts . test 32f3f75e4f9a
 #feature map-sync
   = skills/lantern-sync/scripts/record-mode.mjs
   = skills/lantern-sync/scripts/sync.mjs

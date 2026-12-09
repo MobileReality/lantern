@@ -45,7 +45,7 @@ describe('sync.mjs status names the record rules of the mode', () => {
     const home = makeTmp('lantern-record-rules-home-');
     homes.push(home);
     if (config !== undefined) write(home, '.claude/lantern-extensions.json', JSON.stringify(config));
-    const childEnv: NodeJS.ProcessEnv = { ...process.env, HOME: home, LANTERN_LANG: 'en', GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_SYSTEM: '/dev/null' };
+    const childEnv: NodeJS.ProcessEnv = { ...process.env, HOME: home, USERPROFILE: home, LANTERN_LANG: 'en', GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_SYSTEM: '/dev/null' };
     delete childEnv[RECORD_MODE_ENV];
     const result = spawnSync(process.execPath, [SYNC_SCRIPT, 'status', '--root', root], { cwd: root, env: { ...childEnv, ...env }, encoding: 'utf8' });
     return { code: result.status, out: result.stdout, err: result.stderr, rules: /^record-rules: (.+)$/m.exec(result.stdout)?.[1] };

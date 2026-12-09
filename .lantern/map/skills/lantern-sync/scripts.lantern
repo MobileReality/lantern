@@ -13,7 +13,7 @@ skills/lantern-sync/scripts/record-rules.mjs . util 4518029a5646
   < skills/lantern-sync/scripts/record-mode.mjs#isRecordMode
   < skills/lantern-sync/scripts/record-mode.mjs#recordModeProblem
 
-skills/lantern-sync/scripts/selftest.mjs . test 7ab357e488d1
+skills/lantern-sync/scripts/selftest.mjs . test 2317eaf00785
 #feature map-sync
   = ext:git
   = skills/lantern-setup/scripts/enumerate.mjs

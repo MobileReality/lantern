@@ -100,13 +100,14 @@ scripts/e2e-delegate/verify.mjs . service 640bfcf7b24b
   < skills/lantern-sync/scripts/record-mode.mjs#recordNeeds
   > skills/lantern-setup/scripts/validate.mjs
   > skills/lantern-sync/scripts/sync.mjs
-scripts/e2e-delegate/workspace.mjs . service 25217cc52532
+scripts/e2e-delegate/workspace.mjs . service d3bee21c74fd
 #feature skill-checks
   < scripts/e2e-delegate/checks.mjs#transcriptDirs
   < scripts/e2e-delegate/child.mjs#stopChild
   < scripts/e2e-delegate/fake-lantern.mjs#startFakeLantern
   < scripts/e2e-delegate/projects.mjs#createProject
   < scripts/e2e-delegate/projects.mjs#extrasOf
+  < scripts/e2e-delegate/projects.mjs#fakeSshEnv
   < scripts/e2e-delegate/projects.mjs#offOf
   < scripts/e2e-delegate/projects.mjs#orchestratorExtrasOf
   < scripts/e2e-delegate/projects.mjs#writeExtraSkills
