@@ -5,6 +5,7 @@ lantern-pr 1
 #branch chore/release-0.7.0
 #base main
 #opened 2026-12-09
+#head 6f0939a426de7487ad4e3c39040c6bfdbc0b492a
 #describe what The version is 0.7.0 and the changelog lists what landed since 0.6.1 under a dated 0.7.0 section.
 #describe before The changelog had a two-line Unreleased entry and the version was 0.6.1.
 #describe after The 0.7.0 section covers the Behaviour Ledger, the Pull request review setting and the delegate record changes.
@@ -13,3 +14,5 @@ lantern-pr 1
 ~ package.json
 #order package.json
 #order CHANGELOG.md
+#reason CHANGELOG.md The 0.7.0 section lists what landed since 0.6.1
+#reason package.json The version is 0.7.0
