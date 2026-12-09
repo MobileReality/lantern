@@ -548,6 +548,38 @@ function missingReasonsAndExemptFiles() {
     check('why gate: a hand-written record with no reasons is RED without --require-reason, naming only the non-exempt file', red.status === 1 && /1 of 3 changed file\(s\) have no reason \(src\/b\.ts\)/.test(red.stdout), red.stdout);
 }
 
+function localRecordFacts() {
+    useRepo('local-facts');
+    plainProject();
+    git('checkout', '-q', '-b', 'feat/solo');
+    write('src/b.ts', 'export const LIMIT = 5;\n');
+    git('add', 'src/b.ts');
+    git('commit', '-q', '-m', 'feat: cap b');
+    writeMapDir('src');
+    git('add', '.lantern');
+    git('commit', '-q', '-m', 'chore: update the Lantern map');
+    git('checkout', '-q', 'main');
+    const wt = path.join(tmp, 'local-facts-worktree');
+    git('worktree', 'add', '-q', '--detach', wt, 'feat/solo');
+    const recordRel = '.lantern/local/feat__solo.branch';
+    const factsRel = '.lantern/local/feat__solo.facts';
+    const record = sync('pr', '--base', 'main', '--branch', 'feat/solo', '--reason', 'src/b.ts=Caps b.', '--order', 'src/b.ts', '--root', wt);
+    check('local facts: pr writes the local record and mirrors it, with no facts to mirror', record.status === 0 && exists(recordRel) && !exists(factsRel), record.stderr);
+    const factsJson = path.join(tmp, 'local-facts.json');
+    fs.writeFileSync(factsJson, JSON.stringify({ purpose: 'b is capped at five.', facts: [{ id: 'b.cap', change: '+', block: 'rules', reason: 'domain', decided: 'ticket', scope: 'app', say: 'b is never above five.', why: 'Callers size a buffer by it.', anchors: [{ path: 'src/b.ts', symbol: 'LIMIT' }] }] }));
+    const facts = sync('facts', '--base', 'main', '--branch', 'feat/solo', '--facts-file', factsJson, '--root', wt);
+    check('local facts: facts writes the file beside the local record', facts.status === 0 && fs.existsSync(path.join(wt, factsRel)), facts.stderr);
+    check('local facts: the mirror in the main checkout receives the facts', exists(factsRel) && read(factsRel) === fs.readFileSync(path.join(wt, factsRel), 'utf8'));
+    fs.rmSync(path.join(repo, recordRel));
+    fs.rmSync(path.join(repo, factsRel), { force: true });
+    const carried = sync('carry', '--from', wt, '--branch', 'feat/solo');
+    check('local facts: carry copies the facts with the record', carried.status === 0 && exists(recordRel) && exists(factsRel) && read(factsRel) === fs.readFileSync(path.join(wt, factsRel), 'utf8'), carried.stderr);
+    fs.rmSync(path.join(wt, factsRel));
+    const carriedBare = sync('carry', '--from', wt, '--branch', 'feat/solo');
+    check('local facts: carry copies nothing when the source has no facts and drops a stale copy', carriedBare.status === 0 && exists(recordRel) && !exists(factsRel), carriedBare.stderr);
+    git('worktree', 'remove', '--force', wt);
+}
+
 function recordForAnOpenPr() {
     useRepo('open-pr');
     plainProject();
@@ -963,7 +995,9 @@ try {
     write('.lantern/prs/9.pr', goodPr.replace('# 42', '# 9').replace(/^#branch .*$/m, '#branch other/nine'));
     const refused0 = sync('pr', '9', '--url', 'https://x.test/9', '--title', 't', '--base', 'main', '--branch', 'other/nine');
     check('pr is not refused for an id that is not dismissed', refused0.status === 0, refused0.stderr);
+    write('.lantern/prs/42.facts', 'lantern-facts 1\n');
     const dismissed1 = sync('dismiss', '42', '9');
+    check('dismiss deletes the .facts of a dismissed record, and a record with none dismisses cleanly', dismissed1.status === 0 && !exists('.lantern/prs/42.facts') && /deleted \.lantern\/prs\/42\.facts/.test(dismissed1.stdout), dismissed1.stdout + dismissed1.stderr);
     check('dismiss deletes the records and creates the file with its header, ids sorted', dismissed1.status === 0 && !exists('.lantern/prs/42.pr') && !exists('.lantern/prs/9.pr') && read('.lantern/prs/dismissed') === `${HEADER}\n9\n42\n`, dismissed1.stdout + dismissed1.stderr + (exists('.lantern/prs/dismissed') ? read('.lantern/prs/dismissed') : ''));
     const snapshot = read('.lantern/prs/dismissed');
     const dismissed2 = sync('dismiss', '42', '9');
@@ -1039,6 +1073,7 @@ try {
     oldMapMeetsMarkdown();
     mapOnlyAndStacked();
     recordForAnOpenPr();
+    localRecordFacts();
     missingReasonsAndExemptFiles();
     vocabularyOnVerify();
     strayAfterSeed();
