@@ -6,10 +6,24 @@ All notable changes to Lantern are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-09
+
 ### Added
 
-- The Pull request review choice in Settings (Guided PR Review, Ledger PR Review or Both) and the
-  Behaviour Ledger view of a pull request that has a `.facts` file are available in the installed app.
+- Behaviour Ledger. A pull request that has a `.facts` file can be reviewed as a ledger: the facts
+  are grouped by behaviour and take the whole review area. Open a fact to see its change inline,
+  before and after, or open the code drawer beside the list to read the full file. Comment on a
+  group, a fact, a diff line or a drawer line, and use Expand all diffs to open every diff at once.
+  The arrow keys move through the list.
+- A Flows switch beside the Ledger shows the pull request's flow, and the steps a fact belongs to
+  light up.
+- Pull request review in Settings, listed with the other settings categories as option cards:
+  Guided PR Review, Ledger PR Review or Both.
+
+### Changed
+
+- Delegates write the record the chosen mode asks for: the flow, the ledger or both.
+- When a pull request adopts a local record, that record's facts move to the pull request's record.
 
 ## [0.6.1] - 2026-12-04
 
@@ -249,7 +263,8 @@ All notable changes to Lantern are listed here. The format follows
 - Issue templates and a pull request template.
 - GitHub pull request state in the review view.
 
-[Unreleased]: https://github.com/MobileReality/lantern/compare/v0.6.1...HEAD
+[Unreleased]: https://github.com/MobileReality/lantern/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/MobileReality/lantern/compare/v0.6.1...v0.7.0
 [0.6.1]: https://github.com/MobileReality/lantern/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/MobileReality/lantern/compare/v0.5.1...v0.6.0
 [0.5.1]: https://github.com/MobileReality/lantern/compare/v0.5.0...v0.5.1
