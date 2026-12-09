@@ -163,7 +163,8 @@ describe('skill-use-gate under a project record mode', () => {
     expect(checks.checkSkillUseGate(own, [], [], 'ledger').ok).toBe(true);
     const wrong = writeTranscripts([delegate([...reads('ledger'), readRules('flow')])]);
     expect(checks.checkSkillUseGate(wrong, [], [], 'ledger')).toMatchObject({ ok: false, reason: expect.stringContaining('record-rules-wrong-mode') });
-    expect(checks.checkSkillUseGate(own, [], [], 'flow')).toMatchObject({ ok: false, reason: expect.stringContaining('record-rules-wrong-mode record/ledger.md') });
+    expect(checks.checkSkillUseGate(own, [], [], 'flow').ok).toBe(true);
+    expect(checks.checkSkillUseGate(wrong, [], [], 'flow')).toMatchObject({ ok: false, reason: expect.stringContaining('record-rules-wrong-mode record/flow.md') });
   });
 });
 

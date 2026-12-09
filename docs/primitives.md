@@ -341,6 +341,34 @@ the gate or the brief, and never write a second list or checker. The Lantern ski
 `test/lantern-delegate-scripts.test.ts`, `test/lantern-delegate-required-skills.test.ts`,
 `test/lantern-delegate-check-skill-use.test.ts`.
 
+### Record mode setting (`record`)
+The `record` key of `~/.claude/lantern-extensions.json`: `flow` (the default when unset), `ledger` or `both`, shown in the
+app's Settings as Pull request review (Guided, Ledger, Both) and shipped in the installed build, never dev-only. It chooses what a
+pull request's record carries (the guide, the Behaviour Ledger facts, or both) and what `verify` demands. Never read the key
+by hand: use `record-mode.mjs` below. An unknown value stops the readers with exit 2 and the file named; nothing falls back.
+The app reads and saves it in `src/main/extensions.ts` (`loadExtensionsPanel` carries `recordMode`, `recordModes` and
+`recordModeProblem`), over `src/main/extensions-ipc.ts` and `src/renderer/features/record-panel.ts`. Tests:
+`test/extensions-record-mode.test.ts`, `test/settings-record-panel.test.ts`.
+
+### `skills/lantern-sync/scripts/record-mode.mjs`
+`RECORD_MODE`, `RECORD_MODES`, `readRecordMode({ home, env })`, `recordNeeds(mode)` (whether the guide and the facts are
+demanded), `isRecordMode`, `recordModeProblem`. The one reader of the `record` key; `LANTERN_RECORD_MODE` overrides it for one
+run, and `node record-mode.mjs` prints it. Use for anything that must know the mode: `sync.mjs` (`status` prints
+`record-mode:`, `verify` judges by it, or by `--record-mode <mode>`) and the app. A run is judged by the mode its own
+`sync.mjs status` printed, not the setting at check time: `check-skill-use.mjs` (`statusRecordMode`) reads that line from the
+delegate's transcript and falls back to `readRecordMode` only when there is none. Never parse the config file for it
+elsewhere. Tests: `test/lantern-sync-record-mode.test.ts`, `test/skills-record-mode.test.ts`, `test/setup-record-mode.ts`
+(pins the mode for every test), `test/lantern-delegate-check-skill-use.test.ts`.
+
+### `skills/lantern-sync/scripts/record-rules.mjs` and `skills/lantern-sync/record/{flow,ledger,both}.md`
+`recordRulesFile(mode)` returns the absolute path of the rules file of one mode in the skill's `record/` folder: `flow.md`,
+`ledger.md`, `both.md`, each holding that mode's rules alone (what the delegate gives `pr`, what it writes after it, what the
+record commit stages, what `verify` demands, how to read the record at handover). `status` prints the path as
+`record-rules:`; a delegate and the orchestrator read that one file in full and no other of the folder, and
+`check-skill-use.mjs` holds the delegate to it (`record-rules-not-read`, `-partly-read`, `-wrong-mode`). A change to what a mode
+demands is a change to its file and to `recordNeeds`, never prose elsewhere. Tests: `test/lantern-record-rules.test.ts`,
+`test/delegate-e2e-record-modes.test.ts`.
+
 ## Plans in the app
 
 A project's `.lantern/plans/*.plan` are read next to the map and drawn on it, read-only (the `lantern-plan`

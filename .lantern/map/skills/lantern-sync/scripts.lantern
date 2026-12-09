@@ -23,7 +23,7 @@ skills/lantern-sync/scripts/selftest.mjs . test 7ab357e488d1
   = skills/lantern-setup/scripts/validate.mjs
   = skills/lantern-sync/scripts/sync.mjs
 
-skills/lantern-sync/scripts/sync.mjs . script 201c9161cf61
+skills/lantern-sync/scripts/sync.mjs . script a95c26f00246
 #feature map-sync
 #see-also skills/lantern-setup/scripts/prs.mjs
   = ext:git
@@ -45,4 +45,5 @@ skills/lantern-sync/scripts/sync.mjs . script 201c9161cf61
   = skills/lantern-setup/scripts/validate.mjs
   = skills/lantern-sync/scripts/facts.mjs#factsText
   < skills/lantern-sync/scripts/record-mode.mjs#readRecordMode
+  < skills/lantern-sync/scripts/record-mode.mjs#recordModeProblem
   < skills/lantern-sync/scripts/record-rules.mjs#recordRulesFile

@@ -706,6 +706,12 @@ no other file of its folder. An invalid mode stops `verify` and `status` with ex
 message, it is their setting to fix. The delegate reads the same file at its step 1, and
 `check-skill-use.mjs` holds it to that.
 
+**The delegate is judged by the mode it was given, not the setting now.** The user may change the setting
+while a run is going. `check-skill-use.mjs` takes the mode from the `record-mode:` line the delegate's own
+`sync.mjs status` printed and prints it back (`record-mode: <mode> (printed by the run's own sync.mjs status)`;
+a transcript with no status line is judged by the setting). Read the rules file of that mode (`record/<mode>.md` in `lantern-sync`), and add
+`--record-mode <mode>` to the `verify` above when it differs from `node $S/scripts/record-mode.mjs`.
+
 `--require-reason` makes a changed file without a reason a red result, unless the record rules say
 something else stands in for the reasons. Keep passing the flag: it still fails a record with neither.
 Read the reasons, or what stands in for them, as part of reading the diff: one that restates the diff

@@ -4,7 +4,7 @@ lantern 1
 skills/lantern-delegate/scripts/bundled-skills.mjs . util 7b5f4f364563
 #feature delegate-runs
 
-skills/lantern-delegate/scripts/check-skill-use.mjs . script 3c58b098b7ef
+skills/lantern-delegate/scripts/check-skill-use.mjs . script 06661ce6d7c3
 #feature delegate-runs
   < skills/lantern-delegate/scripts/lint-skill-reads.mjs#segmentEvents
   < skills/lantern-delegate/scripts/required-skills.mjs#parseRoleArgs

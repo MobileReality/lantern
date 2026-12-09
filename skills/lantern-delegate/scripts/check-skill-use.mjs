@@ -15,6 +15,7 @@ import { splitPipeline } from './split-command.mjs';
 
 const RULES_PATH = /(?:^|\/)lantern-sync\/record\/([a-z]+)\.md$/;
 const SYNC_SCRIPT = /(?:^|\/)lantern-sync\/scripts\/sync\.mjs$/;
+const STATUS_MODE_LINE = /^record-mode: (flow|ledger|both)\s*$/m;
 const FULL_READERS = new Set(['cat']);
 const PARTIAL_READERS = new Set(['head', 'tail', 'sed', 'grep', 'awk', 'less', 'bat']);
 const TRUNCATING_CONSUMERS = new Set(['head', 'tail', 'sed', 'grep', 'awk']);
@@ -64,6 +65,38 @@ function collectEvents(text, linker) {
     return events;
 }
 
+function resultText(block) {
+    if (typeof block.content === 'string') return block.content;
+    if (!Array.isArray(block.content)) return '';
+    return block.content.map((part) => (typeof part?.text === 'string' ? part.text : '')).join('\n');
+}
+
+function isStatusCall(block) {
+    if (block?.type !== 'tool_use' || block.name !== 'Bash' || typeof block.input?.command !== 'string' || typeof block.id !== 'string') return false;
+    return splitPipeline(block.input.command).some(({ words: [program, ...rest] }) => program === 'node' && rest.some((w) => SYNC_SCRIPT.test(w)) && rest.includes('status'));
+}
+
+export function statusRecordMode(text) {
+    const statusCalls = new Set();
+    let mode = null;
+    for (const raw of text.split('\n')) {
+        if (!raw.includes('tool_use')) continue;
+        let entry;
+        try {
+            entry = JSON.parse(raw);
+        } catch {
+            continue;
+        }
+        const content = entry?.message?.content;
+        if (!Array.isArray(content)) continue;
+        for (const block of content) {
+            if (isStatusCall(block)) statusCalls.add(block.id);
+            else if (block?.type === 'tool_result' && statusCalls.has(block.tool_use_id)) mode = STATUS_MODE_LINE.exec(resultText(block))?.[1] ?? mode;
+        }
+    }
+    return mode;
+}
+
 function unreadFindings(events, names) {
     const fullReads = new Set(events.filter((e) => e.kind === 'read' && e.full).map((e) => e.name));
     const lastPartial = new Map();
@@ -81,13 +114,15 @@ export function skillReadFindings(text, names, linker) {
     return unreadFindings(collectEvents(text, linker), names);
 }
 
-function rulesFindings(events, recordMode) {
+function rulesFindings(events, recordMode, printed) {
     if (!recordMode || !events.some((e) => e.kind === 'sync')) return [];
-    let mode;
-    try {
-        mode = recordMode();
-    } catch (error) {
-        return [{ line: 1, rule: 'record-mode-invalid', skill: error.message }];
+    let mode = printed;
+    if (!mode) {
+        try {
+            mode = recordMode();
+        } catch (error) {
+            return [{ line: 1, rule: 'record-mode-invalid', skill: error.message }];
+        }
     }
     const reads = events.filter((e) => e.kind === 'rules');
     const findings = reads.filter((e) => e.mode !== mode).map((e) => ({ line: e.line, rule: 'record-rules-wrong-mode', skill: `record/${e.mode}.md` }));
@@ -99,11 +134,12 @@ function rulesFindings(events, recordMode) {
 
 export function checkText(text, { required, linker, recordMode = null }) {
     const events = collectEvents(text, linker);
+    const printed = statusRecordMode(text);
     const linked = new Set(events.filter((e) => e.kind === 'link').map((e) => e.name));
 
     const extraLinked = [...linked].filter((name) => !required.includes(name));
-    const findings = [...unreadFindings(events, [...required, ...extraLinked]), ...rulesFindings(events, recordMode)];
-    return { required, findings };
+    const findings = [...unreadFindings(events, [...required, ...extraLinked]), ...rulesFindings(events, recordMode, printed)];
+    return { required, findings, recordMode: printed };
 }
 
 function transcriptFiles(target, agentId) {
@@ -119,14 +155,17 @@ function transcriptFiles(target, agentId) {
 
 export function checkPaths(targets, { agentId, required, linker, recordMode = null }) {
     const findings = [];
+    const recordModes = [];
     let transcripts = 0;
     for (const target of targets) {
         for (const file of transcriptFiles(target, agentId)) {
             transcripts++;
-            for (const f of checkText(readFileSync(file, 'utf8'), { required, linker, recordMode }).findings) findings.push({ file, ...f });
+            const checked = checkText(readFileSync(file, 'utf8'), { required, linker, recordMode });
+            if (checked.recordMode) recordModes.push(checked.recordMode);
+            for (const f of checked.findings) findings.push({ file, ...f });
         }
     }
-    return { transcripts, findingCount: findings.length, findings };
+    return { transcripts, findingCount: findings.length, findings, recordMode: recordModes.at(-1) ?? null };
 }
 
 async function recordModeReader(options) {
@@ -161,6 +200,7 @@ async function main(argv) {
     else {
         for (const text of warnings) console.log(`warning: ${text}`);
         for (const f of result.findings) console.log(`${f.file}:${f.line} ${f.rule} ${f.skill}`);
+        if (result.recordMode) console.log(`record-mode: ${result.recordMode} (printed by the run's own sync.mjs status)`);
         console.log(`${result.findingCount} skill-use finding(s) in ${result.transcripts} transcript(s)`);
     }
     return result.findingCount > 0 ? 1 : 0;

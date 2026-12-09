@@ -6,7 +6,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import * as Facts from './facts.mjs';
-import { readRecordMode, RECORD_MODE, RecordModeError, recordNeeds } from './record-mode.mjs';
+import { readRecordMode, RECORD_MODE, RecordModeError, recordModeProblem, recordNeeds } from './record-mode.mjs';
 import { recordRulesFile } from './record-rules.mjs';
 
 const USAGE = `usage: sync.mjs <command> [options]   (run from the project root, or pass --root <dir>)
@@ -21,7 +21,7 @@ const USAGE = `usage: sync.mjs <command> [options]   (run from the project root,
       (without <id>, --url and --title the branch has no pull request: the record is local, in .lantern/local/, never committed; a later pr <id> for the branch adopts it)
   facts --base <branch> [--branch <branch>] --facts-file <json object: purpose, facts, ceremony>   (the Ledger facts of the branch's record)
   check-facts --base <branch> [--branch <branch>]
-  verify --base <branch> [--require-pr] [--require-reason] [--require-order] [--require-flow] [--require-guide] [--branch <branch>]
+  verify --base <branch> [--require-pr] [--require-reason] [--require-order] [--require-flow] [--require-guide] [--branch <branch>] [--record-mode <mode>]
       (the record mode in ~/.claude/lantern-extensions.json decides what --require-pr and --require-guide demand: ledger drops the guide, ledger and both add the facts)
   dismiss <id>...
   tidy --base <branch> [--dry-run]
@@ -29,7 +29,7 @@ const USAGE = `usage: sync.mjs <command> [options]   (run from the project root,
   carry --from <worktree dir> --branch <branch>   (copies the worktree's local record of the branch into this checkout)
 every command takes --json`;
 
-const VALUE_FLAGS = new Set(['root', 'base', 'head', 'model', 'url', 'title', 'branch', 'summary', 'reason', 'reason-file', 'order', 'order-file', 'flow-file', 'guide-file', 'describe-file', 'facts-file', 'provider', 'plan', 'item', 'from']);
+const VALUE_FLAGS = new Set(['root', 'base', 'head', 'model', 'url', 'title', 'branch', 'summary', 'reason', 'reason-file', 'order', 'order-file', 'flow-file', 'guide-file', 'describe-file', 'facts-file', 'provider', 'plan', 'item', 'from', 'record-mode']);
 const REPEAT_FLAGS = new Set(['reason', 'order', 'item']);
 const BOOL_FLAGS = new Set(['json', 'include-drift', 'require-pr', 'require-reason', 'require-order', 'require-flow', 'require-guide', 'dry-run']);
 const LANTERN_EXCLUDE = ':(exclude).lantern';
@@ -1237,6 +1237,12 @@ function recordMode() {
     }
 }
 
+function givenRecordMode(value) {
+    const problem = recordModeProblem(value, '--record-mode');
+    if (problem) throw new SyncError(problem);
+    return value;
+}
+
 function recordRules(mode) {
     const file = recordRulesFile(mode);
     if (!fs.existsSync(file)) throw new SyncError(`record mode: the rules file for ${mode} is missing: ${file}`);
@@ -1323,7 +1329,7 @@ function cmdCheckFacts(root, flags) {
 function cmdVerify(root, flags) {
     requireMap(root);
     if (!flags.base) throw new SyncError(`verify needs --base <branch>\n${USAGE}`);
-    const mode = recordMode();
+    const mode = flags['record-mode'] === undefined ? recordMode() : givenRecordMode(flags['record-mode']);
     const needs = recordNeeds(mode);
     const requireGuide = flags['require-guide'] && needs.guide;
     const cs = changeSet(root, flags.base);
