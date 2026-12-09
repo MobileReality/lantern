@@ -19,6 +19,7 @@ import { runFileStep } from './lanternreview';
 import { isSelectingWithin } from './textselection';
 import { browserVerifyStore } from './lanternledgerstore';
 import type { VerifyStore } from './lanternledgerstore';
+import { el } from './util';
 
 interface LedgerViewOptions extends LedgerReaders {
   pr: string;
@@ -49,13 +50,6 @@ const GROUPING_KEY = 'lantern.ledger.grouping';
 const DIFF_SHOWN_ROWS = 30;
 const EXPAND_LABEL = { open: 'Expand all diffs', shut: 'Collapse all diffs' } as const;
 const GROUPINGS: readonly Grouping[] = ['block', 'where'];
-
-function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, text = '') {
-  const node = document.createElement(tag);
-  node.className = cls;
-  if (text) node.textContent = text;
-  return node;
-}
 
 function button(cls: string, text: string, data: Record<string, string> = {}) {
   const node = el('button', cls, text);
@@ -350,7 +344,7 @@ function createLedgerView(opts: LedgerViewOptions): LedgerView {
     paintExpand();
     if (diffs.has(fact.id)) return;
     diffs.set(fact.id, await factDiff(fact, source));
-    if (!disposed && open.has(fact.id)) repaintFact(fact, focus);
+    if (!disposed && open.has(fact.id)) repaintKeepingFocus(fact, focus);
   }
 
   function focusStillHere(fact: LedgerFact) {

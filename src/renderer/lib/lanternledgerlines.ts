@@ -1,15 +1,9 @@
 import type { LedgerRow, LedgerSegment } from './lanternledgerdiff';
+import { el } from './util';
 
 const KIND_CLASS = { '+': 'is-added', '-': 'is-removed', ' ': 'is-context' } as const;
 const SIGN = { '+': '+', '-': '−', ' ': '' } as const;
 const NEW_FILE_NOTE = 'New file: there is no earlier version to compare with.';
-
-function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, text = '') {
-  const node = document.createElement(tag);
-  node.className = cls;
-  if (text) node.textContent = text;
-  return node;
-}
 
 function numberOf(value: number | null) {
   return el('span', 'lt-ledger-ln', value === null ? '' : String(value));

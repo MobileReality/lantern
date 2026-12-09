@@ -1,13 +1,7 @@
 import type { LedgerFact } from '../../shared/lantern-facts';
+import { el } from './util';
 
 const NEW_BEFORE = 'Did not exist';
-
-function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, text = '') {
-  const node = document.createElement(tag);
-  node.className = cls;
-  if (text) node.textContent = text;
-  return node;
-}
 
 function paragraph(cls: string, label: string, text: string) {
   const node = el('p', cls);
