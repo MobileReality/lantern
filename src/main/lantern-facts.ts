@@ -2,6 +2,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { LANTERN_DIR } from '../shared/project-data';
 import { parseFacts } from './lantern-facts-parse';
+import { git } from './lantern-git';
+import { resolvePrRevisions, unreadableReason } from './lantern-pr-revisions';
+import { loadPrsDetailed } from './lantern-prs';
 import type { LedgerRead } from '../shared/lantern-facts';
 
 const FACTS_DIR = `${LANTERN_DIR}/prs`;
@@ -14,24 +17,47 @@ function unreadable(error: string): LedgerRead {
   return { present: true, ok: false, error };
 }
 
-async function readPrFacts(project: unknown, prId: unknown): Promise<LedgerRead> {
-  if (typeof project !== 'string' || !project.trim() || typeof prId !== 'string' || !PR_ID.test(prId)) return ABSENT;
-  const file = path.join(path.resolve(project), FACTS_DIR, `${prId}${FACTS_EXT}`);
+function readFactsText(text: string): LedgerRead {
+  if (Buffer.byteLength(text) > MAX_FACTS_BYTES) return unreadable('the facts file is too large to read');
+  const res = parseFacts(text);
+  return res.doc ? { present: true, ok: true, doc: res.doc } : unreadable(res.error);
+}
+
+async function readDiskFacts(file: string): Promise<LedgerRead | null> {
   let size: number;
   try {
     const stat = await fs.promises.stat(file);
-    if (!stat.isFile()) return ABSENT;
+    if (!stat.isFile()) return null;
     size = stat.size;
   } catch {
-    return ABSENT;
+    return null;
   }
   if (size > MAX_FACTS_BYTES) return unreadable('the facts file is too large to read');
   try {
-    const res = parseFacts(await fs.promises.readFile(file, 'utf8'));
-    return res.doc ? { present: true, ok: true, doc: res.doc } : unreadable(res.error);
+    return readFactsText(await fs.promises.readFile(file, 'utf8'));
   } catch (e) {
     return unreadable((e as Error).message);
   }
+}
+
+async function readGitFacts(root: string, prId: string): Promise<LedgerRead> {
+  try {
+    const load = await loadPrsDetailed(root, new Set());
+    const pr = load.prs.find((p) => p.id === prId);
+    if (!pr || unreadableReason(pr)) return ABSENT;
+    const revisions = await resolvePrRevisions(root, pr, load);
+    if (!revisions) return ABSENT;
+    const shown = await git(root, ['show', `${revisions.branch}:./${FACTS_DIR}/${prId}${FACTS_EXT}`]);
+    return shown.ok ? readFactsText(shown.stdout) : ABSENT;
+  } catch {
+    return ABSENT;
+  }
+}
+
+async function readPrFacts(project: unknown, prId: unknown): Promise<LedgerRead> {
+  if (typeof project !== 'string' || !project.trim() || typeof prId !== 'string' || !PR_ID.test(prId)) return ABSENT;
+  const root = path.resolve(project);
+  return (await readDiskFacts(path.join(root, FACTS_DIR, `${prId}${FACTS_EXT}`))) ?? readGitFacts(root, prId);
 }
 
 async function readRegisteredPrFacts(isRegistered: (dir: string) => boolean, project: unknown, prId: unknown): Promise<LedgerRead> {

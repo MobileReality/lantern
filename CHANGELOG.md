@@ -6,6 +6,11 @@ All notable changes to Lantern are listed here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- The Ledger tab appears for a pull request whose `.facts` file is only on its remote branch (or in
+  its merge result), not just when that branch is checked out.
+
 ## [0.7.0] - 2026-12-09
 
 ### Added
