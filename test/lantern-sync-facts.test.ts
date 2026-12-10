@@ -171,7 +171,24 @@ describe('a code anchor must point at code the change touched', () => {
     ['an import-only symbol', 'b', change([8]), false],
     ['untouched code', 'g', change([8]), false],
     ['a file whose only changes are imports', 'a', change([1]), true],
+    ['an added import and an added blank line', 'g', change([1, 13]), true],
   ])('%s', (_label, symbol, lines, touched) => {
     expect(skill.symbolTouched(TS, TS, symbol, lines, '.ts')).toBe(touched);
+  });
+
+  it.each([
+    ['a multi-line generic signature', 'export function foo<\n  T extends X,\n>(a: T) {\n  return a;\n}\n', 'foo', 4, '.ts'],
+    ['a multi-line template literal', 'const QUERY = `\n  SELECT a\n`;\n', 'QUERY', 2, '.ts'],
+    ['a regex literal with brackets', 'function q(s) {\n  if (/[}]+}/.test(s)) return 1;\n  return 2;\n}\n', 'q', 3, '.ts'],
+    ['a multi-line JSX element', 'const v = (\n  <Button\n    kind="a"\n    disabled={x}\n  />\n);\n', 'Button', 4, '.tsx'],
+    ['a python def with a trailing comment', 'def f(a):  # noqa\n    x = 1\n    return x\n', 'f', 2, '.py'],
+    ['a java method after an import', 'import java.util.List;\nclass A {\n    int limit() {\n        return 2;\n    }\n}\n', 'limit', 4, '.java'],
+  ])('keeps the block of %s whole', (_label, text, symbol, line, extension) => {
+    expect(skill.symbolTouched(text, text, symbol, change([line]), extension)).toBe(true);
+  });
+
+  it('accepts a python function whose last statement was removed', () => {
+    const text = 'def g(a):\n    x = 1\n';
+    expect(skill.symbolTouched(text, `${text}    log(x)\n`, 'g', change([], [2], [3]), '.py')).toBe(true);
   });
 });

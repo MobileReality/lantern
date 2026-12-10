@@ -122,8 +122,8 @@ export function symbolFound(text, symbol) {
     return splitLines(text).some(occurrenceMatcher(symbol));
 }
 
-const CODE_EXTENSIONS = new Set(['.ts', '.tsx', '.mts', '.cts', '.js', '.jsx', '.mjs', '.cjs', '.vue', '.svelte', '.py', '.rb', '.go', '.rs', '.java', '.kt', '.swift', '.cs', '.php']);
-const JS_IMPORT = /^\s*import\b(?!\s*\()/;
+const CODE_EXTENSIONS = new Set(['.ts', '.tsx', '.mts', '.cts', '.js', '.jsx', '.mjs', '.cjs', '.vue', '.svelte', '.py']);
+const JS_IMPORT = /^\s*import\b(?!\s*[(.])/;
 const JS_EXPORT_FROM = /^\s*export\s+(?:type\s+)?(?:\*|\{)/;
 const REQUIRE_LINE = /^\s*(?:const|let|var)\s.*=\s*require\(/;
 const PY_IMPORT = /^\s*(?:import\s+\S|from\s+\S+\s+import\b)/;
@@ -190,38 +190,45 @@ function depthChange(line) {
 
 const indentOf = (line) => line.length - line.trimStart().length;
 
-function blockEnd(lines, start, python) {
+const CLOSER = /^\s*(?:[)}\]>`]|\/>)/;
+
+function indentEnd(lines, start) {
+    const base = indentOf(lines[start]);
+    let last = start;
+    for (let at = start + 1; at < lines.length; at++) {
+        if (lines[at].trim() === '') continue;
+        const indent = indentOf(lines[at]);
+        if (indent > base || (indent === base && (CLOSER.test(lines[at]) || CONTINUES_WITH.test(lines[at])))) last = at;
+        else break;
+    }
+    return last;
+}
+
+function bracketEnd(lines, start) {
     let depth = 0;
-    let at = start;
-    for (; at < lines.length; at++) {
+    for (let at = start; at < lines.length; at++) {
         depth += depthChange(lines[at]);
         if (depth > 0) continue;
         const next = lines.slice(at + 1).find((line) => line.trim() !== '');
-        const clause = withoutStrings(lines[at]).trimEnd();
-        if (python && clause.endsWith(':')) {
-            let last = at;
-            for (let follow = at + 1; follow < lines.length; follow++) {
-                if (lines[follow].trim() === '') continue;
-                if (indentOf(lines[follow]) <= indentOf(lines[start])) break;
-                last = follow;
-            }
-            return last;
-        }
-        if (CONTINUES_AFTER.test(clause) || (next !== undefined && CONTINUES_WITH.test(next) && !python)) continue;
+        if (CONTINUES_AFTER.test(withoutStrings(lines[at]).trimEnd()) || (next !== undefined && CONTINUES_WITH.test(next))) continue;
         return at;
     }
     return lines.length - 1;
 }
 
-function touchesChange(lines, start, end, change) {
+const blockEnd = (lines, start) => Math.max(indentEnd(lines, start), bracketEnd(lines, start));
+
+function touchesChange(lines, start, end, change, python) {
     for (let line = start + 1; line <= end + 1; line++) if (change.added.has(line)) return true;
-    return change.removedAfter.some((after) => after >= start + 1 && after <= end);
+    const last = python ? end + 1 : end;
+    return change.removedAfter.some((after) => after >= start + 1 && after <= last);
 }
 
 function onlyImportChanges(text, baseText, change, extension) {
     if (change.added.size + change.removedBefore.size === 0) return false;
     const imports = importLineSet(text, extension);
-    if (![...change.added].every((line) => imports.has(line))) return false;
+    const lines = splitLines(text);
+    if (![...change.added].every((line) => imports.has(line) || lines.at(line - 1)?.trim() === '')) return false;
     if (change.removedBefore.size === 0) return true;
     if (baseText === null) return false;
     const baseImports = importLineSet(baseText, extension);
@@ -238,7 +245,7 @@ export function symbolTouched(text, baseText, symbol, change, extension) {
     for (let at = 0; at < lines.length; at++) {
         if (!matches(lines[at]) || imports.has(at + 1)) continue;
         if (change.added.has(at + 1)) return true;
-        if (touchesChange(lines, at, blockEnd(lines, at, python), change)) return true;
+        if (touchesChange(lines, at, blockEnd(lines, at), change, python)) return true;
     }
     return false;
 }
