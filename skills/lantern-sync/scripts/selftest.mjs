@@ -569,8 +569,8 @@ function anchorsAndBases() {
     };
     const red = (label, anchor) => {
         const result = anchored(anchor);
-        const named = `"${anchor.symbol}" is only in imports or in code this pull request did not change`;
-        check(`anchors: ${label} is refused and the message says what to anchor`, result.status === 2 && result.stderr.includes(named) && /anchor the changed code itself/.test(result.stderr) && /@context/.test(result.stderr), result.stderr);
+        const named = `"${anchor.symbol}" is not changed: neither the line it is on nor the block that line opens is changed`;
+        check(`anchors: ${label} is refused and the message says what to anchor`, result.status === 2 && result.stderr.includes(named) && /anchor the enclosing changed function or a quoted changed line/.test(result.stderr) && /@context/.test(result.stderr), result.stderr);
     };
     green('a changed function with a multi-line signature', { path: 'src/ledger.ts', symbol: 'longSignature' });
     green('a symbol used on an added line, though it is also imported', { path: 'src/ledger.ts', symbol: 'gamma' });
@@ -588,7 +588,7 @@ function anchorsAndBases() {
 
     const inline = 'lantern-facts 1\n#purpose p\n\nfact + fx.one rules domain agent app\n#say s\n#why w\n@ src/ledger.ts#untouched\n';
     const unjudged = Facts.factsSemanticProblems(Facts.parseFacts(inline), { changed: new Set(['src/ledger.ts']), removed: new Set(), readHead: () => 'untouched()', readBase: () => null, changedLines: new Map() });
-    check('anchors: a file with no line-level change info (a rename, a mode change) is not judged', unjudged.every((problem) => !/only in imports/.test(problem)), unjudged.join('\n'));
+    check('anchors: a file with no line-level change info (a rename, a mode change) is not judged', unjudged.every((problem) => !/is not changed/.test(problem)), unjudged.join('\n'));
 }
 
 function mapOnlyAndStacked() {

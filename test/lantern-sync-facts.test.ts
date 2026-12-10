@@ -212,6 +212,19 @@ describe('a code anchor must point at code the change touched', () => {
     expect(skill.symbolTouched(text, `${text}  X\n`, symbol, lines, extension)).toBe(true);
   });
 
+  it('refuses an unchanged call, parameter or quoted line inside a changed function', () => {
+    const text = 'export function outer(\n  limit: number,\n) {\n  validate(limit);\n  const label = "kept text";\n  return limit + 1;\n}\n';
+    expect(skill.symbolTouched(text, text, 'outer', change([6]), '.ts')).toBe(true);
+    expect(skill.symbolTouched(text, text, 'validate', change([6]), '.ts')).toBe(false);
+    expect(skill.symbolTouched(text, text, '"kept text"', change([6]), '.ts')).toBe(false);
+  });
+
+  it('accepts a name added on its own line inside a multi-line re-export, with other changes in the file', () => {
+    const text = "export {\n  Bar,\n  Foo,\n} from './x';\nexport const z = 2;\n";
+    expect(skill.symbolTouched(text, text, 'Foo', change([3, 5]), '.ts')).toBe(true);
+    expect(skill.symbolTouched(text, text, 'Bar', change([3, 5]), '.ts')).toBe(false);
+  });
+
   it('does not swallow code after an import assignment', () => {
     const text = "import fs = require('fs');\n\nexport function load(p: string) {\n  return fs.read(p);\n}\nexport const z = 1;\n";
     expect(skill.symbolTouched(text, text, 'load', change([6]), '.ts')).toBe(false);

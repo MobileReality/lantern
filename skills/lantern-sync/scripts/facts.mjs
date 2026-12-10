@@ -157,7 +157,7 @@ function reExportEnd(lines, start) {
     return -1;
 }
 
-export function importLineSet(text, extension = '') {
+export function importLineSet(text, extension = '', reExports = new Set()) {
     const lines = splitLines(text);
     const python = extension === '.py';
     const inImport = new Set();
@@ -171,7 +171,10 @@ export function importLineSet(text, extension = '') {
         else if (!python && REQUIRE_LINE.test(line)) mark(at, at);
         else if (!python && JS_EXPORT_FROM.test(line)) {
             const end = reExportEnd(lines, at);
-            if (end >= 0) mark(at, end);
+            if (end >= 0) {
+                mark(at, end);
+                for (let line = at; line <= end; line++) reExports.add(line + 1);
+            }
         }
     }
     return inImport;
@@ -296,7 +299,8 @@ export function symbolTouched(text, baseText, symbol, change, extension) {
     if (onlyImportChanges(text, baseText, change, extension)) return true;
     const lines = splitLines(text);
     const matches = occurrenceMatcher(symbol);
-    const imports = importLineSet(text, extension);
+    const reExports = new Set();
+    const imports = importLineSet(text, extension, reExports);
     const python = extension === '.py';
     const inside = stringLines(lines, python);
     if (baseText !== null) {
@@ -307,7 +311,7 @@ export function symbolTouched(text, baseText, symbol, change, extension) {
     for (let at = 0; at < lines.length; at++) {
         if (!matches(lines[at])) continue;
         if (imports.has(at + 1)) {
-            if (change.added.has(at + 1) && /^\s*export\b/.test(lines[at])) return true;
+            if (change.added.has(at + 1) && reExports.has(at + 1)) return true;
             continue;
         }
         if (change.added.has(at + 1)) return true;
@@ -343,7 +347,7 @@ export function factsSemanticProblems(parsed, { changed, removed, readHead, read
             const change = changedLines.get(anchor.path);
             const extension = /\.[^./]+$/.exec(anchor.path)?.[0] ?? '';
             const untouched = anchor.role === CODE_ROLE && anchor.symbol !== null && change && !removed.has(anchor.path) && CODE_EXTENSIONS.has(extension) && !symbolTouched(text, readBase(anchor.path), anchor.symbol, change, extension);
-            if (untouched) problems.push(`${label}: "${anchor.symbol}" is only in imports or in code this pull request did not change; anchor the changed code itself (the function, constant or a quoted line of it), or use @context for code the change relies on but leaves alone`);
+            if (untouched) problems.push(`${label}: "${anchor.symbol}" is not changed: neither the line it is on nor the block that line opens is changed (an import never counts); anchor the enclosing changed function or a quoted changed line, or use @context for code the change relies on but leaves alone`);
         }
     };
     for (const fact of parsed.doc.facts) {
