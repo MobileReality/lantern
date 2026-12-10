@@ -18,6 +18,7 @@ interface PrFileDiff {
   ok: boolean;
   diff: string;
   truncated: boolean;
+  partial?: boolean;
   binary: boolean;
   reason?: string;
   oldSource?: CodeSource;
@@ -86,6 +87,10 @@ function finish(res: { ok: boolean; code: number | string | null; stdout: string
   return { ok: true, diff: out, truncated: truncated || overflow, binary: false, ...(oldSource ? { oldSource } : {}), ...(newSource ? { newSource } : {}) };
 }
 
+function hunksOnly(diff: PrFileDiff): PrFileDiff {
+  return diff.ok && diff.diff ? { ...diff, partial: true } : diff;
+}
+
 async function diffBetween(root: string, from: string, to: string, rel: string, threeDot = false) {
   const range = threeDot ? [`${from}...${to}`] : [from, to];
   const source = (revision: string) => issueSource(fs.realpathSync(root), rel, { kind: 'revision' as const, revision, contentHash: '' });
@@ -93,7 +98,7 @@ async function diffBetween(root: string, from: string, to: string, rel: string, 
   const newSource = source(to);
   const full = finish(await git(root, [...DIFF_ARGS, FULL_CONTEXT, ...range, '--', rel]), oldSource, newSource);
   if (!full.ok || !full.truncated) return full;
-  return finish(await git(root, [...DIFF_ARGS, PLAIN_CONTEXT, ...range, '--', rel]), oldSource, newSource);
+  return hunksOnly(finish(await git(root, [...DIFF_ARGS, PLAIN_CONTEXT, ...range, '--', rel]), oldSource, newSource));
 }
 
 async function lastTouchDiff(root: string, head: string, rel: string): Promise<PrFileDiff> {
@@ -132,7 +137,7 @@ async function worktreeDiff(root: string, before: string, rel: string): Promise<
   };
   const full = finish(await run(FULL_CONTEXT), oldSource, newSource);
   if (!full.ok || !full.truncated) return full;
-  return finish(await run(PLAIN_CONTEXT), oldSource, newSource);
+  return hunksOnly(finish(await run(PLAIN_CONTEXT), oldSource, newSource));
 }
 
 async function localDiff(root: string, id: string, rel: string): Promise<PrFileDiff> {
