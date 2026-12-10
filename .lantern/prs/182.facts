@@ -4,19 +4,21 @@ lantern-facts 1
 #url https://github.com/MobileReality/lantern/pull/182
 #branch fix/ledger-anchored-code
 #base 38b202a869a178e318a73301d20d8df3ef0161a8
-#head 4bfc5d8a92d91f59bac19dd071af576e2d5590e8
+#head 09e341fc9697ceb6428d9455445e5bca118fbc77
 #purpose Opening a fact in the Ledger shows the code the fact is about, not an empty or unrelated fragment.
 
 fact ~ remerge.covers-all rules domain ticket app
-#say A pull request merged more than once shows the files, line counts, diffs and file text of every merge, and none of the changes other pull requests merged in between.
+#say A pull request merged more than once shows the files, line counts, diffs and file text of every merge that names its branch, and none of the changes other pull requests merged in between.
 #was Only the newest merge was shown, so a follow-up merge hid the rest of the pull request.
 #why The audit found a pull request merged twice under one number listing only the follow-up; a file takes the range from the first merge that touched it to the last one.
 @ src/main/lantern-prs.ts#mergeChains
+@ src/main/lantern-prs.ts#namesBranch
 @ src/main/lantern-pr-revisions.ts#mergesOf
 @ src/main/lantern-pr-span.ts#fileRange
 @ src/main/lantern-prdiff.ts#mergedStats
 @ src/main/lantern-prfile.ts#fileRange
 @test test/lantern-pr-remerge.test.ts#"counts the files of every merge and none that landed on the base in between"
+@test test/lantern-pr-remerge.test.ts#"does not join an unrelated merge of the same number that came earlier in the history"
 
 fact ~ spans.definition rules domain ticket app
 #say A fact anchored on a method or function opens on its definition with its whole body, whatever its modifiers, signature layout or language, ahead of any call or import.

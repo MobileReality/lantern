@@ -5,7 +5,7 @@ lantern-pr 1
 #branch fix/ledger-anchored-code
 #base main
 #opened 2026-12-10
-#head 4bfc5d8a92d91f59bac19dd071af576e2d5590e8
+#head 09e341fc9697ceb6428d9455445e5bca118fbc77
 #describe what Opening a fact in the Ledger now shows the code the fact is about: all merges of a pull request merged twice, the removed lines of a removed file, the definition with its body, and a not-loaded note instead of a false absence.
 #describe before A pull request merged twice showed only its follow-up; a removed file said the symbol is not in the file; a modified method lost to its call site.
 #describe after Both merges, the removed lines and the definition with its body are shown.
