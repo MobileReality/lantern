@@ -108,16 +108,142 @@ export function parseFacts(text) {
 
 const escapeRe = (text) => text.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
 
-export function symbolFound(text, symbol) {
-    if (symbol === null) return true;
-    const lines = text.replace(/\r\n/g, '\n').split('\n');
+const splitLines = (text) => text.replace(/\r\n/g, '\n').split('\n');
+
+function occurrenceMatcher(symbol) {
     const quoted = QUOTED.exec(symbol);
-    if (quoted) return lines.some((line) => line.includes(quoted[1]));
+    if (quoted) return (line) => line.includes(quoted[1]);
     const word = new RegExp(`(?<![\\w$-])${escapeRe(symbol)}(?![\\w$-])`);
-    return lines.some((line) => word.test(line));
+    return (line) => word.test(line);
 }
 
-export function factsSemanticProblems(parsed, { changed, removed, readHead, readBase }) {
+export function symbolFound(text, symbol) {
+    if (symbol === null) return true;
+    return splitLines(text).some(occurrenceMatcher(symbol));
+}
+
+const CODE_EXTENSIONS = new Set(['.ts', '.tsx', '.mts', '.cts', '.js', '.jsx', '.mjs', '.cjs', '.vue', '.svelte', '.py', '.rb', '.go', '.rs', '.java', '.kt', '.swift', '.cs', '.php']);
+const JS_IMPORT = /^\s*import\b(?!\s*\()/;
+const JS_EXPORT_FROM = /^\s*export\s+(?:type\s+)?(?:\*|\{)/;
+const REQUIRE_LINE = /^\s*(?:const|let|var)\s.*=\s*require\(/;
+const PY_IMPORT = /^\s*(?:import\s+\S|from\s+\S+\s+import\b)/;
+const STRING_AT_END = /(['"])[^'"]*\1\s*;?\s*(?:\/\/.*)?$/;
+const FROM_STRING = /\bfrom\s+['"]/;
+const IMPORT_SPAN_MAX = 200;
+const CONTINUES_AFTER = /(?:=>|=|\|\||&&|\+|\?|,)\s*$/;
+const CONTINUES_WITH = /^\s*(?:\.|\?|:|\|\||&&|\+|=>|\{|\|)/;
+
+function importEnd(lines, start, python) {
+    const stop = Math.min(lines.length, start + IMPORT_SPAN_MAX);
+    if (python) {
+        const open = (lines[start].match(/\(/g) ?? []).length - (lines[start].match(/\)/g) ?? []).length;
+        if (open <= 0) return start;
+        for (let at = start + 1; at < stop; at++) if (lines[at].includes(')')) return at;
+        return start;
+    }
+    for (let at = start; at < stop; at++) if (STRING_AT_END.test(lines[at]) || FROM_STRING.test(lines[at])) return at;
+    return start;
+}
+
+function reExportEnd(lines, start) {
+    const stop = Math.min(lines.length, start + IMPORT_SPAN_MAX);
+    for (let at = start; at < stop; at++) {
+        if (FROM_STRING.test(lines[at])) return at;
+        if (/[};]/.test(lines[at])) return -1;
+    }
+    return -1;
+}
+
+export function importLineSet(text, extension = '') {
+    const lines = splitLines(text);
+    const python = extension === '.py';
+    const inImport = new Set();
+    const mark = (from, to) => {
+        for (let at = from; at <= to; at++) inImport.add(at + 1);
+    };
+    for (let at = 0; at < lines.length; at++) {
+        if (inImport.has(at + 1)) continue;
+        const line = lines[at];
+        if (python ? PY_IMPORT.test(line) : JS_IMPORT.test(line)) mark(at, importEnd(lines, at, python));
+        else if (!python && REQUIRE_LINE.test(line)) mark(at, at);
+        else if (!python && JS_EXPORT_FROM.test(line)) {
+            const end = reExportEnd(lines, at);
+            if (end >= 0) mark(at, end);
+        }
+    }
+    return inImport;
+}
+
+const withoutStrings = (line) =>
+    line
+        .replace(/'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|`(?:[^`\\]|\\.)*`/g, '')
+        .replace(/\/\/.*$/, '');
+
+function depthChange(line) {
+    let depth = 0;
+    for (const char of withoutStrings(line)) {
+        if ('({['.includes(char)) depth++;
+        else if (')}]'.includes(char)) depth--;
+    }
+    return depth;
+}
+
+const indentOf = (line) => line.length - line.trimStart().length;
+
+function blockEnd(lines, start, python) {
+    let depth = 0;
+    let at = start;
+    for (; at < lines.length; at++) {
+        depth += depthChange(lines[at]);
+        if (depth > 0) continue;
+        const next = lines.slice(at + 1).find((line) => line.trim() !== '');
+        const clause = withoutStrings(lines[at]).trimEnd();
+        if (python && clause.endsWith(':')) {
+            let last = at;
+            for (let follow = at + 1; follow < lines.length; follow++) {
+                if (lines[follow].trim() === '') continue;
+                if (indentOf(lines[follow]) <= indentOf(lines[start])) break;
+                last = follow;
+            }
+            return last;
+        }
+        if (CONTINUES_AFTER.test(clause) || (next !== undefined && CONTINUES_WITH.test(next) && !python)) continue;
+        return at;
+    }
+    return lines.length - 1;
+}
+
+function touchesChange(lines, start, end, change) {
+    for (let line = start + 1; line <= end + 1; line++) if (change.added.has(line)) return true;
+    return change.removedAfter.some((after) => after >= start + 1 && after <= end);
+}
+
+function onlyImportChanges(text, baseText, change, extension) {
+    if (change.added.size + change.removedBefore.size === 0) return false;
+    const imports = importLineSet(text, extension);
+    if (![...change.added].every((line) => imports.has(line))) return false;
+    if (change.removedBefore.size === 0) return true;
+    if (baseText === null) return false;
+    const baseImports = importLineSet(baseText, extension);
+    return [...change.removedBefore].every((line) => baseImports.has(line));
+}
+
+export function symbolTouched(text, baseText, symbol, change, extension) {
+    if (baseText === null && change.removedBefore.size > 0) return true;
+    if (onlyImportChanges(text, baseText, change, extension)) return true;
+    const lines = splitLines(text);
+    const matches = occurrenceMatcher(symbol);
+    const imports = importLineSet(text, extension);
+    const python = extension === '.py';
+    for (let at = 0; at < lines.length; at++) {
+        if (!matches(lines[at]) || imports.has(at + 1)) continue;
+        if (change.added.has(at + 1)) return true;
+        if (touchesChange(lines, at, blockEnd(lines, at, python), change)) return true;
+    }
+    return false;
+}
+
+export function factsSemanticProblems(parsed, { changed, removed, readHead, readBase, changedLines = new Map() }) {
     const problems = [];
     const anchorProblems = (owner, where, anchors) => {
         for (const anchor of anchors) {
@@ -136,7 +262,15 @@ export function factsSemanticProblems(parsed, { changed, removed, readHead, read
                 problems.push(`${label}: the file is neither in the diff nor in the branch`);
                 continue;
             }
-            if (!symbolFound(text, anchor.symbol)) problems.push(`${label}: "${anchor.symbol}" does not appear in the file`);
+            if (!symbolFound(text, anchor.symbol)) {
+                const removedWithIt = !removed.has(anchor.path) && changedLines.has(anchor.path) && symbolFound(readBase(anchor.path) ?? '', anchor.symbol);
+                if (!removedWithIt) problems.push(`${label}: "${anchor.symbol}" does not appear in the file`);
+                continue;
+            }
+            const change = changedLines.get(anchor.path);
+            const extension = /\.[^./]+$/.exec(anchor.path)?.[0] ?? '';
+            const untouched = anchor.role === CODE_ROLE && anchor.symbol !== null && change && !removed.has(anchor.path) && CODE_EXTENSIONS.has(extension) && !symbolTouched(text, readBase(anchor.path), anchor.symbol, change, extension);
+            if (untouched) problems.push(`${label}: "${anchor.symbol}" is only in imports or in code this pull request did not change; anchor the changed code itself (the function, constant or a quoted line of it), or use @context for code the change relies on but leaves alone`);
         }
     };
     for (const fact of parsed.doc.facts) {

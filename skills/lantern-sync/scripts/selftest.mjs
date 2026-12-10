@@ -492,6 +492,105 @@ function recordModes() {
     }
 }
 
+function anchorsAndBases() {
+    useRepo('anchors-and-bases');
+    plainProject();
+    const ledgerBase = [
+        "import { alpha } from './alpha';",
+        'import {',
+        '    beta,',
+        '    gamma,',
+        "} from './multi';",
+        '',
+        'export function untouched(value: number): number {',
+        '    return value + 1;',
+        '}',
+        '',
+        'export function longSignature(',
+        '    first: number,',
+        '    second: number,',
+        '): number {',
+        '    return first + second;',
+        '}',
+        '',
+        'export const KEEP = 1;',
+        'export function tail(): number {',
+        '    return alpha() + KEEP;',
+        '}',
+        '',
+    ].join('\n');
+    write('src/ledger.ts', ledgerBase);
+    write('src/flags.ts', 'export const OLD_FLAG = 1;\nexport const NEW_FLAG = 2;\n');
+    write('src/gone.ts', 'export const goneValue = 1;\n');
+    write('src/index.ts', "export * from './one';\n");
+    git('add', 'src');
+    git('commit', '-q', '-m', 'chore: more sources');
+    git('checkout', '-q', '-b', 'feat/ledger');
+    write('src/ledger.ts', `${ledgerBase.replace('return first + second;', 'return first * second;')}export const wired = gamma() + KEEP;\n`);
+    write('src/flags.ts', 'export const NEW_FLAG = 2;\n');
+    write('src/index.ts', "export * from './one';\nexport * from './two';\n");
+    git('rm', '-q', 'src/gone.ts');
+    git('add', 'src');
+    git('commit', '-q', '-m', 'feat: change the ledger fixtures');
+    const reasons = ['src/ledger.ts', 'src/flags.ts', 'src/gone.ts', 'src/index.ts'].flatMap((file) => ['--reason', `${file}=Fixture for the anchors.`]);
+    const prArgs = (base) => ['pr', '30', '--url', 'https://bitbucket.org/acme/p/pull-requests/30', '--title', 'feat: ledger', '--base', base, ...reasons];
+
+    const sha = git('rev-parse', 'main');
+    const byHash = sync(...prArgs(sha));
+    check('pr refuses a --base that is a commit hash and says to pass the branch', byHash.status === 2 && /is a commit, not a branch/.test(byHash.stderr) && /pass the branch/.test(byHash.stderr) && !exists('.lantern/prs/30.pr'), byHash.stderr);
+    const byShort = sync(...prArgs(sha.slice(0, 9)));
+    check('pr refuses an abbreviated commit hash too', byShort.status === 2 && /is a commit, not a branch/.test(byShort.stderr), byShort.stderr);
+    const byBranch = sync(...prArgs('main'));
+    check('pr accepts a branch base', byBranch.status === 0 && /^#base main$/m.test(read('.lantern/prs/30.pr')), byBranch.stderr);
+    git('branch', 'deadbeef', 'main');
+    const hexBranch = sync(...prArgs('deadbeef'));
+    check('pr accepts a base whose name looks hex when that branch exists', hexBranch.status === 0 && /^#base deadbeef$/m.test(read('.lantern/prs/30.pr')), hexBranch.stderr);
+    git('update-ref', 'refs/remotes/origin/main', sha);
+    git('update-ref', 'refs/remotes/origin/stacked', sha);
+    check('pr accepts a base that only exists on origin', sync(...prArgs('stacked')).status === 0);
+    check('pr accepts origin/<branch> as the base', sync(...prArgs('origin/main')).status === 0);
+    check('pr accepts the branch again', sync(...prArgs('main')).status === 0);
+    const record = read('.lantern/prs/30.pr');
+    write('.lantern/prs/30.pr', record.replace('#base main', `#base ${sha}`));
+    const hashRecord = sync('verify', '--base', 'main', '--branch', 'feat/ledger');
+    check('verify is RED on a record whose #base is a commit hash', hashRecord.status === 1 && /30\.pr: #base is a commit, not a branch/.test(hashRecord.stdout) && /re-run sync\.mjs pr with --base <branch>/.test(hashRecord.stdout), hashRecord.stdout);
+    write('.lantern/prs/30.pr', record);
+    check('verify has no complaint about a branch base', !/#base is a commit/.test(sync('verify', '--base', 'main', '--branch', 'feat/ledger').stdout));
+
+    const whole = ['src/ledger.ts', 'src/flags.ts', 'src/gone.ts', 'src/index.ts'].map((file) => ({ path: file }));
+    const anchored = (extra) => {
+        const input = { purpose: 'The ledger fixtures change.', facts: [{ id: 'fx.one', change: '~', block: 'rules', reason: 'domain', decided: 'agent', scope: 'app', say: 'The fixtures behave differently.', was: 'They behaved as before.', why: 'A fixture for the anchors.', anchors: [extra, ...whole.filter((anchor) => anchor.path !== extra.path)] }] };
+        fs.writeFileSync(path.join(tmp, 'anchors-facts.json'), JSON.stringify(input));
+        return sync('facts', '--base', 'main', '--branch', 'feat/ledger', '--facts-file', path.join(tmp, 'anchors-facts.json'));
+    };
+    const green = (label, anchor) => {
+        const result = anchored(anchor);
+        check(`anchors: ${label} is accepted`, result.status === 0, result.stderr);
+    };
+    const red = (label, anchor) => {
+        const result = anchored(anchor);
+        const named = `"${anchor.symbol}" is only in imports or in code this pull request did not change`;
+        check(`anchors: ${label} is refused and the message says what to anchor`, result.status === 2 && result.stderr.includes(named) && /anchor the changed code itself/.test(result.stderr) && /@context/.test(result.stderr), result.stderr);
+    };
+    green('a changed function with a multi-line signature', { path: 'src/ledger.ts', symbol: 'longSignature' });
+    green('a symbol used on an added line, though it is also imported', { path: 'src/ledger.ts', symbol: 'gamma' });
+    green('a constant declared unchanged but used on an added line', { path: 'src/ledger.ts', symbol: 'KEEP' });
+    green('a function added in the branch', { path: 'src/ledger.ts', symbol: 'wired' });
+    green('a quoted line of the changed code', { path: 'src/ledger.ts', symbol: '"first * second"' });
+    green('a symbol only on removed lines of a changed file', { path: 'src/flags.ts', symbol: 'OLD_FLAG' });
+    green('a symbol of a removed file', { path: 'src/gone.ts', symbol: 'goneValue' });
+    green('a symbol in a file whose only changes are re-exports', { path: 'src/index.ts', symbol: 'two' });
+    red('a symbol that is only in a multi-line import', { path: 'src/ledger.ts', symbol: 'beta' });
+    red('a symbol that is imported and used only in untouched code', { path: 'src/ledger.ts', symbol: 'alpha' });
+    red('a function the pull request never touched', { path: 'src/ledger.ts', symbol: 'untouched' });
+    red('a quoted line of untouched code', { path: 'src/ledger.ts', symbol: '"value + 1"' });
+    green('a whole-file anchor on the same file', { path: 'src/ledger.ts' });
+
+    const inline = 'lantern-facts 1\n#purpose p\n\nfact + fx.one rules domain agent app\n#say s\n#why w\n@ src/ledger.ts#untouched\n';
+    const unjudged = Facts.factsSemanticProblems(Facts.parseFacts(inline), { changed: new Set(['src/ledger.ts']), removed: new Set(), readHead: () => 'untouched()', readBase: () => null, changedLines: new Map() });
+    check('anchors: a file with no line-level change info (a rename, a mode change) is not judged', unjudged.every((problem) => !/only in imports/.test(problem)), unjudged.join('\n'));
+}
+
 function mapOnlyAndStacked() {
     useRepo('map-only');
     plainProject();
@@ -1103,6 +1202,7 @@ try {
     vocabularyOnVerify();
     strayAfterSeed();
     recordModes();
+    anchorsAndBases();
 } finally {
     if (process.env.SELFTEST_KEEP) console.log(`kept ${tmp}`);
     else fs.rmSync(tmp, { recursive: true, force: true });

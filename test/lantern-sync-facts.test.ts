@@ -152,3 +152,26 @@ describe('checking .facts against the change', () => {
     expect(problems).toMatch(/unknown role "spec"/);
   });
 });
+
+describe('a code anchor must point at code the change touched', () => {
+  const change = (added: number[], removedAfter: number[] = [], removedBefore: number[] = []) => ({ added: new Set(added), removedAfter, removedBefore: new Set(removedBefore) });
+  const TS = ["import { a } from './a';", 'import {', '  b,', "} from './b';", 'export function f(', '  x: number,', '): number {', '  return x;', '}', 'export function g() {', '  return a() + b();', '}', ''].join('\n');
+
+  it('finds the lines of single and multi-line imports', () => {
+    expect([...skill.importLineSet(TS, '.ts')]).toEqual([1, 2, 3, 4]);
+    expect([...skill.importLineSet('from a import (\n    b,\n)\nx = 1\n', '.py')]).toEqual([1, 2, 3]);
+    expect([...skill.importLineSet("export {\n  a,\n} from './a';\nexport { b };\n", '.ts')]).toEqual([1, 2, 3]);
+  });
+
+  it.each([
+    ['an added line in a multi-line signature block', 'f', change([8]), true],
+    ['an added line that uses the symbol', 'b', change([11]), true],
+    ['a removed line inside the block', 'g', change([], [10]), true],
+    ['a removed line just after the block', 'f', change([], [9], [9]), false],
+    ['an import-only symbol', 'b', change([8]), false],
+    ['untouched code', 'g', change([8]), false],
+    ['a file whose only changes are imports', 'a', change([1]), true],
+  ])('%s', (_label, symbol, lines, touched) => {
+    expect(skill.symbolTouched(TS, TS, symbol, lines, '.ts')).toBe(touched);
+  });
+});
