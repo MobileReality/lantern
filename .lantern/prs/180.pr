@@ -1,0 +1,48 @@
+lantern-pr 1
+# 180
+#title feat: refuse Ledger facts that leave a changed file unanchored
+#url https://github.com/MobileReality/lantern/pull/180
+#branch feat/ledger-every-file-anchored
+#base origin/main
+#opened 2026-12-09
+#head 0e6242672e3f38f45c0dacf1482ef58da86b1599
+#describe what A Ledger record must now account for every changed file: facts that leave a changed file (outside .lantern/) anchored by no fact or ceremony are refused, and check-facts goes red.
+#describe before Facts only had to cover behaviour; a new type or a module import could be missing from the Ledger and check-facts stayed green.
+#describe after Each unanchored file is named: `<path>: changed but anchored by no fact or ceremony`. Behaviour files go on their fact as an extra anchor; only files with no behaviour go into a ceremony.
+#describe verified selftest (the new cases fail on base), typecheck, lint and the full test run are green.
+~ CHANGELOG.md
+~ skills/lantern-sync/SKILL.md
+~ skills/lantern-sync/record/both.md
+~ skills/lantern-sync/record/ledger.md
+~ skills/lantern-sync/references/facts.md
+~ skills/lantern-sync/scripts/facts.mjs
+~ skills/lantern-sync/scripts/selftest.mjs
+~ test/lantern-sync-facts.test.ts
+#order skills/lantern-sync/scripts/facts.mjs
+#order skills/lantern-sync/references/facts.md
+#order skills/lantern-sync/record/ledger.md
+#order skills/lantern-sync/record/both.md
+#order skills/lantern-sync/SKILL.md
+#order skills/lantern-sync/scripts/selftest.mjs
+#order test/lantern-sync-facts.test.ts
+#order CHANGELOG.md
+#reason CHANGELOG.md Notes under Unreleased that every changed file now appears in its Ledger.
+#reason skills/lantern-sync/SKILL.md The facts row now lists the every-changed-file-anchored check.
+#reason skills/lantern-sync/record/both.md Same rule as ledger.md, word for word, since both mode writes facts too.
+#reason skills/lantern-sync/record/ledger.md Tells the ledger-mode writer that every changed file needs an anchor and where each kind goes.
+#reason skills/lantern-sync/references/facts.md Replaces the not-every-file sentence: every changed file must be anchored, behaviour files on their fact.
+#reason skills/lantern-sync/scripts/facts.mjs Collects every anchored path and reports each changed file outside .lantern/ that no fact or ceremony anchors.
+#reason skills/lantern-sync/scripts/selftest.mjs Cases for an unanchored file refused, anchored by a fact, by a ceremony, check-facts RED, .lantern exempt.
+#reason test/lantern-sync-facts.test.ts Fixture now anchors its test file, plus a case for the unanchored file and the .lantern exemption.
+#story A delegate writes facts for its change
+#step actor A delegate
+#file skills/lantern-sync/record/ledger.md
+#file skills/lantern-sync/references/facts.md
+#step action writes the facts of
+#step subject its pull request
+#file skills/lantern-sync/scripts/facts.mjs
+#below actor The delegate
+#below interaction must anchor every changed file
+#below consequence files with no anchor passed => they are refused by name
+#file skills/lantern-sync/scripts/selftest.mjs
+#file test/lantern-sync-facts.test.ts

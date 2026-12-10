@@ -17,6 +17,7 @@ const TEXT_KEYS = ['say', 'why', 'gap', 'was'];
 const META_KEYS = ['title', 'url', 'branch', 'base', 'head', 'purpose'];
 const ANCHOR_PATH = /^[^#\s]+$/;
 const QUOTED = /^"(.*)"$/;
+const LANTERN_PREFIX = '.lantern/';
 const FIRST_PRINTABLE = 0x20;
 const DELETE = 0x7f;
 const hasControlCharacter = (text) => [...text].some((char) => char.charCodeAt(0) < FIRST_PRINTABLE || char.charCodeAt(0) === DELETE);
@@ -146,6 +147,10 @@ export function factsSemanticProblems(parsed, { changed, removed, readHead, read
         if (!ceremony.say) problems.push(`${ceremony.where}: ceremony ${ceremony.id} has no #say`);
         if (!ceremony.anchors.length) problems.push(`${ceremony.where}: ceremony ${ceremony.id} has no anchor`);
         anchorProblems(`ceremony ${ceremony.id}`, ceremony.where, ceremony.anchors);
+    }
+    const anchored = new Set([...parsed.doc.facts, ...parsed.ceremonies].flatMap((owner) => owner.anchors.map((anchor) => anchor.path)));
+    for (const file of [...changed].sort()) {
+        if (!file.startsWith(LANTERN_PREFIX) && ANCHOR_PATH.test(file) && !anchored.has(file)) problems.push(`${file}: changed but anchored by no fact or ceremony`);
     }
     return problems;
 }

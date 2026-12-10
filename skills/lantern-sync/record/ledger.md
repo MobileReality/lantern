@@ -22,7 +22,10 @@ protocol writes.
 After step 10's `pr`, write `.ai/tmp/facts.json` by `<Skills>/lantern-sync/references/facts.md`: one fact
 per behaviour the change adds, changes or removes: `say` and `why` always, `was` on a changed one, the
 block, reason, decider and scope that fit, a code anchor on the changed lines that make it true, a
-test anchor where a test proves it, `partial` with its `gap` where nothing does. Then:
+test anchor where a test proves it, `partial` with its `gap` where nothing does. Every changed file
+outside `.lantern/` must be anchored: a file that carries behaviour (a type or a module import a fact
+needs) is an extra anchor on the fact it serves, and only a file with no behaviour goes into a ceremony.
+A path with a space, a tab or a `#` cannot be an anchor and is exempt. Facts cover behaviour, not one fact per file. Then:
 
 ```bash
 node <Skills>/lantern-sync/scripts/sync.mjs facts --base <target> --branch <type>/<slug> --facts-file .ai/tmp/facts.json
