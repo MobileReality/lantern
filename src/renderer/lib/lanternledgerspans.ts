@@ -10,6 +10,7 @@ const CLOSER = /^\s*[)}\]]/;
 const QUOTED = /^"(.*)"$/;
 const MARKDOWN = /\.md$/i;
 const MODIFIERS = '(?:(?:public|private|protected|static|readonly|override|abstract|async|declare|get|set)\\s+)*';
+const MAX_CALL_LINES = 40;
 const IMPORT_START = /^\s*(?:import\b|from\s+\S+\s+import\b)/;
 const IMPORT_END = /(?:\bfrom\s+|^\s*import\s+)['"][^'"]+['"]|require\(/;
 const REEXPORT = /^\s*export\b.*\bfrom\s+['"]/;
@@ -27,8 +28,18 @@ function definitionLines(lines: string[], symbol: string) {
   const found = (re: RegExp) => lines.flatMap((l, at) => (re.test(l) ? [at] : []));
   const keywords = found(keyword);
   if (keywords.length) return keywords;
-  const bareCall = new RegExp(`^\\s*${s}\\s*\\(.*\\)\\s*;?\\s*$`);
-  return lines.flatMap((l, at) => (member.test(l) && !bareCall.test(l) ? [at] : []));
+  const bare = new RegExp(`^\\s*${s}\\s*\\(`);
+  return lines.flatMap((l, at) => (member.test(l) && !(bare.test(l) && isCallStatement(lines, at)) ? [at] : []));
+}
+
+function isCallStatement(lines: string[], at: number) {
+  const text = lines.slice(at, at + MAX_CALL_LINES).join('\n');
+  let depth = 0;
+  for (let i = text.indexOf('('); i < text.length; i++) {
+    if (text[i] === '(') depth++;
+    if (text[i] === ')' && --depth === 0) return !/^\s*(?::|\{)/.test(text.slice(i + 1));
+  }
+  return false;
 }
 
 function importLines(lines: string[]) {
@@ -108,8 +119,11 @@ function usedSpans(lines: string[], symbol: string, file: string, changed: Reado
     return changedHere.length ? spansOf(changedHere) : spansOf(list.slice(0, 1));
   };
   const code = used.filter((at) => !imports.has(at));
-  if (code.length) return hit(code);
-  return hit(used);
+  const inImports = used.filter((at) => imports.has(at));
+  const changedImports = changed ? inImports.filter((at) => changed.has(at + 1)) : [];
+  const changedCode = changed ? code.filter((at) => changed.has(at + 1)) : [];
+  if (!changedCode.length && changedImports.length) return spansOf(changedImports);
+  return hit(code.length ? code : used);
 }
 
 function symbolHit(text: string, symbol: string | null, file: string, changed?: ReadonlySet<number>): SymbolHit {

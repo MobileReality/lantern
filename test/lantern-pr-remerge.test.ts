@@ -190,3 +190,55 @@ describe('a pull request merged once', () => {
     expect(Object.keys(stats).sort()).toEqual(['.lantern/prs/30.pr', 'src/app.ts']);
   });
 });
+
+describe('a pull request number that two merges share', () => {
+  function mergeAs(branch: string, subject: string) {
+    git(world.project, ['checkout', '-q', 'main']);
+    git(world.project, ['merge', '-q', '--no-ff', '-m', subject, branch]);
+  }
+
+  function firstMergeThenFollowUp(branch: string, firstSubject: string) {
+    const { project } = world;
+    branchOff(project, branch);
+    commitFile(project, 'src/first.ts', 'export const first = 1;\n', 'first work');
+    commitRecord(project, { id: 40, branch, head: git(project, ['rev-parse', 'HEAD']), files: ['+ src/first.ts', '+ src/second.ts'] });
+    mergeAs(branch, firstSubject);
+    git(project, ['checkout', '-q', branch]);
+    commitFile(project, 'src/second.ts', 'export const second = 1;\n', 'second work');
+    mergeAs(branch, `Merge pull request #40 from owner/${branch}`);
+    git(project, ['push', '-q', 'origin', 'main']);
+  }
+
+  const files = async () => Object.keys(await readPrFileStats(world.project, '40')).sort();
+
+  it('does not join an unrelated merge of the same number that came earlier in the history', async () => {
+    const { project } = world;
+    branchOff(project, 'other/upstream-old');
+    commitFile(project, 'src/upstream.ts', 'export const upstream = 1;\n', 'upstream work');
+    mergeAs('other/upstream-old', 'Merge pull request #40 from other/upstream-old');
+    for (const n of [1, 2, 3]) commitFile(project, `src/moves${n}.ts`, `export const moves${n} = 1;\n`, `main moves ${n}`);
+    branchOff(project, 'feat/mine');
+    commitFile(project, 'src/mine.ts', 'export const mine = 1;\n', 'my work');
+    commitRecord(project, { id: 40, branch: 'feat/mine', head: git(project, ['rev-parse', 'HEAD']), files: ['+ src/mine.ts'] });
+    mergeAs('feat/mine', 'Merge pull request #40 from me/feat/mine');
+    git(project, ['push', '-q', 'origin', 'main']);
+    expect(await files()).toEqual(['.lantern/prs/40.pr', 'src/mine.ts']);
+    expect((await readPrFileDiff(project, '40', 'src/upstream.ts')).diff).toBe('');
+    expect((await readPrFileDiff(project, '40', 'src/mine.ts')).diff).toContain('+export const mine = 1;');
+  });
+
+  it('joins the earlier merge when its subject names the branch in the language of the host', async () => {
+    firstMergeThenFollowUp('feat/loc', 'Scalono feat/loc (pull request #40)');
+    expect(await files()).toEqual(['.lantern/prs/40.pr', 'src/first.ts', 'src/second.ts']);
+  });
+
+  it('joins the earlier merge when its subject names owner and branch the way GitHub writes it', async () => {
+    firstMergeThenFollowUp('feat/gh', 'Merge pull request #40 from owner/feat/gh');
+    expect(await files()).toEqual(['.lantern/prs/40.pr', 'src/first.ts', 'src/second.ts']);
+  });
+
+  it('does not join an earlier merge whose branch only starts with the name of this one', async () => {
+    firstMergeThenFollowUp('feat/long', 'Merged in feat/long-2 (pull request #40)');
+    expect(await files()).toEqual(['src/second.ts']);
+  });
+});

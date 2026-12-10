@@ -35,11 +35,16 @@ interface PrLoadDetailed extends PrLoad {
   revisions: Map<string, Promise<PrRevisions | null>>;
 }
 
+interface MergeSubject {
+  sha: string;
+  subject: string;
+}
+
 interface MergeMention {
   at: string;
   sha: string;
   strong: boolean;
-  merges: string[];
+  merges: MergeSubject[];
 }
 
 const mergedIdsCache = new Map<string, Map<string, MergeMention>>();
@@ -88,7 +93,7 @@ async function mergedIdsOn(root: string, tip: Tip): Promise<Map<string, MergeMen
   if (cached) return cached;
   const res = await git(root, ['log', tip.ref, '-E', '--grep=pull request #[0-9]+', `--max-count=${MAX_MERGE_LOG}`, '--format=%H%x1f%cI%x1f%P%x1f%B%x1e']);
   const ids = new Map<string, MergeMention>();
-  const merges = new Map<string, string[]>();
+  const merges = new Map<string, MergeSubject[]>();
   if (!res.ok) return ids;
   for (const rec of res.stdout.split('\x1e')) {
     const [sha, at, parents, ...rest] = rec.split('\x1f');
@@ -103,7 +108,7 @@ async function mergedIdsOn(root: string, tip: Tip): Promise<Map<string, MergeMen
       if (!prev || (strong && !prev.strong)) ids.set(m[1], { at: (at ?? '').trim(), sha: (sha ?? '').trim(), strong, merges: [] });
     }
     if (!strong) continue;
-    for (const m of subject.matchAll(MENTION)) merges.set(m[1], [...(merges.get(m[1]) ?? []), (sha ?? '').trim()]);
+    for (const m of subject.matchAll(MENTION)) merges.set(m[1], [...(merges.get(m[1]) ?? []), { sha: (sha ?? '').trim(), subject }]);
   }
   for (const [id, mention] of ids) mention.merges = merges.get(id) ?? [];
   mergedIdsCache.delete(key);
@@ -151,6 +156,16 @@ async function headPredatesBranch(root: string, pr: ParsedPr, branchTip: string,
   return sharedSha !== '' && (await git(root, ['merge-base', '--is-ancestor', pr.head, sharedSha])).ok;
 }
 
+function namesBranch(subject: string, branch: string) {
+  for (let from = subject.indexOf(branch); from >= 0 && branch; from = subject.indexOf(branch, from + 1)) {
+    const before = subject.slice(0, from);
+    const after = subject[from + branch.length];
+    const startsToken = before === '' || /[\s([]$/.test(before) || /\bfrom\s+[^\s/]+\/$/.test(before);
+    if (startsToken && (after === undefined || !/[\w./-]/.test(after))) return true;
+  }
+  return false;
+}
+
 async function findMerge(root: string, pr: ParsedPr, tips: Tip[], branchTip?: string): Promise<MergeHit | null> {
   let hit: MergeMention | null = null;
   for (const tip of tips) {
@@ -158,8 +173,10 @@ async function findMerge(root: string, pr: ParsedPr, tips: Tip[], branchTip?: st
     if (found && (!hit || (found.strong && !hit.strong))) hit = found;
   }
   if (hit) {
-    const commit = hit.merges[0] ?? (hit.strong ? hit.sha : '');
-    return { at: hit.at, ...(commit ? { commit } : {}), ...(hit.merges.length > 1 ? { merges: hit.merges } : {}) };
+    const [newest, ...earlier] = hit.merges;
+    const commit = newest?.sha ?? (hit.strong ? hit.sha : '');
+    const merges = newest ? [newest.sha, ...earlier.filter((m) => namesBranch(m.subject, pr.branch)).map((m) => m.sha)] : [];
+    return { at: hit.at, ...(commit ? { commit } : {}), ...(merges.length > 1 ? { merges } : {}) };
   }
   for (const tip of tips) {
     if (tip.ref === 'HEAD') continue;

@@ -53,6 +53,15 @@ describe('a definition with modifiers', () => {
     expect(symbolHit(text, 'freeze', 'src/a.ts').defined).toBe(false);
   });
 
+  it.each([
+    ['a call with its arguments on several lines', ['foo(', '  1,', ');']],
+    ['a call chained into a callback', ['foo(x).then(() => {', '  done();', '});']],
+  ])('does not take %s above the method for its definition', (_label, call) => {
+    const text = lines(...call, '', 'class A {', '  foo(x) {', '    return x;', '  }', '}');
+    const at = call.length + 3;
+    expect(spans(text, 'foo')).toEqual([[at, at + 2]]);
+  });
+
   it('does not take a bare call statement for a definition when a real one follows', () => {
     const text = lines('freeze(now);', '', 'function freeze(at) {', '  return at;', '}');
     expect(spans(text, 'freeze')).toEqual([[3, 5]]);
@@ -88,6 +97,10 @@ describe('a symbol with no definition in the file', () => {
 
   it('takes every changed use and leaves the unchanged ones out', () => {
     expect(spans(imported, 'useState', [4, 9])).toEqual([[4, 4], [9, 9]]);
+  });
+
+  it('prefers a changed import to an unchanged use', () => {
+    expect(spans(imported, 'useState', [1])).toEqual([[1, 1]]);
   });
 
   it('falls back to the first use when none of them changed', () => {
