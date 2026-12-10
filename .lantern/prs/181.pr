@@ -1,0 +1,26 @@
+lantern-pr 1
+# 181
+#title chore: release 0.7.2
+#url https://github.com/MobileReality/lantern/pull/181
+#branch chore/release-0.7.2
+#base main
+#opened 2026-12-10
+#head 63ba0ee341c4a366531e915977351c5b4fbe9763
+#describe what The version is 0.7.2 and the changelog lists the Ledger change under a dated 0.7.2 section.
+#describe before The version was 0.7.1 and the change sat under Unreleased.
+#describe after 0.7.2 has its own section, Unreleased is empty and the compare links point at v0.7.2.
+#describe verified install, typecheck and lint pass; no code changed.
+~ CHANGELOG.md
+~ package.json
+#order package.json
+#order CHANGELOG.md
+#reason CHANGELOG.md The Ledger change now sits under a dated 0.7.2 section so release notes can be cut from it
+#reason package.json The installed build and the tag v0.7.2 need the version to read 0.7.2
+#story Release 0.7.2
+#step actor A maintainer
+#step action merges the release pull request
+#step subject Lantern's version and changelog
+#file package.json
+#file CHANGELOG.md
+#below interaction Can tag v0.7.2 to publish the build
+#below consequence Version is 0.7.1 => Version is 0.7.2 with a dated changelog entry
