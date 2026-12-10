@@ -59,6 +59,12 @@ describe('a definition with modifiers', () => {
   });
 });
 
+describe('a const enum', () => {
+  it('is a definition', () => {
+    expect(spans(lines('const a = Mode.On;', 'export const enum Mode {', '  On,', '}'), 'Mode', [1])).toEqual([[2, 4]]);
+  });
+});
+
 describe('a definition in another language', () => {
   it.each([
     ['python', ['def load(x):', '    return x + 1', '', 'y = load(2)'], [[1, 2]]],

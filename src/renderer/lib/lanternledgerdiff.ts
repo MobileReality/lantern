@@ -135,7 +135,7 @@ function spansOf(state: LedgerFileState, anchor: LedgerAnchor): AnchorSpans {
   const changed = changedLines(state.rows);
   const now = state.text === null ? NO_HIT : symbolHit(state.text, anchor.symbol, anchor.path, changed.now);
   const old = state.oldText === null ? NO_HIT : symbolHit(state.oldText, anchor.symbol, anchor.path, changed.old);
-  if (now.defined || (!old.defined && now.spans.length)) return { now: now.spans, old: [] };
+  if (now.defined || (!old.defined && now.spans.length) || (state.clipped && !state.gone)) return { now: now.spans, old: [] };
   return { now: now.spans, old: old.spans };
 }
 

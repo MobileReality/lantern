@@ -191,3 +191,14 @@ describe('a file gutted to a small one whose diff was cut while every loaded row
     expect(drawer.textContent).toContain('beyond the part of this file that was loaded');
   });
 });
+
+describe('a clipped file whose hunk holds the symbol past the loaded text', () => {
+  it('does not draw the old version of the function as if it were the whole answer', async () => {
+    const head = Array.from({ length: 30 }, (_, at) => `const line${at + 1} = ${at + 1};`).join('\n');
+    const hunk = lines('@@ -2999,3 +2999,4 @@', ' export function target() {', '-  return 50;', '+  return 51;', '+  // new', ' }');
+    const view = mount(read('@ src/huge.ts#target'), { diff: () => okDiff(hunk, { partial: true }), file: () => okFile(head, { truncated: true }) });
+    const drawer = await openDrawer(view);
+    expect(drawer.textContent).toContain('beyond the part of this file that was loaded');
+    expect(drawer.querySelector('.lt-ledger-line.is-removed')).toBeNull();
+  });
+});
