@@ -7,7 +7,8 @@ import { git } from './lantern-git';
 import { isLocalId, localRevisions } from './lantern-local';
 import { loadPrsDetailed, resolveCommit } from './lantern-prs';
 import { prChoices, resolvePrRevisions, unreadableReason } from './lantern-pr-revisions';
-import type { PrBase, PrChoices, PrSides } from './lantern-pr-revisions';
+import type { PrBase, PrChoices, PrMerge, PrRevisions, PrSides } from './lantern-pr-revisions';
+import { fileRange } from './lantern-pr-span';
 import type { PrLoadDetailed } from './lantern-prs';
 import type { LanternPr } from './lantern-types';
 import type { CodeSource } from '../shared/code-highlighting';
@@ -17,6 +18,7 @@ interface PrFileDiff {
   ok: boolean;
   diff: string;
   truncated: boolean;
+  partial?: boolean;
   binary: boolean;
   reason?: string;
   oldSource?: CodeSource;
@@ -85,6 +87,10 @@ function finish(res: { ok: boolean; code: number | string | null; stdout: string
   return { ok: true, diff: out, truncated: truncated || overflow, binary: false, ...(oldSource ? { oldSource } : {}), ...(newSource ? { newSource } : {}) };
 }
 
+function hunksOnly(diff: PrFileDiff): PrFileDiff {
+  return diff.ok && diff.diff ? { ...diff, partial: true } : diff;
+}
+
 async function diffBetween(root: string, from: string, to: string, rel: string, threeDot = false) {
   const range = threeDot ? [`${from}...${to}`] : [from, to];
   const source = (revision: string) => issueSource(fs.realpathSync(root), rel, { kind: 'revision' as const, revision, contentHash: '' });
@@ -92,7 +98,7 @@ async function diffBetween(root: string, from: string, to: string, rel: string, 
   const newSource = source(to);
   const full = finish(await git(root, [...DIFF_ARGS, FULL_CONTEXT, ...range, '--', rel]), oldSource, newSource);
   if (!full.ok || !full.truncated) return full;
-  return finish(await git(root, [...DIFF_ARGS, PLAIN_CONTEXT, ...range, '--', rel]), oldSource, newSource);
+  return hunksOnly(finish(await git(root, [...DIFF_ARGS, PLAIN_CONTEXT, ...range, '--', rel]), oldSource, newSource));
 }
 
 async function lastTouchDiff(root: string, head: string, rel: string): Promise<PrFileDiff> {
@@ -131,7 +137,7 @@ async function worktreeDiff(root: string, before: string, rel: string): Promise<
   };
   const full = finish(await run(FULL_CONTEXT), oldSource, newSource);
   if (!full.ok || !full.truncated) return full;
-  return finish(await run(PLAIN_CONTEXT), oldSource, newSource);
+  return hunksOnly(finish(await run(PLAIN_CONTEXT), oldSource, newSource));
 }
 
 async function localDiff(root: string, id: string, rel: string): Promise<PrFileDiff> {
@@ -155,8 +161,9 @@ async function readPrFileDiff(project: unknown, prId: unknown, rel: unknown, sid
     if (refusal) return unavailable(refusal);
     const revisions = await resolvePrRevisions(root, pr, load, sidesOf(sides));
     if (!revisions) return pr.state === 'open' ? undeterminedBase(root, pr, noBranchReason(pr)) : unavailable('the pull request commits are not available locally');
-    if (!revisions.before) return pr.state === 'open' ? undeterminedBase(root, pr, noBaseReason(pr)) : lastTouchDiff(root, revisions.branch, rel);
-    const diff = await diffBetween(root, revisions.before, revisions.branch, rel, pr.state === 'open');
+    const range = await fileRange(root, revisions, rel);
+    if (!range.before) return pr.state === 'open' ? undeterminedBase(root, pr, noBaseReason(pr)) : lastTouchDiff(root, range.branch, rel);
+    const diff = await diffBetween(root, range.before, range.branch, rel, pr.state === 'open');
     return revisions.against ? { ...diff, against: revisions.against, recordedBase: pr.base } : diff;
   } catch (e) {
     return unavailable((e as Error).message);
@@ -177,6 +184,26 @@ async function statsOf(root: string, range: string[]): Promise<PrFileStats> {
   return res.ok ? numstatOf(res.stdout) : {};
 }
 
+async function mergedStats(root: string, revisions: PrRevisions & { merges: PrMerge[] }): Promise<PrFileStats> {
+  const stats: PrFileStats = {};
+  const repeated = new Set<string>();
+  for (const merge of revisions.merges) {
+    for (const [rel, counts] of Object.entries(await statsOf(root, [merge.before, merge.branch]))) {
+      if (rel in stats) repeated.add(rel);
+      stats[rel] = counts;
+    }
+  }
+  for (const rel of repeated) {
+    const range = await fileRange(root, revisions, rel);
+    if (!range.before) continue;
+    const spanned = await git(root, ['--literal-pathspecs', ...NUMSTAT_ARGS, range.before, range.branch, '--', rel]);
+    const counts = spanned.ok ? numstatOf(spanned.stdout)[rel] : undefined;
+    if (counts) stats[rel] = counts;
+    else delete stats[rel];
+  }
+  return stats;
+}
+
 async function readPrFileStats(project: unknown, prId: unknown): Promise<PrFileStats> {
   if (typeof project !== 'string' || !project.trim()) return {};
   if (typeof prId !== 'string' || !(PR_ID.test(prId) || isLocalId(prId))) return {};
@@ -192,7 +219,8 @@ async function readPrFileStats(project: unknown, prId: unknown): Promise<PrFileS
     if (!pr || unreadableReason(pr)) return {};
     const revisions = await resolvePrRevisions(root, pr, load);
     if (!revisions?.before) return {};
-    return statsOf(root, pr.state === 'open' ? [`${revisions.before}...${revisions.branch}`] : [revisions.before, revisions.branch]);
+    if (pr.state === 'open') return statsOf(root, [`${revisions.before}...${revisions.branch}`]);
+    return revisions.merges ? mergedStats(root, { ...revisions, merges: revisions.merges }) : statsOf(root, [revisions.before, revisions.branch]);
   } catch {
     return {};
   }

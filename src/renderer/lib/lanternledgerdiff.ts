@@ -3,8 +3,8 @@ import type { PrFile } from '../../main/lantern-prfile';
 import { CODE_ROLE } from '../../shared/lantern-facts';
 import type { LedgerAnchor, LedgerFact } from '../../shared/lantern-facts';
 import { parseDiffRows } from './codeview';
-import { symbolSpans } from './lanternledgerspans';
-import type { Span } from './lanternledgerspans';
+import { symbolHit } from './lanternledgerspans';
+import type { Span, SymbolHit } from './lanternledgerspans';
 
 type RowKind = '+' | '-' | ' ';
 
@@ -32,7 +32,16 @@ interface LedgerFileState {
   changed: boolean;
   rows: LedgerRow[];
   text: string | null;
+  oldText: string | null;
+  partial: boolean;
+  cut: boolean;
+  gone: boolean;
   clipped: boolean;
+}
+
+interface AnchorSpans {
+  now: Span[];
+  old: Span[];
 }
 
 interface LedgerSource {
@@ -46,6 +55,7 @@ interface LedgerReaders {
 
 const DIFF_CONTEXT = 2;
 const WHOLE_FILE: Span = [1, Number.POSITIVE_INFINITY];
+const NO_HIT: SymbolHit = { spans: [], defined: false };
 const KIND_OF = { add: '+', del: '-', ctx: ' ' } as const;
 
 function rowsOfDiff(diff: string): LedgerRow[] {
@@ -66,6 +76,10 @@ function isFreshFile(rows: readonly LedgerRow[]) {
   return rows.length > 0 && rows.every((r) => r.kind === '+');
 }
 
+function isGoneFile(rows: readonly LedgerRow[]) {
+  return rows.length > 0 && rows.every((r) => r.kind === '-');
+}
+
 function newTextOf(rows: readonly LedgerRow[]) {
   return rows
     .filter((r) => r.kind !== '-')
@@ -73,17 +87,27 @@ function newTextOf(rows: readonly LedgerRow[]) {
     .join('\n');
 }
 
+function oldTextOf(rows: readonly LedgerRow[]) {
+  const lines: string[] = [];
+  for (const row of rows) if (row.old !== null) lines[row.old - 1] = row.text;
+  return Array.from(lines, (line) => line ?? '').join('\n');
+}
+
 function createLedgerSource(pr: string, readers: LedgerReaders): LedgerSource {
   const files = new Map<string, Promise<LedgerFileState>>();
   async function load(path: string): Promise<LedgerFileState> {
     const diff = await readers.readDiff(pr, path).catch(() => null);
     const changed = Boolean(diff?.ok && diff.diff && !diff.binary);
-    const clippedDiff = changed && Boolean(diff?.truncated);
     const rows = changed && diff ? rowsOfDiff(diff.diff) : [];
-    if (changed && !clippedDiff) return { changed, rows, text: newTextOf(rows), clipped: false };
+    const cut = changed && Boolean(diff?.truncated);
+    const partial = cut || (changed && Boolean(diff?.partial));
+    if (changed && !partial) return { changed, rows, text: newTextOf(rows), oldText: oldTextOf(rows), partial, cut, gone: isGoneFile(rows), clipped: false };
     const file = await readers.readFile(pr, path).catch(() => null);
-    const readable = file?.ok && !file.binary;
-    return { changed, rows, text: readable ? file.text : null, clipped: clippedDiff || Boolean(readable && file.truncated) };
+    const readable = file?.ok && !file.binary ? file : null;
+    const clipped = readable ? readable.truncated : partial;
+    const gone = isGoneFile(rows) && (cut ? !readable || readable.version === 'before' : true);
+    if (!gone) return { changed, rows, text: readable ? readable.text : null, oldText: changed ? oldTextOf(rows) : null, partial, cut, gone, clipped };
+    return { changed, rows, text: '', oldText: readable?.version === 'before' ? readable.text : oldTextOf(rows), partial, cut, gone, clipped };
   }
   return {
     file(path) {
@@ -96,23 +120,36 @@ function createLedgerSource(pr: string, readers: LedgerReaders): LedgerSource {
   };
 }
 
-function spansOf(state: LedgerFileState, anchor: LedgerAnchor): Span[] {
-  if (anchor.symbol === null) return [WHOLE_FILE];
-  if (state.text === null) return [];
-  return symbolSpans(state.text, anchor.symbol, anchor.path);
+function changedLines(rows: readonly LedgerRow[]) {
+  const now = new Set<number>();
+  const old = new Set<number>();
+  for (const row of rows) {
+    if (row.kind === '+' && row.now !== null) now.add(row.now);
+    if (row.kind === '-' && row.old !== null) old.add(row.old);
+  }
+  return { now, old };
 }
 
-function touches(row: LedgerRow, spans: readonly Span[]) {
-  const inside = (line: number) => spans.some(([a, b]) => line >= a && line <= b);
-  if (row.kind === '+') return inside(row.now ?? 0);
-  if (row.kind === '-') return inside(row.at) || inside(row.at - 1);
+function spansOf(state: LedgerFileState, anchor: LedgerAnchor): AnchorSpans {
+  if (anchor.symbol === null) return state.gone ? { now: [], old: [WHOLE_FILE] } : { now: [WHOLE_FILE], old: [] };
+  const changed = changedLines(state.rows);
+  const now = state.text === null ? NO_HIT : symbolHit(state.text, anchor.symbol, anchor.path, changed.now);
+  const old = state.oldText === null ? NO_HIT : symbolHit(state.oldText, anchor.symbol, anchor.path, changed.old);
+  if (now.defined || (!old.defined && now.spans.length) || (state.clipped && !state.gone)) return { now: now.spans, old: [] };
+  return { now: now.spans, old: old.spans };
+}
+
+function touches(row: LedgerRow, spans: readonly Span[], oldSpans: readonly Span[]) {
+  const inside = (line: number, within: readonly Span[]) => within.some(([a, b]) => line >= a && line <= b);
+  if (row.kind === '+') return inside(row.now ?? 0, spans);
+  if (row.kind === '-') return inside(row.at, spans) || inside(row.at - 1, spans) || inside(row.old ?? 0, oldSpans);
   return false;
 }
 
-function pickRows(rows: readonly LedgerRow[], spans: readonly Span[]): (LedgerRow | null)[] {
+function pickRows(rows: readonly LedgerRow[], spans: readonly Span[], oldSpans: readonly Span[] = []): (LedgerRow | null)[] {
   const keep = new Set<number>();
   rows.forEach((row, at) => {
-    if (!touches(row, spans)) return;
+    if (!touches(row, spans, oldSpans)) return;
     for (let j = Math.max(0, at - DIFF_CONTEXT); j <= Math.min(rows.length - 1, at + DIFF_CONTEXT); j++) keep.add(j);
   });
   const out: (LedgerRow | null)[] = [];
@@ -145,9 +182,10 @@ async function factDiff(fact: LedgerFact, source: LedgerSource): Promise<FactDif
       notes.push(`${file}: the code is unchanged in this PR`);
       continue;
     }
-    const spans = code.filter((a) => a.path === file).flatMap((a) => spansOf(state, a));
-    const rows = pickRows(state.rows, spans);
+    const found = code.filter((a) => a.path === file).map((a) => spansOf(state, a));
+    const rows = pickRows(state.rows, found.flatMap((s) => s.now), found.flatMap((s) => s.old));
     if (rows.length) segments.push({ file, rows, fresh: isFreshFile(state.rows) });
+    else if (state.clipped || state.cut) notes.push(`${file}: the part of this file that holds the anchors of this fact was not loaded`);
     else notes.push(`${file}: the changes in this file do not touch the anchors of this fact`);
   }
   const evidenceStates = await Promise.all(evidence.map((a) => source.file(a.path)));
@@ -157,5 +195,5 @@ async function factDiff(fact: LedgerFact, source: LedgerSource): Promise<FactDif
   return { segments, notes, total };
 }
 
-export { createLedgerSource, factDiff, isFreshFile, pickRows, rowsOfDiff, spansOf };
-export type { FactDiff, LedgerFileState, LedgerReaders, LedgerRow, LedgerSegment, LedgerSource };
+export { createLedgerSource, factDiff, isFreshFile, isGoneFile, pickRows, rowsOfDiff, spansOf };
+export type { AnchorSpans, FactDiff, LedgerFileState, LedgerReaders, LedgerRow, LedgerSegment, LedgerSource };

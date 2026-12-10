@@ -21,14 +21,21 @@ interface PrSides {
   branch?: string;
 }
 
+interface PrMerge {
+  before: string;
+  branch: string;
+}
+
 interface PrRevisions {
   before: string | null;
   branch: string;
   removedBefore?: string | null;
   against?: PrBase;
+  merges?: PrMerge[];
 }
 
 const MAX_CHOICES = 200;
+const MAX_MERGES = 12;
 const DEFAULT_LINE_NAME = 'main';
 
 async function firstRef(root: string, refs: string[]) {
@@ -105,9 +112,23 @@ async function openRevisions(root: string, pr: LanternPr, requested?: PrSides): 
   return { branch, before: null };
 }
 
+async function mergesOf(root: string, latest: string, newestFirst: readonly string[]): Promise<PrMerge[]> {
+  const merges: PrMerge[] = [];
+  for (const merge of [...newestFirst].reverse().slice(-MAX_MERGES)) {
+    if (merge !== latest && !(await git(root, ['merge-base', '--is-ancestor', merge, latest])).ok) continue;
+    const before = await resolveCommit(root, `${merge}^1`);
+    if (before) merges.push({ before, branch: merge });
+  }
+  return merges;
+}
+
 async function mergedRevisions(root: string, pr: LanternPr, load: PrLoadDetailed): Promise<PrRevisions | null> {
   const merge = load.mergeCommits.get(pr.id);
-  if (merge) return { branch: merge, before: await resolveCommit(root, `${merge}^1`) };
+  if (merge) {
+    const chain = load.mergeChains.get(pr.id);
+    const merges = chain ? await mergesOf(root, merge, chain) : [];
+    return { branch: merge, before: await resolveCommit(root, `${merge}^1`), ...(merges.length > 1 ? { merges } : {}) };
+  }
   const head = await resolveCommit(root, pr.head);
   if (!head) return null;
   for (const tip of load.baseTips.get(pr.base) ?? []) {
@@ -140,4 +161,4 @@ function unreadableReason(pr: LanternPr): string | null {
 }
 
 export { prChoices, resolvePrRevisions, unreadableReason };
-export type { BaseSource, PrBase, PrChoices, PrRevisions, PrSides };
+export type { BaseSource, PrBase, PrChoices, PrMerge, PrRevisions, PrSides };

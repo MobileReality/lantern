@@ -6,6 +6,21 @@ All notable changes to Lantern are listed here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- A pull request that was merged more than once under the same number now shows the files, line
+  counts, diffs and file contents of every merge, not only the last one. Other pull requests merged
+  in between are left out.
+- Opening a fact in the Ledger lands on the code the fact is about. A method whose signature spans
+  several lines is shown with its body, a method written with `private`, `static` or `override` is no
+  longer mistaken for a call, and a name with no definition in the file lands on a line the pull
+  request changed instead of the import.
+- A file the pull request removes now shows its removed lines in the Ledger Diff and code drawer,
+  instead of "The symbol is not in this file". The same goes for code removed from a file that stays.
+- A big file whose diff is cut down to a few lines of context is read from the real file, so a fact
+  anchored in it shows its code, and the Ledger says the code was not loaded instead of saying it is
+  absent.
+
 ## [0.7.2] - 2026-12-10
 
 ### Changed
