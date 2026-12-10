@@ -88,7 +88,6 @@ describe('a file the pull request removes', () => {
 });
 
 describe('a symbol that only exists on removed lines of a file that stays', () => {
-  const OLD = lines('export const keep = 1;', 'export function legacy() {', '  return 1;', '}', '', 'export const other = 2;');
   const NEW = lines('export const keep = 1;', '', 'export const other = 2;');
   const DIFF = lines('@@ -1,6 +1,3 @@', ' export const keep = 1;', '-export function legacy() {', '-  return 1;', '-}', ' ', ' export const other = 2;');
   const readers = { diff: () => okDiff(DIFF), file: () => okFile(NEW) };
@@ -98,7 +97,6 @@ describe('a symbol that only exists on removed lines of a file that stays', () =
     const drawer = await openDrawer(view);
     expect(drawer.textContent).not.toContain('is not in this file');
     expect(textOf([...drawer.querySelectorAll('.lt-ledger-line.is-removed')])).toEqual(['export function legacy() {', '  return 1;', '}']);
-    expect(OLD).toContain('legacy');
   });
 
   it('shows the removed lines in the Diff', async () => {
@@ -161,5 +159,35 @@ describe('a diff that was cut down to its hunks', () => {
     const view = mount(read('@ src/big.ts#missing'), { diff: () => okDiff(HUNKS, { partial: true }), file: () => okFile(REAL.join('\n')) });
     const drawer = await openDrawer(view);
     expect(drawer.textContent).toContain('The symbol missing is not in this file.');
+  });
+});
+
+describe('a diff cut at its line cap while the file was read in full', () => {
+  const REAL = Array.from({ length: 1500 }, (_, at) => `const line${at + 1} = ${at + 1};`);
+  REAL[1399] = 'export function target() {';
+  const FIRST_HUNK = lines('@@ -1,3 +1,3 @@', ' const line1 = 1;', '-const old2 = 2;', '+const line2 = 2;', ' const line3 = 3;');
+
+  it('says the changes were not loaded instead of saying they do not touch the anchors', async () => {
+    const view = mount(read('@ src/big.ts#target'), { diff: () => okDiff(FIRST_HUNK, { truncated: true }), file: () => okFile(REAL.join('\n')) });
+    const box = await openDiff(view);
+    expect(box.textContent).toContain('was not loaded');
+    expect(box.textContent).not.toContain('do not touch the anchors');
+  });
+
+  it('does not draw lines past the loaded changes as unchanged', async () => {
+    const view = mount(read('@ src/big.ts#target'), { diff: () => okDiff(FIRST_HUNK, { truncated: true }), file: () => okFile(REAL.join('\n')) });
+    const drawer = await openDrawer(view);
+    expect(drawer.querySelector('.lt-ledger-line.is-context')).toBeNull();
+    expect(drawer.textContent).toContain('beyond the part of this file that was loaded');
+  });
+});
+
+describe('a file gutted to a small one whose diff was cut while every loaded row is a removal', () => {
+  it('does not take the file for a removed one, nor say the symbol is absent', async () => {
+    const rows = Array.from({ length: 30 }, (_, at) => `-const old${at} = ${at};`);
+    const view = mount(read('@ src/gutted.ts#target'), { diff: () => okDiff(['@@ -1,30 +1,2 @@', ...rows].join('\n'), { truncated: true }), file: () => okFile('export function target() {\n}') });
+    const drawer = await openDrawer(view);
+    expect(drawer.textContent).not.toContain('is not in this file');
+    expect(drawer.textContent).toContain('beyond the part of this file that was loaded');
   });
 });

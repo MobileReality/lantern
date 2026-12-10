@@ -34,6 +34,8 @@ interface LedgerFileState {
   text: string | null;
   oldText: string | null;
   partial: boolean;
+  cut: boolean;
+  gone: boolean;
   clipped: boolean;
 }
 
@@ -97,13 +99,15 @@ function createLedgerSource(pr: string, readers: LedgerReaders): LedgerSource {
     const diff = await readers.readDiff(pr, path).catch(() => null);
     const changed = Boolean(diff?.ok && diff.diff && !diff.binary);
     const rows = changed && diff ? rowsOfDiff(diff.diff) : [];
-    const partial = changed && Boolean(diff?.truncated || diff?.partial);
-    if (changed && !partial) return { changed, rows, text: newTextOf(rows), oldText: oldTextOf(rows), partial, clipped: false };
+    const cut = changed && Boolean(diff?.truncated);
+    const partial = cut || (changed && Boolean(diff?.partial));
+    if (changed && !partial) return { changed, rows, text: newTextOf(rows), oldText: oldTextOf(rows), partial, cut, gone: isGoneFile(rows), clipped: false };
     const file = await readers.readFile(pr, path).catch(() => null);
     const readable = file?.ok && !file.binary ? file : null;
     const clipped = readable ? readable.truncated : partial;
-    if (!isGoneFile(rows)) return { changed, rows, text: readable ? readable.text : null, oldText: changed ? oldTextOf(rows) : null, partial, clipped };
-    return { changed, rows, text: '', oldText: readable?.version === 'before' ? readable.text : oldTextOf(rows), partial, clipped };
+    const gone = isGoneFile(rows) && (cut ? !readable || readable.version === 'before' : true);
+    if (!gone) return { changed, rows, text: readable ? readable.text : null, oldText: changed ? oldTextOf(rows) : null, partial, cut, gone, clipped };
+    return { changed, rows, text: '', oldText: readable?.version === 'before' ? readable.text : oldTextOf(rows), partial, cut, gone, clipped };
   }
   return {
     file(path) {
@@ -127,7 +131,7 @@ function changedLines(rows: readonly LedgerRow[]) {
 }
 
 function spansOf(state: LedgerFileState, anchor: LedgerAnchor): AnchorSpans {
-  if (anchor.symbol === null) return isGoneFile(state.rows) ? { now: [], old: [WHOLE_FILE] } : { now: [WHOLE_FILE], old: [] };
+  if (anchor.symbol === null) return state.gone ? { now: [], old: [WHOLE_FILE] } : { now: [WHOLE_FILE], old: [] };
   const changed = changedLines(state.rows);
   const now = state.text === null ? NO_HIT : symbolHit(state.text, anchor.symbol, anchor.path, changed.now);
   const old = state.oldText === null ? NO_HIT : symbolHit(state.oldText, anchor.symbol, anchor.path, changed.old);
@@ -181,7 +185,7 @@ async function factDiff(fact: LedgerFact, source: LedgerSource): Promise<FactDif
     const found = code.filter((a) => a.path === file).map((a) => spansOf(state, a));
     const rows = pickRows(state.rows, found.flatMap((s) => s.now), found.flatMap((s) => s.old));
     if (rows.length) segments.push({ file, rows, fresh: isFreshFile(state.rows) });
-    else if (state.clipped) notes.push(`${file}: the part of this file that holds the anchors of this fact was not loaded`);
+    else if (state.clipped || state.cut) notes.push(`${file}: the part of this file that holds the anchors of this fact was not loaded`);
     else notes.push(`${file}: the changes in this file do not touch the anchors of this fact`);
   }
   const evidenceStates = await Promise.all(evidence.map((a) => source.file(a.path)));

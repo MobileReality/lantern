@@ -59,6 +59,16 @@ describe('a definition with modifiers', () => {
   });
 });
 
+describe('a definition in another language', () => {
+  it.each([
+    ['python', ['def load(x):', '    return x + 1', '', 'y = load(2)'], [[1, 2]]],
+    ['rust', ['pub fn load(x: i32) -> i32 {', '    x + 1', '}', '', 'let y = load(2);'], [[1, 3]]],
+    ['go', ['func (s *Store) load(x int) int {', '\treturn x + 1', '}', '', 'y := s.load(2)'], [[1, 3]]],
+  ])('prefers the %s definition to a changed call', (_label, rows, expected) => {
+    expect(spans(lines(...rows), 'load', [2, rows.length])).toEqual(expected);
+  });
+});
+
 describe('a symbol with no definition in the file', () => {
   const imported = lines("import { useState } from 'react';", '', 'export function A() {', '  const [a] = useState(1);', '  return a;', '}', '', 'export function B() {', '  const [b] = useState(2);', '  return b;', '}');
 

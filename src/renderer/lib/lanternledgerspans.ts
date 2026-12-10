@@ -22,7 +22,7 @@ function wordIn(symbol: string) {
 
 function definitionLines(lines: string[], symbol: string) {
   const s = escapeRe(symbol);
-  const keyword = new RegExp(`^\\s*(?:export\\s+)?(?:default\\s+)?(?:declare\\s+)?(?:abstract\\s+)?(?:async\\s+)?(?:function\\*?|class|interface|type|enum|namespace|const|let|var)\\s+${s}(?![\\w$-])`);
+  const keyword = new RegExp(`^\\s*(?:export\\s+)?(?:pub\\s+)?(?:default\\s+)?(?:declare\\s+)?(?:abstract\\s+)?(?:async\\s+)?(?:function\\*?|class|interface|type|enum|namespace|const|let|var|def|fn|func|fun|struct|trait|impl|mod)\\s+${s}(?![\\w$-])|^\\s*func\\s*\\([^)]*\\)\\s*${s}\\s*\\(`);
   const member = new RegExp(`^\\s*${MODIFIERS}(?:\\*\\s*)?['"]?${s}['"]?\\s*(?:[(=:<]|[?!]:)`);
   const found = (re: RegExp) => lines.flatMap((l, at) => (re.test(l) ? [at] : []));
   const keywords = found(keyword);

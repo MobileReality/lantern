@@ -1,7 +1,7 @@
 import { CODE_ROLE } from '../../shared/lantern-facts';
 import type { LedgerAnchor, LedgerFact } from '../../shared/lantern-facts';
 import type { LinePlace } from './fixrequests/model';
-import { isFreshFile, isGoneFile, spansOf } from './lanternledgerdiff';
+import { isFreshFile, spansOf } from './lanternledgerdiff';
 import type { LedgerFileState, LedgerRow, LedgerSource } from './lanternledgerdiff';
 import { deltaEl } from './lanternledgerdelta';
 import { colourLines } from './lanternledgercolour';
@@ -51,9 +51,12 @@ function mergedLines(state: LedgerFileState): CodeLine[] {
     if (row.kind === '-') goneAt.set(row.at, [...(goneAt.get(row.at) ?? []), row]);
     else if (row.now !== null) shown.set(row.now, row);
   }
-  const lines = plainLines(state.text ?? '').map((line, at): CodeLine => ({ row: shown.get(at + 1) ?? { ...line.row, old: null }, gone: goneAt.get(at + 1) ?? [] }));
+  const loadedTo = state.cut ? Math.max(0, ...shown.keys()) : Number.POSITIVE_INFINITY;
+  const lines = plainLines(state.text ?? '')
+    .slice(0, loadedTo)
+    .map((line, at): CodeLine => ({ row: shown.get(at + 1) ?? { ...line.row, old: null }, gone: goneAt.get(at + 1) ?? [] }));
   const last = lines.at(-1);
-  if (last) last.tail = [...goneAt].filter(([at]) => at > lines.length).flatMap(([, rows]) => rows);
+  if (last && !state.cut) last.tail = [...goneAt].filter(([at]) => at > lines.length).flatMap(([, rows]) => rows);
   return lines;
 }
 
@@ -76,7 +79,7 @@ function linesOf(state: LedgerFileState): CodeLine[] {
 }
 
 function oldLinesOf(state: LedgerFileState): CodeLine[] {
-  if (isGoneFile(state.rows) && state.oldText !== null) return plainLines(state.oldText).map(({ row }) => ({ row: { ...row, kind: '-', now: null, at: 1 }, gone: [] }));
+  if (state.gone && state.oldText !== null) return plainLines(state.oldText).map(({ row }) => ({ row: { ...row, kind: '-', now: null, at: 1 }, gone: [] }));
   return state.rows.filter((row) => row.kind !== '+').map((row) => ({ row, gone: [] }));
 }
 
@@ -157,11 +160,12 @@ function createLedgerDrawer(source: LedgerSource, commentLines?: DrawerLines): L
     if (shown !== at || !fact) return;
     if (state.text === null) return code.replaceChildren(path, el('p', 'lt-ledger-clip', 'This file cannot be read in this pull request.'));
     const found = spansOf(state, anchor);
-    const missing = state.clipped ? BEYOND_LOADED : `The symbol ${anchorLabel(anchor)} is not in this file.`;
+    const unloaded = state.clipped || state.cut;
+    const missing = unloaded ? BEYOND_LOADED : `The symbol ${anchorLabel(anchor)} is not in this file.`;
     const fresh = state.changed && isFreshFile(state.rows);
     const drawn = [
-      ...found.now.slice(0, MAX_SPANS).map((span) => partEl(linesOf(state), span, state.clipped, 'now')),
-      ...found.old.slice(0, MAX_SPANS).map((span) => partEl(oldLinesOf(state), span, state.clipped, 'old')),
+      ...found.now.slice(0, MAX_SPANS).map((span) => partEl(linesOf(state), span, unloaded, 'now')),
+      ...found.old.slice(0, MAX_SPANS).map((span) => partEl(oldLinesOf(state), span, unloaded, 'old')),
     ];
     const parts = drawn.length ? drawn : [el('p', 'lt-ledger-clip', missing)];
     code.replaceChildren(path, ...(fresh ? [newFileNoteEl()] : []), ...parts);

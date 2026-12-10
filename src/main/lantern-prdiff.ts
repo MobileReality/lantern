@@ -199,6 +199,7 @@ async function mergedStats(root: string, revisions: PrRevisions & { merges: PrMe
     const spanned = await git(root, ['--literal-pathspecs', ...NUMSTAT_ARGS, range.before, range.branch, '--', rel]);
     const counts = spanned.ok ? numstatOf(spanned.stdout)[rel] : undefined;
     if (counts) stats[rel] = counts;
+    else delete stats[rel];
   }
   return stats;
 }
