@@ -1,0 +1,21 @@
+lantern-facts 1
+# 181
+#title chore: release 0.7.2
+#url https://github.com/MobileReality/lantern/pull/181
+#branch chore/release-0.7.2
+#base a167e4832f0b634bc3403a726af0ba82ea48c9b0
+#head 63ba0ee341c4a366531e915977351c5b4fbe9763
+#purpose Lantern is versioned 0.7.2 and its release notes carry the Ledger change.
+
+fact ~ release.version config compat ticket tooling
+#say Lantern reports its version as 0.7.2.
+#was Lantern reported its version as 0.7.1.
+#why The Ledger change is ready to ship and the release is tagged from this version.
+@ package.json#version
+
+fact + release.notes contract domain convention docs partial
+#say The changelog has a dated 0.7.2 section saying every file a pull request changes now appears in its Ledger.
+#was That line sat under Unreleased.
+#why Keep a Changelog: each release gets its own dated section with compare links.
+#gap No test reads the changelog entry text.
+@ CHANGELOG.md#[0.7.2]
