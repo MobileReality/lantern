@@ -222,7 +222,7 @@ src/renderer/lib/lanternledgermodel.ts . pure 40492397aadd
 src/renderer/lib/lanternledgermotion.ts . util 069ffbb86b11
 #feature review-screen
 
-src/renderer/lib/lanternledgerspans.ts . pure af6d1dc710ba
+src/renderer/lib/lanternledgerspans.ts . pure f95688e80b38
 #feature review-screen
 
 src/renderer/lib/lanternledgerstore.ts . util 05224c68e0b8

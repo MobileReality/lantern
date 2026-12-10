@@ -821,7 +821,7 @@ test/lantern-ledger-flow-beside.test.ts . test 5a33548340e9
   = test/helpers/lantern-macro-fixture.ts
   = test/helpers/lantern-map.ts#mapOf
 
-test/lantern-ledger-spans.test.ts . test fabc9cc71417
+test/lantern-ledger-spans.test.ts . test e1b5edb7a5a6
 #feature review-screen
   = src/renderer/lib/lanternledgerspans.ts#symbolHit
   = src/renderer/lib/lanternledgerspans.ts#symbolSpans
@@ -1501,7 +1501,7 @@ test/lantern-pr-parse.test.ts . test d77ac41cd650
 #feature pull-requests
   = src/main/lantern-pr-parse.ts
 
-test/lantern-pr-remerge.test.ts . test 05700712cfec
+test/lantern-pr-remerge.test.ts . test eac9a04ef4de
 #feature pull-requests
   = src/main/lantern-facts.ts#readPrFacts
   = src/main/lantern-prdiff.ts

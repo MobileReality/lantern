@@ -232,7 +232,7 @@
   "lantern-pr-visibility.test.ts": "Checks PR age filtering, dismissal, restoration and focus",
   "lantern-prdiff.test.ts": "Checks revision-correct PR diffs, limits (a diff cut to its hunks is flagged partial) and path guards, and the fallback bases and chosen sides for a PR whose base branch was deleted",
   "lantern-prfile.test.ts": "Checks PR file versions, preview caps and access guards",
-  "lantern-pr-remerge.test.ts": "Checks a pull request merged twice: the files, line counts, diffs and file text of both merges without the changes merged in between, facts from the latest merge, and a pull request merged once or only mentioned unchanged.",
+  "lantern-pr-remerge.test.ts": "Checks a pull request merged twice: the files, line counts, diffs and file text of both merges without the changes merged in between, facts from the latest merge, a number shared with an unrelated earlier merge, a localised or GitHub-style subject, a branch that only starts with the name, and a pull request merged once or only mentioned unchanged.",
   "lantern-primary-lang.test.ts": "Checks primary map language inference and explicit overrides",
   "lantern-project-data-ignored.test.ts": "Checks that a populated .lantern/.project changes nothing the map tools, the file enumeration and the sync commands report, with or without its ignore file.",
   "lantern-prs.test.ts": "Checks local and remote PR discovery, state, caching, fetching (a pull request whose branch was deleted stays as closed) and the flow, with its step files, and the plan items ticked, carried onto each PR, and a newer origin record beating an older checked-out one",

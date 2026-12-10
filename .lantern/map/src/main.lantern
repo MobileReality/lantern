@@ -450,7 +450,7 @@ src/main/lantern-proverlay.ts . service 0442b90dfd9c
   < src/main/lantern-types.ts
   = src/main/lantern-local.ts
 
-src/main/lantern-prs.ts . service e3b4e62289be
+src/main/lantern-prs.ts . service a3b73687239b
 #feature pull-requests
   = src/main/lantern-git.ts
   = src/main/lantern-host-status.ts
