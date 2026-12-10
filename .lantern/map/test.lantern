@@ -1753,7 +1753,7 @@ test/lantern-sync-guide.test.ts . test a902881fea4a
   = test/helpers/git-repo.ts
   = test/helpers/lantern-plan-world.ts
 
-test/lantern-sync-facts.test.ts . test 259c045d8776
+test/lantern-sync-facts.test.ts . test bb498b725b6e
 #feature map-sync
   = skills/lantern-sync/scripts/facts.mjs
   = src/main/lantern-facts-parse.ts#parseFacts
