@@ -4,11 +4,11 @@ lantern-facts 1
 #url https://github.com/MobileReality/lantern/pull/183
 #branch feat/ledger-anchors-must-be-touched
 #base 38b202a869a178e318a73301d20d8df3ef0161a8
-#head 8b2b899dd090bbd5631e3b8c59b43a40f91e6b0e
+#head 8ba047273ab4b0ae0222499bfdc588ce0e6a488f
 #purpose Ledger anchors must point at code the pull request changed, and a record's base must be a branch.
 
 fact + anchor.touched rules domain ticket skills
-#say A Ledger code anchor is refused when its symbol is only in an import or in code the pull request did not change.
+#say A Ledger code anchor is refused when its symbol is only in an import, or neither its own line nor the block that line opens is changed.
 #why Anchors on import lines or untouched functions sent reviewers to code that did not change.
 @ skills/lantern-sync/scripts/facts.mjs#symbolTouched
 @ skills/lantern-sync/scripts/sync.mjs#changedLines

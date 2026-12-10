@@ -5,7 +5,7 @@ lantern-pr 1
 #branch feat/ledger-anchors-must-be-touched
 #base main
 #opened 2026-12-10
-#head 8b2b899dd090bbd5631e3b8c59b43a40f91e6b0e
+#head 8ba047273ab4b0ae0222499bfdc588ce0e6a488f
 #describe what lantern-sync refuses Ledger code anchors on imports or untouched code, and record bases that are commit hashes.
 #describe before An anchor on an import line or an untouched function was accepted; a hash base was written into the record.
 #describe after Both are refused with a message saying what to do instead.
