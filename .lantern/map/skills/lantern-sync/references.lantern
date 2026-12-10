@@ -10,6 +10,6 @@ skills/lantern-sync/references/codex.md . skill ed27bfb3cb90
   @ skills/lantern-setup/scripts/validate.mjs
   @ skills/lantern-sync/references/authority.md
   @ skills/lantern-sync/scripts/sync.mjs
-skills/lantern-sync/references/facts.md . skill df68277f8267
+skills/lantern-sync/references/facts.md . skill 67256afb2e38
 #feature map-sync
   @ skills/lantern-sync/scripts/sync.mjs
