@@ -1,0 +1,41 @@
+lantern-pr 1
+# 184
+#title Add the View PR button to the Ledger header
+#url https://github.com/MobileReality/lantern/pull/184
+#branch feat/ledger-view-pr-button
+#base main
+#opened 2026-12-10
+#head 7790c023c86a251e55141fef600af69a8ee82515
+#describe what The Ledger header of a pull request has the review header's View PR button with the host's logo, at the right of its first row.
+#describe before The Ledger showed the number, state and title only; the host was reachable only from the normal review.
+#describe after The button opens the pull request in the system browser; with no https url there is no button and no gap.
+#describe verified typecheck, lint and the full test suite are green; the new tests fail without the change; the appearance was not seen.
++ test/lantern-ledger-view-link.test.ts
+~ CHANGELOG.md
+~ src/renderer/lantern-ledger.css
+~ src/renderer/lib/lanternledgerhost.ts
+~ src/renderer/lib/lanternledgerview.ts
+~ src/renderer/lib/lanternprpanel.ts
+#order src/renderer/lib/lanternprpanel.ts
+#order src/renderer/lib/lanternledgerview.ts
+#order src/renderer/lib/lanternledgerhost.ts
+#order src/renderer/lantern-ledger.css
+#order test/lantern-ledger-view-link.test.ts
+#order CHANGELOG.md
+#reason test/lantern-ledger-view-link.test.ts Pins the button for both hosts and its absence for a missing or non-https url.
+#reason CHANGELOG.md Tells users the Ledger header now links to the pull request.
+#reason src/renderer/lantern-ledger.css Keeps the button at the right of the first row and the long title wrapping beneath it.
+#reason src/renderer/lib/lanternledgerhost.ts Hands the view the pull request's url, the only place the view can learn it.
+#reason src/renderer/lib/lanternledgerview.ts Puts the host link in the Ledger header so a reader can reach the pull request without leaving the Ledger.
+#reason src/renderer/lib/lanternprpanel.ts Lets the Ledger reuse the review header's link instead of a second copy that could drift.
+#story Reaching the host from the Ledger
+#step actor A reviewer reading a pull request in the Ledger
+#file src/renderer/lib/lanternledgerview.ts
+#step action clicks View PR in the header's first row
+#file src/renderer/lib/lanternledgerhost.ts
+#file src/renderer/lib/lanternprpanel.ts
+#step subject the pull request on GitHub or Bitbucket
+#file src/renderer/lantern-ledger.css
+#file test/lantern-ledger-view-link.test.ts
+#below interaction Can open the pull request in the system browser without leaving the Ledger
+#below consequence The Ledger had no link; the reader switched back to the normal review => The Ledger header carries the same View PR button
