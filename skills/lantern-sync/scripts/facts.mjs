@@ -123,7 +123,7 @@ export function symbolFound(text, symbol) {
 }
 
 const CODE_EXTENSIONS = new Set(['.ts', '.tsx', '.mts', '.cts', '.js', '.jsx', '.mjs', '.cjs', '.vue', '.svelte', '.py']);
-const JS_IMPORT = /^\s*import\b(?!\s*[(.])/;
+const JS_IMPORT = /^\s*import\b(?!\s*[(.:?])/;
 const JS_EXPORT_FROM = /^\s*export\s+(?:type\s+)?(?:\*|\{)/;
 const REQUIRE_LINE = /^\s*(?:const|let|var)\s.*=\s*require\(/;
 const PY_IMPORT = /^\s*(?:import\s+\S|from\s+\S+\s+import\b)/;
@@ -195,10 +195,44 @@ const indentOf = (line) => line.length - line.trimStart().length;
 
 const CLOSER = /^\s*(?:[)}\]>`]|\/>)/;
 
-function indentEnd(lines, start) {
+function stringLines(lines, python) {
+    const inside = new Set();
+    let delimiter = null;
+    lines.forEach((line, at) => {
+        if (delimiter !== null) inside.add(at);
+        for (let i = 0; i < line.length; i++) {
+            if (delimiter !== null) {
+                if (line[i] === '\\') i++;
+                else if (line.startsWith(delimiter, i)) {
+                    i += delimiter.length - 1;
+                    delimiter = null;
+                }
+                continue;
+            }
+            const char = line[i];
+            if ((python && char === '#') || (!python && char === '/' && line[i + 1] === '/')) break;
+            if (!python && char === '`') delimiter = '`';
+            else if (python && (line.startsWith('"""', i) || line.startsWith("'''", i))) {
+                delimiter = line.slice(i, i + 3);
+                i += 2;
+            } else if (char === '"' || char === "'") {
+                const close = line.indexOf(char, i + 1);
+                if (close < 0) break;
+                i = close;
+            }
+        }
+    });
+    return inside;
+}
+
+function indentEnd(lines, start, inside) {
     const base = indentOf(lines[start]);
     let last = start;
     for (let at = start + 1; at < lines.length; at++) {
+        if (inside.has(at)) {
+            last = at;
+            continue;
+        }
         if (lines[at].trim() === '') continue;
         const indent = indentOf(lines[at]);
         if (indent > base || (indent === base && (CLOSER.test(lines[at]) || CONTINUES_WITH.test(lines[at])))) last = at;
@@ -207,10 +241,10 @@ function indentEnd(lines, start) {
     return last;
 }
 
-function bracketEnd(lines, start) {
+function bracketEnd(lines, start, inside) {
     let depth = 0;
     for (let at = start; at < lines.length; at++) {
-        depth += depthChange(lines[at]);
+        if (!inside.has(at)) depth += depthChange(lines[at]);
         if (depth > 0) continue;
         const next = lines.slice(at + 1).find((line) => line.trim() !== '');
         if (CONTINUES_AFTER.test(withoutStrings(lines[at]).trimEnd()) || (next !== undefined && CONTINUES_WITH.test(next))) continue;
@@ -219,12 +253,12 @@ function bracketEnd(lines, start) {
     return lines.length - 1;
 }
 
-const blockEnd = (lines, start) => Math.max(indentEnd(lines, start), bracketEnd(lines, start));
+const blockEnd = (lines, start, inside) => Math.max(indentEnd(lines, start, inside), bracketEnd(lines, start, inside));
 
 function touchesChange(lines, start, end, change, python) {
     for (let line = start + 1; line <= end + 1; line++) if (change.added.has(line)) return true;
-    const last = python ? end + 1 : end;
-    return change.removedAfter.some((after) => after >= start + 1 && after <= last);
+    const last = python || !CLOSER.test(lines[end]) ? end + 1 : end;
+    return change.removedAfter.some((after) => after >= start && after <= last);
 }
 
 function onlyImportChanges(text, baseText, change, extension) {
@@ -264,6 +298,7 @@ export function symbolTouched(text, baseText, symbol, change, extension) {
     const matches = occurrenceMatcher(symbol);
     const imports = importLineSet(text, extension);
     const python = extension === '.py';
+    const inside = stringLines(lines, python);
     if (baseText !== null) {
         const baseLines = splitLines(baseText);
         const baseImports = importLineSet(baseText, extension);
@@ -276,7 +311,7 @@ export function symbolTouched(text, baseText, symbol, change, extension) {
             continue;
         }
         if (change.added.has(at + 1)) return true;
-        if (touchesChange(lines, withDecorators(lines, at), blockEnd(lines, at), change, python)) return true;
+        if (touchesChange(lines, withDecorators(lines, at), blockEnd(lines, at, inside), change, python)) return true;
     }
     return false;
 }

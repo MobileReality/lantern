@@ -195,6 +195,23 @@ describe('a code anchor must point at code the change touched', () => {
     expect(skill.symbolTouched(text, text, symbol, change([line]), extension)).toBe(true);
   });
 
+  it.each([
+    ['a template literal with text at column 0', 'export const PROMPT = `You help.\nBe brief.\nNever guess.\n`;\nexport const z = 1;\n', 'PROMPT', 3, '.ts'],
+    ['a template whose text has an unmatched bracket', 'export function build() {\n  return `\n1) do this\n2) do that\n`;\n}\n', 'build', 3, '.ts'],
+    ['a python docstring at column 0', 'def usage():\n    """\nUsage: tool\n"""\n    return 1\n', 'usage', 3, '.py'],
+    ['a python return after a column-0 docstring', 'def usage():\n    """\nUsage: tool\n"""\n    return 1\n', 'usage', 5, '.py'],
+  ])('keeps the block of %s whole', (_label, text, symbol, line, extension) => {
+    expect(skill.symbolTouched(text, text, symbol, change([line]), extension)).toBe(true);
+  });
+
+  it.each([
+    ['a removed top decorator', '@Get()\nfindAll() {\n  return 1;\n}\n', 'findAll', change([], [0], [1]), '.ts'],
+    ['a removed union member', "export type Kind =\n  | 'a'\n", 'Kind', change([], [2], [3]), '.ts'],
+    ['a removed chained call', 'const load = db\n  .select()\n', 'load', change([], [2], [3]), '.ts'],
+  ])('accepts %s', (_label, text, symbol, lines, extension) => {
+    expect(skill.symbolTouched(text, `${text}  X\n`, symbol, lines, extension)).toBe(true);
+  });
+
   it('does not swallow code after an import assignment', () => {
     const text = "import fs = require('fs');\n\nexport function load(p: string) {\n  return fs.read(p);\n}\nexport const z = 1;\n";
     expect(skill.symbolTouched(text, text, 'load', change([6]), '.ts')).toBe(false);
