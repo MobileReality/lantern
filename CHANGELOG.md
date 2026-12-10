@@ -6,6 +6,8 @@ All notable changes to Lantern are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.7.2] - 2026-12-10
+
 ### Changed
 
 - Every file a pull request changes now appears in its Ledger: the facts are refused, and the check
@@ -275,7 +277,8 @@ All notable changes to Lantern are listed here. The format follows
 - Issue templates and a pull request template.
 - GitHub pull request state in the review view.
 
-[Unreleased]: https://github.com/MobileReality/lantern/compare/v0.7.1...HEAD
+[Unreleased]: https://github.com/MobileReality/lantern/compare/v0.7.2...HEAD
+[0.7.2]: https://github.com/MobileReality/lantern/compare/v0.7.1...v0.7.2
 [0.7.1]: https://github.com/MobileReality/lantern/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/MobileReality/lantern/compare/v0.6.1...v0.7.0
 [0.6.1]: https://github.com/MobileReality/lantern/compare/v0.6.0...v0.6.1
