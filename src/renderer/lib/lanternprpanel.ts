@@ -129,7 +129,7 @@ function mapMissingHtml(ctx: PrPanelContext) {
   return pill ? `<div class="pr-meta pr-map-row">${pill}</div>` : '';
 }
 
-function openLinkHtml(pr: LanternPr) {
+function openLinkHtml(pr: Pick<LanternPr, 'url'>) {
   const host = providerOfRecordUrl(pr.url);
   return isHttpsUrl(pr.url) ? `<a class="lt-btn lt-primary pr-open-link" href="${esc(pr.url)}" target="_blank" rel="noopener noreferrer">${host ? providerLogo(host).outerHTML : ''}View PR</a>` : '';
 }
@@ -207,5 +207,5 @@ function prPanelHtml(ctx: PrPanelContext) {
   );
 }
 
-export { fileRow, isHttpsUrl, prHeadHtml, prMarks, prPanelHtml, reviewSequence };
+export { fileRow, isHttpsUrl, openLinkHtml, prHeadHtml, prMarks, prPanelHtml, reviewSequence };
 export type { FileMark, PrMark, PrPanelContext };

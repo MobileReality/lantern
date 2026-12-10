@@ -15,6 +15,7 @@ import { afterMotion } from './lanternledgermotion';
 import { motionOn } from './lanternmove';
 import { BLOCK_LABEL, CHANGE_LABEL, DECIDER_LABEL, FILTER_HINT, FILTER_KEYS, FILTER_LABEL, GROUPING_LABEL, REASON_HINT, REASON_LABEL, countsOf, groupsOf, hasTest, matches } from './lanternledgermodel';
 import type { FactGroup, FilterKey, Grouping } from './lanternledgermodel';
+import { openLinkHtml } from './lanternprpanel';
 import { runFileStep } from './lanternreview';
 import { isSelectingWithin } from './textselection';
 import { browserVerifyStore } from './lanternledgerstore';
@@ -37,6 +38,7 @@ interface LedgerIdentity {
   stateClass: string;
   title: string;
   branch?: string;
+  url?: string;
 }
 
 interface LedgerView {
@@ -259,6 +261,7 @@ function createLedgerView(opts: LedgerViewOptions): LedgerView {
     const tag = el('p', 'lt-ledger-id');
     tag.append(el('b', 'lt-ledger-number', `#${doc.id || opts.pr}`));
     if (identity?.state) tag.append(el('span', `pr-badge ${identity.stateClass}`, identity.state));
+    tag.insertAdjacentHTML('beforeend', openLinkHtml({ url: identity?.url ?? '' }));
     head.append(tag, el('h1', 'lt-ledger-title', doc.title || identity?.title || `#${opts.pr}`));
     if (doc.purpose) head.append(el('p', 'lt-ledger-purpose', doc.purpose));
     page.replaceChildren(head, commentBar, summaryEl(doc));

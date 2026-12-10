@@ -4,6 +4,8 @@
 .lt-ledger { display: block; min-width: 0; color: var(--lt-ink); }
 .lt-ledger-page { container: lt-ledger / inline-size; min-width: 0; }
 .lt-ledger-id { display: flex; align-items: baseline; gap: 8px; margin: 0 0 4px; font-size: var(--fs-sm); }
+.lt-ledger-id:has(.pr-open-link) { align-items: center; }
+.lt-ledger-id .pr-open-link { margin-left: auto; flex-shrink: 0; padding: 3px 10px; font-size: var(--fs-sm); }
 .lt-ledger-number { color: var(--lt-ink-2); font-family: var(--lt-mono); }
 .lt-ledger-title { margin: 0 0 4px; font-size: var(--fs-lg); font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
 .lt-ledger-purpose { margin: 0 0 12px; max-width: 80ch; color: var(--lt-ink-2); font-size: var(--fs-md); line-height: 1.5; }

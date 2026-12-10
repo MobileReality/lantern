@@ -6,6 +6,10 @@ All notable changes to Lantern are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- The Ledger header has the "View PR" button of the review header, at the right of its first row.
+
 ## [0.7.2] - 2026-12-10
 
 ### Changed
