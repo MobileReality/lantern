@@ -1,0 +1,55 @@
+lantern-facts 1
+# 182
+#title fix: open Ledger facts on the code they are about
+#url https://github.com/MobileReality/lantern/pull/182
+#branch fix/ledger-anchored-code
+#base 38b202a869a178e318a73301d20d8df3ef0161a8
+#head 4bfc5d8a92d91f59bac19dd071af576e2d5590e8
+#purpose Opening a fact in the Ledger shows the code the fact is about, not an empty or unrelated fragment.
+
+fact ~ remerge.covers-all rules domain ticket app
+#say A pull request merged more than once shows the files, line counts, diffs and file text of every merge, and none of the changes other pull requests merged in between.
+#was Only the newest merge was shown, so a follow-up merge hid the rest of the pull request.
+#why The audit found a pull request merged twice under one number listing only the follow-up; a file takes the range from the first merge that touched it to the last one.
+@ src/main/lantern-prs.ts#mergeChains
+@ src/main/lantern-pr-revisions.ts#mergesOf
+@ src/main/lantern-pr-span.ts#fileRange
+@ src/main/lantern-prdiff.ts#mergedStats
+@ src/main/lantern-prfile.ts#fileRange
+@test test/lantern-pr-remerge.test.ts#"counts the files of every merge and none that landed on the base in between"
+
+fact ~ spans.definition rules domain ticket app
+#say A fact anchored on a method or function opens on its definition with its whole body, whatever its modifiers, signature layout or language, ahead of any call or import.
+#was A signature spanning several lines ended the block early, and a call site could beat a method written with private, static or override.
+#why The code a fact names is the definition; a call or an import is only a mention of it.
+@ src/renderer/lib/lanternledgerspans.ts#symbolHit
+@test test/lantern-ledger-spans.test.ts#"takes the body of a method whose parameter object closes on a line of its own"
+
+fact + spans.changed-use rules domain agent app
+#say A name with no definition in the file opens on the lines the pull request changed, and on an import line only when nothing else is left.
+#why Such a name is used, not defined, here; the changed use is the code the fact is about. The choice of changed lines first is the agent's.
+@ src/renderer/lib/lanternledgerspans.ts#usedSpans
+@ src/renderer/lib/lanternledgerdiff.ts#changedLines
+@test test/lantern-ledger-spans.test.ts#"prefers the lines the pull request changed"
+
+fact + removed.shown effects domain ticket app
+#say A removed file, and code that exists only on removed lines of a file that stays, show those removed lines in the Diff and in the drawer.
+#was The drawer said the symbol was not in the file and the Diff showed nothing, because only the new text was searched.
+#why A fact about removed behaviour has to point at the removed code, which only the old text holds.
+@ src/renderer/lib/lanternledgerdiff.ts#spansOf
+@ src/renderer/lib/lanternledgercode.ts#oldLinesOf
+@test test/lantern-ledger-anchors.test.ts#"shows the removed lines of a symbol in the drawer instead of saying it is not in the file"
+
+fact ~ partial.honest errors domain ticket app
+#say When a file's diff was cut down to its hunks, the Ledger reads the real file for the code and says the code was not loaded, never that a symbol is absent.
+#was The hunks were joined as if they were the whole file, so a symbol was searched in fragments and could be called missing.
+#why Not having loaded a part of a file proves nothing about the file; the diff now says when it is partial.
+@ src/main/lantern-prdiff.ts#hunksOnly
+@ src/renderer/lib/lanternledgerdiff.ts#createLedgerSource
+@ src/renderer/lib/lanternledgercode.ts#mergedLines
+@test test/lantern-ledger-anchors.test.ts#"does not say the symbol is absent when the part of the file that holds it was not loaded"
+@test test/lantern-prdiff.test.ts#"falls back to three lines of context when a whole-file diff would be cut off"
+
+ceremony changelog
+#say The changelog lists the four Ledger fixes.
+@doc CHANGELOG.md

@@ -1,0 +1,72 @@
+lantern-pr 1
+# 182
+#title fix: open Ledger facts on the code they are about
+#url https://github.com/MobileReality/lantern/pull/182
+#branch fix/ledger-anchored-code
+#base main
+#opened 2026-12-10
+#head 4bfc5d8a92d91f59bac19dd071af576e2d5590e8
+#describe what Opening a fact in the Ledger now shows the code the fact is about: all merges of a pull request merged twice, the removed lines of a removed file, the definition with its body, and a not-loaded note instead of a false absence.
+#describe before A pull request merged twice showed only its follow-up; a removed file said the symbol is not in the file; a modified method lost to its call site.
+#describe after Both merges, the removed lines and the definition with its body are shown.
+#describe verified pnpm run typecheck, pnpm lint and pnpm test are green; the new tests fail on main.
++ src/main/lantern-pr-span.ts
++ test/lantern-ledger-anchors.test.ts
++ test/lantern-ledger-spans.test.ts
++ test/lantern-pr-remerge.test.ts
+~ CHANGELOG.md
+~ src/main/lantern-pr-revisions.ts
+~ src/main/lantern-prdiff.ts
+~ src/main/lantern-prfile.ts
+~ src/main/lantern-prs.ts
+~ src/renderer/lib/lanternledgercode.ts
+~ src/renderer/lib/lanternledgerdiff.ts
+~ src/renderer/lib/lanternledgerspans.ts
+~ test/lantern-prdiff.test.ts
+#order src/main/lantern-pr-revisions.ts
+#order src/main/lantern-pr-span.ts
+#order src/main/lantern-prs.ts
+#order src/main/lantern-prdiff.ts
+#order src/main/lantern-prfile.ts
+#order src/renderer/lib/lanternledgerspans.ts
+#order src/renderer/lib/lanternledgerdiff.ts
+#order src/renderer/lib/lanternledgercode.ts
+#order test/lantern-pr-remerge.test.ts
+#order test/lantern-ledger-spans.test.ts
+#order test/lantern-ledger-anchors.test.ts
+#order test/lantern-prdiff.test.ts
+#order CHANGELOG.md
+#reason src/main/lantern-pr-span.ts Gives one file the range from before the first merge that touched it to the last merge that touched it
+#reason test/lantern-ledger-anchors.test.ts Proves removed files, removed-only code and cut diffs show their code and never claim a symbol absent
+#reason test/lantern-ledger-spans.test.ts Proves the span rules for signatures, modifiers, languages, calls and imports
+#reason test/lantern-pr-remerge.test.ts Proves a pull request merged twice covers both merges without the changes merged in between
+#reason CHANGELOG.md Lists the four Ledger fixes under Unreleased in user terms
+#reason src/main/lantern-pr-revisions.ts Carries the ordered list of merges on the revisions when a pull request was merged more than once
+#reason src/main/lantern-prdiff.ts Diffs and counts lines over that range, and flags a diff cut to its hunks as partial
+#reason src/main/lantern-prfile.ts Reads a file as the merge that last touched it left it, or as before the first merge for a removed file
+#reason src/main/lantern-prs.ts Keeps every merge commit that names a pull request instead of only the newest, and takes the latest from the subject line
+#reason src/renderer/lib/lanternledgercode.ts Draws removed lines and real file lines in the drawer, with the not-loaded message when the code was not read
+#reason src/renderer/lib/lanternledgerdiff.ts Tracks old text, cut and partial diffs and removed files, so spans are found on the right side and never called absent when not loaded
+#reason src/renderer/lib/lanternledgerspans.ts Finds the definition with its body before call sites and imports, and prefers changed lines when there is no definition
+#reason test/lantern-prdiff.test.ts Pins that only the 3-line fallback sets partial
+#story Open a fact whose pull request was merged twice
+#step actor A reviewer
+#step action opens a fact in the Ledger
+#file src/main/lantern-prdiff.ts
+#file src/main/lantern-pr-span.ts
+#step subject of a pull request merged twice
+#file src/main/lantern-prs.ts
+#file test/lantern-pr-remerge.test.ts
+#below interaction Sees the code of both merges, none merged in between
+#below consequence Only the follow-up merge was shown => Every merge of the pull request is shown
+#story Open a fact anchored in removed or large code
+#step actor A reviewer
+#step action opens the diff or drawer of a fact
+#file src/renderer/lib/lanternledgercode.ts
+#step subject anchored in a removed file or a big file
+#file src/renderer/lib/lanternledgerdiff.ts
+#file src/renderer/lib/lanternledgerspans.ts
+#file test/lantern-ledger-anchors.test.ts
+#file test/lantern-ledger-spans.test.ts
+#below interaction Reads the code the fact is about
+#below consequence An empty or unrelated fragment => The definition, its removed lines or a not-loaded note
