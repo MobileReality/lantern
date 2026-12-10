@@ -3,8 +3,8 @@ lantern-facts 1
 #title feat: refuse untouched Ledger anchors and commit-hash record bases
 #url https://github.com/MobileReality/lantern/pull/183
 #branch feat/ledger-anchors-must-be-touched
-#base 38b202a869a178e318a73301d20d8df3ef0161a8
-#head 8ba047273ab4b0ae0222499bfdc588ce0e6a488f
+#base f13cbc91423f4255ef667edaa2919a4731b2aad2
+#head 3996db9331fb7dc3719e90d11640a6e1518066a6
 #purpose Ledger anchors must point at code the pull request changed, and a record's base must be a branch.
 
 fact + anchor.touched rules domain ticket skills
