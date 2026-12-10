@@ -187,6 +187,32 @@ describe('a code anchor must point at code the change touched', () => {
     expect(skill.symbolTouched(text, text, symbol, change([line]), extension)).toBe(true);
   });
 
+  it.each([
+    ['an added decorator', '@Get()\nfindAll() {\n  return 1;\n}\n', 'findAll', 1, '.ts'],
+    ['a changed multi-line decorator call', '@Component({\n  standalone: true,\n})\nclass Cmp {}\n', 'Cmp', 2, '.ts'],
+    ['a changed python decorator', "@app.get('/a')\ndef view():\n    return 1\n", 'view', 1, '.py'],
+  ])('counts %s as part of the definition', (_label, text, symbol, line, extension) => {
+    expect(skill.symbolTouched(text, text, symbol, change([line]), extension)).toBe(true);
+  });
+
+  it('does not swallow code after an import assignment', () => {
+    const text = "import fs = require('fs');\n\nexport function load(p: string) {\n  return fs.read(p);\n}\nexport const z = 1;\n";
+    expect(skill.symbolTouched(text, text, 'load', change([6]), '.ts')).toBe(false);
+    expect(skill.symbolTouched(text, text, 'load', change([4]), '.ts')).toBe(true);
+  });
+
+  it('accepts a symbol whose own line was removed while the name survives elsewhere', () => {
+    const head = 'function a() {}\nfunction validate() {}\n';
+    const base = 'function a() {\n  validate();\n}\nfunction validate() {}\n';
+    expect(skill.symbolTouched(head, base, 'validate', change([], [1], [2]), '.ts')).toBe(true);
+  });
+
+  it('accepts a file where an import and its blank line were removed', () => {
+    const head = 'export function f() {}\n';
+    const base = "import b from 'b';\n\nexport function f() {}\n";
+    expect(skill.symbolTouched(head, base, 'f', change([], [0], [1, 2]), '.ts')).toBe(true);
+  });
+
   it('accepts a python function whose last statement was removed', () => {
     const text = 'def g(a):\n    x = 1\n';
     expect(skill.symbolTouched(text, `${text}    log(x)\n`, 'g', change([], [2], [3]), '.py')).toBe(true);

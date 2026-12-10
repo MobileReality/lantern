@@ -133,6 +133,8 @@ const IMPORT_SPAN_MAX = 200;
 const CONTINUES_AFTER = /(?:=>|=|\|\||&&|\+|\?|,)\s*$/;
 const CONTINUES_WITH = /^\s*(?:\.|\?|:|\|\||&&|\+|=>|\{|\|)/;
 
+const IMPORT_ASSIGN = /^\s*import\s+(?:type\s+)?[\w$]+\s*=/;
+
 function importEnd(lines, start, python) {
     const stop = Math.min(lines.length, start + IMPORT_SPAN_MAX);
     if (python) {
@@ -141,6 +143,7 @@ function importEnd(lines, start, python) {
         for (let at = start + 1; at < stop; at++) if (lines[at].includes(')')) return at;
         return start;
     }
+    if (IMPORT_ASSIGN.test(lines[start])) return start;
     for (let at = start; at < stop; at++) if (STRING_AT_END.test(lines[at]) || FROM_STRING.test(lines[at])) return at;
     return start;
 }
@@ -228,11 +231,30 @@ function onlyImportChanges(text, baseText, change, extension) {
     if (change.added.size + change.removedBefore.size === 0) return false;
     const imports = importLineSet(text, extension);
     const lines = splitLines(text);
-    if (![...change.added].every((line) => imports.has(line) || lines.at(line - 1)?.trim() === '')) return false;
+    if (![...change.added].every((line) => imports.has(line) || isNoise(lines.at(line - 1)))) return false;
     if (change.removedBefore.size === 0) return true;
     if (baseText === null) return false;
+    const baseLines = splitLines(baseText);
     const baseImports = importLineSet(baseText, extension);
-    return [...change.removedBefore].every((line) => baseImports.has(line));
+    return [...change.removedBefore].every((line) => baseImports.has(line) || isNoise(baseLines.at(line - 1)));
+}
+
+const isNoise = (line) => line === undefined || /^\s*(?:\/\/.*)?$/.test(line);
+
+function withDecorators(lines, at) {
+    let start = at;
+    for (;;) {
+        let depth = 0;
+        let found = -1;
+        for (let up = start - 1; up >= 0 && up >= start - IMPORT_SPAN_MAX; up--) {
+            depth += depthChange(lines[up]);
+            if (depth < 0) continue;
+            if (/^\s*@/.test(lines[up])) found = up;
+            break;
+        }
+        if (found < 0) return start;
+        start = found;
+    }
 }
 
 export function symbolTouched(text, baseText, symbol, change, extension) {
@@ -242,10 +264,19 @@ export function symbolTouched(text, baseText, symbol, change, extension) {
     const matches = occurrenceMatcher(symbol);
     const imports = importLineSet(text, extension);
     const python = extension === '.py';
+    if (baseText !== null) {
+        const baseLines = splitLines(baseText);
+        const baseImports = importLineSet(baseText, extension);
+        if ([...change.removedBefore].some((line) => matches(baseLines[line - 1] ?? '') && !baseImports.has(line))) return true;
+    }
     for (let at = 0; at < lines.length; at++) {
-        if (!matches(lines[at]) || imports.has(at + 1)) continue;
+        if (!matches(lines[at])) continue;
+        if (imports.has(at + 1)) {
+            if (change.added.has(at + 1) && /^\s*export\b/.test(lines[at])) return true;
+            continue;
+        }
         if (change.added.has(at + 1)) return true;
-        if (touchesChange(lines, at, blockEnd(lines, at), change, python)) return true;
+        if (touchesChange(lines, withDecorators(lines, at), blockEnd(lines, at), change, python)) return true;
     }
     return false;
 }
