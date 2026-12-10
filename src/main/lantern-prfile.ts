@@ -7,6 +7,7 @@ import { git } from './lantern-git';
 import { isLocalId, localRevisions } from './lantern-local';
 import { loadPrsDetailed } from './lantern-prs';
 import { resolvePrRevisions, unreadableReason } from './lantern-pr-revisions';
+import { fileRange } from './lantern-pr-span';
 import type { PrLoadDetailed } from './lantern-prs';
 import type { LanternPr } from './lantern-types';
 import type { CodeSource } from '../shared/code-highlighting';
@@ -95,7 +96,8 @@ async function readPrFile(project: unknown, prId: unknown, rel: unknown): Promis
     const removed = pr.files.some((f) => f.path === rel && f.kind === 'removed');
     const revisions = await resolvePrRevisions(root, pr, load);
     if (!revisions) return unavailable('the pull request commits are not available locally', removed ? 'before' : 'branch');
-    const revision = removed ? revisions.before ?? revisions.removedBefore : revisions.branch;
+    const range = await fileRange(root, revisions, rel);
+    const revision = removed ? range.before ?? revisions.removedBefore : range.branch;
     if (!revision) return unavailable('the pull request base is not available locally', removed ? 'before' : 'branch');
     return show(root, revision, rel, removed ? 'before' : 'branch');
   } catch (e) {

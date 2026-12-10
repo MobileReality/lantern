@@ -393,12 +393,17 @@ src/main/lantern-pr-remote.ts . service 7715ea0227e3
   = src/main/lantern-git.ts
   = src/main/lantern-pr-parse.ts
 
-src/main/lantern-pr-revisions.ts . service eab97f4bd90c
+src/main/lantern-pr-revisions.ts . service fca2399d618d
 #feature pull-requests
   = src/main/lantern-git.ts
   = src/main/lantern-pr-remote.ts#listRemoteBranches
   = src/main/lantern-prs.ts
   < src/main/lantern-types.ts
+
+src/main/lantern-pr-span.ts . service 490955318b62
+#feature pull-requests
+  = src/main/lantern-git.ts
+  < src/main/lantern-pr-revisions.ts#PrRevisions
 
 src/main/lantern-pr-warm.ts . service e401dc39af3b
 #feature pull-requests
@@ -406,24 +411,26 @@ src/main/lantern-pr-warm.ts . service e401dc39af3b
   = src/main/lantern-pr-revisions.ts#resolvePrRevisions
   = src/main/lantern-prs.ts
 
-src/main/lantern-prdiff.ts . service d4c5a3acfa69
+src/main/lantern-prdiff.ts . service 847a3f0f9554
 #feature pull-requests
   = src/main/filecontent.ts
   = src/main/lantern-git.ts
   = src/main/lantern-prs.ts
   = src/main/lantern-pr-revisions.ts
+  = src/main/lantern-pr-span.ts#fileRange
   = src/main/lsp/source-provenance.ts
   < src/main/lantern-types.ts
   < src/shared/code-preview.ts
   < src/shared/code-highlighting.ts
   = src/main/lantern-local.ts
 
-src/main/lantern-prfile.ts . service 78d431dbf73d
+src/main/lantern-prfile.ts . service 0dba1674df27
 #feature pull-requests
   = src/main/filecontent.ts
   = src/main/lantern-git.ts
   = src/main/lantern-prs.ts
   = src/main/lantern-pr-revisions.ts
+  = src/main/lantern-pr-span.ts#fileRange
   = src/main/lsp/source-provenance.ts
   < src/main/lantern-types.ts
   < src/shared/code-preview.ts
@@ -443,7 +450,7 @@ src/main/lantern-proverlay.ts . service 0442b90dfd9c
   < src/main/lantern-types.ts
   = src/main/lantern-local.ts
 
-src/main/lantern-prs.ts . service 121340d07a18
+src/main/lantern-prs.ts . service a3b73687239b
 #feature pull-requests
   = src/main/lantern-git.ts
   = src/main/lantern-host-status.ts

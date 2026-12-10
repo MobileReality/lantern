@@ -800,6 +800,11 @@ test/lantern-ledger-colour.test.ts . test e9fddbd2b433
   = src/renderer/lib/lanternledgerview.ts#createLedgerView
   = src/main/lantern-facts-parse.ts#parseFacts
 
+test/lantern-ledger-anchors.test.ts . test bce195e65ec6
+#feature review-screen
+  = src/main/lantern-facts-parse.ts#parseFacts
+  = src/renderer/lib/lanternledgerview.ts#createLedgerView
+
 test/lantern-ledger-comments.test.ts . test cc6a2a05148d
 #feature review-comments
   = src/main/lantern-facts-parse.ts#parseFacts
@@ -815,6 +820,11 @@ test/lantern-ledger-flow-beside.test.ts . test 5a33548340e9
   = src/renderer/lib/lanternview.ts#mountLanternView
   = test/helpers/lantern-macro-fixture.ts
   = test/helpers/lantern-map.ts#mapOf
+
+test/lantern-ledger-spans.test.ts . test e1b5edb7a5a6
+#feature review-screen
+  = src/renderer/lib/lanternledgerspans.ts#symbolHit
+  = src/renderer/lib/lanternledgerspans.ts#symbolSpans
 
 test/lantern-ledger-view.test.ts . test 255316aa2085
 #feature review-screen
@@ -1491,6 +1501,15 @@ test/lantern-pr-parse.test.ts . test d77ac41cd650
 #feature pull-requests
   = src/main/lantern-pr-parse.ts
 
+test/lantern-pr-remerge.test.ts . test eac9a04ef4de
+#feature pull-requests
+  = src/main/lantern-facts.ts#readPrFacts
+  = src/main/lantern-prdiff.ts
+  = src/main/lantern-pr-revisions.ts#resolvePrRevisions
+  = src/main/lantern-prfile.ts#readPrFile
+  = src/main/lantern-prs.ts#loadPrsDetailed
+  = test/helpers/git-repo.ts
+
 test/lantern-pr-refresh-button.test.ts . test 9b7612f311b2
 #feature pull-requests
   = src/renderer/lib/lanternview.ts
@@ -1522,7 +1541,7 @@ test/lantern-pr-visibility.test.ts . test c0fa92be7615
   = src/renderer/lib/lanternview.ts
   = test/helpers/lantern-map.ts
 
-test/lantern-prdiff.test.ts . test f9a6ad836d38
+test/lantern-prdiff.test.ts . test b36cc8d7a2d0
 #feature pull-requests
   = src/main/lantern-prdiff.ts
   < src/shared/code-preview.ts
