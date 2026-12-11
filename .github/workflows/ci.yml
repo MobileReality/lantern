@@ -35,12 +35,20 @@ jobs:
 
       - run: pnpm test
 
-  test-windows:
-    name: test (windows-2022)
+  test-windows-shard:
+    name: test-shard (windows-2022) ${{ matrix.shard }}/4
     runs-on: windows-2022
-    timeout-minutes: 180
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Keep Defender from scanning the workspace, the temp folder and the processes the tests spawn
+        shell: pwsh
+        run: Add-MpPreference -ExclusionPath "${{ github.workspace }}","${{ runner.temp }}" -ExclusionProcess "node.exe","git.exe"
 
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
@@ -53,7 +61,25 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      - run: pnpm test
+      - name: Run this shard of the unit tests with the temp folder on the runner's fast drive
+        env:
+          TEMP: ${{ runner.temp }}
+          TMP: ${{ runner.temp }}
+        run: pnpm exec vitest run --shard=${{ matrix.shard }}/4 --reporter=default --reporter=json --outputFile.json=${{ runner.temp }}/vitest-shard.json
+
+      - name: Show where this shard spent its time
+        if: ${{ !cancelled() }}
+        run: node scripts/ci-shard-summary.mjs ${{ runner.temp }}/vitest-shard.json "Shard ${{ matrix.shard }}/4"
+
+  test-windows:
+    name: test (windows-2022)
+    needs: test-windows-shard
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Fail unless every Windows shard succeeded
+        run: test "${{ needs.test-windows-shard.result }}" = "success"
 
   e2e:
     name: e2e

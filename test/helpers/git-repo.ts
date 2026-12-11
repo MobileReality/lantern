@@ -18,11 +18,23 @@ function write(root: string, rel: string, text: string) {
   fs.writeFileSync(file, text);
 }
 
+function headOf(root: string) {
+  const dotGit = path.join(root, '.git');
+  try {
+    const head = fs.readFileSync(path.join(dotGit, 'HEAD'), 'utf8').trim();
+    const ref = /^ref: (.+)$/.exec(head)?.[1];
+    if (!ref) return head;
+    const sha = fs.readFileSync(path.join(dotGit, ref), 'utf8').trim();
+    if (/^[0-9a-f]{40,64}$/.test(sha)) return sha;
+  } catch {}
+  return git(root, ['rev-parse', 'HEAD']);
+}
+
 function commitFile(root: string, rel: string, text: string, message: string, date?: string) {
   write(root, rel, text);
   git(root, ['add', '--', rel]);
   git(root, ['commit', '-q', '-m', message], date);
-  return git(root, ['rev-parse', 'HEAD']);
+  return headOf(root);
 }
 
 interface PrRecordInput {
@@ -69,14 +81,51 @@ interface World {
   project: string;
 }
 
+function setRemoteUrl(project: string, url: string) {
+  const file = path.join(project, '.git', 'config');
+  const quoted = `"${url.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
+  const next = fs.readFileSync(file, 'utf8').replace(/(\[remote "origin"\][^[]*?\burl = )[^\n]*/, (_, head: string) => `${head}${quoted}`);
+  fs.writeFileSync(file, next);
+}
+
+function copyWorld(template: World): World {
+  const dir = makeTmp('ccm-lantern-prs-');
+  fs.cpSync(template.dir, dir, { recursive: true, preserveTimestamps: true });
+  const world = { dir, origin: path.join(dir, 'origin.git'), project: path.join(dir, 'project') };
+  setRemoteUrl(world.project, world.origin);
+  return world;
+}
+
+const templates = new Map<string, World>();
+
+function templateWorld(key: string, build: (world: World) => void): World {
+  const known = templates.get(key);
+  if (known) return known;
+  const world = buildWorld();
+  build(world);
+  templates.set(key, world);
+  if (templates.size === 1) process.once('exit', () => {
+      for (const t of templates.values()) fs.rmSync(t.dir, { recursive: true, force: true });
+    });
+  return world;
+}
+
 function makeWorld(): World {
+  return copyWorld(templateWorld('base', () => {}));
+}
+
+function makeWorldFrom(key: string, build: (world: World) => void): World {
+  return copyWorld(templateWorld(key, build));
+}
+
+function buildWorld(): World {
   const dir = makeTmp('ccm-lantern-prs-');
   const origin = path.join(dir, 'origin.git');
   const project = path.join(dir, 'project');
   fs.mkdirSync(origin);
   fs.mkdirSync(project);
-  git(origin, ['init', '-q', '--bare', '-b', 'main']);
-  git(project, ['init', '-q', '-b', 'main']);
+  git(origin, ['init', '-q', '--template=', '--bare', '-b', 'main']);
+  git(project, ['init', '-q', '--template=', '-b', 'main']);
   git(project, ['remote', 'add', 'origin', origin]);
   commitFile(project, 'src/app.ts', 'export {};\n', 'init');
   commitFile(project, '.lantern/map/src.lantern', 'lantern 1\n# src\n\nsrc/app.ts . service 000000000000 | app entry\n', 'map');
@@ -99,5 +148,5 @@ function squashMerge(root: string, branch: string, id: number) {
   git(root, ['commit', '-q', '-m', `feat: work ${id} (#${id})`]);
 }
 
-export { git, write, commitFile, commitRecord, prRecord, makeTmp, removeTmp, makeWorld, branchOff, mergeNoFf, squashMerge };
+export { git, write, commitFile, commitRecord, prRecord, makeTmp, removeTmp, makeWorld, makeWorldFrom, setRemoteUrl, branchOff, mergeNoFf, squashMerge };
 export type { World, PrRecordInput };
