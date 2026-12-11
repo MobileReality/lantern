@@ -833,6 +833,11 @@ test/lantern-ledger-view.test.ts . test 255316aa2085
   = src/renderer/lib/lanternview.ts#mountLanternView
   = test/helpers/lantern-map.ts#mapOf
 
+test/lantern-ledger-view-link.test.ts . test 36ee33e020f7
+#feature review-screen
+  = src/main/lantern-facts-parse.ts#parseFacts
+  = src/renderer/lib/lanternledgerview.ts#createLedgerView
+
 test/lantern-lift.test.ts . test aff9340cafdb
 #feature file-graph
   < src/main/lantern.ts
