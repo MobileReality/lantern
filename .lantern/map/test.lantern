@@ -2274,11 +2274,11 @@ test/serveweb-code-paths.test.ts . test af3267820172
 #feature serve-web
   = src/main/serveweb-code-paths.ts
 
-test/serveweb-launch-wiring.test.ts . test 3bffe2ef65bd
+test/serveweb-launch-wiring.test.ts . test b794441d37f9
 #feature serve-web
   = src/main/serveweb.ts
 
-test/serveweb-launch.test.ts . test 4f1d62185dd6
+test/serveweb-launch.test.ts . test 4e287d31a721
 #feature serve-web
   = src/main/serveweb-launch.ts
 

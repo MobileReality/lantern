@@ -801,7 +801,7 @@ src/main/serveweb-code-paths.ts . pure e97c99e06c88
 src/main/serveweb-failure.ts . pure 012f37ae6ce7
 #feature serve-web
 
-src/main/serveweb-launch.ts . pure 91a61d8b2815
+src/main/serveweb-launch.ts . pure 61005827ff04
 #feature serve-web
 
 src/main/serveweb-license.ts . service 38a85a457793
@@ -828,7 +828,7 @@ src/main/serveweb-reclaim.ts . service 4bae2cb5af8c
 src/main/serveweb-settings.ts . service 95c6102e988e
 #feature serve-web
 
-src/main/serveweb.ts . service 3912a2d153c8
+src/main/serveweb.ts . service e1ad701de534
 #feature serve-web
   > src/main/diagnostics/editor-server.ts#createServerOutputReporter
   > src/main/diagnostics/editor-server.ts#describeServerStop
