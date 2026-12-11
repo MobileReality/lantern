@@ -106,7 +106,12 @@ async function startServer(reclaimIdleHosts: boolean, consent = licence(true), a
 function onPlatform(platform: NodeJS.Platform) {
   const real = Object.getOwnPropertyDescriptor(process, 'platform')!;
   Object.defineProperty(process, 'platform', { value: platform });
-  return () => Object.defineProperty(process, 'platform', real);
+  vi.stubEnv('LOCALAPPDATA', 'C:\\Users\\someone\\AppData\\Local');
+  for (const name of ['ProgramFiles', 'ProgramFiles(x86)']) vi.stubEnv(name, '');
+  return () => {
+    vi.unstubAllEnvs();
+    Object.defineProperty(process, 'platform', real);
+  };
 }
 
 beforeEach(() => {
