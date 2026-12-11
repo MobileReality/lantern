@@ -21,7 +21,7 @@ All notable changes to Lantern are listed here. The format follows
   the pull request review, which was switched off. Reasons for the files of a local change are
   written as before, and the `language.explainers` setting still sets their language. Explanations
   saved earlier stay in `.lantern/.project/explains/`; Lantern no longer reads them, and a saved key
-  binding or pop-out window that names Explain is ignored.
+  binding that names Explain is ignored.
 
 ### Fixed
 
