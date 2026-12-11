@@ -68,9 +68,6 @@ src/renderer/lib/dragscroll.ts . component 91a50c9f6f9e
 src/renderer/lib/editorload.ts . pure 1a135e4756e2
 #feature serve-web
 
-src/renderer/lib/explain.ts . pure 9535e7408e72
-#feature code-insight
-
 src/renderer/lib/file-icon-manifest.json . config 03905e40c1b1
 
 src/renderer/lib/file-icons.ts . component a1fca8f26ed3
@@ -583,7 +580,7 @@ src/renderer/lib/lanternrelview.ts . pure 9cc7d752f475
   < src/main/lantern.ts
   < src/renderer/lib/lanternlayout.ts
 
-src/renderer/lib/lanternreview.ts . component 07be797c86a3
+src/renderer/lib/lanternreview.ts . component ba2c06ce97d6
 #feature review-screen
   = src/renderer/lib/lanterncrucial.ts#createCrucialView
   = src/renderer/lib/codemodal.ts#createCodeView
@@ -593,7 +590,6 @@ src/renderer/lib/lanternreview.ts . component 07be797c86a3
   < src/renderer/lib/lanternguide.ts#GuideNote
   = src/renderer/lib/lanternguidenote.ts#guideNoteBlock
   = src/renderer/lib/prdiffmodal.ts#createDiffView
-  < src/renderer/lib/prexplain.ts#ExplainHub
   = src/renderer/lib/comments/controller.ts#createReviewComments
   < src/shared/local-review.ts#isLocalId
   = src/renderer/lib/file-icons.ts#fileIconHtml
@@ -627,7 +623,7 @@ src/renderer/lib/lanterntoolbar.ts . component d6519615b722
 #feature file-graph
   = src/renderer/lib/lanternctx.ts#esc
 
-src/renderer/lib/lanternview.ts . component 482fc3defce3
+src/renderer/lib/lanternview.ts . component aee0da55b7ea
 #feature file-graph
   < src/main/lantern.ts
   = src/renderer/lib/fixrequests/store.ts#createFixStores
@@ -687,7 +683,6 @@ src/renderer/lib/lanternview.ts . component 482fc3defce3
   < src/renderer/lib/modalsteps.ts#StepNav
   < src/renderer/lib/prdiffmodal.ts#ReadDiff
   = src/renderer/lib/prdiffcache.ts#createDiffCache
-  = src/renderer/lib/prexplain.ts#createExplainHub
   = src/renderer/lib/prfilereader.ts#prFileReader
   = src/renderer/lib/textselection.ts#isSelectingWithin
   = src/renderer/lib/util.ts#fileLabel
@@ -755,18 +750,6 @@ src/renderer/lib/prdiffmodal.ts . component 762e932970f2
   < src/shared/code-preview.ts
   < src/shared/local-review.ts#isLocalId
 
-src/renderer/lib/prexplain-client.ts . gateway 51db54d48c17
-#feature pr-explain
-  = src/preload/workspace.ts#prExplainStart
-  = src/preload/workspace.ts#prExplainSaved
-  > src/preload/workspace.ts#prExplainCancel
-  < src/renderer/lib/prexplain.ts#PrExplainClient
-  < src/shared/pr-explain.ts
-
-src/renderer/lib/prexplain.ts . component d99fa565a172
-#feature pr-explain
-  < src/shared/pr-explain.ts
-
 src/renderer/lib/prfilereader.ts . util 76839e1ecb53
 #feature review-screen
   < src/main/filecontent.ts#ProjectFile
@@ -783,9 +766,6 @@ src/renderer/lib/project-release.ts . service 2f90cf8c363c
 
 src/renderer/lib/providers.ts . state 5c8c256de421
   < src/main/provider.ts#Provider
-
-src/renderer/lib/safe-markdown.ts . pure edefb90a377f
-#feature code-insight
 
 src/renderer/lib/semantic-highlight.ts . component 4d0cb34cae2a
 #feature code-insight
@@ -858,7 +838,7 @@ src/renderer/lib/tray-popover-view.ts . component 1311309093ae
   < src/shared/tray-keys.ts#trayIntent
   < src/shared/tray-model.ts#TrayModel
 
-src/renderer/lib/util.ts . util e6e3ecad8968
+src/renderer/lib/util.ts . util d787e8acf82d
   < src/shared/platform.ts#PlatformName
 
 src/renderer/lib/update-notice-view.ts . pure 946d398b1644

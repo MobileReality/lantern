@@ -56,10 +56,7 @@ src/shared/memory.ts . schema d994a3def7a5
 src/shared/platform.ts . pure 287a66efda23
 #feature commands-keymap
 
-src/shared/pr-explain.ts . schema 96c601756292
-#feature pr-explain
-
-src/shared/project-data.ts . config ec817447d561
+src/shared/project-data.ts . config b37a5e3d5f1d
 #feature code-insight
 
 src/shared/reason.ts . config b93addd0b1e8

@@ -7,7 +7,7 @@ test/e2e/flow-layout.spec.ts . test 271946bc6dd3
   = src/renderer/lib/lanternflow.ts#flowHtml
   = test/fixtures/graph/pr-review-demo.ts#prReviewDemo
 
-test/e2e/graph-macro-areas.spec.ts . test 07b2b9d4aa41
+test/e2e/graph-macro-areas.spec.ts . test e32c8c7d1493
 #feature product-areas
   = test/e2e/support/graph-harness.ts
   = test/e2e/support/overview.ts#openOverview
@@ -86,7 +86,7 @@ test/e2e/lsp-semantic.spec.ts . test 8530fca71fbc
   < test/e2e/lsp-app/main.ts
   < test/e2e/lsp-app/renderer.ts
 
-test/e2e/pane-overflow.spec.ts . test 5ef61d648f76
+test/e2e/pane-overflow.spec.ts . test 259df233f7f6
 #feature review-screen
   = test/e2e/support/comments.ts
   = test/e2e/support/graph-harness.ts
@@ -108,10 +108,6 @@ test/e2e/pr-host-state.spec.ts . test 1efbf92f70f9
 
 test/e2e/pr-review-demo.spec.ts . test a2d34ef77bc0
 #feature review-screen
-  = test/e2e/support/graph-harness.ts
-
-test/e2e/pr-review-explain.spec.ts . test 74e9fcb9eae6
-#feature pr-explain
   = test/e2e/support/graph-harness.ts
 
 test/e2e/pr-review-guide.spec.ts . test 07894b1b1a00

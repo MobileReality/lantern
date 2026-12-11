@@ -7,13 +7,12 @@ src/preload/overlay.ts . gateway ca0ee7fc362a
 src/preload/tray-popover.ts . gateway 2fd4f639f5a6
 #feature session-monitoring
 
-src/preload/workspace.ts . gateway 9749a74ab7c9
+src/preload/workspace.ts . gateway ba9fb600f2e5
   < src/main/provider.ts#Provider
   < src/shared/auth.ts#AUTH_STATUS_CHANNEL
   < src/shared/code-highlighting.ts
   < src/shared/diagnostics.ts#DIAGNOSTICS_REPORT_CHANNEL
   < src/shared/memory.ts#MEMORY_FREE_CHANNEL
   < src/shared/memory.ts#MEMORY_WATCH_CHANNEL
-  < src/shared/pr-explain.ts#PR_EXPLAIN_START
   < src/shared/settings-registry.ts#SettingKey
   < src/shared/updates.ts#UPDATE_NOTICE_CHANNEL

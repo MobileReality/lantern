@@ -1,6 +1,6 @@
 lantern 1
 # src/shared/languages
 
-src/shared/languages/index.ts . pure 9c58700c15ef
+src/shared/languages/index.ts . pure d06c74c02ff0
 #feature map-setup
   < src/shared/settings-schema.ts#SettingsNode

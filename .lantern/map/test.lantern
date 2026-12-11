@@ -135,7 +135,7 @@ test/command-palette.test.ts . test 903b64f455f1
   < src/shared/commands/index.ts#commandTitle
   < src/shared/commands/keymap.ts#keyLabel
 
-test/commands-registry.test.ts . test cc3f17f71f2a
+test/commands-registry.test.ts . test 1ae3fbe01c41
 #feature commands-keymap
   = src/shared/commands/index.ts
 
@@ -397,14 +397,6 @@ test/example-web.test.ts . test 4543771ef220
 #feature map-setup
   = skills/lantern-setup/scripts/validate.mjs
 
-test/explain-links.test.ts . test 01e28cb2455a
-#feature code-insight
-  = src/renderer/features/explain.ts
-
-test/explain.test.ts . test 4b3e013fbaec
-#feature code-insight
-  = src/renderer/lib/explain.ts
-
 test/extensions-config.test.ts . test 0c9d3e70a6b8
 #feature skill-installer
   < skills/lantern-delegate/scripts/bundled-skills.mjs#BUNDLED_SKILLS
@@ -470,7 +462,7 @@ test/hook-cleanup.test.ts . test a010b288b34a
   = src/main/notifier.ts#uninstallFrom
   < test/helpers/platform.ts#POSIX
 
-test/idle-tabs-workspace.test.ts . test 86b121d708e7
+test/idle-tabs-workspace.test.ts . test 3bf566fb45c0
 #feature serve-web
   = src/renderer/lib/idle-tabs.ts
   = src/renderer/workspace.ts
@@ -486,12 +478,12 @@ test/install-skills.test.ts . test a43b9a39ee1d
   = scripts/lantern-bundle.mjs
   = test/support/bundle-fixtures.ts
 
-test/keymap.test.ts . test 0ae479883c37
+test/keymap.test.ts . test 9be78c2eccf2
 #feature commands-keymap
   = src/shared/commands/keymap.ts
   = src/shared/commands/key-syntax.ts
 
-test/languages.test.ts . test 84a080c5e1be
+test/languages.test.ts . test dc7224005092
 #feature map-setup
   = src/main/languages/index.ts#resolveLanguage
   < src/shared/settings-registry.ts#SETTING_DEFAULTS
@@ -605,7 +597,7 @@ test/lantern-collapse.test.ts . test e79c7a1f96d9
   < test/fixtures/graph/graph-fixtures.ts
   = test/helpers/lantern-map.ts
 
-test/lantern-coverage-stage.test.ts . test 12939422d397
+test/lantern-coverage-stage.test.ts . test a4bd18796490
 #feature file-graph
   < src/main/lantern.ts
   > src/renderer/features/lantern.ts
@@ -722,7 +714,7 @@ test/lantern-flow-view.test.ts . test c288be86cab7
   = test/helpers/lantern-macro-fixture.ts#macroFixtureView
   = test/helpers/lantern-map.ts#mapOf
 
-test/lantern-focus-reload.test.ts . test 9e274301ba49
+test/lantern-focus-reload.test.ts . test 15f7bc5fa506
 #feature file-graph
   < src/main/lantern.ts
   > src/renderer/features/lantern.ts
@@ -863,7 +855,7 @@ test/lantern-macro-areas-fixture.test.ts . test 04dca80965a3
 #feature product-areas
   = test/helpers/lantern-macro-areas-payload.ts#areasPayload
 
-test/lantern-macro-areas-graph.test.ts . test bc9c57276ab0
+test/lantern-macro-areas-graph.test.ts . test d7e7ff709f3d
 #feature product-areas
   = src/main/lantern-macro-areas.ts#deriveMacroAreas
   = src/renderer/lib/lanternmacro.ts#macroGraph
@@ -893,7 +885,7 @@ test/lantern-macro-areas-pr.test.ts . test fd3cb2d7ae22
   = test/helpers/lantern-macro-areas-payload.ts#areasPayload
   = test/helpers/lantern-macro-fixture.ts#repoPrRecord
 
-test/lantern-macro-areas-view.test.ts . test 7cfad3abb02b
+test/lantern-macro-areas-view.test.ts . test b58ac38a6778
 #feature product-areas
   = src/renderer/lib/lanternview.ts#mountLanternView
   = test/helpers/lantern-macro-areas-payload.ts#areasPayload
@@ -1028,7 +1020,7 @@ test/lantern-macro-overview-drawer.test.ts . test 7ce76a55fd35
   = test/helpers/lantern-sections.ts#STATES
   = test/helpers/macroview-host.ts#sizeTheMacroViewPane
 
-test/lantern-macro-pr-view.test.ts . test 7fe8c4d2a63e
+test/lantern-macro-pr-view.test.ts . test 29d9e09f8a72
 #feature macro-view
   = src/renderer/lib/lanternmacro.ts#macroGraph
   = src/renderer/lib/lanternview.ts#mountLanternView
@@ -1087,7 +1079,7 @@ test/lantern-macro-view.test.ts . test 13a3f18890a2
   = test/helpers/lantern-macro-fixture.ts#macroFixtureView
   = test/helpers/lantern-map.ts#mapOf
 
-test/lantern-macro.test.ts . test a318ddf9b6ac
+test/lantern-macro.test.ts . test 6796ed5e344b
 #feature macro-view
   = src/main/lantern-macro.ts#deriveMacroView
   = src/main/lantern-parse.ts#parseMapFile
@@ -1131,11 +1123,10 @@ test/lantern-own-vocabulary.test.ts . test d6c6036e54b2
 #feature map-vocabulary
   = skills/lantern-setup/scripts/validate.mjs
 
-test/lantern-panel.test.ts . test 2e3ec75e2ee0
+test/lantern-panel.test.ts . test 71742c9b6909
 #feature file-graph
   < src/main/lantern.ts
   > src/renderer/features/agent-run.ts
-  > src/renderer/features/explain.ts#openExplain
   > src/renderer/features/lantern.ts#refreshMap
   > src/renderer/features/lantern.ts#toggleProblems
   > src/renderer/lib/codemodal.ts#openCodeModal
@@ -1385,7 +1376,7 @@ test/lantern-platforms.test.ts . test 7ea7eb49b756
   = src/renderer/lib/lanternview.ts
   = test/helpers/lantern-map.ts
 
-test/lantern-pr-autofetch.test.ts . test adc752b60bc2
+test/lantern-pr-autofetch.test.ts . test ad81d22dea7b
 #feature pull-requests
   < src/main/lantern.ts
   > src/renderer/features/lantern.ts
@@ -1430,7 +1421,7 @@ test/lantern-pr-diff-modal.test.ts . test fed1cced1366
   = test/helpers/lantern-map.ts
   = test/helpers/pr-rows.ts#openPrFile
 
-test/lantern-pr-enter-refresh.test.ts . test fd7c5009ceb9
+test/lantern-pr-enter-refresh.test.ts . test 10ad0032c588
 #feature pull-requests
   > src/renderer/features/lantern.ts
   = test/helpers/lantern-map.ts
@@ -1451,7 +1442,7 @@ test/lantern-pr-merge.test.ts . test 7eebeece46d2
   = src/main/lantern.ts
   = test/helpers/git-repo.ts
 
-test/lantern-pr-force-refresh.test.ts . test 6f1f90e476b3
+test/lantern-pr-force-refresh.test.ts . test fb5513c7547f
 #feature pull-requests
   > src/renderer/features/lantern.ts
   = test/helpers/lantern-map.ts
@@ -1520,7 +1511,7 @@ test/lantern-pr-refresh-button.test.ts . test 9b7612f311b2
   = src/renderer/lib/lanternview.ts
   = test/helpers/lantern-map.ts
 
-test/lantern-pr-refresh.test.ts . test d5e4fe7a8668
+test/lantern-pr-refresh.test.ts . test 1200d4411bd7
 #feature pull-requests
   < src/main/lantern.ts
   > src/renderer/features/lantern.ts
@@ -1597,7 +1588,7 @@ test/lantern-relation-open.test.ts . test 642c09cc35ba
   = src/renderer/lib/lanternview.ts
   = test/helpers/lantern-map.ts
 
-test/lantern-resume.test.ts . test 2a2f64daa3b8
+test/lantern-resume.test.ts . test 1373a3e9c757
 #feature map-setup
   < src/main/setup-progress.ts
   > src/renderer/features/agent-run.ts
@@ -1674,7 +1665,7 @@ test/lantern-search.test.ts . test 0a18c6ed4f78
   = src/renderer/lib/lanternview.ts
   = test/helpers/lantern-map.ts
 
-test/lantern-sections-scope.test.ts . test 365d3869277f
+test/lantern-sections-scope.test.ts . test 40c986ac3add
 #feature lantern-sections
   < src/main/lantern.ts
   > src/renderer/features/lantern.ts
@@ -1823,7 +1814,7 @@ test/lantern-systems.test.ts . test bfc3bd33bbf4
   = test/helpers/lantern-vocab-fixtures.ts
   = test/helpers/lantern-vocab-project.ts
 
-test/lantern-tab.test.ts . test f16eb71acc4d
+test/lantern-tab.test.ts . test 4652625d18bf
 #feature map-setup
   > src/renderer/features/agent-run.ts
   > src/renderer/features/lantern.ts
@@ -1865,12 +1856,12 @@ test/legacy-meta-dir-guard.test.ts . test 92c020e13599
 #feature code-insight
   = src/main/metadir-migrate.ts
 
-test/licences.test.ts . test a644dfdc012a
+test/licences.test.ts . test 183097f1c507
   = scripts/licenses.mjs
   < package.json
   < scripts/esbuild.mjs
 
-test/local-reasons.test.ts . test 919c25d509ca
+test/local-reasons.test.ts . test 326c6ab83be5
 #feature pull-requests
   = src/main/lantern-local.ts#localPrs
   = src/main/local-reasons.ts#createLocalReasonsService
@@ -2024,12 +2015,12 @@ test/memory-watch.test.ts . test 1aa8151d07a8
   > src/main/memory-service.ts#createMemoryService
   > src/main/memory-watch.ts#createMemoryWatch
 
-test/metadir-migrate.test.ts . test d88f5aa1383d
+test/metadir-migrate.test.ts . test ee6f73f98978
 #feature code-insight
   = src/main/metadir-migrate.ts
   = src/main/metadir.ts
 
-test/metadir.test.ts . test dfb092c8c5dc
+test/metadir.test.ts . test 612ab713a879
 #feature code-insight
   = src/main/metadir.ts
   = test/helpers/git-repo.ts
@@ -2052,6 +2043,12 @@ test/notifycard.test.ts . test c16cef4225d0
 #feature notifications
   = src/main/notifycard.ts
   = src/main/projectroot.ts
+
+test/one-shot.test.ts . test 1ca4df21ebf9
+#feature pull-requests
+  = src/main/one-shot.ts
+  = test/helpers/fake-claude.ts
+  = test/helpers/git-repo.ts
 
 test/overlay-cards.test.ts . test b8a33318a717
 #feature notifications
@@ -2092,51 +2089,6 @@ test/popover.test.ts . test c0cd6cb7215a
   = src/renderer/popover/index.ts#mountPopover
   = src/renderer/popover/index.ts#rovingFocus
 
-test/pr-explain-prompt.test.ts . test 442070483ea6
-#feature pr-explain
-  = src/main/pr-explain-prompt.ts
-
-test/pr-explain-sections-view.test.ts . test 4cedc85e2dac
-#feature pr-explain
-  = src/renderer/lib/lanternview.ts#mountLanternView
-  = src/renderer/lib/prexplain.ts#createExplainHub
-  < src/shared/pr-explain.ts
-  = test/helpers/lantern-map.ts#mapOf
-  = test/helpers/pr-rows.ts#openPrFile
-
-test/pr-explain-sections.test.ts . test 7cb3790eec42
-#feature pr-explain
-  = src/main/pr-explain-prompt.ts
-  = src/main/pr-explain-sections.ts#resolveExplanation
-  = src/main/pr-explain-store.ts
-  = src/main/pr-explain.ts#createPrExplainService
-  < src/shared/pr-explain.ts
-  = test/helpers/fake-claude.ts
-  = test/helpers/git-repo.ts
-
-test/pr-explain-service.test.ts . test 723612b388b6
-#feature pr-explain
-  = src/main/pr-explain.ts#createPrExplainService
-  = src/main/pr-explain-prompt.ts#PR_EXPLAIN_MODEL
-  = src/main/pr-explain-store.ts
-  < src/shared/pr-explain.ts
-  = test/helpers/fake-claude.ts
-  = test/helpers/git-repo.ts
-
-test/pr-explain-store.test.ts . test b2d7af460a24
-#feature pr-explain
-  = src/main/pr-explain-store.ts
-  = test/helpers/git-repo.ts#makeTmp
-
-test/pr-explain-view.test.ts . test 49adec883961
-#feature pr-explain
-  = src/renderer/lib/lanternview.ts#mountLanternView
-  = src/renderer/lib/prexplain-client.ts#projectExplainClient
-  = src/renderer/lib/prexplain.ts#createExplainHub
-  < src/shared/pr-explain.ts
-  = test/helpers/lantern-map.ts#mapOf
-  = test/helpers/pr-rows.ts#openPrFile
-
 test/pr-info.test.ts . test 4a9c1305d4f5
 #feature pull-requests
   < src/main/lantern.ts
@@ -2168,9 +2120,8 @@ test/proctree.test.ts . test e363d552d13f
 #feature serve-web
   = src/main/proctree.ts
 
-test/project-data-stores.test.ts . test d94d8e5cc85b
+test/project-data-stores.test.ts . test d1368427e104
 #feature code-insight
-  = src/main/explains.ts
   = src/main/lantern-stamp.ts
   = test/helpers/git-repo.ts
 
@@ -2181,7 +2132,7 @@ test/project-release.test.ts . test fcaf35dd232c
 test/project-ident.test.ts . test c98778ad4b70
 #feature projects-hub
   = src/main/project-ident/index.ts#projectIdent
-test/project-window.test.ts . test 85f60c1b2ebb
+test/project-window.test.ts . test 6fcf18688acc
 #feature projects-hub
   = src/renderer/commands/index.ts
   < src/shared/commands/index.ts#COMMANDS
@@ -2352,7 +2303,7 @@ test/settings-model.test.ts . test 7898a525b8ed
   = src/main/settings-model.ts
   < src/shared/settings-registry.ts#SETTING_DEFAULTS
 
-test/settings-reasons.test.ts . test dcd34486b0c4
+test/settings-reasons.test.ts . test 0e80ff22534f
 #feature pull-requests
   = src/renderer/lib/settings-editor.ts#mountSettingsEditor
   < src/shared/settings-reasons.ts#REASONS_SETTINGS
@@ -2375,13 +2326,13 @@ test/settings-search.test.ts . test 13359e18cc3e
   = src/renderer/lib/settings-search.ts
   < src/shared/settings-registry.ts#RegisteredSetting
 
-test/settings-state.test.ts . test bbb26f7c5a01
+test/settings-state.test.ts . test 551bf47f6627
   = src/renderer/features/lantern.ts
   = src/renderer/lib/settings-state.ts
   < src/shared/settings-registry.ts#SETTING_DEFAULTS
   = test/helpers/lantern-map.ts
 
-test/settings-store.test.ts . test c590466199a7
+test/settings-store.test.ts . test 631485ab21fe
   = src/main/settings-store.ts
   < src/shared/settings-registry.ts#SETTING_DEFAULTS
 
@@ -2439,7 +2390,7 @@ test/setup-view.test.ts . test ffb4448ce2d1
   < src/main/setup-progress.ts
   = src/renderer/lib/setupprogress.ts
 
-test/sidebar.test.ts . test bacaf1adcffa
+test/sidebar.test.ts . test 49c5ebf747de
 #feature projects-hub
   > src/renderer/features/agent-run.ts
   > src/renderer/features/provider-control.ts
@@ -2647,10 +2598,6 @@ test/util.test.ts . test fb4753b2bece
 #feature projects-hub
   = src/renderer/lib/util.ts
 
-test/safe-markdown.test.ts . test d35a984126ce
-#feature code-insight
-  = src/renderer/lib/safe-markdown.ts#safeMarkdown
-
 test/website-tags.test.ts . test af26ec0d0ee5
   = website/src/lib/tags.ts#withoutTags
 
@@ -2662,9 +2609,8 @@ test/window-icon.test.ts . test 3c8059ce8dad
 #feature projects-hub
   = src/main/window-icon.ts#windowIconPath
 
-test/windows.test.ts . test c82066c1c14c
+test/windows.test.ts . test 8c321126c450
 #feature projects-hub
-  = src/main/popout.ts
   = src/main/projects.ts
   = src/main/windows.ts
 
@@ -2729,7 +2675,7 @@ test/auth-ipc-tokens.test.ts . test fe37b6e6f2fe
   < test/helpers/fake-providers.ts#startFakeProviders
   < test/helpers/fake-tokens.ts#FAKE_GITHUB_TOKEN
 
-test/auth-ipc.test.ts . test 576adc72439b
+test/auth-ipc.test.ts . test f00d18a58457
 #feature integrations
   < test/helpers/auth-ipc-world.ts#ipcWorld
 

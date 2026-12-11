@@ -25,7 +25,6 @@ src/main/agent.ts . ai 1d87dd0a869d
   > src/main/prockill.ts#killChildTree
   < src/main/provider.ts
   < src/shared/languages/index.ts#languageCode
-  < src/shared/project-data.ts#EXPLAINS_DIR
   < src/shared/project-data.ts#PROJECT_DATA_DIR
   = scripts/lantern-bundle.mjs
   < skills/lantern-setup/agents/lantern-mapper.md
@@ -106,11 +105,6 @@ src/main/devserver.ts . handler 909dbffe3d9d
 
 src/main/editor-demand.ts . service 9c14ed5ef322
 #feature serve-web
-
-src/main/explains.ts . repository 612ec778ddae
-#feature code-insight
-  = src/main/metadir.ts
-  < src/shared/project-data.ts#EXPLAINS_NAME
 
 src/main/extensions-ignore.ts . service b2e425fbe813
 #feature skill-installer
@@ -512,7 +506,7 @@ src/main/lantern.ts . service ce57c170d070
 src/main/last-window.ts . util 4467717adf73
 #feature projects-hub
 
-src/main/main.ts . entry 84237958e669
+src/main/main.ts . entry 9acd60b9f183
   = src/main/cli-user-install.ts
   < src/main/cli-user-port.ts#cliPort
   = src/main/last-window.ts#createLastWindowHandler
@@ -576,11 +570,9 @@ src/main/main.ts . entry 84237958e669
   = src/main/lantern-stamp.ts
   = src/main/setup-progress.ts
   = src/main/setup-state.ts
-  = src/main/explains.ts
   = src/main/metadir.ts#onMigrationProblem
   = src/main/agent.ts
   > src/main/bundle.ts
-  > src/main/popout.ts
   = src/main/settings.ts
   = src/main/settings-store.ts
   < src/main/languages/index.ts#resolveLanguage
@@ -600,11 +592,6 @@ src/main/main.ts . entry 84237958e669
   = src/main/memory-service.ts#createMemoryService
   < src/shared/memory.ts#MEMORY_FREE_CHANNEL
   < src/shared/memory.ts#MEMORY_WATCH_CHANNEL
-  = src/main/pr-explain.ts#createPrExplainService
-  < src/shared/pr-explain.ts#PR_EXPLAIN_START
-  < src/shared/pr-explain.ts#PR_EXPLAIN_CANCEL
-  < src/shared/pr-explain.ts#PR_EXPLAIN_SAVED
-  < src/shared/pr-explain.ts#PR_EXPLAIN_DONE
   < src/shared/settings-registry.ts
   < src/preload/workspace.ts
   < src/renderer/workspace.html
@@ -682,7 +669,7 @@ src/main/metadir-migrate.ts . service 37bc96391b1d
 #feature code-insight
   < src/shared/project-data.ts#PROJECT_DATA_DIR
 
-src/main/metadir.ts . repository e7e35364a1a0
+src/main/metadir.ts . repository 5a055cd03d04
 #feature code-insight
   = src/main/metadir-migrate.ts
   < src/shared/project-data.ts
@@ -700,6 +687,12 @@ src/main/notifycard.ts . pure e144cf5bbcec
 #feature notifications
   = src/main/subagent.ts
 
+src/main/one-shot.ts . ai 7cc68c987546
+#feature pull-requests
+  > src/main/prockill.ts#killChildTree
+  < src/main/prockill.ts#isSignalablePid
+  = ext:claude-code-cli
+
 src/main/overlay.ts . service 56ac8a99105f
 #feature notifications
   < src/main/session-notification.ts#NotificationCard
@@ -712,50 +705,6 @@ src/main/permission-consent.ts . service 9c6dcc47eafe
 
 src/main/platform-path.ts . pure 5f1b64425c28
 #feature agent-runs
-
-src/main/popout.ts . service 62de6a344953
-#feature code-insight
-  < src/renderer/workspace.html
-
-src/main/pr-explain-prompt.ts . ai 6ddf8d3ce1c3
-#feature pr-explain
-  < src/main/lantern-types.ts#LanternPrFileKind
-
-src/main/pr-explain-request.ts . middleware 65e689d7723e
-#feature pr-explain
-  = src/main/agent-request.ts#registeredProject
-  = src/main/filecontent.ts#isEscaping
-  = src/main/lantern-prs.ts#loadPrsDetailed
-  < src/main/lantern-types.ts
-  < src/shared/pr-explain.ts
-
-src/main/pr-explain-run.ts . ai 8e6823b70458
-#feature pr-explain
-  < src/main/pr-explain-prompt.ts#PR_EXPLAIN_MODEL
-  > src/main/prockill.ts#killChildTree
-  < src/main/prockill.ts#isSignalablePid
-  = ext:claude-code-cli
-
-src/main/pr-explain-sections.ts . pure 019257740c22
-#feature pr-explain
-  < src/main/pr-explain-prompt.ts#cleanExplanation
-  < src/shared/pr-explain.ts
-
-src/main/pr-explain-store.ts . repository 8bb4d3e3457f
-#feature pr-explain
-  > src/main/atomic-write.ts#writeFileAtomically
-  < src/shared/pr-explain.ts
-
-src/main/pr-explain.ts . service 4d80200d00db
-#feature pr-explain
-  = src/main/lantern-prdiff.ts#readPrFileDiff
-  = src/main/lantern-prfile.ts#readPrFile
-  = src/main/pr-explain-prompt.ts#buildPrExplainPrompt
-  = src/main/pr-explain-request.ts#resolvePrTarget
-  = src/main/pr-explain-run.ts#startOneShot
-  = src/main/pr-explain-sections.ts#resolveExplanation
-  = src/main/pr-explain-store.ts#createPrExplainStore
-  < src/shared/pr-explain.ts
 
 src/main/prockill.ts . util 330af0492743
   = src/main/proctree.ts
@@ -858,10 +807,11 @@ src/main/session-notification.ts . service b7989b78e9a6
   < src/main/state.ts#NoticeKind
   < src/shared/settings-notifications.ts#NOTIFICATION_KINDS
 
-src/main/settings-model.ts . pure ae198d35944f
+src/main/settings-model.ts . pure b0baf341887e
   < src/shared/settings-registry.ts
   < src/shared/settings-schema.ts#SettingSchema
   < src/shared/commands/index.ts#isCommandId
+  < src/shared/commands/index.ts#isRetiredCommandId
   < src/shared/commands/key-syntax.ts#isDispatchableKey
   < src/shared/commands/key-syntax.ts#normalizeKey
 
@@ -938,10 +888,9 @@ src/main/window-icon.ts . pure 5d6f89e23e28
 #feature projects-hub
   < src/main/platform-path.ts#pathFor
 
-src/main/windows.ts . service e1ecb680abb8
+src/main/windows.ts . service 5b94adb45c50
 #feature projects-hub
   > src/main/bundle.ts#installOnOpen
-  = src/main/popout.ts
   > src/main/projects.ts
   < src/main/projectroot.ts#checkoutTop
   < src/renderer/workspace.html
@@ -964,17 +913,17 @@ src/main/lantern-local.ts . service a05f6368c78c
   < src/main/local-reasons.ts#ReasonLookup
   < src/shared/local-review.ts
 
-src/main/local-reasons.ts . ai 443d5385c652
+src/main/local-reasons.ts . ai 94ca5c93b683
 #feature pull-requests
   = src/main/lantern-git.ts#git
   = src/main/lantern-local.ts
   = src/main/lantern-prdiff.ts#readPrFileDiff
   < src/main/lantern-types.ts#LanternPrFile
-  < src/main/pr-explain-prompt.ts#PR_EXPLAIN_MODEL
-  < src/main/pr-explain-prompt.ts#safeLanguage
+  < src/main/one-shot.ts#ONE_SHOT_MODEL
+  < src/main/one-shot.ts#safeLanguage
   < src/shared/reason.ts#REASON_MAX_CHARS
   < src/shared/reason.ts#REASON_RULE
-  = src/main/pr-explain-run.ts#startOneShot
+  = src/main/one-shot.ts#startOneShot
 
 src/main/session-files.ts . gateway 16ea69618c80
 #feature session-monitoring
