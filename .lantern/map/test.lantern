@@ -2274,7 +2274,7 @@ test/serveweb-code-paths.test.ts . test af3267820172
 #feature serve-web
   = src/main/serveweb-code-paths.ts
 
-test/serveweb-launch-wiring.test.ts . test 9b96d16bd2d4
+test/serveweb-launch-wiring.test.ts . test d3a269ef3100
 #feature serve-web
   = src/main/serveweb.ts
 
