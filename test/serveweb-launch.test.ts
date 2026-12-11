@@ -54,26 +54,6 @@ function request(disk: FakeDisk, extra: Partial<ServerCommandRequest> = {}): Ser
   };
 }
 
-const WIN_HOME = 'C:\\Users\\me';
-const WIN_ROOT = 'C:\\Users\\me\\AppData\\Local\\Programs\\Microsoft VS Code';
-const WIN_CODE_BIN = `${WIN_ROOT}\\bin\\code.cmd`;
-const WIN_VERSION_FOLDER = '6d62b1d5da';
-const WIN_SERVER_BIN = `${WIN_HOME}\\.vscode\\cli\\serve-web\\${COMMIT}\\bin\\code-server.cmd`;
-
-const codeCmd = (folder: string) =>
-  ['@echo off', 'setlocal', 'set ELECTRON_RUN_AS_NODE=1', `"%~dp0..\\Code.exe" "%~dp0..\\${folder ? `${folder}\\` : ''}resources\\app\\out\\cli.js" %*`, 'endlocal'].join('\r\n');
-
-const windowsInstalled = (): FakeDisk => ({
-  files: {
-    [WIN_CODE_BIN]: codeCmd(WIN_VERSION_FOLDER),
-    [`${WIN_ROOT}\\${WIN_VERSION_FOLDER}\\resources\\app\\product.json`]: product(),
-  },
-  executable: [WIN_SERVER_BIN],
-});
-
-const windowsRequest = (disk: FakeDisk, extra: Partial<ServerCommandRequest> = {}) =>
-  request(disk, { codeBin: WIN_CODE_BIN, home: WIN_HOME, platform: 'win32', ...extra });
-
 describe('serveWebArgs', () => {
   it('is the unchanged `code serve-web` argument list', () => {
     expect(serveWebArgs(9890, TOKEN, true)).toEqual(['serve-web', '--port', '9890', '--connection-token', TOKEN, '--accept-server-license-terms']);
@@ -96,14 +76,7 @@ describe('directServerArgs', () => {
       '--user-data-dir', DIRS.user,
       '--extensions-dir', DIRS.extensions,
       '--reconnection-grace-time', String(RECONNECTION_GRACE_SECONDS),
-      '--disable-workspace-trust',
     ]);
-  });
-
-  it('leaves the reconnection grace time to the server when none is given', () => {
-    const args = directServerArgs(9890, TOKEN, DIRS, true, null);
-    expect(args).not.toContain('--reconnection-grace-time');
-    expect(args).toContain('--disable-workspace-trust');
   });
 
   it('never accepts the server licence before the user consented', () => {
@@ -137,22 +110,8 @@ describe('locateServerInstall', () => {
     expect(result.ok === false && result.reason).toContain('not installed');
   });
 
-  it('finds the Windows server build through the versioned folder code.cmd starts', () => {
-    expect(locateServerInstall(windowsRequest(windowsInstalled()))).toEqual({ ok: true, bin: WIN_SERVER_BIN, commit: COMMIT });
-  });
-
-  it('reads product.json from resources\\app on a Windows install without a versioned folder', () => {
-    const disk: FakeDisk = {
-      files: { [WIN_CODE_BIN]: codeCmd(''), [`${WIN_ROOT}\\resources\\app\\product.json`]: product() },
-      executable: [WIN_SERVER_BIN],
-    };
-    expect(locateServerInstall(windowsRequest(disk))).toMatchObject({ ok: true, bin: WIN_SERVER_BIN });
-  });
-
-  it('refuses on Windows when that build is not downloaded yet', () => {
-    const disk = windowsInstalled();
-    disk.executable = [];
-    expect(locateServerInstall(windowsRequest(disk))).toMatchObject({ ok: false });
+  it('refuses on Windows', () => {
+    expect(locateServerInstall(request(installed(), { platform: 'win32' }))).toMatchObject({ ok: false });
   });
 
   it.each([
@@ -190,30 +149,9 @@ describe('chooseServerCommand', () => {
     expect(command.args).not.toContain('--reconnection-grace-time');
   });
 
-  it('launches directly on Windows with workspace trust off, even when idle reclaiming is off', () => {
-    const command = chooseServerCommand(windowsRequest(windowsInstalled(), { reclaimIdleHosts: false }));
-    expect(command).toMatchObject({ kind: 'direct', bin: WIN_SERVER_BIN, commit: COMMIT, graceSeconds: null });
-    expect(command.args).toContain('--disable-workspace-trust');
-    expect(command.args).not.toContain('--reconnection-grace-time');
-  });
-
-  it('keeps the grace time on Windows when idle reclaiming is on', () => {
-    const command = chooseServerCommand(windowsRequest(windowsInstalled()));
-    expect(command).toMatchObject({ kind: 'direct', graceSeconds: RECONNECTION_GRACE_SECONDS });
-    expect(command.args).toContain('--reconnection-grace-time');
-  });
-
-  it('falls back to `code serve-web` on Windows with a warning when the build is not installed', () => {
-    const disk = windowsInstalled();
-    disk.executable = [];
-    const command = chooseServerCommand(windowsRequest(disk, { reclaimIdleHosts: false }));
-    expect(command).toMatchObject({ kind: 'serve-web', bin: WIN_CODE_BIN, graceSeconds: null });
-    expect(command.kind === 'serve-web' && command.warning).toContain('not installed');
-  });
-
-  it('stays on `code serve-web` on Windows after a direct launch failed', () => {
-    const command = chooseServerCommand(windowsRequest(windowsInstalled(), { directLaunchFailed: true }));
-    expect(command).toMatchObject({ kind: 'serve-web', bin: WIN_CODE_BIN });
+  it('falls back on Windows', () => {
+    const command = chooseServerCommand(request(installed(), { platform: 'win32' }));
+    expect(command).toMatchObject({ kind: 'serve-web', graceSeconds: null });
   });
 
   it('stays on `code serve-web` after a direct launch failed, without repeating the warning', () => {

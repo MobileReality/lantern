@@ -1,9 +1,13 @@
 import { EventEmitter } from 'node:events';
 import { PassThrough } from 'node:stream';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { ProcStart } from '../src/main/serveweb-leftover';
+import type { ServerState } from '../src/main/serveweb-state';
 
 const CLAUDE_AND_CODEX = ['anthropic.claude-code-2.0.0', 'openai.chatgpt-1.0.0'];
 const DIRECT_BIN = '/store/bin/code-server';
+const STATE_FILE = 'editor-server.json';
+const SERVER_PID = 4242;
 
 interface FakeChild extends EventEmitter {
   stdout: PassThrough;
@@ -13,7 +17,7 @@ interface FakeChild extends EventEmitter {
 const spawned: { bin: string; args: string[]; env: NodeJS.ProcessEnv | undefined; child: FakeChild }[] = [];
 
 function fakeChild(): FakeChild {
-  return Object.assign(new EventEmitter(), { stdout: new PassThrough(), stderr: new PassThrough() });
+  return Object.assign(new EventEmitter(), { pid: SERVER_PID, stdout: new PassThrough(), stderr: new PassThrough() });
 }
 
 vi.mock('node:child_process', () => ({
@@ -38,7 +42,25 @@ vi.mock('node:fs', async (importOriginal) => {
 
 vi.mock('../src/main/serveweb-settings', () => ({ ensureEditorSettingsFile: () => undefined }));
 vi.mock('../src/main/serveweb-reclaim', () => ({ KILL_GRACE_MS: 0, reclaimPort: async () => 'free' }));
-vi.mock('../src/main/serveweb-port', () => ({ choosePort: async () => 9999 }));
+const previousPorts: number[] = [];
+vi.mock('../src/main/serveweb-port', () => ({
+  choosePort: async (_claim: string, _preferred: number, previous: number) => {
+    previousPorts.push(previous);
+    return 9999;
+  },
+}));
+let savedState: ServerState = {};
+vi.mock('../src/main/serveweb-state', () => ({
+  readServerState: () => structuredClone(savedState),
+  updateServerState: (_file: string, patch: ServerState) => {
+    savedState = { ...savedState, ...patch };
+  },
+}));
+let processRows: ProcStart[] = [];
+vi.mock('../src/main/serveweb-leftover', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../src/main/serveweb-leftover')>()),
+  windowsProcesses: async () => processRows,
+}));
 const probed: number[] = [];
 const pageByPort: Record<number, string> = {};
 
@@ -48,7 +70,13 @@ vi.mock('../src/main/serveweb-probe', () => ({
     cb(pageByPort[port] ?? null);
   },
 }));
-vi.mock('../src/main/prockill', () => ({ killChildTree: async () => undefined }));
+const killed: number[] = [];
+vi.mock('../src/main/prockill', () => ({
+  killChildTree: async () => undefined,
+  killTree: async (pid: number) => {
+    killed.push(pid);
+  },
+}));
 vi.mock('../src/main/serveweb-launch', () => ({
   chooseServerCommand: vi.fn(({ reclaimIdleHosts, directLaunchFailed }: { reclaimIdleHosts: boolean; directLaunchFailed: boolean }) =>
     reclaimIdleHosts && !directLaunchFailed
@@ -70,12 +98,22 @@ async function startServer(reclaimIdleHosts: boolean, consent = licence(true), a
   vi.resetModules();
   spawned.length = 0;
   const serveweb = await import('../src/main/serveweb');
-  serveweb.start(undefined, undefined, { reclaimIdleHosts, license: consent.consent, askLicense });
+  serveweb.start(undefined, undefined, { reclaimIdleHosts, license: consent.consent, askLicense, stateFile: STATE_FILE });
   await vi.advanceTimersByTimeAsync(0);
   return serveweb;
 }
 
+function onPlatform(platform: NodeJS.Platform) {
+  const real = Object.getOwnPropertyDescriptor(process, 'platform')!;
+  Object.defineProperty(process, 'platform', { value: platform });
+  return () => Object.defineProperty(process, 'platform', real);
+}
+
 beforeEach(() => {
+  savedState = {};
+  processRows = [];
+  killed.length = 0;
+  previousPorts.length = 0;
   vi.useFakeTimers();
   vi.spyOn(console, 'warn').mockImplementation(() => undefined);
   vi.spyOn(console, 'log').mockImplementation(() => undefined);
@@ -143,6 +181,69 @@ describe('how the embedded server is started', () => {
   });
 });
 
+describe('keeping the editor on one address across restarts', () => {
+  it('saves the fallback port and starts the next run on it, so the editor keeps what the user answered there', async () => {
+    pageByPort[9888] = 'other';
+    await startServer(false);
+    expect(savedState.fallbackPort).toBe(9999);
+    const next = await startServer(false);
+    delete pageByPort[9888];
+    expect(previousPorts.at(-1)).toBe(9999);
+    expect(next.status().port).toBe(9999);
+  });
+
+  it('on Windows stops the server an earlier run left behind before it looks at the port', async () => {
+    const restore = onPlatform('win32');
+    try {
+      savedState = { serverTree: [{ pid: 11, started: '100' }, { pid: 12, started: '200' }] };
+      processRows = [
+        { pid: 11, ppid: 1, started: '100' },
+        { pid: 12, ppid: 11, started: '999' },
+      ];
+      await startServer(false);
+    } finally {
+      restore();
+    }
+    expect(killed).toEqual([11]);
+    expect(savedState.serverTree).toEqual([]);
+  });
+
+  it('leaves recorded processes alone on macOS and Linux, where the port owner is found directly', async () => {
+    const restore = onPlatform('darwin');
+    try {
+      savedState = { serverTree: [{ pid: 11, started: '100' }] };
+      processRows = [{ pid: 11, ppid: 1, started: '100' }];
+      await startServer(false);
+    } finally {
+      restore();
+    }
+    expect(killed).toEqual([]);
+  });
+
+  it('on Windows records the running server tree once the editor is ready', async () => {
+    const restore = onPlatform('win32');
+    let serveweb: typeof import('../src/main/serveweb');
+    try {
+      processRows = [
+        { pid: SERVER_PID, ppid: 1, started: '100' },
+        { pid: 5000, ppid: SERVER_PID, started: '101' },
+        { pid: 6000, ppid: 1, started: '102' },
+      ];
+      serveweb = await startServer(false);
+      pageByPort[9999] = 'workbench';
+      await vi.advanceTimersByTimeAsync(1000);
+      expect(serveweb.status().ready).toBe(true);
+    } finally {
+      delete pageByPort[9999];
+      restore();
+    }
+    expect(savedState.serverTree).toEqual([
+      { pid: SERVER_PID, started: '100' },
+      { pid: 5000, started: '101' },
+    ]);
+  });
+});
+
 describe('the VS Code server licence', () => {
   it('starts nothing and asks nothing when the licence is not accepted and the start is not an open', async () => {
     const consent = licence(false);
@@ -169,7 +270,7 @@ describe('the VS Code server licence', () => {
       return true;
     });
     serveweb.recycle();
-    serveweb.start(undefined, undefined, { reclaimIdleHosts: false, license: consent.consent, askLicense: true });
+    serveweb.start(undefined, undefined, { reclaimIdleHosts: false, license: consent.consent, askLicense: true, stateFile: STATE_FILE });
     await vi.advanceTimersByTimeAsync(0);
     expect(spawned).toHaveLength(1);
   });
@@ -182,7 +283,7 @@ describe('the licence is asked for when the editor is first needed, not when the
     const serveweb = await import('../src/main/serveweb');
     const { createEditorDemand } = await import('../src/main/editor-demand');
     const demand = createEditorDemand((askLicense) =>
-      serveweb.start(undefined, undefined, { reclaimIdleHosts: false, license: consent.consent, askLicense }),
+      serveweb.start(undefined, undefined, { reclaimIdleHosts: false, license: consent.consent, askLicense, stateFile: STATE_FILE }),
     );
     return { serveweb, demand };
   }

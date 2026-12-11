@@ -378,7 +378,7 @@ const serverLicense = createServerLicenseConsent({
 
 function launchEditor(askLicense: boolean) {
   if (!serveweb.isAvailable()) return;
-  serveweb.start(pushState, pushState, { reclaimIdleHosts: settingsStore.get('tabs.closeIdleProjectTabs'), license: serverLicense, askLicense });
+  serveweb.start(pushState, pushState, { reclaimIdleHosts: settingsStore.get('tabs.closeIdleProjectTabs'), license: serverLicense, askLicense, stateFile: path.join(app.getPath('userData'), 'editor-server.json') });
 }
 
 const editorDemand = createEditorDemand(launchEditor);
