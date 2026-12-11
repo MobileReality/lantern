@@ -1,0 +1,66 @@
+lantern-pr 1
+# 186
+#title fix: launch the editor server directly on Windows with workspace trust off
+#url https://github.com/MobileReality/lantern/pull/186
+#branch fix/windows-editor-workspace-trust
+#base main
+#opened 2026-12-11
+#head 656f54cae8575c7c13f124a4c68a8f45da39e30a
+#describe what On Windows, Lantern starts the downloaded VS Code server itself with --disable-workspace-trust instead of going through code serve-web, which cannot forward that flag.
+#describe what The server process no longer inherits the variables code-server.cmd builds its arguments in.
+#describe before The embedded editor opened in Restricted Mode, so Claude Code and Codex were disabled until the folder was trusted, and again whenever the port changed.
+#describe after The editor opens with workspace trust off and the extensions enabled. Without the matching server build, Lantern still falls back to code serve-web.
+#describe verified typecheck, lint and pnpm test; new tests fail without the change.
+#describe verified The real server build on Windows was started this way and served enableWorkspaceTrust false.
+~ CHANGELOG.md
+~ src/main/serveweb-launch.ts
+~ src/main/serveweb.ts
+~ test/serveweb-launch-wiring.test.ts
+~ test/serveweb-launch.test.ts
+#order src/main/serveweb-launch.ts
+#order src/main/serveweb.ts
+#order test/serveweb-launch.test.ts
+#order test/serveweb-launch-wiring.test.ts
+#order CHANGELOG.md
+#story Claude Code stays on in the Windows editor
+#step actor A Lantern user on Windows
+#step action opens a project in the embedded editor
+#file src/main/serveweb.ts
+#step subject the editor server Lantern starts
+#file src/main/serveweb-launch.ts
+#file test/serveweb-launch.test.ts
+#below interaction uses Claude Code and Codex right after a restart
+#below consequence extensions off until the folder is trusted, again after restarts => extensions on at once, with no trust prompt
+#guide On Windows the embedded editor starts with workspace trust off, so Claude Code and Codex stay enabled across restarts.
+#risk medium Changes how the editor server starts on Windows; a failed direct launch still falls back to code serve-web.
+#gstep careful Workspace trust is turned off at launch
+#gwhy The trust setting Lantern wrote is never read by the web workbench; only this server flag keeps extensions out of Restricted Mode.
+#ghunk src/main/serveweb-launch.ts +51-53
+#ghunk src/main/serveweb-launch.ts +68-69
+#gstep careful The server build is found on a Windows install
+#gwhy Windows keeps product.json in a version folder named in code.cmd and ships code-server.cmd, so the macOS lookup found nothing.
+#ghunk src/main/serveweb-launch.ts +1
+#ghunk src/main/serveweb-launch.ts +8-14
+#ghunk src/main/serveweb-launch.ts +45
+#ghunk src/main/serveweb-launch.ts +73-86
+#ghunk src/main/serveweb-launch.ts +89
+#ghunk src/main/serveweb-launch.ts +111
+#ghunk src/main/serveweb-launch.ts +116-117
+#gstep careful Windows always takes the direct launch
+#gwhy serve-web cannot forward the flag. The grace time stays tied to idle reclaiming so other users keep the server default.
+#ghunk src/main/serveweb-launch.ts +40
+#ghunk src/main/serveweb-launch.ts +122
+#ghunk src/main/serveweb-launch.ts +129-130
+#ghunk src/main/serveweb-launch.ts +140
+#ghunk src/main/serveweb-launch.ts +143-145
+#ghunk src/main/serveweb-launch.ts +148-150
+#gstep careful Spawned through the shell without inherited cmd variables
+#gwhy A .cmd needs the shell, and code-server.cmd appends to an inherited RESTVAR, which made a server refuse to start.
+#ghunk src/main/serveweb.ts
+#gstep skim Tests for the Windows lookup, the flag and the environment
+#gwhy Pin the Windows install layouts, the fallbacks and the stripped variables.
+#ghunk test/serveweb-launch.test.ts
+#ghunk test/serveweb-launch-wiring.test.ts
+#gstep skim Changelog
+#gwhy Tells users the editor stops asking to trust the folder on Windows.
+#ghunk CHANGELOG.md
