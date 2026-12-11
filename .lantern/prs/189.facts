@@ -1,0 +1,138 @@
+lantern-facts 1
+# 189
+#title feat: remove the Explain window and the file explanation panel
+#url https://github.com/MobileReality/lantern/pull/189
+#branch feat/remove-explain-features
+#base aa16cd12431af28a5cf4b07ed17fa77307ad24d9
+#head fa8a0f417f5edacebdb0124e87fa856924784d72
+#purpose Lantern no longer has its Explain window or the per-file explanation panel, and everything that still depended on them keeps working.
+
+fact - explain.gone effects decision ticket app
+#say Lantern has no Explain window, no explain command and no per-file explanation panel in the pull request review.
+#was An Explain window listed saved change explainers with quizzes, and the review could carry a per-file explanation panel that shipped switched off.
+#why The user decided both removals: nobody can use the panel, and the Explain window will not be continued.
+@ src/main/explains.ts
+@ src/main/popout.ts
+@ src/main/pr-explain-prompt.ts
+@ src/main/pr-explain-request.ts
+@ src/main/pr-explain-sections.ts
+@ src/main/pr-explain-store.ts
+@ src/main/pr-explain.ts
+@ src/main/pr-explain-run.ts
+@ src/renderer/features/explain.ts
+@ src/renderer/lib/explain.ts
+@ src/renderer/lib/prexplain-client.ts
+@ src/renderer/lib/prexplain.ts
+@ src/shared/pr-explain.ts
+@ src/renderer/workspace.html#explain-modal
+@ src/renderer/workspace.css#explain-modal-card
+@ src/shared/commands/nodes.ts#EXPLAIN_COMMANDS
+@ src/renderer/workspace.ts#openExplain
+@ src/main/main.ts#createPrExplainService
+@ src/main/windows.ts#closeOpenedBy
+@ src/preload/workspace.ts#prExplainStart
+@ src/renderer/global.d.ts#prExplainStart
+@ src/renderer/command-palette/index.ts#popout
+@ src/renderer/features/settings.ts#popout
+@ src/main/metadir.ts#listFiles
+@ src/renderer/lib/util.ts#relTime
+@ src/shared/project-data.ts#EXPLAINS_DIR
+@ src/renderer/state.ts#explainCollapsed
+@ src/renderer/lib/lanternreview.ts#explanation
+@ src/renderer/lib/lanternview.ts#createExplainHub
+@ src/renderer/features/lantern.ts#projectExplainClient
+@ src/renderer/lib/safe-markdown.ts
+@ src/renderer/lantern-review.css#lt-explain
+@ src/renderer/lantern-select.css#lt-explain-text
+@test test/sidebar.test.ts#REMOVED
+
+fact ~ reasons.still-run effects compat ticket app
+#say Generating reasons for local changes still starts Claude on the Sonnet model with no tools, in the language chosen by language.explainers.
+#was The same run lived in the explanation modules and was imported from there.
+#why The ticket requires reasons to work exactly as before, so the run, the model and the language guard moved to a neutral module.
+@ src/main/one-shot.ts#startOneShot
+@ src/main/local-reasons.ts#ONE_SHOT_MODEL
+@test test/one-shot.test.ts#startOneShot
+@test test/local-reasons.test.ts#service
+
+fact + binding.retired-ignored rules compat ticket app
+#say A saved shortcut that names the removed Explain command is skipped without a problem, and the user keeps every other saved shortcut.
+#why Users have such bindings saved, and one unknown command used to make the whole binding list invalid.
+@ src/shared/commands/index.ts#isRetiredCommandId
+@ src/main/settings-model.ts#knownCommand
+@test test/settings-store.test.ts#RETIRED
+@test test/keymap.test.ts#retired
+
+fact + window.old-query rules compat agent app
+#say A window opened with the old pop-out query shows the ordinary project window instead of a blank tool window.
+#why There is no pop-out mode any more, so the query must be ignored rather than hiding the app chrome.
+@ src/renderer/workspace.ts#pageParams
+@test test/project-window.test.ts#retired
+
+fact - deps.dompurify-gone dependencies decision ticket app
+#say The app no longer ships dompurify, and js-yaml is a development dependency used only by a test.
+#was Both were production dependencies; dompurify only sanitised the Explain window Markdown.
+#why The ticket asks that dependencies used only by the removed code go.
+@ package.json#js-yaml
+@ pnpm-lock.yaml#dompurify
+@test test/licences.test.ts#argparse
+
+fact ~ language.reasons-only config compat ticket app
+#say The language.explainers setting keeps its name and drives the language of the generated reasons, and its description speaks of reasons alone.
+#was The description also named change explainers.
+#why Users have the key saved, so only the description changes.
+@ src/shared/languages/index.ts#language.explainers
+@test test/languages.test.ts#resolveLanguage
+
+ceremony docs
+#say Docs and the changelog stop describing the removed features.
+@doc CHANGELOG.md
+@doc CONTRIBUTING.md
+@doc docs/architecture.md
+@doc docs/getting-started.md
+@doc docs/installation.md
+@doc docs/primitives.md
+
+ceremony tests-follow
+#say Tests, fixtures and stubs follow the removed code and the trimmed sample map.
+@test test/auth-ipc.test.ts
+@test test/commands-registry.test.ts
+@test test/e2e/app/renderer.ts
+@test test/e2e/graph-macro-areas.spec.ts
+@test test/e2e/pane-overflow.spec.ts
+@test test/e2e/pr-review-explain.spec.ts
+@test test/e2e/support/overflow.ts
+@test test/explain-links.test.ts
+@test test/explain.test.ts
+@test test/fixtures/138.facts
+@test test/fixtures/lantern-macro-areas-payload.json
+@test test/fixtures/lantern-macro-flat.golden.txt
+@test test/fixtures/lantern-macro/.lantern/map/.lantern
+@test test/idle-tabs-workspace.test.ts
+@test test/lantern-coverage-stage.test.ts
+@test test/lantern-focus-reload.test.ts
+@test test/lantern-macro-areas-graph.test.ts
+@test test/lantern-macro-areas-view.test.ts
+@test test/lantern-macro-pr-view.test.ts
+@test test/lantern-macro.test.ts
+@test test/lantern-panel.test.ts
+@test test/lantern-pr-autofetch.test.ts
+@test test/lantern-pr-enter-refresh.test.ts
+@test test/lantern-pr-force-refresh.test.ts
+@test test/lantern-pr-refresh.test.ts
+@test test/lantern-resume.test.ts
+@test test/lantern-sections-scope.test.ts
+@test test/lantern-tab.test.ts
+@test test/metadir-migrate.test.ts
+@test test/metadir.test.ts
+@test test/pr-explain-prompt.test.ts
+@test test/pr-explain-sections-view.test.ts
+@test test/pr-explain-sections.test.ts
+@test test/pr-explain-service.test.ts
+@test test/pr-explain-store.test.ts
+@test test/pr-explain-view.test.ts
+@test test/project-data-stores.test.ts
+@test test/safe-markdown.test.ts
+@test test/settings-reasons.test.ts
+@test test/settings-state.test.ts
+@test test/windows.test.ts

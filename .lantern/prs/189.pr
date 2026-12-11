@@ -1,0 +1,333 @@
+lantern-pr 1
+# 189
+#title feat: remove the Explain window and the file explanation panel
+#url https://github.com/MobileReality/lantern/pull/189
+#branch feat/remove-explain-features
+#base main
+#opened 2026-12-11
+#head fa8a0f417f5edacebdb0124e87fa856924784d72
+#describe what Lantern no longer has the per-file explanation panel of the pull request review (it shipped switched off) or the Explain window with change explainers and quizzes.
+#describe what Reasons for local changes are generated as before, and the language.explainers setting still sets their language.
+#describe before The Explain command opened a window of saved explainers, and a saved key binding for it was a valid entry.
+#describe after The command, window and panel are gone. A saved key binding or pop-out query that names Explain is ignored without an error, and saved explanations stay on disk unread.
+#describe verified typecheck, lint, the full vitest run, the compile, and the PR review and Macro Playwright specs all pass.
++ src/main/one-shot.ts
++ test/one-shot.test.ts
+~ CHANGELOG.md
+~ CONTRIBUTING.md
+~ docs/architecture.md
+~ docs/getting-started.md
+~ docs/installation.md
+~ docs/primitives.md
+~ package.json
+~ pnpm-lock.yaml
+~ src/main/local-reasons.ts
+~ src/main/main.ts
+~ src/main/metadir.ts
+~ src/main/settings-model.ts
+~ src/main/windows.ts
+~ src/preload/workspace.ts
+~ src/renderer/command-palette/index.ts
+~ src/renderer/features/lantern.ts
+~ src/renderer/features/settings.ts
+~ src/renderer/global.d.ts
+~ src/renderer/lantern-review.css
+~ src/renderer/lantern-select.css
+~ src/renderer/lib/lanternreview.ts
+~ src/renderer/lib/lanternview.ts
+~ src/renderer/lib/util.ts
+~ src/renderer/state.ts
+~ src/renderer/workspace.css
+~ src/renderer/workspace.html
+~ src/renderer/workspace.ts
+~ src/shared/commands/index.ts
+~ src/shared/commands/nodes.ts
+~ src/shared/languages/index.ts
+~ src/shared/project-data.ts
+~ test/auth-ipc.test.ts
+~ test/commands-registry.test.ts
+~ test/e2e/app/renderer.ts
+~ test/e2e/graph-macro-areas.spec.ts
+~ test/e2e/pane-overflow.spec.ts
+~ test/e2e/support/overflow.ts
+~ test/fixtures/138.facts
+~ test/fixtures/lantern-macro-areas-payload.json
+~ test/fixtures/lantern-macro-flat.golden.txt
+~ test/fixtures/lantern-macro/.lantern/map/.lantern
+~ test/idle-tabs-workspace.test.ts
+~ test/keymap.test.ts
+~ test/languages.test.ts
+~ test/lantern-coverage-stage.test.ts
+~ test/lantern-focus-reload.test.ts
+~ test/lantern-macro-areas-graph.test.ts
+~ test/lantern-macro-areas-view.test.ts
+~ test/lantern-macro-pr-view.test.ts
+~ test/lantern-macro.test.ts
+~ test/lantern-panel.test.ts
+~ test/lantern-pr-autofetch.test.ts
+~ test/lantern-pr-enter-refresh.test.ts
+~ test/lantern-pr-force-refresh.test.ts
+~ test/lantern-pr-refresh.test.ts
+~ test/lantern-resume.test.ts
+~ test/lantern-sections-scope.test.ts
+~ test/lantern-tab.test.ts
+~ test/licences.test.ts
+~ test/local-reasons.test.ts
+~ test/metadir-migrate.test.ts
+~ test/metadir.test.ts
+~ test/project-data-stores.test.ts
+~ test/project-window.test.ts
+~ test/settings-reasons.test.ts
+~ test/settings-state.test.ts
+~ test/settings-store.test.ts
+~ test/sidebar.test.ts
+~ test/windows.test.ts
+- src/main/explains.ts
+- src/main/popout.ts
+- src/main/pr-explain-prompt.ts
+- src/main/pr-explain-request.ts
+- src/main/pr-explain-run.ts
+- src/main/pr-explain-sections.ts
+- src/main/pr-explain-store.ts
+- src/main/pr-explain.ts
+- src/renderer/features/explain.ts
+- src/renderer/lib/explain.ts
+- src/renderer/lib/prexplain-client.ts
+- src/renderer/lib/prexplain.ts
+- src/renderer/lib/safe-markdown.ts
+- src/shared/pr-explain.ts
+- test/e2e/pr-review-explain.spec.ts
+- test/explain-links.test.ts
+- test/explain.test.ts
+- test/pr-explain-prompt.test.ts
+- test/pr-explain-sections-view.test.ts
+- test/pr-explain-sections.test.ts
+- test/pr-explain-service.test.ts
+- test/pr-explain-store.test.ts
+- test/pr-explain-view.test.ts
+- test/safe-markdown.test.ts
+#order src/main/one-shot.ts
+#order src/main/local-reasons.ts
+#order src/shared/commands/index.ts
+#order src/main/settings-model.ts
+#order src/shared/commands/nodes.ts
+#order src/shared/languages/index.ts
+#order src/shared/project-data.ts
+#order src/main/main.ts
+#order src/main/windows.ts
+#order src/main/metadir.ts
+#order src/preload/workspace.ts
+#order src/renderer/global.d.ts
+#order src/renderer/workspace.ts
+#order src/renderer/workspace.html
+#order src/renderer/workspace.css
+#order src/main/explains.ts
+#order src/main/pr-explain-run.ts
+#order src/main/popout.ts
+#order src/main/pr-explain-prompt.ts
+#order src/main/pr-explain-request.ts
+#order src/main/pr-explain-sections.ts
+#order src/main/pr-explain-store.ts
+#order src/main/pr-explain.ts
+#order src/renderer/command-palette/index.ts
+#order src/renderer/features/explain.ts
+#order src/renderer/features/lantern.ts
+#order src/renderer/features/settings.ts
+#order src/renderer/lantern-review.css
+#order src/renderer/lantern-select.css
+#order src/renderer/lib/explain.ts
+#order src/renderer/lib/lanternreview.ts
+#order src/renderer/lib/lanternview.ts
+#order src/renderer/lib/prexplain-client.ts
+#order src/renderer/lib/prexplain.ts
+#order src/renderer/lib/safe-markdown.ts
+#order src/renderer/lib/util.ts
+#order src/renderer/state.ts
+#order src/shared/pr-explain.ts
+#order test/auth-ipc.test.ts
+#order test/commands-registry.test.ts
+#order test/e2e/app/renderer.ts
+#order test/e2e/graph-macro-areas.spec.ts
+#order test/e2e/pane-overflow.spec.ts
+#order test/e2e/pr-review-explain.spec.ts
+#order test/e2e/support/overflow.ts
+#order test/explain-links.test.ts
+#order test/explain.test.ts
+#order test/fixtures/138.facts
+#order test/fixtures/lantern-macro-areas-payload.json
+#order test/fixtures/lantern-macro-flat.golden.txt
+#order test/fixtures/lantern-macro/.lantern/map/.lantern
+#order test/idle-tabs-workspace.test.ts
+#order test/keymap.test.ts
+#order test/languages.test.ts
+#order test/lantern-coverage-stage.test.ts
+#order test/lantern-focus-reload.test.ts
+#order test/lantern-macro-areas-graph.test.ts
+#order test/lantern-macro-areas-view.test.ts
+#order test/lantern-macro-pr-view.test.ts
+#order test/lantern-macro.test.ts
+#order test/lantern-panel.test.ts
+#order test/lantern-pr-autofetch.test.ts
+#order test/lantern-pr-enter-refresh.test.ts
+#order test/lantern-pr-force-refresh.test.ts
+#order test/lantern-pr-refresh.test.ts
+#order test/lantern-resume.test.ts
+#order test/lantern-sections-scope.test.ts
+#order test/lantern-tab.test.ts
+#order test/licences.test.ts
+#order test/local-reasons.test.ts
+#order test/metadir-migrate.test.ts
+#order test/metadir.test.ts
+#order test/one-shot.test.ts
+#order test/pr-explain-prompt.test.ts
+#order test/pr-explain-sections-view.test.ts
+#order test/pr-explain-sections.test.ts
+#order test/pr-explain-service.test.ts
+#order test/pr-explain-store.test.ts
+#order test/pr-explain-view.test.ts
+#order test/project-data-stores.test.ts
+#order test/project-window.test.ts
+#order test/safe-markdown.test.ts
+#order test/settings-reasons.test.ts
+#order test/settings-state.test.ts
+#order test/settings-store.test.ts
+#order test/sidebar.test.ts
+#order test/windows.test.ts
+#order CHANGELOG.md
+#order CONTRIBUTING.md
+#order docs/architecture.md
+#order docs/getting-started.md
+#order docs/installation.md
+#order docs/primitives.md
+#order package.json
+#order pnpm-lock.yaml
+#reason src/main/one-shot.ts Holds the no-tools Claude run, its model and language guard so reasons do not depend on the removed explainer
+#reason test/one-shot.test.ts Keeps the one-shot run, language and reply helper coverage the explainer tests used to give
+#reason CHANGELOG.md Tells users the Explain window and the file explanation panel are gone and that saved explanations are no longer read
+#reason CONTRIBUTING.md Stops naming explain as a feature module and explainers as project data
+#reason docs/architecture.md Drops the Explainers row and points reasons to the one-shot Claude run
+#reason docs/getting-started.md The assistant choice no longer covers explainers
+#reason docs/installation.md Says saved explanations in the data folders are no longer read
+#reason docs/primitives.md The PR review e2e set no longer includes explain
+#reason package.json Drops the explain spec from the PR review run, removes dompurify and keeps js-yaml for tests only
+#reason pnpm-lock.yaml Follows package.json: dompurify and its types are gone, js-yaml moves to the dev group
+#reason src/main/local-reasons.ts Takes the model, language guard and one-shot run from the neutral one-shot module
+#reason src/main/main.ts Removes the explain IPC, the pop-out setup and the per-file explainer service; reasons keep their language setting
+#reason src/main/metadir.ts Drops the file list and removal helpers that only served the explains folder
+#reason src/main/settings-model.ts A saved key binding for a retired command must not make the whole binding list invalid
+#reason src/main/windows.ts Windows no longer track pop-outs when deciding the dock icon or closing
+#reason src/preload/workspace.ts Removes the explain, pop-out and per-file explanation calls from the bridge
+#reason src/renderer/command-palette/index.ts The palette field is always anchored now that there is no pop-out mode
+#reason src/renderer/features/lantern.ts The review no longer gets an explain client or remembers the panel state
+#reason src/renderer/features/settings.ts Settings commands register in every window, since pop-out windows are gone
+#reason src/renderer/global.d.ts Drops the bridge types of the explain calls and the saved-file type
+#reason src/renderer/lantern-review.css Removes the styles of the explanation panel in the review
+#reason src/renderer/lantern-select.css The explanation text no longer needs to be selectable
+#reason src/renderer/lib/lanternreview.ts The review pane no longer places an explanation row or tracks the pull request head for it
+#reason src/renderer/lib/lanternview.ts The view no longer builds or disposes the explanation hub
+#reason src/renderer/lib/util.ts Removes the relative-time helper only the explainer list used
+#reason src/renderer/state.ts Drops the per-project collapsed state of the explanation panel
+#reason src/renderer/workspace.css Removes the Explain window, file-list and pop-out styles
+#reason src/renderer/workspace.html Removes the Explain modal markup
+#reason src/renderer/workspace.ts No pop-out mode and no Explain command: a window with an old pop-out query opens as a normal one
+#reason src/shared/commands/index.ts Recognises the prefix of a retired command so old saved shortcuts are tolerated
+#reason src/shared/commands/nodes.ts Removes the Explain command group
+#reason src/shared/languages/index.ts The language.explainers setting now speaks of the reasons alone
+#reason src/shared/project-data.ts Drops the explains folder names nothing reads
+#reason test/auth-ipc.test.ts The same page query case is now a project window, not a pop-out
+#reason test/commands-registry.test.ts Uses a command that still exists as the mis-prefixed example
+#reason test/e2e/app/renderer.ts The review demo no longer stubs an explanation client
+#reason test/e2e/graph-macro-areas.spec.ts The area file count follows the trimmed sample map
+#reason test/e2e/pane-overflow.spec.ts Drops the scenario that opened the explanation sections
+#reason test/e2e/support/overflow.ts The explanation announce region no longer exists
+#reason test/fixtures/138.facts The ceremony no longer lists the deleted explanation tests
+#reason test/fixtures/lantern-macro-areas-payload.json Regenerated for the sample map without the explain files
+#reason test/fixtures/lantern-macro-flat.golden.txt Regenerated: the Code insight block has fewer files
+#reason test/fixtures/lantern-macro/.lantern/map/.lantern Sample map without the five explain records
+#reason test/idle-tabs-workspace.test.ts The bridge stub no longer has the explain list call
+#reason test/keymap.test.ts Proves a binding of a retired command is ignored and the others stay
+#reason test/languages.test.ts Names the language setting by what it drives now: the reasons
+#reason test/lantern-coverage-stage.test.ts The state stub drops the removed explain collapsed map
+#reason test/lantern-focus-reload.test.ts The state stub drops the removed explain collapsed map
+#reason test/lantern-macro-areas-graph.test.ts File counts follow the trimmed sample map
+#reason test/lantern-macro-areas-view.test.ts File counts follow the trimmed sample map
+#reason test/lantern-macro-pr-view.test.ts File counts follow the trimmed sample map
+#reason test/lantern-macro.test.ts Block and record counts follow the trimmed sample map
+#reason test/lantern-panel.test.ts The state stub drops the removed explain collapsed map
+#reason test/lantern-pr-autofetch.test.ts The state stub drops the removed explain collapsed map
+#reason test/lantern-pr-enter-refresh.test.ts The state stub drops the removed explain collapsed map
+#reason test/lantern-pr-force-refresh.test.ts The state stub drops the removed explain collapsed map
+#reason test/lantern-pr-refresh.test.ts The state stub drops the removed explain collapsed map
+#reason test/lantern-resume.test.ts The state stub drops the removed explain collapsed map
+#reason test/lantern-sections-scope.test.ts The state stub drops the removed explain collapsed map
+#reason test/lantern-tab.test.ts The state stub drops the removed explain collapsed map
+#reason test/licences.test.ts dompurify, js-yaml and argparse are no longer in the shipped dependency tree
+#reason test/local-reasons.test.ts Proves a reasons run starts Claude on the Sonnet model in the project's language
+#reason test/metadir-migrate.test.ts Reads moved data through the remaining store calls instead of the removed list
+#reason test/metadir.test.ts Drops the tests of the removed file helpers and keeps the folder and ignore-file tests
+#reason test/project-data-stores.test.ts Keeps the stamp test and drops the explainer store tests
+#reason test/project-window.test.ts A retired pop-out query now opens an ordinary project window
+#reason test/settings-reasons.test.ts Names the 16k reply cap without the removed Explain cap
+#reason test/settings-state.test.ts The state stub drops the removed explain collapsed map
+#reason test/settings-store.test.ts Proves a saved binding of a retired command raises no problem and keeps the list
+#reason test/sidebar.test.ts The page has no explain element and a project window hydrates providers as before
+#reason test/windows.test.ts Drops the pop-out lifecycle tests with the pop-out module
+#reason src/main/explains.ts Only listed and removed the saved explainers, which nothing reads now
+#reason src/main/popout.ts Explain was the only tool a pop-out window could open
+#reason src/main/pr-explain-prompt.ts Prompt and clean-up of the per-file explanation, which nobody could turn on
+#reason src/main/pr-explain-request.ts Request check of the per-file explanation, which is gone
+#reason src/main/pr-explain-run.ts Renamed to one-shot.ts: the run is not specific to explanations any more
+#reason src/main/pr-explain-sections.ts Section parsing of the per-file explanation, which is gone
+#reason src/main/pr-explain-store.ts Saved per-file explanations in the user data folder, no longer read
+#reason src/main/pr-explain.ts The per-file explanation service, shipped switched off
+#reason src/renderer/features/explain.ts The Explain window, with its list, quiz and code panel
+#reason src/renderer/lib/explain.ts Parser of explainer files, which the app no longer opens
+#reason src/renderer/lib/prexplain-client.ts Bridge client of the per-file explanation, which is gone
+#reason src/renderer/lib/prexplain.ts The per-file explanation panel of the review
+#reason src/renderer/lib/safe-markdown.ts Only the Explain window rendered Markdown this way
+#reason src/shared/pr-explain.ts Types and channels of the per-file explanation, including its off switch
+#reason test/e2e/pr-review-explain.spec.ts Spec of the per-file explanation panel, which is gone
+#reason test/explain-links.test.ts Covered the Explain window links, which are gone
+#reason test/explain.test.ts Covered the explainer file parser, which is gone
+#reason test/pr-explain-prompt.test.ts Covered the per-file explanation prompt, which is gone
+#reason test/pr-explain-sections-view.test.ts Covered the explanation sections view, which is gone
+#reason test/pr-explain-sections.test.ts Covered the explanation sections, which are gone
+#reason test/pr-explain-service.test.ts Covered the explanation service, which is gone
+#reason test/pr-explain-store.test.ts Covered the explanation store, which is gone
+#reason test/pr-explain-view.test.ts Covered the explanation panel, which is gone
+#reason test/safe-markdown.test.ts Covered the Markdown sanitiser only the Explain window used
+#story A user no longer finds Explain in Lantern
+#step actor A Lantern user
+#step action opens a review or the command palette on
+#step subject the updated app
+#file src/shared/commands/nodes.ts
+#file src/renderer/workspace.html
+#file src/renderer/lib/lanternreview.ts
+#below interaction no longer sees the Explain window or panel
+#file src/renderer/workspace.ts
+#file src/main/main.ts
+#below consequence could open Explain windows => has no Explain window or panel
+#file src/main/popout.ts
+#file src/main/pr-explain.ts
+#story Reasons for local changes stay as they were
+#step actor A reviewer
+#step action generates reasons for
+#step subject a local comparison
+#file src/main/local-reasons.ts
+#file src/main/one-shot.ts
+#below interaction still gets them in the language setting
+#file test/local-reasons.test.ts
+#file test/one-shot.test.ts
+#below consequence reasons ran inside explainer code => reasons run on their own
+#file src/shared/languages/index.ts
+#story Old saved Explain settings do no harm
+#step actor A user with saved settings
+#step action starts Lantern with a key binding for
+#step subject the removed Explain command
+#file src/shared/commands/index.ts
+#file src/main/settings-model.ts
+#below interaction keeps every other saved shortcut
+#file test/settings-store.test.ts
+#file test/keymap.test.ts
+#below consequence binding list was checked whole => the retired binding is skipped quietly
+#file src/shared/commands/index.ts
