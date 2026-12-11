@@ -16,6 +16,7 @@
   "app-identity.test.ts": "Checks the user-data folder stays Lantern: the pinned path, the manifest the packaged app is built from, its version following package.json, the order of the pin in the main process and the package name staying out of it",
   "old-package-name.test.ts": "Checks no tracked file names the package's former name, except the recorded pull requests and plans, and that the check sees the name in a file's contents",
   "app-menu.test.ts": "Checks the application menu puts Command palette and Settings per platform, takes their accelerators from the keymap, follows user overrides and removals and runs the command on click",
+  "setup-template-worlds.ts": "Removes, after the last test of each file, the template repositories the git world helpers built for that file, since a test worker ends without an exit event",
   "balanced-sequencer.test.ts": "Checks 3, 4 and 5 shards each give every test file to exactly one shard, stay within 10 percent of an even split by weight and do not depend on the order files arrive in",
   "built-bundle.test.ts": "Builds the main and preload bundles and checks each evaluates its top level in Node with Electron stubbed, so a module-load crash like an unresolved module URL fails here",
   "bundle-id.test.ts": "Checks no tracked file writes a bundle id other than com.mobilereality.lantern, that the build scripts, command line, main process, and its tests all write it, and that the check sees an id that differs",

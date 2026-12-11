@@ -53,7 +53,7 @@ test/bundled-skills-standalone.test.ts . test e813acd12fbf
 #feature skill-installer
   < scripts/lantern-bundle.mjs#BUNDLE_SKILLS
 
-test/ci-workflow.test.ts . test f5255b73e166
+test/ci-workflow.test.ts . test c2413001d3cc
   < .github/workflows/ci.yml
   < package.json
 
@@ -2416,6 +2416,8 @@ test/setup-record-mode.ts . test 0d9ddd1e6576
 test/setup-process-guard.ts . test f66fce10b688
 #feature serve-web
   > test/support/process-guard.ts
+
+test/setup-template-worlds.ts . test 1d28cf42842f
 
 test/setup-yield.ts . test 71c278637313
 
