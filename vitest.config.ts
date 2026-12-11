@@ -13,7 +13,7 @@ export default defineConfig({
     hookTimeout: process.env.CI ? 30_000 : 15_000,
     environment: 'node',
     sequence: { sequencer: BalancedSequencer },
-    setupFiles: ['test/setup-process-guard.ts', 'test/setup-yield.ts', 'test/setup-popover.ts', 'test/setup-record-mode.ts'],
+    setupFiles: ['test/setup-process-guard.ts', 'test/setup-yield.ts', 'test/setup-popover.ts', 'test/setup-record-mode.ts', 'test/setup-template-worlds.ts'],
     coverage: {
       provider: 'v8',
       reporter: ['text', 'html'],

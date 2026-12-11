@@ -134,7 +134,7 @@ describe('ci workflow, windows tests', () => {
     expect(shard).toMatch(/^\s+runs-on:\s*windows-2022\s*$/m);
     expect(shard).toMatch(/^\s+shard:\s*\[1, 2, 3, 4\]\s*$/m);
     expect(shard).toMatch(/fail-fast:\s*false/);
-    expect(runStepsOf('test-windows-shard')).toContain('pnpm exec vitest run --shard=${{ matrix.shard }}/4 --reporter=default --reporter=json --outputFile.json=${{ runner.temp }}/vitest-shard.json');
+    expect(runStepsOf('test-windows-shard')).toContain('pnpm run test --shard=${{ matrix.shard }}/4 --reporter=default --reporter=json --outputFile.json=${{ runner.temp }}/vitest-shard.json');
   });
 
   it('keeps one job named exactly test (windows-2022) that needs every shard and fails unless all of them succeeded', () => {

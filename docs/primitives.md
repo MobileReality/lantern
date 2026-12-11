@@ -35,7 +35,7 @@ Build state with these instead of hand-writing it:
 - `test/helpers/git-repo.ts`: a throwaway git repo with a fixed identity and dates. Any test that
   needs commits, branches or a diff. `makeWorld` and `makeHostWorld` build one repository per test file and
   copy it per test (`makeWorldFrom(key, build)` for a world with more history), so a test still owns its
-  own folder but pays no `git init`; spawns are the cost on Windows, keep them out of `beforeEach`.
+  own folder but pays no `git init` (`test/setup-template-worlds.ts` removes the templates after each file); spawns are the cost on Windows, keep them out of `beforeEach`.
 - `test/support/balanced-sequencer.ts` and `test/support/shard-weights.json`: how `vitest --shard=i/n` splits
   files for the Windows CI jobs, by weight (seconds on Windows) instead of by path hash. A new file counts as
   1 until it is added to the weights; each shard's job summary lists its slowest files for refreshing them.

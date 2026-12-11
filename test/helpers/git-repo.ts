@@ -98,15 +98,23 @@ function copyWorld(template: World): World {
 
 const templates = new Map<string, World>();
 
+const TEMPLATE_DIRS = Symbol.for('ccm.test.templateWorldDirs');
+
+// Vitest workers end without an 'exit' event, so test/setup-template-worlds.ts removes these after each file; this module cannot import vitest because a Playwright spec imports it too.
+function templateDirs(): Set<string> {
+  const holder = globalThis as unknown as Record<symbol, Set<string> | undefined>;
+  const dirs = holder[TEMPLATE_DIRS] ?? new Set<string>();
+  holder[TEMPLATE_DIRS] = dirs;
+  return dirs;
+}
+
 function templateWorld(key: string, build: (world: World) => void): World {
   const known = templates.get(key);
   if (known) return known;
   const world = buildWorld();
   build(world);
   templates.set(key, world);
-  if (templates.size === 1) process.once('exit', () => {
-      for (const t of templates.values()) fs.rmSync(t.dir, { recursive: true, force: true });
-    });
+  templateDirs().add(world.dir);
   return world;
 }
 
