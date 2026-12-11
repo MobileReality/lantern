@@ -22,9 +22,6 @@ importers:
       '@lantern/lsp-runtime':
         specifier: workspace:*
         version: link:packages/lsp-runtime
-      js-yaml:
-        specifier: ^5.5.0
-        version: 5.5.0
       jsonc-parser:
         specifier: 3.3.1
         version: 3.3.1
@@ -68,6 +65,9 @@ importers:
       esbuild:
         specifier: ^0.28.2
         version: 0.28.2
+      js-yaml:
+        specifier: ^5.5.0
+        version: 5.5.0
       jsdom:
         specifier: ^31.0.1
         version: 31.0.1

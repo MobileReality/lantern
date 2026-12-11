@@ -583,8 +583,7 @@ function hardenWebContents() {
   });
 }
 
-// Reject IPC that didn't come from one of our own windows (the main workspace or a
-// detached pop-out tool window).
+// Reject IPC that didn't come from one of our own windows.
 const trusted = new Set<Electron.WebContents>();
 const commandKeys = createCommandKeys<Electron.WebContents>({
   platform: platformName(process.platform),
@@ -912,7 +911,7 @@ ipcMain.handle('agent:run', fromWorkspace(async (e, { project, kind, target }: {
   const fresh = kind === 'plan-fix' || kind === 'lantern' || kind === 'lantern-refresh';
   const latest = fresh ? null : provider === 'codex' ? state.latest(project, provider, projects.rootForCwd) : state.all().find((s) => s.provider === 'claude' && samePath(s.cwd, project) && s.sessionId);
   const isLanternKind = kind === 'lantern' || kind === 'lantern-refresh';
-  const sender = e.sender; // stream back to the window that started the run (main or a pop-out)
+  const sender = e.sender; // stream back to the window that started the run
   let runnerSessionId = '';
   const credentialEnv = await auth.injectionFor(project).catch(() => ({}));
   const res = agent.start({

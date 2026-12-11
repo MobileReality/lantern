@@ -71,7 +71,6 @@ contextBridge.exposeInMainWorld('ccmws', {
   lanternPrFileStats: (project: string, pr: string) => ipcRenderer.invoke('lantern:pr-file-stats', { project, pr }),
   lanternPrFacts: (project: string, pr: string) => ipcRenderer.invoke('lantern:pr-facts', { project, pr }),
 
-
   lanternLoad: (project: string, lang?: string, fresh?: boolean) => ipcRenderer.invoke('lantern:load', project, lang, fresh),
   lanternCoverage: (project: string, fresh?: boolean) => ipcRenderer.invoke('lantern:coverage', project, fresh),
   lanternStamp: (project: string) => ipcRenderer.invoke('lantern:stamp', project),
@@ -103,13 +102,11 @@ contextBridge.exposeInMainWorld('ccmws', {
   codexHooksInstall: () => ipcRenderer.invoke('codex-hooks:install'),
   codexHooksUninstall: () => ipcRenderer.invoke('codex-hooks:uninstall'),
 
-
   agentRun: (project: string, kind: string, target?: string) => ipcRenderer.invoke('agent:run', { project, kind, target }),
   agentCancel: () => ipcRenderer.invoke('agent:cancel'),
   agentStatus: (project: string | null) => ipcRenderer.invoke('agent:status', project),
   onAgentEvent: (cb: Cb) => ipcRenderer.on('agent:event', (_e, event) => cb(event)),
   onAgentStatus: (cb: Cb) => ipcRenderer.on('agent:status-changed', (_e, status) => cb(status)),
-
 
   authStatus: (project?: string) => ipcRenderer.invoke(AUTH_STATUS_CHANNEL, project),
   authProject: (project: string) => ipcRenderer.invoke(AUTH_PROJECT_CHANNEL, project),
