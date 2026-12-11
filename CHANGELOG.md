@@ -6,6 +6,11 @@ All notable changes to Lantern are listed here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- `lantern-sync` refuses a Ledger code anchor whose symbol is only in an import or in code the pull
+  request did not change, and a `.pr` record whose base is a commit hash instead of a branch.
+
 ### Fixed
 
 - A pull request that was merged more than once under the same number now shows the files, line

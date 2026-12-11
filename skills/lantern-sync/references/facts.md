@@ -61,6 +61,14 @@ branch.
 file; a quoted text (`"\"leaves the other todos alone\""`) must appear in one line of it. A removed file
 is read at the merge base. Paths have no space and no `#`.
 
+A code anchor is accepted when the symbol's own line is added, or the block that starts at that line (a
+function with its signature and body, a constant) holds an added or removed line. It is refused when every
+occurrence is an import, or when no occurrence qualifies: an unchanged call, parameter or quoted line
+inside a changed function is refused, so anchor the function itself or a changed line, and use `@context`
+for unchanged code the change relies on. A symbol that is only in the old text of a file that still exists
+(the change removed it) is accepted; the app shows its removed lines. A file whose only changes are imports
+or re-exports can be anchored by any symbol in it.
+
 A **ceremony** groups the changed files that carry no behaviour (renames, moved code, test plumbing):
 an `id`, a `say` and its anchors, with no block, reason or decider.
 

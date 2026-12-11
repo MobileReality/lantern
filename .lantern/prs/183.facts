@@ -1,0 +1,26 @@
+lantern-facts 1
+# 183
+#title feat: refuse untouched Ledger anchors and commit-hash record bases
+#url https://github.com/MobileReality/lantern/pull/183
+#branch feat/ledger-anchors-must-be-touched
+#base f13cbc91423f4255ef667edaa2919a4731b2aad2
+#head 3996db9331fb7dc3719e90d11640a6e1518066a6
+#purpose Ledger anchors must point at code the pull request changed, and a record's base must be a branch.
+
+fact + anchor.touched rules domain ticket skills
+#say A Ledger code anchor is refused when its symbol is only in an import, or neither its own line nor the block that line opens is changed.
+#why Anchors on import lines or untouched functions sent reviewers to code that did not change.
+@ skills/lantern-sync/scripts/facts.mjs#symbolTouched
+@ skills/lantern-sync/scripts/sync.mjs#changedLines
+@ skills/lantern-sync/references/facts.md
+@ skills/lantern-sync/record/ledger.md
+@ skills/lantern-sync/record/both.md
+@test skills/lantern-sync/scripts/selftest.mjs#anchorsAndBases
+@test test/lantern-sync-facts.test.ts#"a code anchor must point at code the change touched"
+
+fact + base.branch-only contract compat ticket skills
+#say A record's base must be a branch: pr refuses a commit hash and verify is red on one.
+#why With a hash base the app could not find the merge and showed a merged PR as open with too many files.
+@ skills/lantern-sync/scripts/sync.mjs#isBranchRef
+@ skills/lantern-sync/SKILL.md
+@ CHANGELOG.md
