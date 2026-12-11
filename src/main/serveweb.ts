@@ -59,7 +59,7 @@ const LICENSE_DECLINED = 'The editor needs you to accept the VS Code server lice
 
 const CODE_CANDIDATES = codeCandidates({ platform: process.platform, home: os.homedir(), env: process.env });
 
-// On Windows `code` is a .cmd shim, which Node refuses to spawn without a shell;
+// On Windows `code` and the server's `code-server` are .cmd shims, which Node refuses to spawn without a shell;
 // quote args so paths with spaces (Program Files) survive the shell join.
 function spawnCode(bin: string, args: string[], opts: any) {
   if (process.platform === 'win32') {
@@ -131,10 +131,13 @@ function isAvailable() {
 }
 
 // The `code` wrapper sets ELECTRON_RUN_AS_NODE itself; strip any inherited value
-// so it isn't double-set.
+// so it isn't double-set. code-server.cmd appends its arguments to an inherited RESTVAR, so Lantern
+// started from an embedded-editor terminal would pass that server's arguments on and be refused.
+const INHERITED_CMD_VARS = ['ELECTRON_RUN_AS_NODE', 'RESTVAR', 'ROOT_DIR', 'INSPECT', '_FIRST_ARG'];
+
 function cleanEnv() {
   const env = { ...process.env };
-  delete env.ELECTRON_RUN_AS_NODE;
+  for (const name of INHERITED_CMD_VARS) delete env[name];
   return env;
 }
 
@@ -371,10 +374,10 @@ function startServerProcess(bin: string) {
   const command = serverCommand(bin);
   const direct = command.kind === 'direct';
   const options = { env: cleanEnv(), stdio: ['ignore', 'pipe', 'pipe'] as ['ignore', 'pipe', 'pipe'] };
-  const child = direct ? spawn(command.bin, command.args, options) : spawnCode(command.bin, command.args, options);
+  const child = spawnCode(command.bin, command.args, options);
   proc = child;
   graceSeconds = command.graceSeconds;
-  if (command.kind === 'direct') console.log(`[serveweb] launching server build ${command.commit} directly with a ${command.graceSeconds}s reconnection grace time`);
+  if (command.kind === 'direct') console.log(`[serveweb] launching server build ${command.commit} directly${command.graceSeconds === null ? '' : ` with a ${command.graceSeconds}s reconnection grace time`}`);
   const tail = createOutputTail();
   const stderrReport = createServerOutputReporter(reportDiagnostic);
   const commandLine = commandText(command.bin, command.args);

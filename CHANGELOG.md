@@ -8,6 +8,10 @@ All notable changes to Lantern are listed here. The format follows
 
 ### Fixed
 
+- On Windows, the embedded editor no longer opens in Restricted Mode, so Claude Code and Codex stay
+  enabled after a restart instead of asking again to trust the folder. Lantern now starts the VS Code
+  server itself there, with workspace trust turned off, and falls back to `code serve-web` when the
+  matching server build is not downloaded yet.
 - A pull request that was merged more than once under the same number now shows the files, line
   counts, diffs and file contents of every merge, not only the last one. Other pull requests merged
   in between are left out.

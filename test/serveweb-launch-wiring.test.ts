@@ -10,16 +10,16 @@ interface FakeChild extends EventEmitter {
   stderr: PassThrough;
 }
 
-const spawned: { bin: string; args: string[]; child: FakeChild }[] = [];
+const spawned: { bin: string; args: string[]; env: NodeJS.ProcessEnv | undefined; child: FakeChild }[] = [];
 
 function fakeChild(): FakeChild {
   return Object.assign(new EventEmitter(), { stdout: new PassThrough(), stderr: new PassThrough() });
 }
 
 vi.mock('node:child_process', () => ({
-  spawn: vi.fn((bin: string, args: string[]) => {
+  spawn: vi.fn((bin: string, args: string[], opts?: { env?: NodeJS.ProcessEnv }) => {
     const child = fakeChild();
-    spawned.push({ bin, args, child });
+    spawned.push({ bin, args, env: opts?.env, child });
     return child;
   }),
 }));
@@ -120,6 +120,18 @@ describe('how the embedded server is started', () => {
     expect(spawned[1].args).toEqual(['serve-web']);
     expect(serveweb.status().graceSeconds).toBeNull();
     expect(console.warn).toHaveBeenCalledWith(expect.stringContaining('starting "code serve-web" instead'));
+  });
+
+  it('never hands the server the variables code-server.cmd builds its arguments in', async () => {
+    const inherited = { RESTVAR: ' --connection-token-file x', ROOT_DIR: 'C:\\old', INSPECT: '--inspect', _FIRST_ARG: '--x' };
+    for (const [name, value] of Object.entries(inherited)) vi.stubEnv(name, value);
+    try {
+      await startServer(true);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+    expect(spawned).toHaveLength(1);
+    for (const name of Object.keys(inherited)) expect(spawned[0].env).not.toHaveProperty(name);
   });
 
   it('falls back to `code serve-web` and logs it when the direct server cannot be spawned', async () => {
