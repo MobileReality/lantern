@@ -1,0 +1,53 @@
+lantern-pr 1
+# 183
+#title feat: refuse untouched Ledger anchors and commit-hash record bases
+#url https://github.com/MobileReality/lantern/pull/183
+#branch feat/ledger-anchors-must-be-touched
+#base main
+#opened 2026-12-10
+#head 3996db9331fb7dc3719e90d11640a6e1518066a6
+#describe what lantern-sync refuses Ledger code anchors on imports or untouched code, and record bases that are commit hashes.
+#describe before An anchor on an import line or an untouched function was accepted; a hash base was written into the record.
+#describe after Both are refused with a message saying what to do instead.
+#describe verified selftest, typecheck, lint and the full test suite, all green.
+~ CHANGELOG.md
+~ skills/lantern-sync/SKILL.md
+~ skills/lantern-sync/record/both.md
+~ skills/lantern-sync/record/ledger.md
+~ skills/lantern-sync/references/facts.md
+~ skills/lantern-sync/scripts/facts.mjs
+~ skills/lantern-sync/scripts/selftest.mjs
+~ skills/lantern-sync/scripts/sync.mjs
+~ test/lantern-sync-facts.test.ts
+#order skills/lantern-sync/scripts/facts.mjs
+#order skills/lantern-sync/scripts/sync.mjs
+#order skills/lantern-sync/scripts/selftest.mjs
+#order test/lantern-sync-facts.test.ts
+#order skills/lantern-sync/references/facts.md
+#order skills/lantern-sync/record/ledger.md
+#order skills/lantern-sync/record/both.md
+#order skills/lantern-sync/SKILL.md
+#order CHANGELOG.md
+#reason CHANGELOG.md Records the user-visible change under Unreleased.
+#reason skills/lantern-sync/SKILL.md Documents that pr wants a branch base and verify flags a hash.
+#reason skills/lantern-sync/record/both.md Carries the same anchor sentence word for word as the ledger rules.
+#reason skills/lantern-sync/record/ledger.md Tells a delegate to anchor changed code or use context, in the ledger rules.
+#reason skills/lantern-sync/references/facts.md The writer has to know what an anchor must point at before the command refuses it.
+#reason skills/lantern-sync/scripts/facts.mjs Anchors that point at imports or untouched code told reviewers nothing, so the check now needs the symbol in changed code.
+#reason skills/lantern-sync/scripts/selftest.mjs Proves the new refusals and the shapes that must stay accepted in real git repos.
+#reason skills/lantern-sync/scripts/sync.mjs The check needs the changed lines, and a hash base made the app lose the merge, so pr and verify insist on a branch.
+#reason test/lantern-sync-facts.test.ts Pins the block rules (signatures, decorators, strings, removals) that a false refusal would break.
+#story A writer anchors a fact on code the PR did not change
+#step actor A delegate
+#step action anchors a fact on an import or untouched code
+#step subject the Ledger facts command
+#file skills/lantern-sync/scripts/facts.mjs
+#file skills/lantern-sync/scripts/sync.mjs
+#below consequence the anchor is accepted => it is refused with what to anchor instead
+#story A record is made with a commit as its base
+#step actor A delegate
+#step action passes a commit hash as the base
+#step subject the PR record
+#file skills/lantern-sync/scripts/sync.mjs
+#file skills/lantern-sync/scripts/selftest.mjs
+#below consequence the hash is written and the app loses the merge => it is refused and the branch is asked for

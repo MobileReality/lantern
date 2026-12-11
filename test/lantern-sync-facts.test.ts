@@ -152,3 +152,99 @@ describe('checking .facts against the change', () => {
     expect(problems).toMatch(/unknown role "spec"/);
   });
 });
+
+describe('a code anchor must point at code the change touched', () => {
+  const change = (added: number[], removedAfter: number[] = [], removedBefore: number[] = []) => ({ added: new Set(added), removedAfter, removedBefore: new Set(removedBefore) });
+  const TS = ["import { a } from './a';", 'import {', '  b,', "} from './b';", 'export function f(', '  x: number,', '): number {', '  return x;', '}', 'export function g() {', '  return a() + b();', '}', ''].join('\n');
+
+  it('finds the lines of single and multi-line imports', () => {
+    expect([...skill.importLineSet(TS, '.ts')]).toEqual([1, 2, 3, 4]);
+    expect([...skill.importLineSet('from a import (\n    b,\n)\nx = 1\n', '.py')]).toEqual([1, 2, 3]);
+    expect([...skill.importLineSet("export {\n  a,\n} from './a';\nexport { b };\n", '.ts')]).toEqual([1, 2, 3]);
+  });
+
+  it.each([
+    ['an added line in a multi-line signature block', 'f', change([8]), true],
+    ['an added line that uses the symbol', 'b', change([11]), true],
+    ['a removed line inside the block', 'g', change([], [10]), true],
+    ['a removed line just after the block', 'f', change([], [9], [9]), false],
+    ['an import-only symbol', 'b', change([8]), false],
+    ['untouched code', 'g', change([8]), false],
+    ['a file whose only changes are imports', 'a', change([1]), true],
+    ['an added import and an added blank line', 'g', change([1, 13]), true],
+  ])('%s', (_label, symbol, lines, touched) => {
+    expect(skill.symbolTouched(TS, TS, symbol, lines, '.ts')).toBe(touched);
+  });
+
+  it.each([
+    ['a multi-line generic signature', 'export function foo<\n  T extends X,\n>(a: T) {\n  return a;\n}\n', 'foo', 4, '.ts'],
+    ['a multi-line template literal', 'const QUERY = `\n  SELECT a\n`;\n', 'QUERY', 2, '.ts'],
+    ['a regex literal with brackets', 'function q(s) {\n  if (/[}]+}/.test(s)) return 1;\n  return 2;\n}\n', 'q', 3, '.ts'],
+    ['a multi-line JSX element', 'const v = (\n  <Button\n    kind="a"\n    disabled={x}\n  />\n);\n', 'Button', 4, '.tsx'],
+    ['a python def with a trailing comment', 'def f(a):  # noqa\n    x = 1\n    return x\n', 'f', 2, '.py'],
+    ['a java method after an import', 'import java.util.List;\nclass A {\n    int limit() {\n        return 2;\n    }\n}\n', 'limit', 4, '.java'],
+  ])('keeps the block of %s whole', (_label, text, symbol, line, extension) => {
+    expect(skill.symbolTouched(text, text, symbol, change([line]), extension)).toBe(true);
+  });
+
+  it.each([
+    ['an added decorator', '@Get()\nfindAll() {\n  return 1;\n}\n', 'findAll', 1, '.ts'],
+    ['a changed multi-line decorator call', '@Component({\n  standalone: true,\n})\nclass Cmp {}\n', 'Cmp', 2, '.ts'],
+    ['a changed python decorator', "@app.get('/a')\ndef view():\n    return 1\n", 'view', 1, '.py'],
+  ])('counts %s as part of the definition', (_label, text, symbol, line, extension) => {
+    expect(skill.symbolTouched(text, text, symbol, change([line]), extension)).toBe(true);
+  });
+
+  it.each([
+    ['a template literal with text at column 0', 'export const PROMPT = `You help.\nBe brief.\nNever guess.\n`;\nexport const z = 1;\n', 'PROMPT', 3, '.ts'],
+    ['a template whose text has an unmatched bracket', 'export function build() {\n  return `\n1) do this\n2) do that\n`;\n}\n', 'build', 3, '.ts'],
+    ['a python docstring at column 0', 'def usage():\n    """\nUsage: tool\n"""\n    return 1\n', 'usage', 3, '.py'],
+    ['a python return after a column-0 docstring', 'def usage():\n    """\nUsage: tool\n"""\n    return 1\n', 'usage', 5, '.py'],
+  ])('keeps the block of %s whole', (_label, text, symbol, line, extension) => {
+    expect(skill.symbolTouched(text, text, symbol, change([line]), extension)).toBe(true);
+  });
+
+  it.each([
+    ['a removed top decorator', '@Get()\nfindAll() {\n  return 1;\n}\n', 'findAll', change([], [0], [1]), '.ts'],
+    ['a removed union member', "export type Kind =\n  | 'a'\n", 'Kind', change([], [2], [3]), '.ts'],
+    ['a removed chained call', 'const load = db\n  .select()\n', 'load', change([], [2], [3]), '.ts'],
+  ])('accepts %s', (_label, text, symbol, lines, extension) => {
+    expect(skill.symbolTouched(text, `${text}  X\n`, symbol, lines, extension)).toBe(true);
+  });
+
+  it('refuses an unchanged call, parameter or quoted line inside a changed function', () => {
+    const text = 'export function outer(\n  limit: number,\n) {\n  validate(limit);\n  const label = "kept text";\n  return limit + 1;\n}\n';
+    expect(skill.symbolTouched(text, text, 'outer', change([6]), '.ts')).toBe(true);
+    expect(skill.symbolTouched(text, text, 'validate', change([6]), '.ts')).toBe(false);
+    expect(skill.symbolTouched(text, text, '"kept text"', change([6]), '.ts')).toBe(false);
+  });
+
+  it('accepts a name added on its own line inside a multi-line re-export, with other changes in the file', () => {
+    const text = "export {\n  Bar,\n  Foo,\n} from './x';\nexport const z = 2;\n";
+    expect(skill.symbolTouched(text, text, 'Foo', change([3, 5]), '.ts')).toBe(true);
+    expect(skill.symbolTouched(text, text, 'Bar', change([3, 5]), '.ts')).toBe(false);
+  });
+
+  it('does not swallow code after an import assignment', () => {
+    const text = "import fs = require('fs');\n\nexport function load(p: string) {\n  return fs.read(p);\n}\nexport const z = 1;\n";
+    expect(skill.symbolTouched(text, text, 'load', change([6]), '.ts')).toBe(false);
+    expect(skill.symbolTouched(text, text, 'load', change([4]), '.ts')).toBe(true);
+  });
+
+  it('accepts a symbol whose own line was removed while the name survives elsewhere', () => {
+    const head = 'function a() {}\nfunction validate() {}\n';
+    const base = 'function a() {\n  validate();\n}\nfunction validate() {}\n';
+    expect(skill.symbolTouched(head, base, 'validate', change([], [1], [2]), '.ts')).toBe(true);
+  });
+
+  it('accepts a file where an import and its blank line were removed', () => {
+    const head = 'export function f() {}\n';
+    const base = "import b from 'b';\n\nexport function f() {}\n";
+    expect(skill.symbolTouched(head, base, 'f', change([], [0], [1, 2]), '.ts')).toBe(true);
+  });
+
+  it('accepts a python function whose last statement was removed', () => {
+    const text = 'def g(a):\n    x = 1\n';
+    expect(skill.symbolTouched(text, `${text}    log(x)\n`, 'g', change([], [2], [3]), '.py')).toBe(true);
+  });
+});

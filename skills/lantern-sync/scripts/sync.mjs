@@ -183,6 +183,16 @@ function resolveBase(root, base) {
     return remoteIsAhead ? remote : local;
 }
 
+function isBranchRef(root, name) {
+    return [`refs/heads/${name}`, `refs/remotes/origin/${name}`, `refs/remotes/${name}`].some((ref) => git(root, ['show-ref', '--verify', '--quiet', ref], { allowFail: true }) !== null);
+}
+
+const COMMIT_HASH = /^[0-9a-f]{7,40}$/i;
+
+function baseNotBranchMessage(base) {
+    return `base "${base}" is a commit, not a branch: the record's #base names the branch the pull request targets, and the app cannot find the merge from a hash; pass the branch (main, or the branch below a stacked PR)`;
+}
+
 function changeSet(root, base) {
     const resolved = resolveBase(root, base);
     const mergeBase = git(root, ['merge-base', resolved.sha, 'HEAD'], { allowFail: true })?.trim();
@@ -919,6 +929,7 @@ function cmdPr(root, positional, flags) {
     const title = noPr ? null : singleLine('title', flags.title);
     const url = noPr ? null : singleLine('url', flags.url);
     const base = singleLine('base', flags.base);
+    if (!isBranchRef(root, base)) throw new SyncError(COMMIT_HASH.test(base) ? baseNotBranchMessage(base) : `base "${base}" is not a branch here (no local branch ${base}, no origin/${base}); pass the branch the pull request targets, and fetch it first if it only exists on origin`);
     const branch = flags.branch ? singleLine('branch', flags.branch) : currentBranch(root);
     const summaryFlag = flags.summary === undefined ? null : singleLine('summary', flags.summary);
     const cs = changeSet(root, base);
@@ -1261,7 +1272,20 @@ function factsContext(root, cs) {
         if (!cache.has(key)) cache.set(key, git(root, ['show', `${ref}:./${file}`], { allowFail: true }));
         return cache.get(key);
     };
-    return { changed: new Set([...cs.added, ...cs.modified, ...cs.removed]), removed: new Set(cs.removed), readHead: reader('HEAD'), readBase: reader(cs.mergeBase) };
+    return { changed: new Set([...cs.added, ...cs.modified, ...cs.removed]), removed: new Set(cs.removed), readHead: reader('HEAD'), readBase: reader(cs.mergeBase), changedLines: changedLines(root, cs) };
+}
+
+function changedLines(root, cs) {
+    const byFile = new Map();
+    for (const hunk of changeHunks(root, cs)) {
+        if (hunk.oldCount + hunk.newCount === 0) continue;
+        if (!byFile.has(hunk.path)) byFile.set(hunk.path, { added: new Set(), removedAfter: [], removedBefore: new Set() });
+        const change = byFile.get(hunk.path);
+        for (let line = hunk.newStart; line < hunk.newStart + hunk.newCount; line++) change.added.add(line);
+        for (let line = hunk.oldStart; line < hunk.oldStart + hunk.oldCount; line++) change.removedBefore.add(line);
+        if (hunk.newCount === 0) change.removedAfter.push(hunk.newStart);
+    }
+    return byFile;
 }
 
 function recordForBranch(root, branch) {
@@ -1390,6 +1414,7 @@ function cmdVerify(root, flags) {
             if (!copied) problems.push(`${reasonRecord.file}: the project at ${main} has no identical copy, so the Lantern app shows this branch without its reasons; re-run sync.mjs pr (no id) with the same arguments, or run sync.mjs carry --from ${root} --branch ${reasonRecord.branch} in ${main}`);
         }
     }
+    if (reasonRecord?.base && COMMIT_HASH.test(reasonRecord.base) && !isBranchRef(root, reasonRecord.base)) problems.push(`${reasonRecord.file}: #base ${baseNotBranchMessage(reasonRecord.base).replace(/^base "[^"]*" /, '')}; re-run sync.mjs pr with --base <branch>`);
     if (reasonRecord) {
         const unexplained = reasonRecord.files.filter((f) => !f.reason && !isExempt(f.path)).map((f) => f.path);
         const guided = reasonRecord.guide && guideCoverageProblems(reasonRecord.file, changeHunks(root, cs), reasonRecord.guide).length === 0;

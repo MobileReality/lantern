@@ -113,6 +113,7 @@ describe('readPrFileDiff edge files', () => {
     openBranch(11, 'feat/long', () => commitFile(world.project, 'src/long.ts', `${lines.map((l, i) => (i === 40 ? 'const v40 = 400;' : l)).join('\n')}\n`, 'edit long'));
     const res = await readPrFileDiff(world.project, '11', 'src/long.ts');
     expect(res).toMatchObject({ ok: true, truncated: false });
+    expect(res).not.toHaveProperty('partial');
     expect(res.diff).toContain(' const v0 = 0;');
     expect(res.diff).toContain(' const v79 = 79;');
     expect(res.diff.match(/^@@/gm)).toHaveLength(1);
@@ -125,7 +126,7 @@ describe('readPrFileDiff edge files', () => {
     const edited = lines.map((l, i) => (i === lines.length - 5 ? 'changed near the end' : l));
     openBranch(12, 'feat/huge', () => commitFile(world.project, 'src/huge.txt', `${edited.join('\n')}\n`, 'edit huge'));
     const res = await readPrFileDiff(world.project, '12', 'src/huge.txt');
-    expect(res).toMatchObject({ ok: true, truncated: false });
+    expect(res).toMatchObject({ ok: true, truncated: false, partial: true });
     expect(res.diff).toContain('+changed near the end');
     expect(res.diff.split('\n').length).toBeLessThan(40);
   });
