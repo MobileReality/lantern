@@ -1,5 +1,5 @@
 import { fakeAtlassianToken } from './fake-tokens';
-import { branchOff, commitFile, commitRecord, git, makeWorld } from './git-repo';
+import { branchOff, commitFile, commitRecord, git, makeWorldFrom, setRemoteUrl } from './git-repo';
 import type { World } from './git-repo';
 
 const BITBUCKET_ORIGIN = 'git@bitbucket.org:acme/shop.git';
@@ -17,9 +17,10 @@ function pushOpenPr(project: string, id: number, branch = `feat/pr-${id}`) {
 }
 
 function makeHostWorld(ids: number[], originUrl = BITBUCKET_ORIGIN): World {
-  const world = makeWorld();
-  for (const id of ids) pushOpenPr(world.project, id);
-  git(world.project, ['remote', 'set-url', 'origin', originUrl]);
+  const world = makeWorldFrom(`host:${ids.join(',')}`, (template) => {
+    for (const id of ids) pushOpenPr(template.project, id);
+  });
+  setRemoteUrl(world.project, originUrl);
   return world;
 }
 

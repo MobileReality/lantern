@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vitest/config';
 import { sourceAliases } from './scripts/aliases.cjs';
+import { BalancedSequencer } from './test/support/balanced-sequencer';
 
 export default defineConfig({
   plugins: [{ name: 'svg-as-text', enforce: 'pre', load: (id) => (id.endsWith('.svg') ? `export default ${JSON.stringify(readFileSync(id, 'utf8'))};` : undefined) }],
@@ -11,7 +12,8 @@ export default defineConfig({
     testTimeout: process.env.CI ? 30_000 : 15_000,
     hookTimeout: process.env.CI ? 30_000 : 15_000,
     environment: 'node',
-    setupFiles: ['test/setup-process-guard.ts', 'test/setup-yield.ts', 'test/setup-popover.ts', 'test/setup-record-mode.ts'],
+    sequence: { sequencer: BalancedSequencer },
+    setupFiles: ['test/setup-process-guard.ts', 'test/setup-yield.ts', 'test/setup-popover.ts', 'test/setup-record-mode.ts', 'test/setup-template-worlds.ts'],
     coverage: {
       provider: 'v8',
       reporter: ['text', 'html'],
