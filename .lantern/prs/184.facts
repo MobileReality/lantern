@@ -3,8 +3,8 @@ lantern-facts 1
 #title Add the View PR button to the Ledger header
 #url https://github.com/MobileReality/lantern/pull/184
 #branch feat/ledger-view-pr-button
-#base 38b202a869a178e318a73301d20d8df3ef0161a8
-#head 7790c023c86a251e55141fef600af69a8ee82515
+#base 55ab77d97022d6c123c7f2b2f4b23a640fd4a689
+#head c41285880d023ebf8009b55b19b0b3fd4846ce9e
 #purpose The Ledger of a pull request links to the pull request on its host, like the normal review does.
 
 fact + ledger.view-pr-button effects domain ticket app

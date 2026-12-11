@@ -5,7 +5,7 @@ lantern-pr 1
 #branch feat/ledger-view-pr-button
 #base main
 #opened 2026-12-10
-#head 7790c023c86a251e55141fef600af69a8ee82515
+#head c41285880d023ebf8009b55b19b0b3fd4846ce9e
 #describe what The Ledger header of a pull request has the review header's View PR button with the host's logo, at the right of its first row.
 #describe before The Ledger showed the number, state and title only; the host was reachable only from the normal review.
 #describe after The button opens the pull request in the system browser; with no https url there is no button and no gap.
