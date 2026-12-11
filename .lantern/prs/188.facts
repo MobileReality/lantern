@@ -3,8 +3,8 @@ lantern-facts 1
 #title ci: shard the Windows unit tests four ways and copy test repos
 #url https://github.com/MobileReality/lantern/pull/188
 #branch chore/windows-test-shards
-#base aa16cd12431af28a5cf4b07ed17fa77307ad24d9
-#head e815b887600f5d0d91c066bef72836a5fa2dee4c
+#base e77c0c65c0ce2c4f49a8813c8cf2f80e18ef659d
+#head 20b138adea8e2da54e6a2930317d7c71a42f2880
 #purpose The Windows unit tests finish in parallel shards behind the same check name, and test repositories are copied instead of rebuilt.
 
 fact ~ ci.windows-four-shards config performance ticket ci
@@ -21,6 +21,12 @@ fact + ci.windows-gate-needs-every-shard rules safety ticket ci partial
 #gap Only the workflow text is checked; the gate has not run on GitHub yet.
 @ .github/workflows/ci.yml#"Fail unless every Windows shard succeeded"
 @test test/ci-workflow.test.ts#"keeps one job named exactly test (windows-2022) that needs every shard and fails unless all of them succeeded"
+
+fact + ci.shards-run-through-pnpm-run dependencies compat framework ci
+#say Each Windows shard starts vitest through pnpm run test, so the licence tests that spawn pnpm find it on Windows.
+#why Only pnpm run sets npm_execpath, which scripts/licenses.mjs needs; pnpm exec leaves it unset and spawning pnpm fails on Windows.
+@ .github/workflows/ci.yml#"Run this shard of the unit tests with the temp folder on the runner's fast drive"
+@test test/ci-workflow.test.ts#"splits the unit tests over four parallel windows shards that all run vitest with --shard"
 
 fact + ci.windows-faster-runner config performance agent ci partial
 #say Each Windows shard excludes the workspace, the runner temp folder, node and git from Defender scans and puts the temp folder on the runner's temp drive.
@@ -49,5 +55,6 @@ fact ~ tests.world-copied-per-test effects performance ticket tests
 #was Every test ran git init, commits and pushes again, about ten git processes per world.
 #why Process spawns are the cost on Windows, and a test must still get its own isolated world.
 @ test/helpers/git-repo.ts#copyWorld
+@ test/setup-template-worlds.ts
 @ test/helpers/host-world.ts#makeHostWorld
 @doc docs/primitives.md#makeWorldFrom
