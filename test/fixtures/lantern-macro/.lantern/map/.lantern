@@ -573,8 +573,6 @@ src/main/codex-scanner.ts . service 53630cbde005
 src/main/codex-turns.ts . state b1e8df963ffb
 #feature session-monitoring
 src/main/devserver.ts . handler 411dfe950f77
-src/main/explains.ts . repository 7a933a47c7cd
-#feature code-insight
 src/main/filecontent.ts . service 58b2e2eb47a1
 #feature code-insight
 src/main/hook-cleanup.ts . service 93ab40d0f80a
@@ -750,8 +748,6 @@ src/renderer/features/agent-run.ts . component d941f60754b7
 src/renderer/features/cli-panel.ts . component 2a1ac195297b
 src/renderer/features/editor-tab.ts . service 7356a388d6b0
 #feature serve-web
-src/renderer/features/explain.ts . component e0678ce7190d
-#feature code-insight
 src/renderer/features/hub.ts . component fc18c00bec00
 #feature projects-hub
 src/renderer/features/lantern.ts . component e6070d673dd4
@@ -790,8 +786,6 @@ src/renderer/lib/diffview.ts . component 24842a038a33
 #feature code-insight
 src/renderer/lib/editorload.ts . pure 1a135e4756e2
 #feature serve-web
-src/renderer/lib/explain.ts . pure 9535e7408e72
-#feature code-insight
 src/renderer/lib/file-icon-manifest.json . config 5673c93d104a
 src/renderer/lib/file-icons.ts . component a1fca8f26ed3
 src/renderer/lib/file-label.ts . component 7fc6c964b323
@@ -1007,10 +1001,6 @@ test/editor-tab.test.ts . test f3f282dd27ed
 #feature serve-web
 test/editorload.test.ts . test 7b206fd4e27f
 #feature serve-web
-test/explain-links.test.ts . test 54e5c8c6cd2f
-#feature code-insight
-test/explain.test.ts . test 4b3e013fbaec
-#feature code-insight
 test/file-icon-render.test.ts . test d54e0c0a9237
 #feature lantern-map
 test/file-icons.test.ts . test ef455ad9ebf6

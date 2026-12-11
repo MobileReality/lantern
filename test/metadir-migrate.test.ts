@@ -53,7 +53,7 @@ describe('migrateLegacyDir', () => {
     expect(fs.existsSync(staging())).toBe(false);
   });
 
-  it('keeps file times, so explainers stay ordered newest first', () => {
+  it('keeps file times of the moved files', () => {
     put(legacy(), 'explains/one.md', 'ONE', OLD_TIME);
     migrateLegacyDir(project, target());
     expect(Math.round(fs.statSync(path.join(target(), 'explains', 'one.md')).mtimeMs / 1000)).toBe(OLD_TIME);
@@ -209,10 +209,10 @@ describe('first access through the stores', () => {
 
   it('migrates on a read, once, and serves the moved data from the new folder', () => {
     put(legacy(), 'review.json', '{"x":1}\n');
-    put(legacy(), 'explains/a.md', 'A');
+    put(legacy(), 'project.json', '{"name":"p"}\n');
 
     expect(store.readDataFile(project, 'review.json')).toBe('{"x":1}\n');
-    expect(store.listFiles(project, 'explains', '.md').map((f) => f.name)).toEqual(['a.md']);
+    expect(store.readDataFile(project, 'project.json')).toBe('{"name":"p"}\n');
 
     expect(fs.existsSync(legacy())).toBe(false);
     expect(read(target(), '.gitignore')).toBe('*\n');
@@ -276,7 +276,7 @@ describe('first access through the stores', () => {
       expect(fs.existsSync(legacy())).toBe(false);
     });
 
-    it('still protects the new folder from git when an explainer run prepares it', () => {
+    it('still protects the new folder from git when a Lantern run prepares it', () => {
       store.dataDir(project);
       store.ensureLocalDir(project);
       expect(read(target(), '.gitignore')).toBe('*\n');

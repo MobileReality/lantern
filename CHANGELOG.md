@@ -15,6 +15,14 @@ All notable changes to Lantern are listed here. The format follows
 - `lantern-sync` refuses a Ledger code anchor whose symbol is only in an import or in code the pull
   request did not change, and a `.pr` record whose base is a commit hash instead of a branch.
 
+### Removed
+
+- The Explain window, with its change explainers and quizzes, and the explanation panel of a file in
+  the pull request review, which was switched off. Reasons for the files of a local change are
+  written as before, and the `language.explainers` setting still sets their language. Explanations
+  saved earlier stay in `.lantern/.project/explains/`; Lantern no longer reads them, and a saved key
+  binding or pop-out window that names Explain is ignored.
+
 ### Fixed
 
 - A pull request that was merged more than once under the same number now shows the files, line

@@ -37,7 +37,7 @@ export const LANGUAGE_SETTINGS = {
       default: AUTOMATIC,
       enum: [AUTOMATIC, ...LANGUAGES],
       description:
-        'Language Claude writes change explainers and file reasons in. With automatic, explainers follow the map language. A project can fix it for its whole team with "language.explainers" in .lantern/settings.json, which wins over this value.',
+        'Language Claude writes the reasons of changed files in. With automatic, reasons follow the map language. A project can fix it for its whole team with "language.explainers" in .lantern/settings.json, which wins over this value.',
     },
   },
 } satisfies SettingsNode;

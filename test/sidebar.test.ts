@@ -59,7 +59,6 @@ function mockBridge(settings: BootSettings) {
     codexHooksInstall: resolved({ ok: true, configured: true, changed: true }),
     skillsList: resolved({ installed: false, project: null }),
     fixMic: resolved(true),
-    explainsList: resolved([]),
     lanternCount: resolved(0),
     lanternLoad: vi.fn(async () => mapOf({ exists: false, project: 'alpha' })),
     lanternFetchPrs: vi.fn(async () => ({ ok: true })),
@@ -92,7 +91,7 @@ async function bootWorkspace(settings: BootSettings = {}, query = '') {
   const { app } = await import('../src/renderer/state');
   await import('../src/renderer/workspace');
   await vi.waitFor(() => expect(window.ccmws.settingsGet).toHaveBeenCalled());
-  await vi.waitFor(() => expect(document.body.classList.contains('popout') || document.getElementById('status')!.textContent === 'VS Code server ready').toBe(true));
+  await vi.waitFor(() => expect(document.getElementById('status')!.textContent).toBe('VS Code server ready'));
   return app;
 }
 
@@ -156,10 +155,10 @@ describe('sidebar markup', () => {
     expect(document.getElementById('provider-select')?.getAttribute('aria-label')).toBe('Lantern tools assistant');
   });
 
-  it('keeps the Explain modal in the page, with no review or flow modal', () => {
+  it('has no explain, review or flow modal in the page', () => {
     expect(document.getElementById('flow-modal')).toBeNull();
     expect(document.getElementById('review-modal')).toBeNull();
-    expect(document.getElementById('explain-modal')).not.toBeNull();
+    expect(document.querySelector('[id*="explain"]')).toBeNull();
   });
 });
 
@@ -275,12 +274,12 @@ describe('workspace.ts without the removed buttons', () => {
     expect(settingValue(FOLD)).toBe(false);
   });
 
-  it('hydrates provider settings in a pop-out', async () => {
-    const app = await bootWorkspace({ providers: { '/p/alpha': 'codex' } }, '?popout=explain&project=/p/alpha');
+  it('hydrates provider settings in a project window', async () => {
+    const app = await bootWorkspace({ providers: { '/p/alpha': 'codex' } }, '?project=/p/alpha');
     const { providerForProject } = await import('../src/renderer/lib/providers');
     await vi.waitFor(() => expect(providerForProject('/p/alpha')).toBe('codex'));
     expect((document.getElementById('provider-select') as HTMLSelectElement).value).toBe('codex');
-    expect(document.body.classList.contains('popout')).toBe(true);
+    expect(document.body.classList.contains('project-window')).toBe(true);
     pushProvider?.({ project: '/p/alpha', provider: 'claude' });
     expect(providerForProject('/p/alpha')).toBe('claude');
     expect((document.getElementById('provider-select') as HTMLSelectElement).value).toBe('claude');

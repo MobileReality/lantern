@@ -5,7 +5,7 @@ import { mapOf, node } from './helpers/lantern-map';
 
 const PROJECT = '/proj';
 const state = vi.hoisted(() => ({
-  app: { lanternFront: new Set<string>(), lanternPlatform: new Map<string, string>(), lanternLang: new Map<string, string>(), lanternSection: new Map<string, string>(), explainCollapsed: new Map<string, boolean>(), lanternPr: new Map<string, string>(), dismissedPrs: new Map<string, string[]>() },
+  app: { lanternFront: new Set<string>(), lanternPlatform: new Map<string, string>(), lanternLang: new Map<string, string>(), lanternSection: new Map<string, string>(), lanternPr: new Map<string, string>(), dismissedPrs: new Map<string, string[]>() },
   provider: 'claude' as 'claude' | 'codex',
 }));
 

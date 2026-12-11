@@ -113,7 +113,7 @@ describe('production dependency licences', () => {
     writeLicences({ root: ROOT, out });
     for (const file of SHIPPED_LICENCE_FILES) expect(fs.statSync(path.join(out, file)).size, file).toBeGreaterThan(500);
     const text = fs.readFileSync(path.join(out, 'THIRD_PARTY_LICENSES.txt'), 'utf8');
-    for (const name of ['marked', 'pixi.js', 'shiki', 'js-yaml', 'jsonc-parser', 'vscode-jsonrpc', 'dompurify', 'argparse', 'typescript', 'semver', '@vtsls/language-server']) {
+    for (const name of ['marked', 'pixi.js', 'shiki', 'js-yaml', 'jsonc-parser', 'vscode-jsonrpc', 'argparse', 'typescript', 'semver', '@vtsls/language-server']) {
       expect(text, name).toMatch(new RegExp(`^${name.replace(/[.\\/]/g, '\\$&')} \\d`, 'm'));
     }
     expect(text).not.toContain('UNKNOWN');

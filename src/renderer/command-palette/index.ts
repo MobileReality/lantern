@@ -98,7 +98,7 @@ function openPalette(opener: Element | null): void {
   }
   function place(): void {
     const anchor = document.getElementById('command-palette-btn');
-    const rect = anchor && getComputedStyle(anchor).display !== 'none' && !document.body.classList.contains('popout') ? anchor.getBoundingClientRect() : null;
+    const rect = anchor && getComputedStyle(anchor).display !== 'none' ? anchor.getBoundingClientRect() : null;
     card.classList.toggle('pl-anchored', !!rect);
     card.style.left = rect ? `${rect.left}px` : '';
     card.style.top = rect ? `${rect.top}px` : '';

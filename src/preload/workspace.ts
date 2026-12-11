@@ -24,7 +24,6 @@ import {
   DIAGNOSTICS_UPDATE_CHANNEL,
   DIAGNOSTICS_WATCH_CHANNEL,
 } from '../shared/diagnostics';
-import { PR_EXPLAIN_CANCEL, PR_EXPLAIN_DONE, PR_EXPLAIN_SAVED, PR_EXPLAIN_START } from '../shared/pr-explain';
 import { UPDATE_ACTION_CHANNEL, UPDATE_GET_CHANNEL, UPDATE_NOTICE_CHANNEL } from '../shared/updates';
 
 type Cb = (...args: any[]) => void;
@@ -72,8 +71,6 @@ contextBridge.exposeInMainWorld('ccmws', {
   lanternPrFileStats: (project: string, pr: string) => ipcRenderer.invoke('lantern:pr-file-stats', { project, pr }),
   lanternPrFacts: (project: string, pr: string) => ipcRenderer.invoke('lantern:pr-facts', { project, pr }),
 
-  explainsList: (project: string) => ipcRenderer.invoke('explains:list', project),
-  explainsRemove: (project: string, name: string) => ipcRenderer.invoke('explains:remove', { project, name }),
 
   lanternLoad: (project: string, lang?: string, fresh?: boolean) => ipcRenderer.invoke('lantern:load', project, lang, fresh),
   lanternCoverage: (project: string, fresh?: boolean) => ipcRenderer.invoke('lantern:coverage', project, fresh),
@@ -106,10 +103,6 @@ contextBridge.exposeInMainWorld('ccmws', {
   codexHooksInstall: () => ipcRenderer.invoke('codex-hooks:install'),
   codexHooksUninstall: () => ipcRenderer.invoke('codex-hooks:uninstall'),
 
-  prExplainSaved: (project: string, pr: string, path: string, head: string) => ipcRenderer.invoke(PR_EXPLAIN_SAVED, { project, pr, path, head }),
-  prExplainStart: (project: string, pr: string, path: string) => ipcRenderer.invoke(PR_EXPLAIN_START, { project, pr, path }),
-  prExplainCancel: (project: string, pr: string, path: string) => ipcRenderer.invoke(PR_EXPLAIN_CANCEL, { project, pr, path }),
-  onPrExplainDone: (cb: Cb) => ipcRenderer.on(PR_EXPLAIN_DONE, (_e, done) => cb(done)),
 
   agentRun: (project: string, kind: string, target?: string) => ipcRenderer.invoke('agent:run', { project, kind, target }),
   agentCancel: () => ipcRenderer.invoke('agent:cancel'),
@@ -117,7 +110,6 @@ contextBridge.exposeInMainWorld('ccmws', {
   onAgentEvent: (cb: Cb) => ipcRenderer.on('agent:event', (_e, event) => cb(event)),
   onAgentStatus: (cb: Cb) => ipcRenderer.on('agent:status-changed', (_e, status) => cb(status)),
 
-  popoutOpen: (tool: string, project: string) => ipcRenderer.invoke('popout:open', { tool, project }),
 
   authStatus: (project?: string) => ipcRenderer.invoke(AUTH_STATUS_CHANNEL, project),
   authProject: (project: string) => ipcRenderer.invoke(AUTH_PROJECT_CHANNEL, project),

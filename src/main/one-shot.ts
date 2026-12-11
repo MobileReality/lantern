@@ -1,16 +1,20 @@
 import fs from 'node:fs';
 import { spawn as nodeSpawn } from 'node:child_process';
 import type { ChildProcess } from 'node:child_process';
-import { PR_EXPLAIN_MAX_RAW_CHARS, PR_EXPLAIN_MODEL, cleanExplanation } from './pr-explain-prompt';
 import { isSignalablePid, killChildTree } from './prockill';
 
-const PR_EXPLAIN_TIMEOUT_MS = 120_000;
+const ONE_SHOT_MODEL = 'claude-sonnet-5-5';
+const ONE_SHOT_TIMEOUT_MS = 120_000;
+const MAX_REPLY_CHARS = 2_000;
+const MAX_RAW_CHARS = 8_000;
+const MAX_LANGUAGE_CHARS = 40;
+const DEFAULT_LANGUAGE = 'English';
 const MAX_OUTPUT_CHARS = 1_000_000;
 const MAX_STDERR_CHARS = 4_000;
 
 // `--tools ""` leaves the model with no tools at all, so no permission rule of the project or the user applies;
 // the scratch working directory keeps the project's own settings and CLAUDE.md out of the run.
-const PR_EXPLAIN_ARGS = ['-p', '--model', PR_EXPLAIN_MODEL, '--output-format', 'json', '--tools', '', '--strict-mcp-config', '--no-session-persistence'];
+const ONE_SHOT_ARGS = ['-p', '--model', ONE_SHOT_MODEL, '--output-format', 'json', '--tools', '', '--strict-mcp-config', '--no-session-persistence'];
 
 interface Launch {
   command: string;
@@ -37,6 +41,21 @@ interface OneShotDeps {
 interface OneShotRun {
   done: Promise<OneShotResult>;
   cancel(): void;
+}
+
+function safeLanguage(language: string) {
+  const name = language.replace(/\s+/g, ' ').trim();
+  return name.length <= MAX_LANGUAGE_CHARS && /^[\p{L}][\p{L} ()-]*$/u.test(name) ? name : DEFAULT_LANGUAGE;
+}
+
+function cleanReply(raw: unknown, max = MAX_REPLY_CHARS) {
+  if (typeof raw !== 'string') return '';
+  const text = raw
+    .replace(/\r\n?/g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+  if (text.length <= max) return text;
+  return `${text.slice(0, max - 1).trimEnd()}…`;
 }
 
 function numberOf(value: unknown) {
@@ -67,11 +86,11 @@ function failureText(stderr: string, code: number | null) {
   return line ? line.trim().slice(0, 300) : `claude exited ${code}`;
 }
 
-function outcome(stdout: string, stderr: string, code: number | null, maxReplyChars = PR_EXPLAIN_MAX_RAW_CHARS): OneShotResult {
+function outcome(stdout: string, stderr: string, code: number | null, maxReplyChars = MAX_RAW_CHARS): OneShotResult {
   const reply = parseReply(stdout);
-  if (reply?.is_error === true) return { ok: false, cancelled: false, error: cleanExplanation(reply.result).slice(0, 300) || failureText(stderr, code) };
+  if (reply?.is_error === true) return { ok: false, cancelled: false, error: cleanReply(reply.result).slice(0, 300) || failureText(stderr, code) };
   if (code !== 0) return { ok: false, cancelled: false, error: failureText(stderr, code) };
-  const text = reply ? cleanExplanation(reply.result, maxReplyChars) : '';
+  const text = reply ? cleanReply(reply.result, maxReplyChars) : '';
   if (!text) return { ok: false, cancelled: false, error: reply ? 'Claude returned an empty explanation.' : 'Claude returned an unreadable reply.' };
   return { ok: true, text, usage: usageOf(reply!) };
 }
@@ -93,7 +112,7 @@ function killRun(proc: ChildProcess) {
 }
 
 function startOneShot(deps: OneShotDeps, prompt: string): OneShotRun | { error: string } {
-  const launch = deps.prepareLaunch(PR_EXPLAIN_ARGS);
+  const launch = deps.prepareLaunch(ONE_SHOT_ARGS);
   if ('error' in launch) return launch;
   const env: NodeJS.ProcessEnv = { ...process.env };
   delete env.ELECTRON_RUN_AS_NODE;
@@ -116,7 +135,7 @@ function startOneShot(deps: OneShotDeps, prompt: string): OneShotRun | { error: 
       resolve(result);
     };
   });
-  const timeoutMs = deps.timeoutMs ?? PR_EXPLAIN_TIMEOUT_MS;
+  const timeoutMs = deps.timeoutMs ?? ONE_SHOT_TIMEOUT_MS;
   const timer = setTimeout(() => {
     finish({ ok: false, cancelled: false, error: `Timed out after ${Math.round(timeoutMs / 1000)} seconds.` });
     killRun(proc);
@@ -144,5 +163,5 @@ function startOneShot(deps: OneShotDeps, prompt: string): OneShotRun | { error: 
   };
 }
 
-export { PR_EXPLAIN_ARGS, PR_EXPLAIN_TIMEOUT_MS, startOneShot };
+export { ONE_SHOT_MODEL, cleanReply, safeLanguage, startOneShot };
 export type { OneShotDeps, OneShotResult, OneShotRun, OneShotUsage };

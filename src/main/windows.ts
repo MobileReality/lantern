@@ -5,7 +5,6 @@ import { app, BrowserWindow } from 'electron';
 import type { NativeImage, WebContents } from 'electron';
 import { installOnOpen } from './bundle';
 import * as cli from './cli';
-import * as popout from './popout';
 import * as projects from './projects';
 import { checkoutTop } from './projectroot';
 import * as settings from './settings';
@@ -63,7 +62,7 @@ function showDock() {
 }
 
 function hideDockIfIdle() {
-  if (isOpen(requireHost().mainWindow()) || projectWins.size || popout.hasOpen()) return;
+  if (isOpen(requireHost().mainWindow()) || projectWins.size) return;
   app.dock?.hide();
   requireHost().onIdle?.();
 }
@@ -133,7 +132,6 @@ function newWorkspaceWindow(title: string) {
   win.once('ready-to-show', () => docked.finally(() => focusWin(win)));
   win.on('closed', () => {
     h.untrust(wc);
-    popout.closeOpenedBy(wc);
   });
   return win;
 }

@@ -25,7 +25,7 @@ src/
   main/        Main process — windows, tray, hooks, the local HTTP server, fs/native work
   preload/     contextBridge surface (the typed contract between main and renderer)
   renderer/    The UI (HTML/CSS/TS)
-    features/  Feature modules wired on import (review, explain, skills)
+    features/  Feature modules wired on import (review, skills)
     lib/       Pure, reusable helpers (codeview, util)
   shared/      Constants shared across processes (config)
 scripts/       Build tooling (esbuild, fuses, icon, mic patch)
@@ -79,7 +79,7 @@ handler in main; don't reach for `nodeIntegration`.
 
 ## Project-local data
 
-What the app keeps about a project on this machine (review marks, explainers, the "opened" stamp)
+What the app keeps about a project on this machine (review marks, the "opened" stamp)
 lives in `<project>/.lantern/.project/`, written only through `src/main/metadir.ts`. That folder is
 local state, not part of the map: the first time the app creates it, it writes
 `.lantern/.project/.gitignore` containing `*`, so nothing in it, the ignore file included, is ever

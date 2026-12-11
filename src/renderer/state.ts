@@ -47,7 +47,6 @@ export const app = {
   lanternPlatform: new Map<string, string>(),
   lanternLang: new Map<string, string>(),
   lanternSection: new Map<string, string>(),
-  explainCollapsed: new Map<string, boolean>(),
   lanternPr: new Map<string, string>(),
   dismissedPrs: new Map<string, string[]>(),
 };

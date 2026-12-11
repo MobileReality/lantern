@@ -78,9 +78,9 @@ describe('auth IPC', () => {
     expect(call('auth:status', PROJECT)).toBeUndefined();
   });
 
-  it('accepts the pop-out window, which loads the same page with a query', async () => {
+  it('accepts a project window, which loads the same page with a query', async () => {
     const { call, mainFrame } = await ipcWorld();
-    mainFrame.url = 'file:///app/renderer/workspace.html?popout=lantern&project=%2Fwork%2Fshop';
+    mainFrame.url = 'file:///app/renderer/workspace.html?project=%2Fwork%2Fshop';
     expect(call('auth:status', PROJECT)).toMatchObject({ ok: true });
   });
 });

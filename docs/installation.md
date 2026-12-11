@@ -8,7 +8,7 @@ the app itself, see [getting-started.md](getting-started.md).
 - Node 22 (the version CI runs) and pnpm 10.28.0, the `packageManager` pin in `package.json`
   (`corepack enable` provides it), to build and run Lantern from source.
 - git, which the review, worktree and map features run.
-- Claude Code or Codex, for the assistant features: maps, explainers, plans and delegates.
+- Claude Code or Codex, for the assistant features: maps, reasons, plans and delegates.
 
 ## Download
 
@@ -191,7 +191,7 @@ and what leaves the machine.
 |---|---|---|
 | Lantern's user data folder: `Lantern` inside your application-data folder (a dev build has its own folder beside it) | Settings (`settings.json`, `ccm-settings.json`), the project list (`ccm-projects.json`), the skills settings (`ccm-skills.json`), local review reasons (`local-reasons/`), pull request explanations (`pr-explanations/`), and your accounts: profiles and bindings (`auth-profiles.json`, `auth-bindings.json`) with the tokens in `auth-secrets.json`, each token encrypted with Electron's `safeStorage`. When the system cannot encrypt, a token stays in memory for the session and is not written. | Quit Lantern and delete the folder; the next start is a first launch. To drop one account, remove it in Integrations. |
 | `<project>/.lantern/` | The map, its texts, plans, pull request records and the project's `settings.json`. | Delete the folder; Set up writes the map again. |
-| `<project>/.lantern/.project/` | The app's own data for the project (`project.json`, explainers). It keeps itself out of git with its own `.gitignore`. | Delete the folder; it is created again when the project opens. |
+| `<project>/.lantern/.project/` | The app's own data for the project (`project.json`, review marks). It keeps itself out of git with its own `.gitignore`. Explanations saved there by earlier versions (`explains/`) are no longer read. | Delete the folder; it is created again when the project opens. |
 | `<project>/.claude/skills` or `<project>/.agents/skills`, and `<project>/.claude/agents` | The portable skills and agent files Lantern installs when you open a project, listed in the repository's `.git/info/exclude` so git ignores them. | Delete the skill and agent folders Lantern installed (not your own); they are copied again the next time the project opens, unless the skill is switched off in Skills. |
 | `<project>/.claude/settings.local.json` | Rules that let background delegates run git and Lantern's skill scripts, added only after you click **Allow** in a dialog that says what changes. Nothing is written if you decline, and Lantern remembers the answer for the project. | Delete the rules from the file. Lantern adds them again when the project opens, unless you also remove the project's entry under `permissionConsent` in `ccm-settings.json`, which makes it ask again. |
 | `~/.claude/lantern-extensions.json` (all projects) and `<project>/.claude/lantern-extensions.json` (one project) | The extra skills you add to the orchestrator, delegate and reviewer roles in Skills. | Delete the file, or remove the entry in Skills. |

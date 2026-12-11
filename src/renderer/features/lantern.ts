@@ -13,7 +13,6 @@ import type { FixRunner, PlanFix } from '../lib/lanternplanfix';
 import { openCompareModal } from '../lib/comparemodal';
 import { mountLanternView } from '../lib/lanternview';
 import { syncPlanWindow } from '../lib/lanternplanwindow';
-import { projectExplainClient } from '../lib/prexplain-client';
 import { isNoOrigin, shortError } from '../lib/lanternprs';
 import type { FetchResult } from '../lib/lanternprs';
 import type { LanternView } from '../lib/lanternview';
@@ -315,9 +314,6 @@ function renderBody(project: string, panel: Panel) {
       readPrFacts: (pr) => window.ccmws.lanternPrFacts(project, pr),
       readPrOverlay: (pr, lang) => window.ccmws.lanternPrOverlay(project, pr, lang),
       readMacro: () => window.ccmws.lanternMacro(project, app.lanternLang.get(project)),
-      explain: projectExplainClient(project),
-      explainCollapsed: app.explainCollapsed.get(project),
-      onExplainCollapsed: (collapsed) => app.explainCollapsed.set(project, collapsed),
       pr: app.lanternPr.get(project),
       onPr: (id) => app.lanternPr.set(project, id),
       dismissedPrs: app.dismissedPrs.get(project) ?? [],

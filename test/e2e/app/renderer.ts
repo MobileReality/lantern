@@ -43,26 +43,6 @@ if (!(root instanceof HTMLElement)) throw new Error('Graph harness root is missi
 document.documentElement.dataset.graphDprMode = params.get('dprMode') ?? 'native';
 if (isPrReview) document.title = 'Lantern — PR review demo';
 
-const DEMO_EXPLANATION = {
-  text: 'demo',
-  sections: {
-    summary: 'The order summary now shows the total with tax. This saves a second lookup.',
-    before: 'It showed only the net price.',
-    after: 'It shows the net price and the gross total.',
-    example: 'net 100, tax 23 -> total 123',
-  },
-  head: 'a'.repeat(40),
-  at: 1,
-  stale: false,
-};
-
-const demoExplainClient = {
-  saved: async () => ({ ok: true as const, explanation: DEMO_EXPLANATION }),
-  start: async () => ({ ok: true as const }),
-  cancel: async () => true,
-  onDone: () => () => {},
-};
-
 async function bootstrap() {
   document.documentElement.dataset.graphStartedAt = String(performance.now());
   mountLanternView(root as HTMLElement, fixture, {
@@ -70,7 +50,6 @@ async function bootstrap() {
     platform: params.get('platform') ?? '',
     ...(params.get('project') ? { project: params.get('project') as string } : {}),
     ...(sized ? { readMacro: async () => ({ ok: true as const, ...sized.payload }) } : macroSize ? { readMacro: async () => ({ ok: true as const, ...macroSize.payload }) } : isMacroLab ? { readMacro: async () => ({ ok: true as const, ...macroLabPayload }) } : params.get('macro') === 'areas' ? { readMacro: async () => ({ ok: true as const, ...(areasPayload as unknown as MacroPayload) }) } : params.get('macro') ? { readMacro: async () => ({ ok: true as const, view: macroView as MacroView, texts: featureTexts.text, blockByPath: {}, systemsByPath: {}, minStrongEdge: MIN_STRONG_EDGE }) } : {}),
-    ...(isPrReview && params.get('explain') ? { explain: demoExplainClient } : {}),
     ...(isPrReview ? { readFile: readDemoFile, readPrFile: readDemoPrFile, readPrDiff: readDemoPrDiff, readPrOverlay: readDemoPrOverlay } : {}),
     ...(isAreasPr || isMacroLab || isMacroSized ? { readFile: readAreasFile, readPrFile: readAreasPrFile, readPrDiff: readAreasPrDiff } : {}),
   });

@@ -30,14 +30,12 @@ import { lanternStamp } from './lantern-stamp';
 import { compareCommits, compareRefs, compareStat, hasWorktree, withLocalPrs, worktreeStamp } from './lantern-local';
 import { readProgress } from './setup-progress';
 import { readSetupState, settleSetup } from './setup-state';
-import * as explains from './explains';
 import { onMigrationProblem } from './metadir';
 import * as agent from './agent';
 import { installOnOpen, reinstallOf, setPermissionConsent, settledFor, syncPermissionsOf } from './bundle';
 import { createPermissionConsent } from './permission-consent';
 import { enableMicrophone } from './mic-consent';
 import { msg } from '../shared/lang/messages';
-import * as popout from './popout';
 import { init as initWindows, projectWins, isOpen, focusWin, newWorkspaceWindow, hideDockIfIdle, focusProjectWindow, openFromArgv, windowOpenHandler, ownsProject, projectKey } from './windows';
 import * as cli from './cli';
 import { installUserCli, userCliStatus } from './cli-user-install';
@@ -74,9 +72,6 @@ import { CARD_KINDS, type CardKind, deliverTransitionCard, sampleCard, sampleLab
 import { DEV_PROFILE, DEV_VAULT, NOTIFICATIONS_OFF, PORT } from '../shared/config';
 import { APP_NAME, userDataDir } from '@shared/app-identity';
 import { MEMORY_FREE_CHANNEL, MEMORY_WATCH_CHANNEL } from '../shared/memory';
-import { PR_EXPLAIN_CANCEL, PR_EXPLAIN_DONE, PR_EXPLAIN_SAVED, PR_EXPLAIN_START } from '../shared/pr-explain';
-import type { PrExplainDone } from '../shared/pr-explain';
-import { createPrExplainService } from './pr-explain';
 import { createLocalReasonsService } from './local-reasons';
 import { canJumpToSession, jumpToSession } from './session-jump';
 import { createMemoryService } from './memory-service';
@@ -263,16 +258,6 @@ async function init() {
       console.log(`CCM_DEBUG harness on http://127.0.0.1:${debugPort} · token in ${file}`);
     });
   }
-  popout.init({
-    windowIcon,
-    preload: path.join(__dirname, 'preload', 'workspace.js'),
-    htmlDir: path.join(__dirname, 'renderer'),
-    onCreated: (wc) => trusted.add(wc),
-    onClosed: (wc) => {
-      trusted.delete(wc);
-      hideDockIfIdle();
-    },
-  });
   void credentialServer.start();
 
   // macOS uses a monochrome template (auto-recolored per appearance); Windows/Linux
@@ -604,7 +589,7 @@ const trusted = new Set<Electron.WebContents>();
 const commandKeys = createCommandKeys<Electron.WebContents>({
   platform: platformName(process.platform),
   bindings: () => settingsStore.get('keymap.bindings'),
-  isTrusted: (wc) => trusted.has(wc) && !popout.isPopout(wc),
+  isTrusted: (wc) => trusted.has(wc),
 });
 const fromWorkspace = (fn: (e: any, ...args: any[]) => any) => (e: any, ...args: any[]) => (trusted.has(e.sender) ? fn(e, ...args) : undefined);
 
@@ -660,17 +645,16 @@ function mapLanguage(project: string) {
   return resolveLanguage(project, 'language.map', { user: settingsStore.get('language.map'), fallback: (p) => settings.requestedLanguage(p) });
 }
 
-function explainLanguage(project: string) {
+function reasonsLanguage(project: string) {
   return resolveLanguage(project, 'language.explainers', { user: settingsStore.get('language.explainers'), fallback: mapLanguage }) ?? 'english';
 }
 
 const oneShotDeps = {
   userData: app.getPath('userData'),
-  language: explainLanguage,
-  run: { prepareLaunch: agent.prepareClaudeLaunch, scratchDir: path.join(app.getPath('userData'), 'pr-explain-run') },
+  language: reasonsLanguage,
+  run: { prepareLaunch: agent.prepareClaudeLaunch, scratchDir: path.join(app.getPath('userData'), 'one-shot-run') },
   log: (line: string) => console.log(line),
 };
-const prExplain = createPrExplainService({ projectPaths, ...oneShotDeps });
 const localReasons = createLocalReasonsService({ ...oneShotDeps, limits: () => ({ replyChars: settingsStore.get('reasons.maxReplyCharacters'), diffChars: settingsStore.get('reasons.maxDiffCharacters') }) });
 
 const releaseProjectMemory = createProjectRelease({
@@ -715,7 +699,7 @@ const updater = createUpdater({
   fetch: (url, { headers, signal }) => electron.net.fetch(url, { headers, signal }),
   native: process.platform === 'darwin' ? squirrelUpdater(electron.autoUpdater as unknown as AutoUpdaterLike) : null,
   activity: async () => ({
-    agentRunning: agent.isRunning() || prExplain.running() > 0,
+    agentRunning: agent.isRunning(),
     processes: await readProcessActivity({ platform: process.platform, supportedPlatforms: MEMORY_SUPPORTED_PLATFORMS, run: runCommand, rootPid: process.pid }),
   }),
   log: (severity, message, detail) => reportDiagnostic({ source: 'app', severity, message, detail }),
@@ -862,9 +846,6 @@ ipcMain.handle('code:semantic-highlight', fromWorkspace(async (_e, request: Sema
   }
 }));
 
-ipcMain.handle('explains:list', fromWorkspace((_e, project) => explains.list(project)));
-ipcMain.handle('explains:remove', fromWorkspace((_e, { project, name } = {}) => explains.remove(project, name)));
-
 ipcMain.handle('lantern:load', fromWorkspace(async (_e, project, lang, fresh) => {
   const dir = lantern.requireProject(project);
   const local = settings.localReviews(dir);
@@ -922,14 +903,6 @@ ipcMain.handle('lantern:pr-facts', fromWorkspace((_e, { project, pr } = {}) =>
   readRegisteredPrFacts(isRegisteredDir, project, pr)));
 ipcMain.handle('lantern:pr-file', fromWorkspace((_e, { project, pr, file } = {}) =>
   readRegisteredPrFile(isRegisteredDir, project, pr, file)));
-ipcMain.handle(PR_EXPLAIN_START, fromWorkspace((e, request: unknown) => {
-  const sender = e.sender; // the window that pressed the button gets the answer
-  return prExplain.start(request, (done: PrExplainDone) => {
-    if (!sender.isDestroyed()) sender.send(PR_EXPLAIN_DONE, done);
-  });
-}));
-ipcMain.handle(PR_EXPLAIN_CANCEL, fromWorkspace((_e, request: unknown) => prExplain.cancel(request)));
-ipcMain.handle(PR_EXPLAIN_SAVED, fromWorkspace((_e, request: unknown) => prExplain.saved(request)));
 ipcMain.handle('agent:run', fromWorkspace(async (e, { project, kind, target }: { project: string; kind: agent.AgentKind; target?: string }) => {
   await settledFor(project);
   const provider = providerOf(project);
@@ -992,7 +965,6 @@ ipcMain.handle('cli:install', fromWorkspace(() => {
   return process.platform === 'darwin' ? cli.install(cliScript) : installUserCli(cliContext());
 }));
 ipcMain.handle('rtk:status', fromWorkspace((_e, project: unknown) => rtkStatus(project, projectPaths())));
-ipcMain.handle('popout:open', fromWorkspace((e, { tool, project }: { tool: string; project: string }) => { popout.open(tool, project, e.sender); return true; }));
 ipcMain.handle('agent:status', fromWorkspace((_e, project: unknown) => {
   const provider = providerOf(project);
   return { running: agent.isRunning(), available: agent.isAvailable(provider), provider };
@@ -1077,7 +1049,6 @@ app.on('before-quit', (e) => {
   if (server) server.close();
   settingsStore.unwatch();
   updater.stop();
-  prExplain.cancelAll();
   e.preventDefault();
   Promise.allSettled([serveweb.shutdown(), semanticService.dispose(), credentialServer.close()]).finally(() => app.quit());
 });

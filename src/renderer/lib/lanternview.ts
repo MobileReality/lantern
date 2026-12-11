@@ -22,8 +22,6 @@ import type { PrFileStats } from '../../main/lantern-prdiff';
 import { openCopyMenu } from './copymenu';
 import { prFileReader } from './prfilereader';
 import type { ReadPrFile } from './prfilereader';
-import { createExplainHub } from './prexplain';
-import type { PrExplainClient } from './prexplain';
 import { createReviewPane, runFileStep } from './lanternreview';
 import { createDiffCache } from './prdiffcache';
 import type { ReviewMode, ReviewTarget } from './lanternreview';
@@ -113,10 +111,6 @@ interface ViewOptions {
   readPrFacts?: (pr: string) => Promise<LedgerRead>;
   readPrOverlay?: ReadPrOverlay;
   readMacro?: ReadMacro;
-  explain?: PrExplainClient;
-  explainCollapsed?: boolean;
-  explainEnabled?: boolean;
-  onExplainCollapsed?(collapsed: boolean): void;
   pr?: string;
   onPr?: (id: string) => void;
   now?: () => number;
@@ -295,7 +289,6 @@ function mountLanternView(root: HTMLElement, initial: LanternMap, opts: ViewOpti
       retile();
     },
   });
-  const explainHub = opts.explain ? createExplainHub(opts.explain, { enabled: opts.explainEnabled, collapsed: opts.explainCollapsed, onCollapsed: opts.onExplainCollapsed }) : undefined;
   const prStats = new Map<string, PrFileStats | null>();
   const diffCache = opts.readPrDiff ? createDiffCache(opts.readPrDiff, (id) => {
     const pick = data.prs.find((p) => p.id === id);
@@ -324,7 +317,6 @@ function mountLanternView(root: HTMLElement, initial: LanternMap, opts: ViewOpti
     readFile: opts.readFile || opts.readPrFile ? readForReview : undefined,
     readDiff: diffCache?.read,
     readSemantic: opts.readSemantic,
-    explain: explainHub,
     comments: { project: opts.project, stores: fixStores, language: () => source.language.code, openFile: (path) => reveal(path, review.mode()) },
     onStep: stepTo,
   });
@@ -420,7 +412,7 @@ function mountLanternView(root: HTMLElement, initial: LanternMap, opts: ViewOpti
     const stop = stops && guide && nav ? stops[nav.index] : undefined;
     const order = reviewOrder(pr);
     const crucial = guide?.crucial?.find((one) => one.path === path);
-    return { pr: pr.id, path, title: pr.title, branch: pr.branch, order, reason: reasonOf(path), head: pr.head, version: pr.revision ?? pr.head, nav, stat: statsFor(pr)?.[path], ...(guide && stop ? { guide: noteOf(guide, stop) } : {}), ...(crucial ? { crucial: { entry: crucial, files: pr.files, relations: data.relations, incoming: incoming.get(path) ?? [] } } : {}) };
+    return { pr: pr.id, path, title: pr.title, branch: pr.branch, order, reason: reasonOf(path), version: pr.revision ?? pr.head, nav, stat: statsFor(pr)?.[path], ...(guide && stop ? { guide: noteOf(guide, stop) } : {}), ...(crucial ? { crucial: { entry: crucial, files: pr.files, relations: data.relations, incoming: incoming.get(path) ?? [] } } : {}) };
   }
 
   function applyFoundationHidden() {
@@ -1789,7 +1781,6 @@ function mountLanternView(root: HTMLElement, initial: LanternMap, opts: ViewOpti
       panes.dispose();
       planColumn.dispose();
       regionTools.dispose();
-      explainHub?.dispose();
       ledger.dispose();
       review.dispose();
       guidePane.dispose();

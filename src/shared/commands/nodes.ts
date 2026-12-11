@@ -47,15 +47,6 @@ export const LANTERN_COMMANDS = {
   },
 } satisfies CommandsNode;
 
-export const EXPLAIN_COMMANDS = {
-  id: 'explain',
-  title: 'Explain',
-  commands: {
-    'explain.open': { title: 'Explainers' },
-    'explain.popout': { title: 'Explainer in its own window' },
-  },
-} satisfies CommandsNode;
-
 export const MEMORY_COMMANDS = {
   id: 'memory',
   title: 'Memory',

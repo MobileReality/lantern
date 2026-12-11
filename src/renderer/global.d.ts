@@ -21,7 +21,6 @@ import type { SettingKey, SettingsChange, SettingsSnapshot, SettingsUpdateResult
 import type { FreeMemoryResult, MemorySnapshot, MemoryViewState } from '../shared/memory';
 import type { AddTokenResult, AuthChange, AuthReply, EditResult, ProjectReply } from '@shared/auth-view';
 import type { ProviderId } from '@shared/providers';
-import type { PrExplainDone, PrExplainSavedResult, PrExplainStartResult } from '../shared/pr-explain';
 import type { TrayModel } from '../shared/tray-model';
 import type { CopyOutcome, CrashNotice, DiagnosticEntry, DiagnosticsListing, GithubOutcome, RendererReportKind } from '../shared/diagnostics';
 import type { UpdateAction, UpdateNotice } from '../shared/updates';
@@ -74,8 +73,6 @@ interface CcmwsBridge {
   lanternPrFileStats(project: string, pr: string): Promise<PrFileStats>;
   lanternPrFacts(project: string, pr: string): Promise<LedgerRead>;
   lanternPrOverlay(project: string, pr: string, lang?: string): Promise<LanternPrOverlay>;
-  explainsList(project: string): Promise<MetaFileDto[]>;
-  explainsRemove(project: string, name: string): Promise<MetaFileDto[]>;
   lanternLoad(project: string, lang?: string, fresh?: boolean): Promise<LanternMap>;
   lanternCoverage(project: string, fresh?: boolean): Promise<LanternCoverage>;
   lanternStamp(project: string): Promise<string>;
@@ -105,16 +102,11 @@ interface CcmwsBridge {
   codexHooksStatus(): Promise<CodexHooksResult>;
   codexHooksInstall(): Promise<CodexHooksResult>;
   codexHooksUninstall?(): Promise<CodexHooksResult>;
-  prExplainSaved(project: string, pr: string, path: string, head: string): Promise<PrExplainSavedResult>;
-  prExplainStart(project: string, pr: string, path: string): Promise<PrExplainStartResult>;
-  prExplainCancel(project: string, pr: string, path: string): Promise<boolean>;
-  onPrExplainDone(cb: (done: PrExplainDone) => void): void;
   agentRun(project: string, kind: 'plan-fix' | 'lantern' | 'lantern-refresh', target?: string): Promise<{ ok: boolean; error?: string; resumed?: boolean; runId?: number; provider?: ToolsProvider }>;
   agentCancel(): Promise<boolean>;
   agentStatus(project: string | null): Promise<{ running: boolean; available: boolean; provider: ToolsProvider }>;
   onAgentEvent(cb: (event: AgentEvent) => void): void;
   onAgentStatus(cb: (status: { running: boolean }) => void): void;
-  popoutOpen(tool: string, project: string): Promise<boolean>;
   authStatus(project?: string): Promise<AuthReply>;
   authProject(project: string): Promise<ProjectReply>;
   authAddToken(input: Record<string, unknown>): Promise<AddTokenResult>;
@@ -146,12 +138,6 @@ interface CodexHooksResult {
   changed?: boolean;
   configFile?: string;
   error?: string;
-}
-
-interface MetaFileDto {
-  name: string;
-  text: string;
-  mtime: number;
 }
 
 interface AppSettings {

@@ -68,7 +68,7 @@ Not part of `pnpm test`.
 
 ### `pnpm run test:pr-review:e2e`
 `test/e2e/pr-review-*.spec.ts`, Playwright against the same harness. Use when a change touches the pull
-request review screen (comments, explain, layout, regions, the demo, the guide). Not part of `pnpm test`.
+request review screen (comments, layout, regions, the demo, the guide). Not part of `pnpm test`.
 The harness attaches the demo guide only with `?guide=demo` (`LANTERN_GRAPH_GUIDE=demo` in `test/e2e/app/main.cjs`),
 so other specs keep opening without one; `pnpm run demo:pr-review` opens the demo with it for a look by hand.
 The demo guide has a crucial file, and the spec covers its diagram, hover and jump.

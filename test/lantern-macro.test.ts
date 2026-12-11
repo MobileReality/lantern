@@ -49,12 +49,12 @@ describe('deriveMacroView', () => {
   it('5.1 derives 14 feature blocks, 58 edges (14 strong) and 13 external systems', () => {
     const view = deriveMacroView(records, { platforms });
 
-    expect([view.recordCount, view.testCount]).toEqual([489, 176]);
+    expect([view.recordCount, view.testCount]).toEqual([484, 174]);
     expect(view.blocks.map((block) => `${block.files} ${block.id}`)).toEqual([
       '80 lantern-map',
       '45 delegate-runs',
       '36 core:desktop',
-      '30 code-insight',
+      '27 code-insight',
       '21 skills-management',
       '18 pull-requests',
       '16 serve-web',
@@ -98,7 +98,7 @@ describe('deriveMacroView', () => {
     const view = deriveMacroView(records, { platforms, groups: GROUPS });
 
     expect(view.blocks.map((block) => `${block.files} ${block.id}`)).toEqual([
-      '150 map-viewer',
+      '147 map-viewer',
       '66 skills-delegation',
       '52 app-shell',
       '45 sessions',
@@ -120,7 +120,7 @@ describe('deriveMacroView', () => {
     const view = deriveMacroView(records, { platforms, groups: GROUPS, dropEntryRelations: true });
 
     expect(view.blocks.map((block) => `${block.files} ${block.id}`)).toEqual([
-      '150 map-viewer',
+      '147 map-viewer',
       '66 skills-delegation',
       '52 app-shell',
       '45 sessions',

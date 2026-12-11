@@ -6,7 +6,6 @@ import { openDiagnostics } from './features/diagnostics';
 import { showCrashNotice } from './features/diagnostics-notice';
 import { showUpdateNotice } from './features/update-notice';
 import { installRendererCapture } from './lib/diagnostics-capture';
-import { openExplain } from './features/explain';
 import './features/agent-run';
 import { closeModals } from './features/settings';
 import { dismissPalette, mountPalette } from './command-palette/index';
@@ -454,14 +453,6 @@ window.ccmws.onShowCompare((project: string, id: string) => {
   void showCompare(project, id);
 });
 
-// A pop-out window loads this same page in "popout" mode: it shows just one tool,
-// full-window, for the given project — no sidebar, no editor, no other chrome.
-function initPopout(tool: string, project: string) {
-  document.body.classList.add('popout');
-  app.activeKey = project || null;
-  if (tool === 'explain') openExplain();
-}
-
 // Without the VS Code CLI openPath bails out early; a project window has no sidebar
 // to pick the project from, so it must claim its project regardless.
 function openProjectRoot(root: string) {
@@ -470,77 +461,68 @@ function openProjectRoot(root: string) {
   openPath(root, baseName(root));
 }
 
-const popoutParams = new URLSearchParams(location.search);
-const popoutTool = popoutParams.get('popout');
-const projectRoot = popoutParams.get('project');
+const pageParams = new URLSearchParams(location.search);
+const projectRoot = pageParams.get('project');
 installRendererCapture(window, (report) => window.ccmws.reportRendererError(report));
-if (popoutTool) {
-  window.ccmws.settingsGet().then((s) => {
-    initPopout(popoutTool, projectRoot || '');
-    initProviders(s.providers, projectRoot);
-  });
-} else {
-  document.body.classList.toggle('mac', isMac());
-  if (projectRoot) {
-    document.body.classList.add('project-window');
-    projectIdent.show(projectRoot);
-  }
-  setInterval(closeIdleTabs, IDLE_SWEEP_MS);
-  const palette = mountPalette();
-  registerCommand('editor.devtools', () => {
-    const entry = app.activeKey ? opened.get(app.activeKey) : null;
-    if (entry && entry.webview.openDevTools) entry.webview.openDevTools();
-  });
-  registerCommand('project.new', openBlank);
-  registerCommand('project.addFolder', () => void addFolder());
-  if (!projectRoot) registerCommand('project.filter', () => projectFilterEl.focus());
-  registerCommand('editor.restart', () => {
-    if (app.activeKey) void window.ccmws.restartEditor();
-  });
-  registerCommand('lantern.open', openLantern);
-  registerCommand('lantern.problems', toggleProblems);
-  registerCommand('lantern.previousFile', () => stepLanternFile(-1));
-  registerCommand('lantern.nextFile', () => stepLanternFile(1));
-  registerCommand('editor.show', showEditor);
-  registerCommand('lantern.refresh', () => refreshMap());
-  registerCommand('explain.open', () => closeModals() && void openExplain());
-  registerCommand('memory.open', () => closeModals() && void openMemory());
-  registerCommand('diagnostics.open', () => closeModals() && void openDiagnostics());
-  void showCrashNotice({
-    notice: () => window.ccmws.diagnosticsNotice(),
-    github: (request) => window.ccmws.diagnosticsGithub(request),
-    dismiss: () => window.ccmws.diagnosticsDismissNotice(),
-  });
-  void showUpdateNotice({
-    notice: () => window.ccmws.updateNotice(),
-    act: (action) => window.ccmws.updateAction(action),
-    onNotice: (listener) => window.ccmws.onUpdateNotice(listener),
-  });
-  registerCommand('skills.open', () => closeModals() && void openSkills());
-  registerCommand('integrations.open', () => closeModals() && openIntegrations(document.activeElement, { projects: openedProjects }));
-  registerCommand('skills.fixMicrophone', () => void fixMicrophone());
-  void window.ccmws.devInstance().then(markDevBuild);
-  (async () => {
-    const adoptStartupSnapshot = beginSettingsLoad();
-    const [info, groups, settings, userSettings] = await Promise.all([
-      window.ccmws.info(),
-      window.ccmws.projects(),
-      window.ccmws.settingsGet(),
-      window.ccmws.settingsSnapshot().catch(() => settingsSnapshot()),
-    ]);
-    adoptStartupSnapshot(userSettings);
-    palette.renderFieldKeys();
-    app.info = info;
-    app.groups = groups;
-    initProviders(settings.providers, projectRoot);
-    app.dismissedPrs = new Map(Object.entries(settings.dismissedPrs ?? {}));
-    setStatus();
-    renderSidebar();
-    syncLantern();
-    syncProvider();
-    runPending();
-    if (projectRoot) openProjectRoot(projectRoot);
-    const compare = popoutParams.get('compare');
-    if (projectRoot && compare) void showCompare(projectRoot, compare);
-  })();
+document.body.classList.toggle('mac', isMac());
+if (projectRoot) {
+  document.body.classList.add('project-window');
+  projectIdent.show(projectRoot);
 }
+setInterval(closeIdleTabs, IDLE_SWEEP_MS);
+const palette = mountPalette();
+registerCommand('editor.devtools', () => {
+  const entry = app.activeKey ? opened.get(app.activeKey) : null;
+  if (entry && entry.webview.openDevTools) entry.webview.openDevTools();
+});
+registerCommand('project.new', openBlank);
+registerCommand('project.addFolder', () => void addFolder());
+if (!projectRoot) registerCommand('project.filter', () => projectFilterEl.focus());
+registerCommand('editor.restart', () => {
+  if (app.activeKey) void window.ccmws.restartEditor();
+});
+registerCommand('lantern.open', openLantern);
+registerCommand('lantern.problems', toggleProblems);
+registerCommand('lantern.previousFile', () => stepLanternFile(-1));
+registerCommand('lantern.nextFile', () => stepLanternFile(1));
+registerCommand('editor.show', showEditor);
+registerCommand('lantern.refresh', () => refreshMap());
+registerCommand('memory.open', () => closeModals() && void openMemory());
+registerCommand('diagnostics.open', () => closeModals() && void openDiagnostics());
+void showCrashNotice({
+  notice: () => window.ccmws.diagnosticsNotice(),
+  github: (request) => window.ccmws.diagnosticsGithub(request),
+  dismiss: () => window.ccmws.diagnosticsDismissNotice(),
+});
+void showUpdateNotice({
+  notice: () => window.ccmws.updateNotice(),
+  act: (action) => window.ccmws.updateAction(action),
+  onNotice: (listener) => window.ccmws.onUpdateNotice(listener),
+});
+registerCommand('skills.open', () => closeModals() && void openSkills());
+registerCommand('integrations.open', () => closeModals() && openIntegrations(document.activeElement, { projects: openedProjects }));
+registerCommand('skills.fixMicrophone', () => void fixMicrophone());
+void window.ccmws.devInstance().then(markDevBuild);
+(async () => {
+  const adoptStartupSnapshot = beginSettingsLoad();
+  const [info, groups, settings, userSettings] = await Promise.all([
+    window.ccmws.info(),
+    window.ccmws.projects(),
+    window.ccmws.settingsGet(),
+    window.ccmws.settingsSnapshot().catch(() => settingsSnapshot()),
+  ]);
+  adoptStartupSnapshot(userSettings);
+  palette.renderFieldKeys();
+  app.info = info;
+  app.groups = groups;
+  initProviders(settings.providers, projectRoot);
+  app.dismissedPrs = new Map(Object.entries(settings.dismissedPrs ?? {}));
+  setStatus();
+  renderSidebar();
+  syncLantern();
+  syncProvider();
+  runPending();
+  if (projectRoot) openProjectRoot(projectRoot);
+  const compare = pageParams.get('compare');
+  if (projectRoot && compare) void showCompare(projectRoot, compare);
+})();

@@ -52,7 +52,6 @@ async function boot(groups: Group[], overrides: Partial<SettingValues> = {}) {
     settingsSnapshot: resolved({ values, modified: [], problems: [], writable: true }),
     codexHooksStatus: resolved({ ok: true, configured: false }),
     skillsList: resolved({ installed: false, project: null }),
-    explainsList: resolved([]),
     lanternCount: resolved(0),
     agentStatus: resolved({ running: false, available: true, provider: 'claude' }),
     cliStatus: resolved(null),

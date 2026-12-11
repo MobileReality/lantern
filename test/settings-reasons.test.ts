@@ -17,7 +17,7 @@ describe('generated reasons settings', () => {
     }
   });
 
-  it('defaults to twice the Explain reply cap and a 240k diff budget', () => {
+  it('defaults to a 16k reply cap and a 240k diff budget', () => {
     expect(SETTING_DEFAULTS[REPLY]).toBe(16_000);
     expect(SETTING_DEFAULTS[DIFF]).toBe(240_000);
     expect(DEFAULT_REASONS_REPLY_CHARS).toBe(16_000);

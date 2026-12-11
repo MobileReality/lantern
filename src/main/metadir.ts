@@ -7,12 +7,6 @@ import type { Migration } from './metadir-migrate';
 const IGNORE_FILE = '.gitignore';
 const IGNORE_EVERYTHING = '*\n';
 
-interface MetaFile {
-  name: string;
-  text: string;
-  mtime: number;
-}
-
 interface MigrationProblem {
   projectPath: string;
   message: string;
@@ -85,48 +79,5 @@ function writeDataFile(projectPath: string, name: string, text: string) {
   fs.writeFileSync(path.join(ensureDataDir(projectPath), name), text);
 }
 
-// Newest first (by file mtime), so the most recently generated explainer leads;
-// name breaks ties for a stable order.
-function listFiles(projectPath: string, sub: string, ext: string): MetaFile[] {
-  if (!projectPath) return [];
-  const dir = path.join(dataDir(projectPath), sub);
-  let names;
-  try {
-    names = fs.readdirSync(dir).filter((n) => n.endsWith(ext));
-  } catch {
-    return [];
-  }
-  return names
-    .map((name) => {
-      const full = path.join(dir, name);
-      let text = '';
-      let mtime = 0;
-      try {
-        text = fs.readFileSync(full, 'utf8');
-      } catch {}
-      try {
-        mtime = fs.statSync(full).mtimeMs;
-      } catch {}
-      return { name, text, mtime };
-    })
-    .sort((a, b) => b.mtime - a.mtime || a.name.localeCompare(b.name));
-}
-
-// `name` comes from the renderer, so it must be a bare filename with the expected
-// extension — never a path — or it could escape the project's meta directory.
-function removeFile(projectPath: string, sub: string, ext: string, name: string) {
-  if (!projectPath || !name) return false;
-  if (name !== path.basename(name) || !name.endsWith(ext)) return false;
-  const dir = path.join(dataDir(projectPath), sub);
-  const target = path.join(dir, name);
-  if (path.dirname(target) !== dir) return false;
-  try {
-    fs.unlinkSync(target);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-export { localDir, dataDir, ensureLocalDir, ensureDataDir, readDataFile, writeDataFile, listFiles, removeFile, onMigrationProblem };
-export type { MetaFile, MigrationProblem };
+export { localDir, dataDir, ensureLocalDir, ensureDataDir, readDataFile, writeDataFile, onMigrationProblem };
+export type { MigrationProblem };

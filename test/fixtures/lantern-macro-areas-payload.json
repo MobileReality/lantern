@@ -1,7 +1,7 @@
 {
   "view": {
-    "recordCount": 489,
-    "testCount": 176,
+    "recordCount": 484,
+    "testCount": 174,
     "blocks": [
       {
         "id": "lantern-map",
@@ -17,7 +17,7 @@
       },
       {
         "id": "code-insight",
-        "files": 30
+        "files": 27
       },
       {
         "id": "skills-management",
@@ -1059,7 +1059,6 @@
     "src/main/codex-scanner.ts": "session-monitoring",
     "src/main/codex-turns.ts": "session-monitoring",
     "src/main/devserver.ts": "core:desktop",
-    "src/main/explains.ts": "code-insight",
     "src/main/filecontent.ts": "code-insight",
     "src/main/hook-cleanup.ts": "notifications",
     "src/main/hooks.ts": "notifications",
@@ -1127,7 +1126,6 @@
     "src/renderer/features/agent-run.ts": "agent-runs",
     "src/renderer/features/cli-panel.ts": "core:desktop",
     "src/renderer/features/editor-tab.ts": "serve-web",
-    "src/renderer/features/explain.ts": "code-insight",
     "src/renderer/features/hub.ts": "projects-hub",
     "src/renderer/features/lantern.ts": "lantern-map",
     "src/renderer/features/load-screen.ts": "serve-web",
@@ -1148,7 +1146,6 @@
     "src/renderer/lib/diffcollapse.ts": "code-insight",
     "src/renderer/lib/diffview.ts": "code-insight",
     "src/renderer/lib/editorload.ts": "serve-web",
-    "src/renderer/lib/explain.ts": "code-insight",
     "src/renderer/lib/file-icon-manifest.json": "core:desktop",
     "src/renderer/lib/file-icons.ts": "core:desktop",
     "src/renderer/lib/file-label.ts": "core:desktop",
@@ -1346,11 +1343,11 @@
             "lantern-sections",
             "code-insight"
           ],
-          "files": 121,
+          "files": 118,
           "platforms": [
             {
               "platform": "desktop",
-              "files": 75
+              "files": 72
             },
             {
               "platform": "skills",
@@ -1828,7 +1825,7 @@
           },
           {
             "id": "code-insight",
-            "files": 30
+            "files": 27
           },
           {
             "id": "lantern-sections",
@@ -2011,7 +2008,7 @@
           "code-insight": [
             {
               "platform": "desktop",
-              "files": 27
+              "files": 24
             },
             {
               "platform": "shared",

@@ -30,8 +30,7 @@ turns `out/` into the app. It does not type-check, so `pnpm run typecheck` is se
 | Local HTTP server | `src/main/server.ts` |
 | Running Claude or Codex for Lantern's own actions | `src/main/agent.ts`, `agent-codex.ts`, `agent-request.ts`, `provider.ts` |
 | The Lantern map (reading `.lantern/`) | `src/main/lantern*.ts` (`lantern-parse.ts`, `lantern-nodes.ts`, `lantern-macro*.ts`, `lantern-areas.ts`, `lantern-plans.ts`) |
-| Pull requests and local review | `src/main/lantern-prs.ts`, `lantern-pr-*.ts`, `lantern-prdiff.ts`, `lantern-local.ts`, `local-reasons.ts`, `src/shared/local-review.ts` |
-| Explainers | `src/main/explains.ts`, `pr-explain*.ts` |
+| Pull requests and local review | `src/main/lantern-prs.ts`, `lantern-pr-*.ts`, `lantern-prdiff.ts`, `lantern-local.ts`, `local-reasons.ts` (with `one-shot.ts`, the no-tools Claude run behind it), `src/shared/local-review.ts` |
 | Accounts and credentials | `src/main/auth/` (including `credential-server.ts`), `src/shared/providers.ts`, `src/shared/auth-kinds.ts` |
 | Skill bundle | `src/main/bundle.ts`, `src/main/skills.ts`, `src/main/extensions.ts`, `scripts/lantern-bundle.mjs` |
 | Embedded editor | `src/main/serveweb*.ts` |
@@ -56,7 +55,7 @@ A project's `.lantern/` folder is plain files, written by the Lantern skills and
   plain-words flow and a description. The app shows these in the pull request view. A record does
   not say whether the pull request is still open: that comes from git and from the code host (below).
 - `local/<branch>.branch`: the same record for a branch with no pull request. It is ignored by git.
-- `.project/`: local state of the app (review marks, explainers, the opened stamp). Written only
+- `.project/`: local state of the app (review marks, the opened stamp). Written only
   through `src/main/metadir.ts`, and never committed.
 
 `lantern-setup` builds and refreshes the map, `lantern-sync` keeps it true after a change and writes

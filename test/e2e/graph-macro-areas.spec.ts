@@ -138,7 +138,7 @@ test('marks the areas a pull request touches and moves the reading marker betwee
     await expect(lit).toHaveCount(3);
     expect(await keysOf(page, '.mv-area.is-lit')).toEqual(expect.arrayContaining(['block:project-map', 'block:pull-request-review', 'block:workspace-setup']));
     await expect(item(page, 'block:agent-sessions')).not.toHaveClass(/is-lit/);
-    await expect(item(page, 'block:project-map')).toHaveAttribute('aria-label', /1 of 121 files changed in the pull request/);
+    await expect(item(page, 'block:project-map')).toHaveAttribute('aria-label', /1 of 118 files changed in the pull request/);
     await settle(page);
     await page.screenshot({ path: testInfo.outputPath('areas-level-0-pr.png') });
 

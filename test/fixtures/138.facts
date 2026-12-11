@@ -221,8 +221,6 @@ ceremony test-git-env
 ceremony test-fake-launch
 #say Miejsca, które startują fałszywego claude przez nowy launch() zamiast gołej ścieżki; sh z PATH zamiast /bin/sh.
 @ test/local-reasons.test.ts
-@ test/pr-explain-sections.test.ts
-@ test/pr-explain-service.test.ts
 @ test/scanner.test.ts
 @ test/codex-hooks.test.ts
 @ test/helpers/fake-claude.ts

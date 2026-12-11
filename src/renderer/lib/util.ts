@@ -36,17 +36,6 @@ export function fileLabel(p: string): string {
   return parts.length > 1 ? `${parts[parts.length - 2]}/${name}` : name;
 }
 
-// Compact "time since" for list metadata: just now / 5m / 3h / 2d, then a date.
-export function relTime(ms: number): string {
-  if (!ms) return '';
-  const s = Math.max(0, Math.round((Date.now() - ms) / 1000));
-  if (s < 45) return 'just now';
-  if (s < 3600) return `${Math.round(s / 60)}m ago`;
-  if (s < 86400) return `${Math.round(s / 3600)}h ago`;
-  if (s < 7 * 86400) return `${Math.round(s / 86400)}d ago`;
-  return new Date(ms).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
-}
-
 export const DATE_LOCALE = 'en-GB';
 
 export interface DayOptions {

@@ -84,7 +84,7 @@ describe('the Macro view of a project with areas, at the top', () => {
     expect((root.querySelector('.lt-pixi-host') as HTMLElement).hidden).toBe(true);
     expect(drawn(root, '.mv-area').sort()).toEqual([...AREA_KEYS, 'block:to-assign'].sort());
     expect(drawn(root, '.mv-entry').sort()).toEqual(FOUNDATION_KEYS);
-    expect(label(root, 'block:project-map')).toContain('Project map, area, 3 features, 121 files');
+    expect(label(root, 'block:project-map')).toContain('Project map, area, 3 features, 118 files');
   });
 
   it('marks To assign as features not placed in an area yet', async () => {
@@ -124,7 +124,7 @@ describe('the Macro view of a project with areas, at the top', () => {
     expect(detail(root)).toContain('Features: Lantern map, Lantern sections and Code insight');
     expect(detail(root)).toContain('Pull request review');
     expect(root.querySelector('.lt-detail [data-macro-enter]')?.textContent).toBe('Open Project map');
-    expect(root.querySelector('.lt-detail')?.textContent).toContain('area · 3 features · 121 files');
+    expect(root.querySelector('.lt-detail')?.textContent).toContain('area · 3 features · 118 files');
   });
 
   it('lights the partners of a picked area and dims the rest', async () => {
@@ -361,7 +361,7 @@ describe('pull request marks, the reading marker and flow references with areas'
 
     expect(features(root, 'is-lit')).toContain('block:code-insight');
     expect(features(root, 'is-lit')).not.toContain('block:lantern-map');
-    expect(label(root, 'block:code-insight')).toContain('1 of 30 files changed in the pull request');
+    expect(label(root, 'block:code-insight')).toContain('1 of 27 files changed in the pull request');
     expect(root.querySelector('.lt-viewbar [data-prmark]')?.getAttribute('aria-pressed')).toBe('true');
   });
 

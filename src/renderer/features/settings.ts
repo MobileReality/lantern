@@ -114,9 +114,7 @@ function showSettings(opener: Element | null): void {
   openSettings(opener);
 }
 
-if (!new URLSearchParams(location.search).has('popout')) {
-  registerCommand('settings.open', () => showSettings(document.activeElement));
-  registerCommand('settings.openFile', () => void window.ccmws.settingsOpenFile());
-}
+registerCommand('settings.open', () => showSettings(document.activeElement));
+registerCommand('settings.openFile', () => void window.ccmws.settingsOpenFile());
 
 export { showSettings };

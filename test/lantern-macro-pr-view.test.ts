@@ -19,7 +19,7 @@ const PR_ID = '108';
 const record = repoPrRecord(PR_ID);
 const changed = pr(PR_ID, { title: record.title, ordered: record.ordered, files: record.files.map((f) => ({ ...f, mapped: nodes.some((n) => n.path === f.path) })) });
 const BIG = mapOf({ project: 'demo', nodes, relations, prs: [changed] });
-const COUNTS: Record<string, [number, number]> = { 'code-insight': [1, 30], 'core:desktop': [13, 36], 'core:shared': [2, 11], 'projects-hub': [4, 5], 'serve-web': [1, 16] };
+const COUNTS: Record<string, [number, number]> = { 'code-insight': [1, 27], 'core:desktop': [13, 36], 'core:shared': [2, 11], 'projects-hub': [4, 5], 'serve-web': [1, 16] };
 
 const mounted: ReturnType<typeof mountLanternView>[] = [];
 afterEach(() => {
