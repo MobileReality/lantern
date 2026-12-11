@@ -2282,13 +2282,17 @@ test/serveweb-code-paths.test.ts . test af3267820172
 #feature serve-web
   = src/main/serveweb-code-paths.ts
 
-test/serveweb-launch-wiring.test.ts . test 3bffe2ef65bd
+test/serveweb-launch-wiring.test.ts . test d3a269ef3100
 #feature serve-web
   = src/main/serveweb.ts
 
 test/serveweb-launch.test.ts . test 4f1d62185dd6
 #feature serve-web
   = src/main/serveweb-launch.ts
+
+test/serveweb-leftover.test.ts . test 26d71bbd69a4
+#feature serve-web
+  = src/main/serveweb-leftover.ts
 
 test/serveweb-license.test.ts . test 184f00efeaf0
 #feature serve-web
@@ -2312,9 +2316,13 @@ test/serveweb-reclaim.test.ts . test b4d60d1e0770
   = src/main/prockill.ts
   = src/main/serveweb-reclaim.ts
 
-test/serveweb-settings.test.ts . test 31dc8bcb22a0
+test/serveweb-settings.test.ts . test d16759a0e346
 #feature serve-web
   = src/main/serveweb-settings.ts
+
+test/serveweb-state.test.ts . test 39bbf60e9fd1
+#feature serve-web
+  = src/main/serveweb-state.ts
 
 test/serveweb.test.ts . test 0e440df6b14e
 #feature serve-web

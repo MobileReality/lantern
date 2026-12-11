@@ -10,7 +10,6 @@ const TS_SERVER_MEMORY_KEYS = ['js/ts.tsserver.maxMemory', 'typescript.tsserver.
 const TS_SERVER_MEMORY_MB = 2048;
 const TS_WATCH_OPTIONS_KEYS = ['js/ts.tsserver.watchOptions', 'typescript.tsserver.watchOptions'] as const;
 const TS_EXCLUDE_DIRECTORIES_KEY = 'excludeDirectories';
-const TRUST_KEY = 'security.workspace.trust.enabled';
 
 const EXCLUDE_OBJECTS: Record<string, readonly string[]> = {
   'files.exclude': [WORKTREES_GLOB],
@@ -53,11 +52,6 @@ function mergeWatchOptions(settings: Settings, key: string): boolean {
 export function mergeEditorSettings(current: Settings): MergeResult {
   const settings = structuredClone(current);
   let changed = false;
-  // Restricted Mode disables extensions, including Claude Code.
-  if (settings[TRUST_KEY] !== false) {
-    settings[TRUST_KEY] = false;
-    changed = true;
-  }
   // The unified key is read by current VS Code servers; the old one is still read by older servers.
   // A missing key takes the user's value from the other one, so the user's cap wins on every server.
   const userMemory = TS_SERVER_MEMORY_KEYS.map((key) => settings[key]).find((value) => value !== undefined);

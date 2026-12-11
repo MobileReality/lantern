@@ -1,0 +1,100 @@
+lantern-pr 1
+# 186
+#title fix: keep the editor's workspace trust answer across restarts on Windows
+#url https://github.com/MobileReality/lantern/pull/186
+#branch fix/windows-editor-workspace-trust
+#base main
+#opened 2026-12-11
+#head f3e2445ebb416324ccce60cd454fc9d4601d7e5a
+#describe what On Windows, Lantern records the editor server's process tree once it is ready and stops the processes still running from that tree at the next start, before it checks the port.
+#describe what A fallback port Lantern had to take is saved and used again on the next start.
+#describe what The workspace trust setting Lantern wrote is removed, and the server no longer inherits the variables the Windows command shims build their arguments in.
+#describe before A server left by an earlier run held port 9888, so every start moved the editor to a new port, its browser storage was empty, the trust prompt came back and Claude Code was disabled.
+#describe after The editor comes back on the same port and remembers the trust answer. VS Code still asks once per folder.
+#describe verified typecheck, lint and the serveweb tests; the new wiring tests fail without the change.
+#describe verified An orphaned process tree on Windows was recorded with the real process listing and stopped after its root was killed.
++ src/main/serveweb-leftover.ts
++ src/main/serveweb-state.ts
++ test/serveweb-leftover.test.ts
++ test/serveweb-state.test.ts
+~ CHANGELOG.md
+~ src/main/main.ts
+~ src/main/serveweb-settings.ts
+~ src/main/serveweb.ts
+~ test/serveweb-launch-wiring.test.ts
+~ test/serveweb-settings.test.ts
+#order src/main/serveweb-leftover.ts
+#order src/main/serveweb-state.ts
+#order src/main/serveweb.ts
+#order src/main/main.ts
+#order src/main/serveweb-settings.ts
+#order test/serveweb-leftover.test.ts
+#order test/serveweb-state.test.ts
+#order test/serveweb-launch-wiring.test.ts
+#order test/serveweb-settings.test.ts
+#order CHANGELOG.md
+#reason src/main/serveweb-leftover.ts Records a server's Windows process tree with start times and stops the recorded processes still alive with the same start time
+#reason src/main/serveweb-state.ts Keeps the saved fallback port and the recorded server tree in one JSON file, dropping values it cannot trust
+#reason test/serveweb-leftover.test.ts Pins the tree recording, the start-time match that keeps reused pids safe, and when nothing is listed or killed
+#reason test/serveweb-state.test.ts Pins validation of the saved state and that updating one value keeps the other
+#reason CHANGELOG.md Tells Windows users the trust answer now survives a restart
+#reason src/main/main.ts Gives the editor server its state file in the data folder
+#reason src/main/serveweb-settings.ts Stops writing the workspace trust setting, which the web workbench never reads
+#reason src/main/serveweb.ts Stops the leftover tree before checking the port, records the tree once ready, saves and reuses the fallback port, strips cmd variables
+#reason test/serveweb-launch-wiring.test.ts Checks the saved fallback port, the Windows leftover stop and tree record, macOS untouched, and the stripped variables
+#reason test/serveweb-settings.test.ts Checks the settings merge no longer writes workspace trust and keeps a user's value
+#story The trust answer survives a restart on Windows
+#step actor A Lantern user on Windows
+#step action restarts Lantern and opens a trusted project in the editor
+#file src/main/serveweb.ts
+#step subject the editor server an earlier run left behind
+#file src/main/serveweb-leftover.ts
+#file test/serveweb-leftover.test.ts
+#below interaction the editor comes back on the same port, with the same browser storage
+#below consequence new port each start, trust prompt again, Claude Code disabled => same port, trust remembered, Claude Code enabled
+#story Another program holds the editor port
+#step actor A Lantern user
+#step action starts Lantern while another program holds 9888
+#file src/main/serveweb.ts
+#step subject the saved fallback port
+#file src/main/serveweb-state.ts
+#file test/serveweb-state.test.ts
+#below consequence a random port every start => the same fallback port on every start while it is free
+#guide On Windows the editor keeps the trust answer across restarts: Lantern stops the server an earlier run left on the port and keeps a saved fallback port.
+#risk medium Lantern now kills processes on Windows at start; it only touches pids it recorded itself whose start time still matches.
+#gstep careful A recorded server tree is found and stopped
+#gwhy On Windows the root of a leftover tree is dead, so its children can only be found from pids recorded while it ran; start times keep reused pids safe.
+#ghunk src/main/serveweb-leftover.ts
+#gstep careful Leftover stopped first, server tree saved when ready
+#gwhy The leftover held 9888, so each start moved to a new port and the browser storage with the trust answer was lost.
+#ghunk src/main/serveweb.ts +12
+#ghunk src/main/serveweb.ts +15-16
+#ghunk src/main/serveweb.ts +60-61
+#ghunk src/main/serveweb.ts +250-268
+#ghunk src/main/serveweb.ts +273
+#ghunk src/main/serveweb.ts +334-335
+#gstep careful The fallback port is saved and reused on the next start
+#gwhy When another program really holds 9888, the editor keeps one address, so its trust answers stay.
+#ghunk src/main/serveweb-state.ts
+#ghunk src/main/serveweb.ts +96
+#ghunk src/main/serveweb.ts +294
+#ghunk src/main/serveweb.ts +309-313
+#ghunk src/main/serveweb.ts +345
+#ghunk src/main/serveweb.ts +491
+#ghunk src/main/main.ts
+#gstep skim Inherited cmd variables are stripped
+#gwhy code-server.cmd appends to an inherited RESTVAR, so Lantern started from an editor terminal passed that server's arguments on and was refused.
+#ghunk src/main/serveweb.ts +140-141
+#ghunk src/main/serveweb.ts +144
+#gstep skim The dead trust setting is no longer written
+#gwhy The web workbench never reads security.workspace.trust.enabled from the server's settings.json.
+#ghunk src/main/serveweb-settings.ts
+#gstep skim Tests
+#gwhy Pin the leftover rules, the saved state, the wiring on Windows and macOS, and the stripped variables.
+#ghunk test/serveweb-leftover.test.ts
+#ghunk test/serveweb-state.test.ts
+#ghunk test/serveweb-launch-wiring.test.ts
+#ghunk test/serveweb-settings.test.ts
+#gstep skim Changelog
+#gwhy Tells Windows users the trust answer now sticks.
+#ghunk CHANGELOG.md

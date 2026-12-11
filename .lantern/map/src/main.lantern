@@ -512,7 +512,7 @@ src/main/lantern.ts . service ce57c170d070
 src/main/last-window.ts . util 4467717adf73
 #feature projects-hub
 
-src/main/main.ts . entry 84237958e669
+src/main/main.ts . entry 44b82ad507fb
   = src/main/cli-user-install.ts
   < src/main/cli-user-port.ts#cliPort
   = src/main/last-window.ts#createLastWindowHandler
@@ -804,6 +804,11 @@ src/main/serveweb-failure.ts . pure 012f37ae6ce7
 src/main/serveweb-launch.ts . pure 91a61d8b2815
 #feature serve-web
 
+src/main/serveweb-leftover.ts . service e83b7a2c03d6
+#feature serve-web
+  = src/main/proctree.ts#descendantsOf
+  = src/main/serveweb-state.ts#ServerProc
+
 src/main/serveweb-license.ts . service 38a85a457793
 #feature serve-web
 
@@ -825,10 +830,13 @@ src/main/serveweb-reclaim.ts . service 4bae2cb5af8c
   = src/main/prockill.ts
   = src/main/proctree.ts
 
-src/main/serveweb-settings.ts . service 95c6102e988e
+src/main/serveweb-settings.ts . service 6d46124a3736
 #feature serve-web
 
-src/main/serveweb.ts . service 3912a2d153c8
+src/main/serveweb-state.ts . service 5423c4a1e0f0
+#feature serve-web
+
+src/main/serveweb.ts . service df042b35a112
 #feature serve-web
   > src/main/diagnostics/editor-server.ts#createServerOutputReporter
   > src/main/diagnostics/editor-server.ts#describeServerStop
@@ -843,6 +851,8 @@ src/main/serveweb.ts . service 3912a2d153c8
   > src/main/prockill.ts
   = src/main/serveweb-reclaim.ts
   = src/main/serveweb-settings.ts
+  = src/main/serveweb-state.ts
+  = src/main/serveweb-leftover.ts
   = ext:vscode-serve-web
   < src/shared/config.ts#DEV_PROFILE
 
