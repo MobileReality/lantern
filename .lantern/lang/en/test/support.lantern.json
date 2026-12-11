@@ -1,5 +1,7 @@
 {
  "text": {
+  "balanced-sequencer.ts": "vitest sequencer that gives each --shard the files of one balanced bin, filled heaviest first from the recorded weights, so shards take about the same time",
+  "shard-weights.json": "seconds each test file took on Windows, the weights the shard sequencer balances by; a file missing here counts as one second",
   "bundle-fixtures.ts": "builds temp bundles, git repos, homes and skill linkers for the install tests",
   "popover-shim.ts": "adds showPopover, hidePopover, togglePopover and the :popover-open selector to jsdom windows that lack them",
   "process-guard.ts": "kill wrapper that refuses to signal pids 0, 1 and -1",

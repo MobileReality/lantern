@@ -37,6 +37,9 @@ test/app-menu.test.ts . test 92c147868cdd
   < src/shared/commands/keymap.ts#defaultBindings
   < src/shared/commands/keymap.ts#resolveKeymap
 
+test/balanced-sequencer.test.ts . test 2459ad9c566b
+  < test/support/balanced-sequencer.ts#balance
+
 test/built-bundle.test.ts . test 4be9db1bfd8e
   < scripts/node-bundle.mjs#nodeBundle
   < src/main/main.ts
@@ -50,7 +53,7 @@ test/bundled-skills-standalone.test.ts . test e813acd12fbf
 #feature skill-installer
   < scripts/lantern-bundle.mjs#BUNDLE_SKILLS
 
-test/ci-workflow.test.ts . test a8fe3184ed3b
+test/ci-workflow.test.ts . test f5255b73e166
   < .github/workflows/ci.yml
   < package.json
 
