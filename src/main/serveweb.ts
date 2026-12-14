@@ -9,9 +9,11 @@ import path from 'node:path';
 import { MAX_PERCENT, classifyProgressLine, type ServerPage } from './serveweb-parse';
 import { fetchServerPage } from './serveweb-probe';
 import { codeCandidates, findCodeBin } from './serveweb-code-paths';
-import { killChildTree } from './prockill';
+import { killChildTree, killTree } from './prockill';
 import { KILL_GRACE_MS, reclaimPort, type ReclaimOutcome } from './serveweb-reclaim';
 import { choosePort } from './serveweb-port';
+import { readServerState, updateServerState } from './serveweb-state';
+import { serverTree, stopLeftoverServer, windowsProcesses } from './serveweb-leftover';
 import { createOutputTail, describeEarlyExit } from './serveweb-failure';
 import { ensureEditorSettingsFile } from './serveweb-settings';
 import type { ServerLicenseConsent } from './serveweb-license';
@@ -55,6 +57,8 @@ const MS_PER_MINUTE = 60_000;
 const START_DEADLINE_MS = 5 * MS_PER_MINUTE;
 const EXIT_GRACE_MS = 5000;
 const OUTPUT_DRAIN_MS = 500;
+const IS_WINDOWS = process.platform === 'win32';
+const STOPPING_LEFTOVER = 'Stopping a leftover VS Code server…';
 const LICENSE_DECLINED = 'The editor needs you to accept the VS Code server licence. Retry to be asked again.';
 
 const CODE_CANDIDATES = codeCandidates({ platform: process.platform, home: os.homedir(), env: process.env });
@@ -89,6 +93,7 @@ let directLaunchFailed = false;
 let licenseConsent: ServerLicenseConsent | null = null;
 let askingLicense = false;
 let lastPage: ServerPage | null = null;
+let stateFile: string | null = null;
 
 function setProgress(text: string, ph?: string, pct?: number | null) {
   progress = text;
@@ -132,9 +137,11 @@ function isAvailable() {
 
 // The `code` wrapper sets ELECTRON_RUN_AS_NODE itself; strip any inherited value
 // so it isn't double-set.
+const INHERITED_CMD_VARS = ['ELECTRON_RUN_AS_NODE', 'RESTVAR', 'ROOT_DIR', 'INSPECT', '_FIRST_ARG'];
+
 function cleanEnv() {
   const env = { ...process.env };
-  delete env.ELECTRON_RUN_AS_NODE;
+  for (const name of INHERITED_CMD_VARS) delete env[name];
   return env;
 }
 
@@ -240,10 +247,30 @@ function recycle() {
   percent = null;
 }
 
+function recordServerTree() {
+  const root = proc?.pid;
+  const file = stateFile;
+  if (!IS_WINDOWS || !root || !file) return;
+  windowsProcesses().then((rows) => {
+    if (proc?.pid === root) updateServerState(file, { serverTree: serverTree(rows, root) });
+  });
+}
+
+async function stopLeftover() {
+  if (!IS_WINDOWS || !stateFile) return;
+  const recorded = readServerState(stateFile).serverTree ?? [];
+  const stopped = await stopLeftoverServer(recorded, { processes: windowsProcesses, kill: (pid) => killTree(pid, KILL_GRACE_MS) }, () =>
+    setProgress(STOPPING_LEFTOVER, 'probe', null),
+  );
+  if (stopped.length) console.log(`[serveweb] stopped a VS Code server left from an earlier run (pids ${stopped.join(', ')})`);
+  if (recorded.length) updateServerState(stateFile, { serverTree: [] });
+}
+
 function markReady() {
   pollGen++;
   ready = true;
   starting = false;
+  recordServerTree();
   setProgress('VS Code server ready', 'ready', MAX_PERCENT);
   if (onReadyCb) onReadyCb();
 }
@@ -264,6 +291,7 @@ function start(onReady?: () => void, onProgress?: () => void, options?: StartOpt
   if (options) {
     reclaimIdleHosts = options.reclaimIdleHosts;
     licenseConsent = options.license;
+    if (stateFile === null) loadState(options.stateFile);
   }
   ensureEditorSettingsFile(USER_SETTINGS);
   if (ready) {
@@ -276,6 +304,11 @@ function start(onReady?: () => void, onProgress?: () => void, options?: StartOpt
     return;
   }
   begin();
+}
+
+function loadState(file: string) {
+  stateFile = file;
+  port = readServerState(file).fallbackPort ?? PREFERRED_PORT;
 }
 
 const licenseAccepted = () => licenseConsent?.accepted() === true;
@@ -298,7 +331,8 @@ function begin() {
     if (gen === pollGen && !ready) fail(`The VS Code server didn’t start within ${START_DEADLINE_MS / MS_PER_MINUTE} minutes.`);
   }, START_DEADLINE_MS);
   setProgress('Checking for a running server…', 'probe', null);
-  reclaimPort(PREFERRED_PORT, () => setProgress('Stopping a leftover VS Code server…', 'probe', null))
+  stopLeftover()
+    .then(() => reclaimPort(PREFERRED_PORT, () => setProgress(STOPPING_LEFTOVER, 'probe', null)))
     .then((outcome) => {
       if (gen === pollGen) probeThenChoose(outcome, gen);
     });
@@ -308,6 +342,7 @@ function probeThenChoose(outcome: ReclaimOutcome, gen: number) {
   const useOn = (chosen: number) => {
     if (gen !== pollGen) return;
     port = chosen;
+    if (chosen !== PREFERRED_PORT && stateFile) updateServerState(stateFile, { fallbackPort: chosen });
     fetchServerPage(port, PROBE_TIMEOUT_MS, CONNECTION_TOKEN, (page) => {
       if (gen === pollGen) onPage(page, gen);
     });
@@ -453,6 +488,7 @@ export interface StartOptions {
   reclaimIdleHosts: boolean;
   license: ServerLicenseConsent;
   askLicense: boolean;
+  stateFile: string;
 }
 
 export { start, status, serverPid, isAvailable, ensureSpeechPatch as applyPatch, recycle, shutdown, classifyProgressLine, PREFERRED_PORT };

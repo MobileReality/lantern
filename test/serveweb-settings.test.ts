@@ -12,13 +12,19 @@ describe('mergeEditorSettings', () => {
     const { settings, changed } = mergeEditorSettings({});
     expect(changed).toBe(true);
     expect(settings).toEqual({
-      'security.workspace.trust.enabled': false,
       'js/ts.tsserver.maxMemory': 2048,
       'typescript.tsserver.maxTsServerMemory': 2048,
       'files.exclude': { [WORKTREES]: true },
       'search.exclude': { [WORKTREES]: true },
       'files.watcherExclude': { [WORKTREES]: true, [WORKTREES_CONTENTS]: true },
     });
+  });
+
+  it('leaves workspace trust to the editor, so its prompt still asks', () => {
+    expect(mergeEditorSettings({}).settings).not.toHaveProperty('security.workspace.trust.enabled');
+    const { settings, changed } = mergeEditorSettings({ ...mergeEditorSettings({}).settings, 'security.workspace.trust.enabled': true });
+    expect(settings['security.workspace.trust.enabled']).toBe(true);
+    expect(changed).toBe(false);
   });
 
   it('does not create watchOptions, which would replace the default "vscode" watcher', () => {
