@@ -5,7 +5,7 @@ lantern-pr 1
 #branch fix/windows-editor-workspace-trust
 #base main
 #opened 2026-12-11
-#head c8595f69a39edd0ea3ee5732259efd5404b7f76c
+#head a3a5fa96b5a2fc27bda91eca502df8c591726d23
 #describe what On Windows, Lantern records the editor server's process tree once it is ready and stops the processes still running from that tree at the next start, before it checks the port.
 #describe what A fallback port Lantern had to take is saved and used again on the next start.
 #describe what The workspace trust setting Lantern wrote is removed, and the server no longer inherits the variables the Windows command shims build their arguments in.
