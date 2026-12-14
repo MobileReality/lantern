@@ -59,9 +59,13 @@ describe('the code behind the fact, with many anchors', () => {
     expect(drawer.querySelectorAll('.lt-ledger-anchors > li')).toHaveLength(ANCHORS);
 
     const anchors = declarations('.lt-ledger-anchors');
-    expect(anchors.get('max-height')).toBeTruthy();
+    expect(anchors.get('max-height')).toBe('min(14rem, 30vh)');
     expect(anchors.get('overflow-y') ?? anchors.get('overflow')).toBe('auto');
     expect(anchors.get('flex')).toBe('none');
+  });
+
+  it('lets the drawer body fill the drawer so the code pane can grow into it', () => {
+    expect(declarations('.lt-ledger-drawer-body').get('flex')).toBe('1');
   });
 
   it('keeps the code pane from shrinking below a readable height', () => {
