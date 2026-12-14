@@ -808,6 +808,11 @@ test/lantern-ledger-comments.test.ts . test cc6a2a05148d
   = src/renderer/lib/lanternview.ts#mountLanternView
   = test/helpers/lantern-map.ts#mapOf
 
+test/lantern-ledger-drawer-layout.test.ts . test bbefb1b9789d
+#feature review-screen
+  = src/main/lantern-facts-parse.ts#parseFacts
+  = src/renderer/lib/lanternledgerview.ts#createLedgerView
+
 test/lantern-ledger-flow-beside.test.ts . test 5a33548340e9
 #feature review-screen
   = src/main/lantern-facts-parse.ts#parseFacts

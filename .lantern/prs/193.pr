@@ -1,0 +1,32 @@
+lantern-pr 1
+# 193
+#title fix: keep the ledger drawer's code pane readable with many anchors
+#url https://github.com/MobileReality/lantern/pull/193
+#branch fix/ledger-drawer-code-height
+#base main
+#opened 2026-12-14
+#head 2873d884af0d9a32580486d12fcdc855655c4e25
+#describe what The anchor list of the Ledger code drawer is capped in height and scrolls; the code pane takes the rest of the drawer and keeps a readable height.
+#describe before With 25 anchors in a 600px window the code pane was 28px tall.
+#describe after The anchor list stops at 192px and scrolls; the code pane gets 363px. Lists of 1 to 3 anchors look the same.
+#describe verified pnpm run typecheck, pnpm run lint and pnpm test are green; a new test fails on the old stylesheet.
++ test/lantern-ledger-drawer-layout.test.ts
+~ src/renderer/lantern-ledger.css
+#order src/renderer/lantern-ledger.css
+#order test/lantern-ledger-drawer-layout.test.ts
+#story Reading the code behind a fact with many anchors
+#step actor Reviewer
+#step action opens the code behind a fact with 25 anchors
+#file test/lantern-ledger-drawer-layout.test.ts
+#step subject the code drawer
+#below interaction scrolls the anchor list and reads the code in a pane of its own
+#file src/renderer/lantern-ledger.css
+#below consequence The code shrank to one line under the list => The code keeps a readable height
+#guide The ledger code drawer keeps a readable code pane when a fact has many anchors.
+#risk low Two stylesheet lines and one new test; no script or markup changes.
+#gstep careful Bound the anchor list
+#gwhy The drawer body fills the drawer, the anchor list caps its height and scrolls, and the code pane never shrinks below 12rem.
+#ghunk src/renderer/lantern-ledger.css
+#gstep skim Pin the layout rules
+#gwhy A test renders 26 anchors and asserts the declarations that keep the code pane readable.
+#ghunk test/lantern-ledger-drawer-layout.test.ts
