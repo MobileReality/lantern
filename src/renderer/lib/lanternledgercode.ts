@@ -152,6 +152,7 @@ function createLedgerDrawer(source: LedgerSource, commentLines?: DrawerLines): L
     shown = at;
     list.querySelectorAll('button').forEach((b, i) => {
       b.setAttribute('aria-current', String(i === at));
+      if (i === at) b.scrollIntoView({ block: 'nearest' });
     });
     const path = el('p', 'lt-ledger-code-path', anchor.path);
     commentLines?.release();
