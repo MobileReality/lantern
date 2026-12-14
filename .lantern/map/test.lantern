@@ -816,9 +816,10 @@ test/lantern-ledger-comments.test.ts . test cc6a2a05148d
   = src/renderer/lib/lanternview.ts#mountLanternView
   = test/helpers/lantern-map.ts#mapOf
 
-test/lantern-ledger-drawer-layout.test.ts . test bbefb1b9789d
+test/lantern-ledger-drawer-layout.test.ts . test 07777e547a2e
 #feature review-screen
   = src/main/lantern-facts-parse.ts#parseFacts
+  = src/renderer/lib/lanternledgercode.ts#createLedgerDrawer
   = src/renderer/lib/lanternledgerview.ts#createLedgerView
 
 test/lantern-ledger-flow-beside.test.ts . test 5a33548340e9
@@ -2411,7 +2412,7 @@ test/setup-claude-folder.test.ts . test 558c03a2b32f
   = skills/lantern-setup/scripts/plan.mjs
   = skills/lantern-setup/scripts/validate.mjs
 
-test/setup-popover.ts . test 6e7e0c0fadaf
+test/setup-popover.ts . test 2c2aba71ffb6
   > test/support/popover-shim.ts#installPopoverShim
 
 test/setup-record-mode.ts . test 0d9ddd1e6576
