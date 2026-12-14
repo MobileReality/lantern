@@ -3,8 +3,8 @@ lantern-facts 1
 #title feat: remove the Explain window and the file explanation panel
 #url https://github.com/MobileReality/lantern/pull/189
 #branch feat/remove-explain-features
-#base aa16cd12431af28a5cf4b07ed17fa77307ad24d9
-#head fa8a0f417f5edacebdb0124e87fa856924784d72
+#base 8ae2dc57f10d709e3faa651e2bd37b186fadcfe1
+#head d1317873d490922b5a361303e4aac0bc48fa90b8
 #purpose Lantern no longer has its Explain window or the per-file explanation panel, and everything that still depended on them keeps working.
 
 fact - explain.gone effects decision ticket app
@@ -136,3 +136,4 @@ ceremony tests-follow
 @test test/settings-reasons.test.ts
 @test test/settings-state.test.ts
 @test test/windows.test.ts
+@test test/support/shard-weights.json

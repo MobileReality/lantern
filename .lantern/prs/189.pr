@@ -5,7 +5,7 @@ lantern-pr 1
 #branch feat/remove-explain-features
 #base main
 #opened 2026-12-11
-#head fa8a0f417f5edacebdb0124e87fa856924784d72
+#head d1317873d490922b5a361303e4aac0bc48fa90b8
 #describe what Lantern no longer has the per-file explanation panel of the pull request review (it shipped switched off) or the Explain window with change explainers and quizzes.
 #describe what Reasons for local changes are generated as before, and the language.explainers setting still sets their language.
 #describe before The Explain command opened a window of saved explainers, and a saved key binding for it was a valid entry.
@@ -81,6 +81,7 @@ lantern-pr 1
 ~ test/settings-state.test.ts
 ~ test/settings-store.test.ts
 ~ test/sidebar.test.ts
+~ test/support/shard-weights.json
 ~ test/windows.test.ts
 - src/main/explains.ts
 - src/main/popout.ts
@@ -201,6 +202,7 @@ lantern-pr 1
 #order docs/primitives.md
 #order package.json
 #order pnpm-lock.yaml
+#order test/support/shard-weights.json
 #reason src/main/one-shot.ts Holds the no-tools Claude run, its model and language guard so reasons do not depend on the removed explainer
 #reason test/one-shot.test.ts Keeps the one-shot run, language and reply helper coverage the explainer tests used to give
 #reason CHANGELOG.md Tells users the Explain window and the file explanation panel are gone and that saved explanations are no longer read
@@ -271,6 +273,7 @@ lantern-pr 1
 #reason test/settings-state.test.ts The state stub drops the removed explain collapsed map
 #reason test/settings-store.test.ts Proves a saved binding of a retired command raises no problem and keeps the list
 #reason test/sidebar.test.ts The page has no explain element and a project window hydrates providers as before
+#reason test/support/shard-weights.json Drops the weights of the deleted test files so the shard sequencer lists only tests that exist
 #reason test/windows.test.ts Drops the pop-out lifecycle tests with the pop-out module
 #reason src/main/explains.ts Only listed and removed the saved explainers, which nothing reads now
 #reason src/main/popout.ts Explain was the only tool a pop-out window could open
