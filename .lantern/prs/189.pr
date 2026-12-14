@@ -334,3 +334,116 @@ lantern-pr 1
 #file test/keymap.test.ts
 #below consequence binding list was checked whole => the retired binding is skipped quietly
 #file src/shared/commands/index.ts
+#guide Lantern loses its Explain window and the per-file explanation panel; reasons for local changes keep working through a neutral one-shot module.
+#risk medium Large deletion across main, preload and renderer, but every kept path (reasons, settings, key bindings) has a test.
+#gstep careful Reasons keep their own Claude run
+#gwhy The one thing that must still work moves out of the explainer modules, with the same model, args and language guard.
+#ghunk src/main/one-shot.ts
+#ghunk src/main/local-reasons.ts
+#gstep careful Old saved settings stay harmless
+#gwhy A saved binding for a removed command would have invalidated the whole list; the language setting keeps its key.
+#ghunk src/shared/commands/index.ts
+#ghunk src/main/settings-model.ts
+#ghunk src/shared/commands/nodes.ts
+#ghunk src/shared/languages/index.ts
+#gstep skim The explain code in main and shared is deleted
+#gwhy Services, stores, prompts, channels and the pop-out module only served the removed features.
+#ghunk src/shared/project-data.ts
+#ghunk src/main/main.ts
+#ghunk src/main/windows.ts
+#ghunk src/main/metadir.ts
+#ghunk src/main/explains.ts
+#ghunk src/main/popout.ts
+#ghunk src/main/pr-explain-prompt.ts
+#ghunk src/main/pr-explain-request.ts
+#ghunk src/main/pr-explain-sections.ts
+#ghunk src/main/pr-explain-store.ts
+#ghunk src/main/pr-explain.ts
+#ghunk src/shared/pr-explain.ts
+#gstep careful The renderer, preload and styles lose the Explain UI
+#gwhy Modal, panel, bridge calls, state and CSS go, and a window with an old pop-out query opens as an ordinary one.
+#ghunk src/preload/workspace.ts
+#ghunk src/renderer/global.d.ts
+#ghunk src/renderer/workspace.ts
+#ghunk src/renderer/workspace.html
+#ghunk src/renderer/workspace.css
+#ghunk src/renderer/command-palette/index.ts
+#ghunk src/renderer/features/explain.ts
+#ghunk src/renderer/features/lantern.ts
+#ghunk src/renderer/features/settings.ts
+#ghunk src/renderer/lantern-review.css
+#ghunk src/renderer/lantern-select.css
+#ghunk src/renderer/lib/explain.ts
+#ghunk src/renderer/lib/lanternreview.ts
+#ghunk src/renderer/lib/lanternview.ts
+#ghunk src/renderer/lib/prexplain-client.ts
+#ghunk src/renderer/lib/prexplain.ts
+#ghunk src/renderer/lib/safe-markdown.ts
+#ghunk src/renderer/lib/util.ts
+#ghunk src/renderer/state.ts
+#gstep skim Tests that prove what is kept
+#gwhy The one-shot run, reasons language, retired bindings and the old query are covered by tests carried over or added.
+#ghunk test/keymap.test.ts
+#ghunk test/languages.test.ts
+#ghunk test/local-reasons.test.ts
+#ghunk test/one-shot.test.ts
+#ghunk test/project-window.test.ts
+#ghunk test/settings-store.test.ts
+#ghunk test/sidebar.test.ts
+#ghunk test/windows.test.ts
+#gstep skim Tests of the removed code are trimmed
+#gwhy Suites that covered only removed code are deleted and the stubs of kept suites drop the removed state.
+#ghunk test/auth-ipc.test.ts
+#ghunk test/commands-registry.test.ts
+#ghunk test/explain-links.test.ts
+#ghunk test/explain.test.ts
+#ghunk test/idle-tabs-workspace.test.ts
+#ghunk test/lantern-coverage-stage.test.ts
+#ghunk test/lantern-focus-reload.test.ts
+#ghunk test/lantern-macro-areas-graph.test.ts
+#ghunk test/lantern-macro-areas-view.test.ts
+#ghunk test/lantern-macro-pr-view.test.ts
+#ghunk test/lantern-macro.test.ts
+#ghunk test/lantern-panel.test.ts
+#ghunk test/lantern-pr-autofetch.test.ts
+#ghunk test/lantern-pr-enter-refresh.test.ts
+#ghunk test/lantern-pr-force-refresh.test.ts
+#ghunk test/lantern-pr-refresh.test.ts
+#ghunk test/lantern-resume.test.ts
+#ghunk test/lantern-sections-scope.test.ts
+#ghunk test/lantern-tab.test.ts
+#ghunk test/licences.test.ts
+#ghunk test/metadir-migrate.test.ts
+#ghunk test/metadir.test.ts
+#ghunk test/pr-explain-prompt.test.ts
+#ghunk test/pr-explain-sections-view.test.ts
+#ghunk test/pr-explain-sections.test.ts
+#ghunk test/pr-explain-service.test.ts
+#ghunk test/pr-explain-store.test.ts
+#ghunk test/pr-explain-view.test.ts
+#ghunk test/project-data-stores.test.ts
+#ghunk test/safe-markdown.test.ts
+#ghunk test/settings-reasons.test.ts
+#ghunk test/settings-state.test.ts
+#gstep skim Fixtures, weights and e2e follow
+#gwhy The sample map, goldens, shard weights and specs lose the explain files and update their counts.
+#ghunk test/e2e/app/renderer.ts
+#ghunk test/e2e/graph-macro-areas.spec.ts
+#ghunk test/e2e/pane-overflow.spec.ts
+#ghunk test/e2e/pr-review-explain.spec.ts
+#ghunk test/e2e/support/overflow.ts
+#ghunk test/fixtures/138.facts
+#ghunk test/fixtures/lantern-macro-areas-payload.json
+#ghunk test/fixtures/lantern-macro-flat.golden.txt
+#ghunk test/fixtures/lantern-macro/.lantern/map/.lantern
+#ghunk test/support/shard-weights.json
+#gstep skim Dependencies and docs
+#gwhy dompurify is dropped, js-yaml moves to dev, and the docs and changelog stop describing the features.
+#ghunk CHANGELOG.md
+#ghunk CONTRIBUTING.md
+#ghunk docs/architecture.md
+#ghunk docs/getting-started.md
+#ghunk docs/installation.md
+#ghunk docs/primitives.md
+#ghunk package.json
+#ghunk pnpm-lock.yaml
