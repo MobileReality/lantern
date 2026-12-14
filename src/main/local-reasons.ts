@@ -5,9 +5,8 @@ import { git } from './lantern-git';
 import { fileVersion, localPrs, localRevisions } from './lantern-local';
 import { readPrFileDiff } from './lantern-prdiff';
 import type { LanternPrFile } from './lantern-types';
-import { PR_EXPLAIN_MODEL, safeLanguage } from './pr-explain-prompt';
-import { startOneShot } from './pr-explain-run';
-import type { OneShotDeps } from './pr-explain-run';
+import { ONE_SHOT_MODEL, safeLanguage, startOneShot } from './one-shot';
+import type { OneShotDeps } from './one-shot';
 import { REASON_MAX_CHARS, REASON_RULE } from '../shared/reason';
 
 const REPLY_MARGIN = 1_000;
@@ -220,7 +219,7 @@ function createLocalReasonsService(deps: LocalReasonsDeps) {
       if (!result.ok) return { ok: false, error: result.error };
       const reasons = parseReasons(result.text, files.map((f) => f.file.path));
       const u = result.usage;
-      deps.log(`[local-reasons] ${id} files=${files.length} written=${reasons.size} model=${PR_EXPLAIN_MODEL} cost_usd=${u.costUsd ?? 'n/a'} input_tokens=${u.inputTokens ?? 'n/a'} output_tokens=${u.outputTokens ?? 'n/a'} ms=${u.durationMs ?? 'n/a'}`);
+      deps.log(`[local-reasons] ${id} files=${files.length} written=${reasons.size} model=${ONE_SHOT_MODEL} cost_usd=${u.costUsd ?? 'n/a'} input_tokens=${u.inputTokens ?? 'n/a'} output_tokens=${u.outputTokens ?? 'n/a'} ms=${u.durationMs ?? 'n/a'}`);
       if (!reasons.size) return { ok: false, error: 'Claude returned no usable reasons.' };
       const file = reasonsFileFor(deps.userData, project);
       const fresh = [...reasons].map(([rel, reason]) => ({ id, path: rel, version: versions.get(rel) ?? '', reason }));

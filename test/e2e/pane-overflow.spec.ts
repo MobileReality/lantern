@@ -41,7 +41,6 @@ async function openAreasMacro(h: GraphHarness) {
 
 const SCENARIOS: Scenario[] = [
   { name: 'pull request in the three-pane review layout', open: async () => undefined },
-  { name: 'pull request with the Explain sections', open: async (h) => loadGraphFixture(h, 'pr-review', undefined, '', { explain: '1' }) },
   {
     name: 'pull request with a saved comment card, a file comment and an open comment box',
     open: async (h) => {

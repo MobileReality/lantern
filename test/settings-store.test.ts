@@ -18,6 +18,7 @@ const FILE = path.join(userData, 'settings.json');
 const BINDINGS = 'keymap.bindings';
 const REVIEW = { key: 'mod+shift+l', command: 'lantern.open' };
 const CORRUPT = '{ "graph.foldFilesWhenZoomedOut": false,, }';
+const RETIRED = ['explain', 'open'].join('.');
 
 let store: typeof import('../src/main/settings-store');
 
@@ -147,6 +148,15 @@ describe('settings store: key bindings', () => {
     expect(loaded.writable).toBe(true);
     expect(loaded.problems).toHaveLength(1);
     expect(loaded.problems[0]).toContain(`"${BINDINGS}"`);
+  });
+
+  it('keeps a saved binding of a retired command without a problem and without losing the others', () => {
+    const saved = [REVIEW, { key: 'mod+shift+e', command: RETIRED }, { key: 'mod+shift+e', command: `-${RETIRED}` }];
+    write(JSON.stringify({ [BINDINGS]: saved }));
+    const loaded = store.load();
+    expect(loaded.problems).toEqual([]);
+    expect(loaded.values[BINDINGS]).toEqual(saved);
+    expect(loaded.modified).toEqual([BINDINGS]);
   });
 
   it('restores the bindings once the bad entry is fixed and stays quiet on a same-content reload', () => {

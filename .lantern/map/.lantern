@@ -3,7 +3,7 @@ lantern 1
 
 CLAUDE.md . skill f21d73adfc12
 biome.json . config 216278473939
-package.json . config 4f178b5d80e8
+package.json . config c814402da127
   > scripts/e2e-delegate/run.mjs
   > scripts/esbuild.mjs
   > scripts/fuses.js

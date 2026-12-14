@@ -1,6 +1,6 @@
 import { applyEdits, modify, parse, printParseErrorCode, visit } from 'jsonc-parser';
 import type { FormattingOptions, ParseError } from 'jsonc-parser';
-import { isCommandId } from '../shared/commands';
+import { isCommandId, isRetiredCommandId } from '../shared/commands';
 import { isDispatchableKey, normalizeKey } from '../shared/commands/key-syntax';
 import { SETTING_DEFAULTS, SETTINGS, settingSchema } from '../shared/settings-registry';
 import type { SettingKey, SettingValues } from '../shared/settings-registry';
@@ -57,6 +57,10 @@ export function parseSettingsFile(raw: string | null): ParsedSettingsFile {
   return { user, error };
 }
 
+function knownCommand(id: string): boolean {
+  return isCommandId(id) || isRetiredCommandId(id);
+}
+
 function isBinding(entry: unknown): boolean {
   if (typeof entry !== 'object' || entry === null) return false;
   const { key, command } = entry as Record<string, unknown>;
@@ -65,7 +69,7 @@ function isBinding(entry: unknown): boolean {
     normalized !== undefined &&
     isDispatchableKey(normalized) &&
     typeof command === 'string' &&
-    isCommandId(command.startsWith('-') ? command.slice(1) : command)
+    knownCommand(command.startsWith('-') ? command.slice(1) : command)
   );
 }
 

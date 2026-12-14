@@ -3,7 +3,7 @@ lantern 1
 
 src/renderer/svg.d.ts . schema 0f5231031c58
 
-src/renderer/global.d.ts . schema 4cb1f1a233e5
+src/renderer/global.d.ts . schema f9aaf22c0ae0
   < src/main/cli.ts#CliStatus
   < src/main/dev-instance.ts#DevInstance
   < src/main/extensions.ts#ExtensionsPanel
@@ -22,7 +22,6 @@ src/renderer/global.d.ts . schema 4cb1f1a233e5
   < src/shared/lantern-facts.ts#LedgerRead
   < src/shared/memory.ts#FreeMemoryResult
   < src/shared/memory.ts#MemorySnapshot
-  < src/shared/pr-explain.ts#PrExplainDone
   < src/shared/project-ident/index.ts#ProjectIdent
   < src/shared/rtk.ts#RtkStatus
   < src/shared/settings-registry.ts
@@ -61,13 +60,13 @@ src/renderer/lantern-prs.css . style 6e3553447752
 src/renderer/lantern-relation.css . style 22c56f6957c8
 #feature file-graph
 
-src/renderer/lantern-review.css . style 12acd03a1fdb
+src/renderer/lantern-review.css . style 680042e93693
 #feature review-screen
 
 src/renderer/lantern-sections.css . style 281664e87d11
 #feature lantern-sections
 
-src/renderer/lantern-select.css . style ac4591413807
+src/renderer/lantern-select.css . style 9680913c49d9
 #feature review-screen
 
 src/renderer/lantern-setup.css . style ee7ca9584ee0
@@ -99,7 +98,7 @@ src/renderer/overlay.ts . entry f8eb3b4d6a60
 
 src/renderer/settings.css . style a51a62a1b495
 
-src/renderer/state.ts . state b7d0fb62c8e6
+src/renderer/state.ts . state bf29ac895333
   < src/renderer/lib/editorload.ts
 
 src/renderer/theme.css . style ac3f2c57508f
@@ -120,10 +119,10 @@ src/renderer/tray-popover.ts . entry 1e4549e11faa
   < src/renderer/lib/util.ts#byId
   < src/shared/updates.ts#UpdateNotice
 
-src/renderer/workspace.css . style a8fae8e7ef89
+src/renderer/workspace.css . style 397b9f6c19bd
   < src/renderer/theme.css
 
-src/renderer/workspace.html . entry 74fd3ac1731d
+src/renderer/workspace.html . entry 8280731623bd
   < src/renderer/command-palette.css
   < src/renderer/diagnostics.css
   < src/renderer/floating.css
@@ -146,7 +145,7 @@ src/renderer/workspace.html . entry 74fd3ac1731d
   > src/renderer/workspace.ts
   < src/renderer/integrations.css
 
-src/renderer/workspace.ts . entry 2021f0286295
+src/renderer/workspace.ts . entry 91cba6fd319f
   = ext:vscode-serve-web
   > src/renderer/features/diagnostics-notice.ts
   > src/renderer/features/update-notice.ts
@@ -169,7 +168,6 @@ src/renderer/workspace.ts . entry 2021f0286295
   = src/shared/commands/keymap.ts#keyChips
   = src/shared/commands/keymap.ts#resolveUserKeymap
   > src/renderer/features/agent-run.ts
-  > src/renderer/features/explain.ts
   > src/renderer/features/lantern.ts
   > src/renderer/features/memory.ts
   > src/renderer/features/settings.ts

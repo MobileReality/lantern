@@ -8,7 +8,7 @@ function node(id: string, ids: string[], schema: Partial<CommandSchema> = {}): C
 
 describe('commands registry', () => {
   it('throws on an id outside its node prefix', () => {
-    expect(() => registerCommandNodes([node('review', ['explain.open'])])).toThrow(/must start with "review\."/);
+    expect(() => registerCommandNodes([node('review', ['memory.open'])])).toThrow(/must start with "review\."/);
     expect(() => registerCommandNodes([node('review', ['reviews.open'])])).toThrow(/must start with/);
     expect(() => registerCommandNodes([node('lantern', ['lantern.open'])])).not.toThrow();
   });

@@ -47,6 +47,19 @@ describe('resolveKeymap', () => {
     expect(byCommand.has('project.new')).toBe(false);
   });
 
+  it('ignores a binding of a retired command and keeps the rest', () => {
+    const retired = ['explain', 'open'].join('.');
+    const { byKey, byCommand } = resolveKeymap([
+      ...defaultBindings(),
+      { key: 'mod+shift+e', command: retired },
+      { key: 'mod+shift+e', command: `-${retired}` },
+      { key: 'mod+shift+y', command: 'memory.open' },
+    ]);
+    expect(byKey.has('mod+shift+e')).toBe(false);
+    expect(byKey.get('mod+shift+y')).toBe('memory.open');
+    expect(byCommand.get('lantern.open')).toBe('mod+shift+l');
+  });
+
   it('lets a later user entry win a key and label the command', () => {
     const { byKey, byCommand } = resolveKeymap([
       ...defaultBindings(),

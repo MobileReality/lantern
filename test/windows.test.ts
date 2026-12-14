@@ -64,11 +64,9 @@ vi.mock('../src/main/settings', () => ({
 }));
 
 type Windows = typeof import('../src/main/windows');
-type Popout = typeof import('../src/main/popout');
 type Projects = typeof import('../src/main/projects');
 
 let windows: Windows;
-let popout: Popout;
 let projects: Projects;
 let installOnOpen: ReturnType<typeof vi.fn>;
 let tmp: string;
@@ -105,7 +103,6 @@ beforeEach(async () => {
   main = null;
   tmp = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'lantern-windows-')));
   windows = await import('../src/main/windows');
-  popout = await import('../src/main/popout');
   projects = await import('../src/main/projects');
   ({ installOnOpen } = (await import('../src/main/bundle')) as unknown as { installOnOpen: ReturnType<typeof vi.fn> });
   windows.init({
@@ -115,15 +112,6 @@ beforeEach(async () => {
     trust: (wc) => trusted.add(wc),
     untrust: (wc) => trusted.delete(wc),
     mainWindow: () => main as never,
-  });
-  popout.init({
-    preload: '/app/preload/workspace.js',
-    htmlDir: '/app/renderer',
-    onCreated: (wc) => trusted.add(wc),
-    onClosed: (wc) => {
-      trusted.delete(wc);
-      windows.hideDockIfIdle();
-    },
   });
 });
 
@@ -280,28 +268,6 @@ describe('opening from the command line arguments', () => {
     expect(fake.FakeWindow.all).toHaveLength(0);
   });
 });
-
-describe('pop-out windows', () => {
-  it('close with the window that opened them and no other', () => {
-    const root = repo('alpha');
-    const mainWin = openMain();
-    windows.openProjectWindow(root);
-    const projectWin = lastWindow();
-    popout.open('explain', root, mainWin.webContents as never);
-    const mainPopout = lastWindow();
-    popout.open('explain', root, projectWin.webContents as never);
-    const projectPopout = lastWindow();
-
-    mainWin.close();
-    expect(mainPopout.destroyed).toBe(true);
-    expect(projectPopout.destroyed).toBe(false);
-    expect(projectWin.destroyed).toBe(false);
-
-    projectWin.close();
-    expect(projectPopout.destroyed).toBe(true);
-  });
-});
-
 
 describe('the dock icon', () => {
   beforeEach(() => {
