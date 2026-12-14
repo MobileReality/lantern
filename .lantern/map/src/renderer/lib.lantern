@@ -152,7 +152,7 @@ src/renderer/lib/lanternlayout.ts . pure a4fe75c2e3b7
   = src/renderer/lib/lanternscope.ts
   = src/renderer/lib/util.ts#fileLabel
 
-src/renderer/lib/lanternledgercode.ts . component 7ac3c03a44ad
+src/renderer/lib/lanternledgercode.ts . component ceb5c6921937
 #feature review-screen
   < src/renderer/lib/fixrequests/model.ts#LinePlace
   = src/renderer/lib/lanternledgercolour.ts#colourLines

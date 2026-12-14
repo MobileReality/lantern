@@ -6,6 +6,7 @@ import { parseFacts } from '../src/main/lantern-facts-parse';
 import type { LedgerRead } from '../src/shared/lantern-facts';
 import { createLedgerView } from '../src/renderer/lib/lanternledgerview';
 import type { LedgerView } from '../src/renderer/lib/lanternledgerview';
+import { createLedgerDrawer } from '../src/renderer/lib/lanternledgercode';
 
 const css = fs.readFileSync(path.join(__dirname, '..', 'src', 'renderer', 'lantern-ledger.css'), 'utf8');
 
@@ -74,5 +75,40 @@ describe('the code behind the fact, with many anchors', () => {
     expect(flex.slice(0, 2)).toEqual(['1', '0']);
     expect(flex[2]).toMatch(/^\d+(\.\d+)?rem$/);
     expect(code.get('overflow')).toBe('auto');
+  });
+});
+
+describe('the current anchor row in a long list', () => {
+  const PICKED = 19;
+  const OTHER = 3;
+
+  it('scrolls the opened anchor row into view, nearest, and again when another is picked', async () => {
+    const calls: { row: Element; arg: unknown }[] = [];
+    const original = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = function (this: Element, arg?: unknown) {
+      calls.push({ row: this, arg });
+    };
+    try {
+      const fact = manyAnchors().doc?.facts[0];
+      if (!fact) throw new Error('no fact');
+      const file = async () => ({ changed: false, rows: [], text: 'b', oldText: null, partial: false, cut: false, gone: false, clipped: false });
+      const drawer = createLedgerDrawer({ file });
+      document.body.append(drawer.el);
+      drawer.open(fact, `src/file${PICKED}.ts`);
+      await vi.waitFor(() => expect(calls.length).toBeGreaterThan(0));
+      const rows = [...drawer.el.querySelectorAll('.lt-ledger-anchors button')];
+      expect(rows[PICKED].getAttribute('aria-current')).toBe('true');
+      expect(calls.at(-1)?.row).toBe(rows[PICKED]);
+      expect(calls.at(-1)?.arg).toEqual({ block: 'nearest' });
+
+      calls.length = 0;
+      (rows[OTHER] as HTMLElement).click();
+      await vi.waitFor(() => expect(calls.length).toBeGreaterThan(0));
+      expect(rows[OTHER].getAttribute('aria-current')).toBe('true');
+      expect(calls.at(-1)?.row).toBe(rows[OTHER]);
+      expect(calls.at(-1)?.arg).toEqual({ block: 'nearest' });
+    } finally {
+      Element.prototype.scrollIntoView = original;
+    }
   });
 });
