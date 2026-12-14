@@ -1,0 +1,42 @@
+lantern-pr 1
+# 196
+#title Adapt the repo to the npm minor-and-patch bump
+#url https://github.com/MobileReality/lantern/pull/196
+#branch chore/adapt-npm-minor-bump
+#base dependabot/npm_and_yarn/npm-minor-and-patch-e84238746b
+#opened 2026-12-14
+#head 8da38539aa0ff274becafad9556e266def2b5fb9
+#describe what Adapts the repo to the npm minor-and-patch dependency bump without changing any version: icon manifest, third-party notices and two drag tests.
+#describe before The build failed on an outdated icon manifest and 8 tests failed.
+#describe after The manifest matches material-icon-theme 5.41.0, the notices name vscode-jsonrpc 10.0.2 and Electron 45.7.0, and the drag tests use pointer id 1.
+#describe verified pnpm run typecheck, lint, test and compile are green.
+~ THIRD_PARTY_NOTICES.md
+~ src/renderer/lib/file-icon-manifest.json
+~ test/lantern-planning-view.test.ts
+~ test/lantern-review-panes.test.ts
+#order test/lantern-review-panes.test.ts
+#order test/lantern-planning-view.test.ts
+#order src/renderer/lib/file-icon-manifest.json
+#order THIRD_PARTY_NOTICES.md
+#story Maintainer merges the dependency bump
+#step actor Maintainer
+#step action merges the Dependabot bump with this fix
+#file THIRD_PARTY_NOTICES.md
+#file src/renderer/lib/file-icon-manifest.json
+#step subject the build and test suite
+#file test/lantern-review-panes.test.ts
+#file test/lantern-planning-view.test.ts
+#below interaction Builds and tests pass on the new dependency versions.
+#below consequence Build and 8 tests failed on the bump => Build and all tests pass
+#guide Adapts generated data, notices and two tests to the bumped dependencies; no dependency or runtime code changes.
+#risk low Only a generated manifest, notice text and test helpers change.
+#gstep skim Regenerate the icon manifest
+#gwhy material-icon-theme 5.41.0 changed the generated output, so the build refused the old manifest.
+#ghunk src/renderer/lib/file-icon-manifest.json
+#gstep skim Update the third-party notices
+#gwhy Notices must name the vscode-jsonrpc and Electron versions that ship, with the matching Electron licence text.
+#ghunk THIRD_PARTY_NOTICES.md
+#gstep careful Give the drag tests a valid pointer id
+#gwhy jsdom 31.1 implements setPointerCapture and throws for an unknown id, so the helpers now dispatch a PointerEvent with pointerId 1.
+#ghunk test/lantern-review-panes.test.ts
+#ghunk test/lantern-planning-view.test.ts
