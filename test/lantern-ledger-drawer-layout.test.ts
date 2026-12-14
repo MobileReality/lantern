@@ -10,7 +10,7 @@ import type { LedgerView } from '../src/renderer/lib/lanternledgerview';
 const css = fs.readFileSync(path.join(__dirname, '..', 'src', 'renderer', 'lantern-ledger.css'), 'utf8');
 
 function declarations(selector: string): Map<string, string> {
-  const escaped = selector.replace(/[.\-]/g, (c) => `\\${c}`);
+  const escaped = selector.replace(/[.-]/g, (c) => `\\${c}`);
   const match = new RegExp(`^${escaped}\\s*\\{([^}]*)\\}`, 'm').exec(css);
   if (!match) throw new Error(`no rule for ${selector}`);
   return new Map(
