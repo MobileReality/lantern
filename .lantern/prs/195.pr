@@ -1,0 +1,37 @@
+lantern-pr 1
+# 195
+#title fix: scroll the current Ledger anchor row into view
+#url https://github.com/MobileReality/lantern/pull/195
+#branch fix/ledger-anchor-scroll
+#base fix/ledger-drawer-code-height
+#opened 2026-12-14
+#head 1aa84979fc920b0422fab91926f1292fbb4ca572
+#describe what The Ledger code drawer scrolls the current anchor row into view (nearest) when it opens and when another anchor is picked.
+#describe before A late anchor of a long list could start scrolled out of view in the height-capped list.
+#describe after The chosen anchor's row is scrolled into view; nothing moves when it is already visible.
+#describe verified pnpm run typecheck, pnpm run lint and pnpm test are green; the new test failed before the change.
+~ src/renderer/lib/lanternledgercode.ts
+~ test/lantern-ledger-drawer-layout.test.ts
+~ test/setup-popover.ts
+#order src/renderer/lib/lanternledgercode.ts
+#order test/lantern-ledger-drawer-layout.test.ts
+#order test/setup-popover.ts
+#story A late anchor stays in view
+#step actor A reviewer
+#step action opens the code behind a fact
+#file src/renderer/lib/lanternledgercode.ts
+#step subject the list of anchors
+#file test/lantern-ledger-drawer-layout.test.ts
+#below interaction sees the chosen anchor's row without scrolling the list
+#below consequence a late anchor could start out of view => the chosen anchor row is always scrolled into view
+#guide The Ledger drawer scrolls the current anchor row into view, proved by a new test.
+#risk low One call on the row that is already marked current; a test-only shim covers jsdom.
+#gstep careful Scroll the current row
+#gwhy paintAnchor marks the current row, so it also scrolls that row into view, nearest.
+#ghunk src/renderer/lib/lanternledgercode.ts
+#gstep skim Prove it on a late anchor
+#gwhy The test opens the drawer on the 20th of 26 anchors, then picks another, and checks each scroll.
+#ghunk test/lantern-ledger-drawer-layout.test.ts
+#gstep skim Give jsdom a scrollIntoView
+#gwhy jsdom has none, so the setup file adds a no-op one that tests can replace.
+#ghunk test/setup-popover.ts
