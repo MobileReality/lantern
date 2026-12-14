@@ -1271,7 +1271,7 @@ test/lantern-plan-panel.test.ts . test 19bb19c28bf6
   = test/helpers/lantern-macro-fixture.ts
   = test/helpers/lantern-map.ts
 
-test/lantern-planning-view.test.ts . test fe7746799e4a
+test/lantern-planning-view.test.ts . test 2d11370bb1ac
 #feature planning
   = src/main/lantern-plan-view.ts#planView
   = src/main/lantern-plan.ts#parsePlanFile
@@ -1633,7 +1633,7 @@ test/lantern-review-layout.test.ts . test 8a3978b7aafe
   = test/helpers/lantern-map.ts
   = test/helpers/pr-rows.ts#openPrFile
 
-test/lantern-review-panes.test.ts . test 3f308539788c
+test/lantern-review-panes.test.ts . test c8d31bdc797d
 #feature review-screen
   = src/renderer/lib/lanternpanes.ts
   = src/renderer/lib/lanternview.ts#mountLanternView
