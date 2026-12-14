@@ -126,6 +126,30 @@ describe('ci workflow, e2e job', () => {
   });
 });
 
+describe('ci workflow, windows tests', () => {
+  const shard = JOBS.get('test-windows-shard') ?? '';
+  const aggregate = JOBS.get('test-windows') ?? '';
+
+  it('splits the unit tests over four parallel windows shards that all run vitest with --shard', () => {
+    expect(shard).toMatch(/^\s+runs-on:\s*windows-2022\s*$/m);
+    expect(shard).toMatch(/^\s+shard:\s*\[1, 2, 3, 4\]\s*$/m);
+    expect(shard).toMatch(/fail-fast:\s*false/);
+    expect(runStepsOf('test-windows-shard')).toContain('pnpm run test --shard=${{ matrix.shard }}/4 --reporter=default --reporter=json --outputFile.json=${{ runner.temp }}/vitest-shard.json');
+  });
+
+  it('keeps one job named exactly test (windows-2022) that needs every shard and fails unless all of them succeeded', () => {
+    expect(aggregate).toMatch(/^\s+name:\s*test \(windows-2022\)\s*$/m);
+    expect(aggregate).toMatch(/^\s+needs:\s*test-windows-shard\s*$/m);
+    expect(aggregate).toMatch(/^\s+if:\s*\$\{\{ always\(\) \}\}\s*$/m);
+    expect(runStepsOf('test-windows')).toEqual(['test "${{ needs.test-windows-shard.result }}" = "success"']);
+  });
+
+  it('names no other job test (windows-2022)', () => {
+    const names = [...WORKFLOW.matchAll(/^\s+name:\s*(.+?)\s*$/gm)].map((match) => match[1]);
+    expect(names.filter((name) => name === 'test (windows-2022)')).toHaveLength(1);
+  });
+});
+
 describe('ci workflow, coverage job', () => {
   const job = JOBS.get('coverage') ?? '';
 

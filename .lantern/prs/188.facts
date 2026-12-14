@@ -1,0 +1,60 @@
+lantern-facts 1
+# 188
+#title ci: shard the Windows unit tests four ways and copy test repos
+#url https://github.com/MobileReality/lantern/pull/188
+#branch chore/windows-test-shards
+#base e77c0c65c0ce2c4f49a8813c8cf2f80e18ef659d
+#head 20b138adea8e2da54e6a2930317d7c71a42f2880
+#purpose The Windows unit tests finish in parallel shards behind the same check name, and test repositories are copied instead of rebuilt.
+
+fact ~ ci.windows-four-shards config performance ticket ci
+#say The Windows unit tests run as four parallel jobs, each running one vitest shard on two workers.
+#was One Windows job ran every test file in 19 to 28 minutes.
+#why The ticket wants the Windows result in under 10 minutes with the same tests and assertions.
+@ .github/workflows/ci.yml#test-windows-shard
+@test test/ci-workflow.test.ts#"splits the unit tests over four parallel windows shards that all run vitest with --shard"
+
+fact + ci.windows-gate-needs-every-shard rules safety ticket ci partial
+#say A job named test (windows-2022) passes only when every Windows shard succeeded, and fails when one failed, was cancelled or was skipped.
+#was test (windows-2022) was the one Windows job itself.
+#why That name may be a required check in branch protection, so it must keep meaning that all Windows tests passed.
+#gap Only the workflow text is checked; the gate has not run on GitHub yet.
+@ .github/workflows/ci.yml#"Fail unless every Windows shard succeeded"
+@test test/ci-workflow.test.ts#"keeps one job named exactly test (windows-2022) that needs every shard and fails unless all of them succeeded"
+
+fact + ci.shards-run-through-pnpm-run dependencies compat framework ci
+#say Each Windows shard starts vitest through pnpm run test, so the licence tests that spawn pnpm find it on Windows.
+#why Only pnpm run sets npm_execpath, which scripts/licenses.mjs needs; pnpm exec leaves it unset and spawning pnpm fails on Windows.
+@ .github/workflows/ci.yml#"Run this shard of the unit tests with the temp folder on the runner's fast drive"
+@test test/ci-workflow.test.ts#"splits the unit tests over four parallel windows shards that all run vitest with --shard"
+
+fact + ci.windows-faster-runner config performance agent ci partial
+#say Each Windows shard excludes the workspace, the runner temp folder, node and git from Defender scans and puts the temp folder on the runner's temp drive.
+#why Windows spawns of git and node and file writes are what make the same tests about five times slower than on Linux.
+#gap The saving is an estimate until the CI run on Windows is read.
+@ .github/workflows/ci.yml#Add-MpPreference
+
+fact + tests.shards-balanced-by-weight rules performance agent tests
+#say With --shard, each test file goes to the shard whose recorded Windows seconds are lowest, heaviest files first, so the shards take about the same time; without --shard every file runs.
+#was Vitest split the files by a hash of their path, which left one shard at 790 s and another at 492 s.
+#why A few files take minutes each, so a path hash cannot keep the four jobs level and the slowest one sets the check time.
+@ test/support/balanced-sequencer.ts#balance
+@ test/support/shard-weights.json
+@ vitest.config.ts#BalancedSequencer
+@test test/balanced-sequencer.test.ts#"give every test file to exactly one shard"
+@doc docs/primitives.md#balanced-sequencer.ts
+
+fact + ci.shard-imbalance-visible effects performance ticket ci partial
+#say Each shard writes its file count, test count and ten slowest files to the job summary.
+#why The ticket asks for a shard imbalance to be visible, and the table is what the weights are refreshed from.
+#gap No test runs the script; it was only run by hand on local reports.
+@ scripts/ci-shard-summary.mjs
+
+fact ~ tests.world-copied-per-test effects performance ticket tests
+#say A test's git world, with or without open pull request branches, is a copy of a repository built once per test file, with its own folder and its origin address rewritten.
+#was Every test ran git init, commits and pushes again, about ten git processes per world.
+#why Process spawns are the cost on Windows, and a test must still get its own isolated world.
+@ test/helpers/git-repo.ts#copyWorld
+@ test/setup-template-worlds.ts
+@ test/helpers/host-world.ts#makeHostWorld
+@doc docs/primitives.md#makeWorldFrom

@@ -6,6 +6,16 @@ All notable changes to Lantern are listed here. The format follows
 
 ## [Unreleased]
 
+### Removed
+
+- The Explain window, with its change explainers and quizzes, and the explanation panel of a file in
+  the pull request review, which was switched off. Reasons for the files of a local change are
+  written as before, and the `language.explainers` setting still sets their language. Explanations
+  saved earlier stay in `.lantern/.project/explains/`; Lantern no longer reads them, and a saved key
+  binding that names Explain is ignored.
+
+## [0.7.3] - 2026-12-11
+
 ### Added
 
 - The Ledger header has the "View PR" button of the review header, at the right of its first row.
@@ -14,14 +24,6 @@ All notable changes to Lantern are listed here. The format follows
 
 - `lantern-sync` refuses a Ledger code anchor whose symbol is only in an import or in code the pull
   request did not change, and a `.pr` record whose base is a commit hash instead of a branch.
-
-### Removed
-
-- The Explain window, with its change explainers and quizzes, and the explanation panel of a file in
-  the pull request review, which was switched off. Reasons for the files of a local change are
-  written as before, and the `language.explainers` setting still sets their language. Explanations
-  saved earlier stay in `.lantern/.project/explains/`; Lantern no longer reads them, and a saved key
-  binding that names Explain is ignored.
 
 ### Fixed
 
@@ -309,7 +311,8 @@ All notable changes to Lantern are listed here. The format follows
 - Issue templates and a pull request template.
 - GitHub pull request state in the review view.
 
-[Unreleased]: https://github.com/MobileReality/lantern/compare/v0.7.2...HEAD
+[Unreleased]: https://github.com/MobileReality/lantern/compare/v0.7.3...HEAD
+[0.7.3]: https://github.com/MobileReality/lantern/compare/v0.7.2...v0.7.3
 [0.7.2]: https://github.com/MobileReality/lantern/compare/v0.7.1...v0.7.2
 [0.7.1]: https://github.com/MobileReality/lantern/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/MobileReality/lantern/compare/v0.6.1...v0.7.0

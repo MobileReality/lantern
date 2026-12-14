@@ -3,6 +3,8 @@ lantern 1
 
 scripts/check-linux-package.sh . script 89a5078ad7f6
 
+scripts/ci-shard-summary.mjs . script 6c019e96003f
+
 scripts/esbuild.mjs . script e4220785fc70
   < scripts/app-manifest.mjs#appManifest
   < scripts/node-bundle.mjs#nodeBundle
