@@ -46,7 +46,7 @@ describe('the map language', () => {
   });
 });
 
-describe('the explainer language', () => {
+describe('the language of the reasons', () => {
   it('takes its own project and user settings, then falls back to the map language', () => {
     projectFile('{ "language.map": "polish", "language.explainers": "german" }');
     expect(resolveLanguage(project, 'language.explainers', { user: 'french', fallback: () => 'polish' })).toBe('german');

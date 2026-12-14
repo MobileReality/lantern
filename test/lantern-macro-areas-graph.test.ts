@@ -31,7 +31,7 @@ describe('the areas graph (level 0)', () => {
   it('gives an area card its name, purpose, feature and file count, and the area to open', () => {
     const card = level0.blocks[0];
 
-    expect([card.name, card.purpose, card.caption, card.opens, card.unplaced]).toEqual(['Project map', 'mapping a project and reading its code', '3 features · 121 files', 'project-map', undefined]);
+    expect([card.name, card.purpose, card.caption, card.opens, card.unplaced]).toEqual(['Project map', 'mapping a project and reading its code', '3 features · 118 files', 'project-map', undefined]);
     expect(card.members).toEqual(['Lantern map', 'Lantern sections', 'Code insight']);
     expect(card.kind).toBe('feature');
   });
@@ -74,7 +74,7 @@ describe('an area graph (level 1)', () => {
 
   it('is the feature blocks of the area as today, the foundation band and one stub per other area', () => {
     expect(inside.level).toBe('area');
-    expect(inside.area).toMatchObject({ id: 'project-map', name: 'Project map', purpose: 'mapping a project and reading its code', files: 121 });
+    expect(inside.area).toMatchObject({ id: 'project-map', name: 'Project map', purpose: 'mapping a project and reading its code', files: 118 });
     expect(inside.blocks.filter((block) => block.kind === 'feature').map((block) => block.id).sort()).toEqual(['code-insight', 'lantern-map', 'lantern-sections']);
     expect(inside.blocks.filter((block) => block.kind === 'core')).toHaveLength(3);
     expect(inside.blocks.filter((block) => block.kind === 'stub').map((block) => block.id)).toEqual(areas.details['project-map'].stubs.map((stub) => stub.id));

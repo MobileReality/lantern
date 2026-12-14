@@ -34,7 +34,6 @@ function mockBridge(info: { ready: boolean; available?: boolean }) {
     projects: resolved([{ name: 'alpha', path: '/p/alpha', sessions: [] }]),
     settingsGet: resolved(full),
     skillsList: resolved({ installed: false, project: null }),
-    explainsList: resolved([]),
     lanternCount: resolved(0),
     projectIdent: resolved({ name: 'alpha', branch: 'main', worktree: '' }),
     lanternLoad: vi.fn(async () => mapOf({ exists: false, project: 'alpha' })),
@@ -143,8 +142,8 @@ describe('project window', () => {
   });
 
   it('spans the top and bottom bars across the sidebar window only while the map is in front', () => {
-    expect(CSS).toMatch(/body:not\(\.project-window\):not\(\.popout\) \.appbar \{[^}]*left: 0; right: 0/);
-    expect(CSS).toMatch(/body:not\(\.project-window\):not\(\.popout\) \.lt-statusbar \{[^}]*left: 0; right: 0; bottom: 0/);
+    expect(CSS).toMatch(/body:not\(\.project-window\) \.appbar \{[^}]*left: 0; right: 0/);
+    expect(CSS).toMatch(/body:not\(\.project-window\) \.lt-statusbar \{[^}]*left: 0; right: 0; bottom: 0/);
     expect(CSS).toMatch(/:has\(#lantern-tab:not\(\.hidden\) > \.lt-panel:not\(\.hidden\)\) \{ --statusbar-h: 26px; \}/);
   });
 
@@ -311,11 +310,13 @@ describe('project window', () => {
     await vi.waitFor(() => expect(document.getElementById('project-ident')!.hidden).toBe(true));
   });
 
-  it('hides the palette field with the sidebar in a pop-out', async () => {
+  it('opens a window that still carries the retired pop-out query as an ordinary project window', async () => {
     await boot('?popout=explain&project=/p/alpha');
-    expect(document.body.classList.contains('popout')).toBe(true);
+    expect(document.body.classList.contains('popout')).toBe(false);
+    expect(document.body.classList.contains('project-window')).toBe(true);
     expect(document.getElementById('command-palette-btn')).not.toBeNull();
-    expect(isShown('#command-palette-btn')).toBe(false);
+    const { availableCommands } = await import('../src/renderer/commands');
+    expect(availableCommands()).toContain('lantern.open');
   });
 
   it('leaves out the project filter, which a project window never shows', async () => {
@@ -323,13 +324,6 @@ describe('project window', () => {
     const { availableCommands } = await import('../src/renderer/commands');
     expect(availableCommands()).not.toContain('project.filter');
     expect(availableCommands()).toContain('lantern.open');
-  });
-
-  it('registers no commands in an explainer pop-out', async () => {
-    await boot('?popout=explain&project=/p/alpha');
-    const { availableCommands } = await import('../src/renderer/commands');
-    expect(document.querySelector('#explain-modal')!.classList.contains('hidden')).toBe(false);
-    expect(availableCommands()).toEqual([]);
   });
 
   it('keeps the sidebar in a normal workspace window', async () => {
@@ -343,7 +337,6 @@ describe('project window', () => {
 });
 
 describe('always-on commands', () => {
-  const REGISTERED_ON_DEMAND = ['explain.popout'];
   const commands = () => import('../src/renderer/commands');
 
   it('add folder runs the same bridge call from the button and the command', async () => {
@@ -372,12 +365,12 @@ describe('always-on commands', () => {
     expect(window.ccmws.needEditor).toHaveBeenCalledTimes(1);
   });
 
-  it('registers every command of the registry except the ones a feature registers on demand', async () => {
+  it('registers every command of the registry', async () => {
     await boot('');
     const { availableCommands } = await commands();
-    const alwaysOn = COMMANDS.map((c) => c.id as string).filter((id) => !REGISTERED_ON_DEMAND.includes(id));
-    expect(alwaysOn.length).toBeGreaterThan(0);
-    expect([...availableCommands()].sort()).toEqual([...alwaysOn].sort());
+    const every = COMMANDS.map((c) => c.id as string);
+    expect(every.length).toBeGreaterThan(0);
+    expect([...availableCommands()].sort()).toEqual([...every].sort());
   });
 });
 

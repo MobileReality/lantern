@@ -24,7 +24,7 @@ async function findClippedText(page: Page, panes: string[] = PANES): Promise<Cli
         for (let node: Element | null = el; node; node = node.parentElement) {
           const style = getComputedStyle(node);
           if (style.display === 'none' || style.visibility === 'hidden' || (node as HTMLElement).hidden) return false;
-          if (node.classList.contains('lt-pixi-a11y') || node.closest('.sr-only, .lt-sr, .lt-explain-announce, .lt-cm-announce')) return false;
+          if (node.classList.contains('lt-pixi-a11y') || node.closest('.sr-only, .lt-sr, .lt-cm-announce')) return false;
         }
         return true;
       };

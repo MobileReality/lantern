@@ -33,7 +33,12 @@ Node-env tests are untouched. Use it as is: never change `src/renderer` to suit 
 ### Test worlds
 Build state with these instead of hand-writing it:
 - `test/helpers/git-repo.ts`: a throwaway git repo with a fixed identity and dates. Any test that
-  needs commits, branches or a diff.
+  needs commits, branches or a diff. `makeWorld` and `makeHostWorld` build one repository per test file and
+  copy it per test (`makeWorldFrom(key, build)` for a world with more history), so a test still owns its
+  own folder but pays no `git init` (`test/setup-template-worlds.ts` removes the templates after each file); spawns are the cost on Windows, keep them out of `beforeEach`.
+- `test/support/balanced-sequencer.ts` and `test/support/shard-weights.json`: how `vitest --shard=i/n` splits
+  files for the Windows CI jobs, by weight (seconds on Windows) instead of by path hash. A new file counts as
+  1 until it is added to the weights; each shard's job summary lists its slowest files for refreshing them.
 - `test/helpers/lantern-map.ts`: an in-memory `LanternMap` (nodes, PRs). Renderer and parser tests
   of the map.
 - `test/helpers/setup-project.ts`: a project on disk sized for `lantern-setup` chunking.
@@ -68,7 +73,7 @@ Not part of `pnpm test`.
 
 ### `pnpm run test:pr-review:e2e`
 `test/e2e/pr-review-*.spec.ts`, Playwright against the same harness. Use when a change touches the pull
-request review screen (comments, explain, layout, regions, the demo, the guide). Not part of `pnpm test`.
+request review screen (comments, layout, regions, the demo, the guide). Not part of `pnpm test`.
 The harness attaches the demo guide only with `?guide=demo` (`LANTERN_GRAPH_GUIDE=demo` in `test/e2e/app/main.cjs`),
 so other specs keep opening without one; `pnpm run demo:pr-review` opens the demo with it for a look by hand.
 The demo guide has a crucial file, and the spec covers its diagram, hover and jump.

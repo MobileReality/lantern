@@ -78,36 +78,6 @@
 .lt-review-body > .rv-code { position: relative; flex: 1; min-height: 0; }
 .lt-review-empty { margin: 0; padding: 40px 24px; color: var(--lt-ink-2); font-size: var(--fs-md); line-height: 1.5; }
 
-.lt-explain { position: relative; flex: none; display: flex; flex-direction: column; gap: 6px; max-height: 38vh; overflow-y: auto; padding: 8px 16px; border-bottom: 1px solid var(--lt-rule); border-left: 3px solid var(--lt-rule); background: var(--lt-panel); }
-.lt-explain[hidden] { display: none; }
-.lt-explain-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-width: 0; }
-.lt-explain-toggle { display: inline-flex; align-items: center; gap: 6px; padding: 0; border: 0; background: none; color: var(--lt-ink); font: inherit; font-size: var(--fs-sm); font-weight: 700; cursor: default; }
-.lt-explain-toggle::before { content: ''; width: 6px; height: 6px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translate(-2px, -2px); }
-.lt-explain-collapsed .lt-explain-toggle::before { transform: rotate(-45deg); }
-.lt-explain-toggle:hover { color: var(--lt-glow); }
-.lt-explain-toggle:focus-visible { outline: 2px solid var(--lt-glow); outline-offset: 2px; }
-.lt-explain-state { color: var(--lt-ink-2); font-size: var(--fs-xs); }
-.lt-explain-body { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.lt-explain-sections { display: flex; flex-direction: column; gap: 8px; }
-.lt-explain-sec { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.lt-explain-label { color: var(--lt-ink-2); font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
-.lt-explain-sec-text { margin: 0; color: var(--lt-ink); font-size: var(--fs-base); line-height: 1.5; overflow-wrap: anywhere; }
-.lt-explain-code { margin: 0; padding: 6px 10px; border: 1px solid var(--lt-rule); border-radius: 4px; background: var(--lt-bg); color: var(--lt-ink); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: var(--fs-sm); line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
-.lt-explain-collapsed { max-height: none; overflow-y: visible; gap: 0; padding-block: 4px; }
-.lt-explain-text { margin: 0; color: var(--lt-ink); font-size: var(--fs-base); line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
-.lt-explain-stale { color: var(--warning); font-size: var(--fs-xs); }
-.lt-explain-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
-.lt-explain-btn { padding: 2px 12px; border: 1px solid var(--lt-rule); border-radius: 999px; background: none; color: var(--lt-ink-2); font: inherit; font-size: var(--fs-sm); cursor: default; }
-.lt-explain-btn:hover { color: var(--lt-ink); border-color: var(--lt-ink-3); }
-.lt-explain-btn:focus-visible { outline: 2px solid var(--lt-glow); outline-offset: 2px; }
-.lt-explain-status { color: var(--lt-ink-2); font-size: var(--fs-sm); }
-.lt-explain-error { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--warning); font-size: var(--fs-sm); }
-.lt-explain-spin { flex: none; width: 11px; height: 11px; border: 2px solid var(--lt-rule); border-top-color: var(--lt-glow); border-radius: 50%; animation: lt-explain-spin 0.9s linear infinite; }
-.lt-explain-announce { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.lt-explain [hidden] { display: none; }
-@keyframes lt-explain-spin { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .lt-explain-spin { animation: none; } }
-
 .lt-review { --lt-on-glow: #1b1400; }
 .lt-review-head { position: relative; }
 .lt-review-body { position: relative; }

@@ -1,0 +1,29 @@
+lantern-facts 1
+# 184
+#title Add the View PR button to the Ledger header
+#url https://github.com/MobileReality/lantern/pull/184
+#branch feat/ledger-view-pr-button
+#base 55ab77d97022d6c123c7f2b2f4b23a640fd4a689
+#head c41285880d023ebf8009b55b19b0b3fd4846ce9e
+#purpose The Ledger of a pull request links to the pull request on its host, like the normal review does.
+
+fact + ledger.view-pr-button effects domain ticket app
+#say The Ledger header shows a View PR button with the host's logo at the right of its first row, and it opens the pull request in the system browser.
+#why A reader of the Ledger could not reach the host without switching back to the normal review.
+@ src/renderer/lib/lanternledgerview.ts#openLinkHtml
+@ src/renderer/lib/lanternprpanel.ts#openLinkHtml
+@ src/renderer/lantern-ledger.css#.lt-ledger-id
+@test test/lantern-ledger-view-link.test.ts#"opens a %s pull request from the first row of the header"
+@doc CHANGELOG.md
+
+fact + ledger.no-button-without-https rules domain ticket app
+#say A pull request with no https address, such as a local branch, gets no button and leaves no gap in the header.
+#why There is nothing to open, and an empty button or space would only confuse the reader.
+@ src/renderer/lib/lanternprpanel.ts#isHttpsUrl
+@test test/lantern-ledger-view-link.test.ts#"draws no button for the url %j"
+
+fact + ledger.button-follows-url state domain agent app
+#say A Ledger that is already drawn gains, loses or changes its button when the pull request's address appears or changes after a refresh.
+#why The view is kept per pull request revision, so the address has to travel with every show, not only the first.
+@ src/renderer/lib/lanternledgerhost.ts#url
+@test test/lantern-ledger-view-link.test.ts#"follows the url when it appears or changes after a refresh"

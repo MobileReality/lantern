@@ -1,0 +1,62 @@
+lantern-pr 1
+# 188
+#title ci: shard the Windows unit tests four ways and copy test repos
+#url https://github.com/MobileReality/lantern/pull/188
+#branch chore/windows-test-shards
+#base main
+#opened 2026-12-11
+#head 20b138adea8e2da54e6a2930317d7c71a42f2880
+#describe what The Windows unit tests run as four parallel shards, balanced by recorded per-file seconds, behind one job named test (windows-2022) that fails unless every shard succeeded.
+#describe what Test repositories are built once per file and copied per test, so each test still owns its folder but pays for no git init.
+#describe before One Windows job ran every test file on two workers in 19 to 28 minutes.
+#describe after Four shard jobs of about 720 seconds of test time each; the 21 world-using files together took 186 instead of 272 seconds locally.
+#describe verified pnpm run typecheck, pnpm run lint, pnpm test, and the four vitest --shard runs add up to the same 473 files and 7758 tests.
++ scripts/ci-shard-summary.mjs
++ test/balanced-sequencer.test.ts
++ test/setup-template-worlds.ts
++ test/support/balanced-sequencer.ts
++ test/support/shard-weights.json
+~ .github/workflows/ci.yml
+~ docs/primitives.md
+~ test/ci-workflow.test.ts
+~ test/helpers/git-repo.ts
+~ test/helpers/host-world.ts
+~ vitest.config.ts
+#order .github/workflows/ci.yml
+#order test/support/balanced-sequencer.ts
+#order test/support/shard-weights.json
+#order vitest.config.ts
+#order test/helpers/git-repo.ts
+#order test/helpers/host-world.ts
+#order test/setup-template-worlds.ts
+#order scripts/ci-shard-summary.mjs
+#order test/balanced-sequencer.test.ts
+#order test/ci-workflow.test.ts
+#order docs/primitives.md
+#reason scripts/ci-shard-summary.mjs Prints each shard's slowest files in the job summary so a shard imbalance is visible and the weights can be refreshed.
+#reason test/balanced-sequencer.test.ts Pins that the shards cover every test file exactly once and stay near an even split, so a new heavy file cannot silently unbalance them.
+#reason test/setup-template-worlds.ts Removes the per-file template repositories after the file's last test, because test workers end without an exit event and left them in the temp folder.
+#reason test/support/balanced-sequencer.ts Hash-based sharding left one shard at 790 s and another at 492 s, so shards are filled heaviest file first from recorded weights.
+#reason test/support/shard-weights.json Holds the Windows seconds per file that the sequencer balances by, taken from the CI timings.
+#reason .github/workflows/ci.yml Splits the Windows tests over four shard jobs and keeps one gate job with the old name, so the required check still means every shard passed.
+#reason docs/primitives.md Tells the next author that the test worlds are copied and how the Windows shards are balanced.
+#reason test/ci-workflow.test.ts Pins the shard matrix and that the gate job named test (windows-2022) fails unless every shard succeeded.
+#reason test/helpers/git-repo.ts Builds the test repository once per file and copies it, because spawning git is what makes the Windows runs slow.
+#reason test/helpers/host-world.ts Reuses one pushed-branches repository per set of pull request ids instead of creating one for every test.
+#reason vitest.config.ts Switches vitest to the balanced sequencer, which behaves as before when no --shard is given, and loads the template clean-up for every test file.
+#story A pull request gets its Windows result sooner
+#step actor A contributor
+#step action pushes
+#file .github/workflows/ci.yml
+#step subject a pull request
+#below interaction reads one test (windows-2022) result built from four shards
+#file .github/workflows/ci.yml
+#file test/ci-workflow.test.ts
+#below consequence one Windows job of 19 to 28 minutes => four shards balanced by file weight
+#story Test authors get repositories faster
+#step actor A test author
+#step action asks for
+#file test/helpers/git-repo.ts
+#file test/helpers/host-world.ts
+#step subject a test world
+#below consequence about ten git processes per test => a copy of one repository built per file

@@ -1,0 +1,26 @@
+lantern-pr 1
+# 187
+#title chore: release 0.7.3
+#url https://github.com/MobileReality/lantern/pull/187
+#branch chore/release-0.7.3
+#base main
+#opened 2026-12-11
+#head f82a3957f702ad2f61a0bd3773acd04f780ed466
+#describe what The version is 0.7.3 and the changelog lists the unreleased changes under a dated 0.7.3 section.
+#describe before The version was 0.7.2 and the changes sat under Unreleased.
+#describe after 0.7.3 has its own section, Unreleased is empty and the compare links point at v0.7.3.
+#describe verified typecheck, lint and tests pass; no code changed.
+~ CHANGELOG.md
+~ package.json
+#order package.json
+#order CHANGELOG.md
+#reason CHANGELOG.md The Unreleased entries now sit under a dated 0.7.3 section so release notes can be cut from it
+#reason package.json The installed build and the tag v0.7.3 need the version to read 0.7.3
+#story Release 0.7.3
+#step actor A maintainer
+#step action merges the release pull request
+#step subject Lantern's version and changelog
+#file package.json
+#file CHANGELOG.md
+#below interaction Can tag v0.7.3 to publish the build
+#below consequence Version is 0.7.2 => Version is 0.7.3 with a dated changelog entry

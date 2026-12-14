@@ -10,7 +10,7 @@ projects and the sessions Claude Code runs in your VS Code windows, one entry pe
 directory, each with its state and last reply.
 
 Choose **Lantern tools → Claude or Codex** in the sidebar. This sets the assistant Lantern uses for
-its maps, explainers and repairs in that project; it does not change the assistant inside the
+its maps, reasons and repairs in that project; it does not change the assistant inside the
 embedded editor.
 
 ## Work through an AI chat

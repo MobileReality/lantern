@@ -1,7 +1,6 @@
 import {
   DIAGNOSTICS_COMMANDS,
   EDITOR_COMMANDS,
-  EXPLAIN_COMMANDS,
   INTEGRATIONS_COMMANDS,
   LANTERN_COMMANDS,
   MEMORY_COMMANDS,
@@ -30,7 +29,6 @@ const COMMAND_NODES = [
   PROJECT_COMMANDS,
   EDITOR_COMMANDS,
   LANTERN_COMMANDS,
-  EXPLAIN_COMMANDS,
   MEMORY_COMMANDS,
   DIAGNOSTICS_COMMANDS,
   INTEGRATIONS_COMMANDS,
@@ -72,6 +70,12 @@ const COMMANDS_BY_ID = new Map(COMMANDS.map((c) => [c.id as string, c]));
 
 export function isCommandId(id: unknown): id is CommandId {
   return typeof id === 'string' && COMMANDS_BY_ID.has(id);
+}
+
+const RETIRED_COMMAND_PREFIXES = ['explain.'] as const;
+
+export function isRetiredCommandId(id: unknown): boolean {
+  return typeof id === 'string' && RETIRED_COMMAND_PREFIXES.some((prefix) => id.startsWith(prefix));
 }
 
 export function commandTitle(id: CommandId): string {

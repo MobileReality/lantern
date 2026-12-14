@@ -9,7 +9,6 @@ import { reasonBlock } from './modalreason';
 import { markRows } from './lanternguide';
 import type { GuideNote } from './lanternguide';
 import { guideNoteBlock } from './lanternguidenote';
-import type { ExplainHub } from './prexplain';
 import { createCrucialView } from './lanterncrucial';
 import type { CrucialEntry, CrucialView } from './lanterncrucial';
 import { createDiffView } from './prdiffmodal';
@@ -26,7 +25,6 @@ interface ReviewTarget {
   branch?: string;
   order?: string[];
   reason?: string;
-  head?: string;
   version?: string;
   nav?: StepNav;
   stat?: { added: number; removed: number };
@@ -38,7 +36,6 @@ interface ReviewOptions {
   readFile?: ReadFile;
   readDiff?: ReadDiff;
   readSemantic?: ReadSemantic;
-  explain?: ExplainHub;
   comments?: CommentsOptions;
   onStep(path: string, index: number): void;
 }
@@ -113,7 +110,7 @@ function sameGuide(a: ReviewTarget | null, b: ReviewTarget | null) {
 }
 
 function sameTarget(a: ReviewTarget | null, b: ReviewTarget | null) {
-  return a?.pr === b?.pr && a?.path === b?.path && a?.reason === b?.reason && a?.head === b?.head && a?.version === b?.version && sameSequence(a, b) && sameGuide(a, b) && a?.crucial?.entry.why === b?.crucial?.entry.why;
+  return a?.pr === b?.pr && a?.path === b?.path && a?.reason === b?.reason && a?.version === b?.version && sameSequence(a, b) && sameGuide(a, b) && a?.crucial?.entry.why === b?.crucial?.entry.why;
 }
 
 function sameStat(a: ReviewTarget, b: ReviewTarget) {
@@ -180,7 +177,6 @@ function createReviewPane(opts: ReviewOptions): ReviewPane {
   const loaded: Record<ReviewMode, string> = { file: '', diff: '' };
   let guideNote: HTMLElement | null = null;
   let reason: HTMLElement | null = null;
-  let explanation: HTMLElement | null = null;
   let crucialView: CrucialView | null = null;
   let crucialKey = '';
   let stepper: Stepper | null = null;
@@ -249,7 +245,7 @@ function createReviewPane(opts: ReviewOptions): ReviewPane {
 
   function paintCrucial(next: ReviewTarget) {
     const key = next.crucial ? `${next.pr}\n${next.path}\n${next.version ?? ''}\n${next.crucial.entry.why}` : '';
-    const anchor = explanation ?? reason ?? guideNote ?? head;
+    const anchor = reason ?? guideNote ?? head;
     if (key && key === crucialKey && crucialView) {
       anchor.after(crucialView.el);
       return;
@@ -282,9 +278,6 @@ function createReviewPane(opts: ReviewOptions): ReviewPane {
     reason?.remove();
     reason = next.guide ? null : reasonBlock(next.reason);
     if (reason) (guideNote ?? head).after(reason);
-    explanation?.remove();
-    explanation = opts.explain && next.head ? opts.explain.row({ pr: next.pr, path: next.path, head: next.head }) : null;
-    if (explanation) (reason ?? guideNote ?? head).after(explanation);
     paintCrucial(next);
     paintSteps(next.nav, next.pr);
     comments?.setTarget({ pr: { id: next.pr, title: next.title ?? '', branch: next.branch ?? '' }, path: next.path, order: next.order ?? [] });
@@ -316,8 +309,6 @@ function createReviewPane(opts: ReviewOptions): ReviewPane {
       guideNote = null;
       reason?.remove();
       reason = null;
-      explanation?.remove();
-      explanation = null;
       clearCrucial();
       comments?.setTarget(null);
       pane.setAttribute('aria-label', 'Selected file');
