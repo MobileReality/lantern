@@ -4,15 +4,16 @@ lantern-facts 1
 #url https://github.com/MobileReality/lantern/pull/206
 #branch chore/kind-constants
 #base 1b1979e404bcf5d15467301e47c3ec6957dbb1ad
-#head 7cf5d99c34aa9a9417afd1515ec4715f56ca4943
+#head d4ae6dce8bb972ae9926b6905403c52b8fbf1000
 #purpose Primitive and ADR kinds are named once; behaviour stays the same.
 
 fact ~ kinds.one-definition contract decision ticket app
 #say The primitive, decision and ADR kinds, the primitives section type, the ADR statuses and the decision folders come from one list.
 #was Each file spelled the kind and status names itself.
 #why The reviewer asked for the kinds to live in constants used across the implementation.
-@ src/main/lantern-kinds.ts#ADR_STATUSES
+@ src/shared/lantern-kinds.ts#ADR_STATUSES
 @ src/main/lantern-types.ts#PrimitivesSection
+@doc docs/primitives.md
 
 fact ~ kinds.loaders-accept-same rules compat ticket app
 #say The ADR and section loaders accept and reject exactly the same statuses and items as before.
