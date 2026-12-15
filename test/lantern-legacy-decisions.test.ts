@@ -115,10 +115,10 @@ describe('legacy-decisions.mjs', () => {
 
   it('follows the path the instruction file routes primitives to', () => {
     const root = makeProject();
-    fs.renameSync(path.join(root, 'docs/primitives.md'), path.join(root, 'docs/what-we-compose.md'));
-    write(root, 'CLAUDE.md', 'Primitives are documented in `docs/what-we-compose.md`.\n');
+    fs.renameSync(path.join(root, 'docs/primitives.md'), path.join(root, 'docs/our-primitives.md'));
+    write(root, 'CLAUDE.md', 'Primitives are documented in `docs/our-primitives.md`.\n');
 
-    expect(found(root).primitives).toMatchObject({ path: 'docs/what-we-compose.md', routedFrom: 'CLAUDE.md:1', pending: true });
+    expect(found(root).primitives).toMatchObject({ path: 'docs/our-primitives.md', routedFrom: 'CLAUDE.md:1', pending: true });
   });
 
   it('never offers a skill file or a file outside docs as the primitives document', () => {
@@ -141,6 +141,25 @@ describe('legacy-decisions.mjs', () => {
     );
 
     expect(found(root).primitives).toMatchObject({ path: null, pending: false });
+  });
+
+  it('never offers a file of the ADR folder or a general docs file as the primitives document', () => {
+    const root = makeProject();
+    fs.rmSync(path.join(root, 'docs/primitives.md'));
+    write(root, 'docs/adr/0003-primitives.md', OLD_ADR);
+    write(root, 'docs/architecture.md', '# architecture\n');
+    write(root, 'CLAUDE.md', 'Why we compose primitives: `docs/adr/0003-primitives.md`.\nPrimitive types are explained in docs/architecture.md.\n');
+
+    const result = found(root);
+    expect(result.primitives).toMatchObject({ path: null, pending: false });
+    expect(result.adrs.folders[0].files).toContain('docs/adr/0003-primitives.md');
+  });
+
+  it('lists a route written with a leading ./ and not a file that merely starts with the folder name', () => {
+    const root = makeProject();
+    write(root, 'CLAUDE.md', 'Decisions: `./docs/adr/`.\nSee docs/adr.md for the story.\n');
+
+    expect(found(root).routes.map((route: { line: number }) => route.line)).toEqual([1]);
   });
 
   it('takes a folder by its exact name and finds docs/decisions', () => {

@@ -143,7 +143,7 @@ existing primitives into a good outcome? A change that makes the spec longer is 
 A one-time migration of a project that kept its primitives in prose, into the map. Skip it when the
 project already has a `primitives` section. Needs `validate.mjs . --settled` green first.
 
-1. **Read** `docs/primitives.md`, or the path the project's `CLAUDE.md` routes to for primitives, in full.
+1. **Read** `docs/primitives.md`, or the path `legacy-decisions.mjs` printed, in full.
 2. **One entry per capability**, mirroring the old file: each "use for" entry becomes a `prim`, each
    "named, but not primitives" or "do not use" entry a `notprim`. Keep the old ids if they are single
    tokens, otherwise name them for the job. Do not add entries the old file did not have and do not merge

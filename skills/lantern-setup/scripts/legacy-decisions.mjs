@@ -13,7 +13,8 @@ const USAGE = 'usage: legacy-decisions.mjs [root] [--json]';
 const MARKDOWN_PATH = /[\w./-]+\.md\b/g;
 const DOCS_DIR = 'docs/';
 const SKILL_DIR = 'skills';
-const SKILL_FILE = 'SKILL.md';
+const SKILL_FILE = 'skill.md';
+const PRIMITIVES_WORD = 'primitive';
 
 function readLines(root, rel) {
     try {
@@ -52,12 +53,14 @@ function markdownIn(root, rel) {
 
 function isDocument(rel) {
     const segments = rel.split('/');
-    return rel.startsWith(DOCS_DIR) && !segments.includes(SKILL_DIR) && segments.at(-1) !== SKILL_FILE;
+    const name = segments.at(-1).toLowerCase();
+    const inAdrFolder = ADR_FOLDERS.some((folder) => rel.startsWith(`${folder}/`));
+    return rel.startsWith(DOCS_DIR) && !inAdrFolder && !segments.includes(SKILL_DIR) && name !== SKILL_FILE && name.includes(PRIMITIVES_WORD);
 }
 
 function mentions(text, needle) {
     const escaped = needle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    return new RegExp(`(^|[^\\w./-])${escaped}(?![\\w-])`).test(text);
+    return new RegExp(`(?<![\\w/-])(?:\\./)?${escaped}(?![\\w-]|\\.\\w)`).test(text);
 }
 
 function routedPrimitivePaths(root) {
