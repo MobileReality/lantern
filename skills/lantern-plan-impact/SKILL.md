@@ -36,6 +36,14 @@ node $P/scripts/plan.mjs impact --file skills/lantern-sync/scripts/sync.mjs --fi
 - **dependencies**: files the seeds use. Usually read, rarely changed. **Further dependencies** are the second hop.
 - **by feature**, **by area**: the same files rolled up with counts. Start the section from these.
 - **outside systems** the seeds talk to.
+- **primitives and decisions** that cite a seed or its feature: kind, id, where, one line of text. A deprecated
+  or superseded ADR never appears. None in the project: nothing is printed.
+
+Read those entries before you write stages:
+
+- A stage that would break an **accepted** ADR either supersedes it (a new ADR as an item of the plan, written
+  with `lantern-adr`) or is not done.
+- A stage **reuses** a listed primitive instead of planning a new one. A `notprimitive` entry says what not to build on.
 
 ## Write the section
 

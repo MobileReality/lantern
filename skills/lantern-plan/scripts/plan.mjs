@@ -10,7 +10,7 @@ import { ADD_KINDS, PlanEditError, addToPlan, approveSection, markVerified, newP
 import { PLAN_DIR, PLAN_LEVEL, PLAN_STATE, SECTION_STATE, SLUG, TAG, tagLine } from './plan-format.mjs';
 import { runGate } from './plan-gate.mjs';
 import { handoffLines, handoffOf } from './plan-handoff.mjs';
-import { DEFAULT_DEPTH, MAX_DEPTH, computeImpact, formatImpact, resolveSeeds } from './plan-impact.mjs';
+import { DEFAULT_DEPTH, MAX_DEPTH, computeImpact, decisionsOf, formatImpact, resolveSeeds } from './plan-impact.mjs';
 import { PlanFileError, listPlanSlugs, loadPlan, planRel, readPlanFile, resolvePlanPath, savePlan } from './plan-io.mjs';
 import { loadLinks } from './plan-links.mjs';
 import { loadPlanMap } from './plan-map.mjs';
@@ -78,7 +78,7 @@ function cmdImpact({ root, flags }) {
     if (!Number.isInteger(depth) || depth < 1 || depth > MAX_DEPTH) throw new UsageError(say(ERROR.DEPTH_RANGE, { max: MAX_DEPTH }));
     const { seeds, problems } = resolveSeeds(map, { files: flags.file, features: flags.feature, areas: flags.area });
     if (problems.length) throw new UsageError(problems.join('\n'));
-    const report = computeImpact(map, seeds, depth);
+    const report = { ...computeImpact(map, seeds, depth), decisions: decisionsOf(root, seeds, flags.feature ?? []) };
     return { report, human: formatImpact(report) };
 }
 

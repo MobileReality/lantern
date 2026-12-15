@@ -23,6 +23,7 @@ interface ImpactReport {
   features: { id: string; area: string | null; seeds: number; dependents: number; dependencies: number }[];
   areas: { id: string; seeds: number; dependents: number; dependencies: number }[];
   systems: { id: string; files: number }[];
+  decisions: { entries: { kind: string; id: string; where: string; text: string }[]; omitted: number };
 }
 
 let root: string;
@@ -41,6 +42,43 @@ const paths = (entries: ImpactEntry[]) => entries.map((e) => e.path);
 
 describe('plan.mjs impact', () => {
   const impact = (...args: string[]) => planJson<ImpactReport>(root, 'impact', ...args);
+
+  describe('primitives and decisions', () => {
+    const adr = (status: string) => `lantern-adr 1\n# x\n#opened 2026-12-15\n#status ${status}\nfile src/main/lantern-prs.ts\n`;
+    const adrText = (title: string) => `${JSON.stringify({ text: { title, doing: 'd', why: 'w', 'not-doing': 'n', revisit: 'r' } })}\n`;
+
+    beforeEach(() => {
+      write(root, '.lantern/sections/primitives.section', 'lantern-section 1\n# primitives\nprim parse-pr @ src/main/lantern-prs.ts\n');
+      write(root, '.lantern/lang/en/sections/primitives.json', `${JSON.stringify({ text: { 'prim parse-pr': 'when a job reads a PR record' } })}\n`);
+      write(root, '.lantern/adr/keep-records.adr', adr('accepted'));
+      write(root, '.lantern/lang/en/adr/keep-records.json', adrText('Keep records as files'));
+      write(root, '.lantern/adr/old-way.adr', adr('deprecated'));
+      write(root, '.lantern/lang/en/adr/old-way.json', adrText('The old way'));
+    });
+
+    it('lists the primitive and the live ADR that cover a cited seed, not a deprecated one', () => {
+      const { entries } = impact('--file', 'src/main/lantern-prs.ts').decisions;
+      expect(entries.map((e) => `${e.kind} ${e.id}`)).toEqual(['primitive parse-pr', 'adr keep-records']);
+      expect(entries[0].text).toBe('when a job reads a PR record');
+    });
+
+    it('prints them under their own heading after the outside systems', () => {
+      const out = runPlan(root, 'impact', '--file', 'src/main/lantern-prs.ts').stdout;
+      expect(out).toContain('primitives and decisions that cover the seeds:');
+      expect(out).toContain('primitive parse-pr (.lantern/sections/primitives.section): when a job reads a PR record');
+      expect(out).toContain('adr keep-records (.lantern/adr/keep-records.adr): Keep records as files');
+      expect(out).not.toContain('old-way');
+    });
+
+    it('prints nothing and does not fail when the project has neither', () => {
+      fs.rmSync(path.join(root, '.lantern', 'sections'), { recursive: true });
+      fs.rmSync(path.join(root, '.lantern', 'adr'), { recursive: true });
+      const run = runPlan(root, 'impact', '--file', 'src/main/lantern-prs.ts');
+      expect(run.status).toBe(0);
+      expect(run.stdout).not.toContain('primitives and decisions');
+      expect(impact('--file', 'src/main/lantern-prs.ts').decisions.entries).toEqual([]);
+    });
+  });
 
   it('lists dependents and dependencies of a file with their features and areas', () => {
     const report = impact('--file', 'src/main/lantern-prs.ts', '--depth', '1');
