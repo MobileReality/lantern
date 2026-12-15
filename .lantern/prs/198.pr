@@ -1,0 +1,38 @@
+lantern-pr 1
+# 198
+#title Add the primitives section type to the Lantern map format
+#url https://github.com/MobileReality/lantern/pull/198
+#branch feat/primitives-section-type
+#base feat/primitives-and-adr
+#opened 2026-12-15
+#head 6253cefd562a88b2fd2e4c9f7bbcdc63f1334294
+#describe what The map format gains a primitives section type with prim and notprim items; validate.mjs accepts a valid one and fails a primitive with no cited file or no when-to-use text.
+#describe before A primitives section failed with: unknown section type primitives.
+#describe after A primitives section whose items cite a mapped file and carry their texts validates; one without fails.
+#describe verified pnpm run typecheck and pnpm test are green; the new test fails with the sections.mjs change reverted.
+#plan primitives-and-adr s1.1
++ test/lantern-setup-primitives-section.test.ts
+~ skills/lantern-setup/references/format.md
+~ skills/lantern-setup/scripts/sections.mjs
+#order skills/lantern-setup/scripts/sections.mjs
+#order skills/lantern-setup/references/format.md
+#order test/lantern-setup-primitives-section.test.ts
+#story An agent records the primitives a job leans on
+#step actor An agent
+#step action writes a primitives section for
+#file skills/lantern-setup/scripts/sections.mjs
+#step subject the project's Lantern map
+#below interaction can now name a capability with when to use it, or what is not one
+#file test/lantern-setup-primitives-section.test.ts
+#below consequence a primitives section was rejected as unknown => one with cited files and texts passes
+#guide The map format accepts a primitives section of prim and notprim items, checked like facts.
+#risk low Adds one schema entry; the existing section types are untouched.
+#gstep careful The primitives section grammar
+#gwhy Everything else rests on this schema: citations and texts are enforced here, so a primitive without evidence or a when-to-use line fails.
+#ghunk skills/lantern-setup/scripts/sections.mjs +61-64
+#gstep skim The format is documented
+#gwhy Agents write the section from this reference, so the type and its two items must be listed.
+#ghunk skills/lantern-setup/references/format.md
+#gstep skim A test proves the pass and the failures
+#gwhy Shows a valid section passes and each missing piece of evidence fails.
+#ghunk test/lantern-setup-primitives-section.test.ts
