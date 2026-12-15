@@ -56,7 +56,7 @@ skills/lantern-delegate/scripts/lint-transcript.mjs . script c16f26715f74
   < skills/lantern-delegate/scripts/skill-linker.mjs#configuredSkillLinkerPath
   < skills/lantern-delegate/scripts/skill-linker.mjs#isSkillLinkerWord
 
-skills/lantern-delegate/scripts/permissions.mjs . util 757ff4397dfa
+skills/lantern-delegate/scripts/permissions.mjs . util 4c8e4a774d50
 #feature delegate-runs
 
 skills/lantern-delegate/scripts/pr-append-cost.mjs . script 9e3feb5e45cd
