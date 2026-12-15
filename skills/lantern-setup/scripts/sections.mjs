@@ -59,6 +59,10 @@ export const SCHEMA = {
     facts: {
         item: { args: ['id'], text: REQUIRED, extra: [{ suffix: 'note', text: OPTIONAL }] },
     },
+    primitives: {
+        prim: { args: ['id'], text: REQUIRED, extra: [{ suffix: 'replaces', text: OPTIONAL }] },
+        notprim: { args: ['id'], text: REQUIRED },
+    },
 };
 
 const SECTION_KEYS = { title: (type) => (type === 'facts' ? REQUIRED : OPTIONAL), intro: () => OPTIONAL };
