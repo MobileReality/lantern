@@ -29,6 +29,7 @@ direction, `|` before free text and the first `#` line as the description. The u
       areas.json            area descriptions (see Areas)
       sections/rbac.json    section texts (see Sections)
   sections/                 optional, project-wide sections (see Sections)
+  adr/                      optional, one .adr file per decision (see adr-format.md)
   prs/
     24.pr                   optional, one record per pull request (see Pull requests)
     dismissed               optional, ids of dismissed pull requests (see Pull requests)

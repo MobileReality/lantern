@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { containsSymbol, decodePath } from './lib.mjs';
-import { LANG_DIR, listLangs, parseLangFile } from './texts.mjs';
+import { LANG_DIR, loadScopedTexts, scopedText } from './texts.mjs';
 
 export const SECTIONS_DIR = '.lantern/sections';
 export const SECTION_HEADER = 'lantern-section 1';
@@ -80,7 +80,7 @@ export function listSectionFiles(root) {
         .sort();
 }
 
-function parseCite(token) {
+export function parseCite(token) {
     const hash = token.indexOf('#');
     const rawPath = hash === -1 ? token : token.slice(0, hash);
     return { token, path: decodePath(rawPath), symbol: hash === -1 ? null : token.slice(hash + 1) };
@@ -196,22 +196,22 @@ export function sectionSlots(section) {
 }
 
 export function loadSectionTexts(root, sections) {
-    const out = new Map();
-    for (const code of listLangs(root)) {
-        const files = new Map();
-        for (const section of sections) {
-            const file = sectionLangFile(section.id, code);
-            const abs = path.join(root, file);
-            if (fs.existsSync(abs)) files.set(section.id, { file, ...parseLangFile(fs.readFileSync(abs, 'utf8'), file) });
-        }
-        out.set(code, files);
-    }
-    return out;
+    return loadScopedTexts(root, sections.map((s) => s.id), sectionLangFile);
 }
 
-export function sectionText(texts, code, sectionId, key) {
-    const table = texts.get(code)?.get(sectionId)?.text;
-    return table && Object.hasOwn(table, key) && table[key] !== '' ? table[key] : null;
+export const sectionText = scopedText;
+
+export function checkCite(cite, where, byPath, readContent, errors) {
+    if (!byPath.has(cite.path)) {
+        errors.push(`${where}: cites ${cite.path}, which is not a mapped file`);
+        return;
+    }
+    if (cite.symbol === null) return;
+    if (!cite.symbol) errors.push(`${where}: empty #symbol after ${cite.path}`);
+    const content = readContent(cite.path);
+    if (content !== null && cite.symbol && !containsSymbol(content.toString('utf8'), cite.symbol)) {
+        errors.push(`${where}: symbol "${cite.symbol}" not found in ${cite.path}`);
+    }
 }
 
 function checkStructure(section, byPath, readContent, errors, warnings) {
@@ -235,18 +235,7 @@ function checkStructure(section, byPath, readContent, errors, warnings) {
             if (!statesOf.has(item.args.machine)) statesOf.set(item.args.machine, new Map());
             statesOf.get(item.args.machine).set(item.args.state, item);
         }
-        for (const cite of item.cites) {
-            if (!byPath.has(cite.path)) {
-                errors.push(`${item.where}: cites ${cite.path}, which is not a mapped file`);
-                continue;
-            }
-            if (cite.symbol === null) continue;
-            if (!cite.symbol) errors.push(`${item.where}: empty #symbol after ${cite.path}`);
-            const content = readContent(cite.path);
-            if (content !== null && cite.symbol && !containsSymbol(content.toString('utf8'), cite.symbol)) {
-                errors.push(`${item.where}: symbol "${cite.symbol}" not found in ${cite.path}`);
-            }
-        }
+        for (const cite of item.cites) checkCite(cite, item.where, byPath, readContent, errors);
     }
     for (const item of section.items) {
         const spec = schema[item.kind];
