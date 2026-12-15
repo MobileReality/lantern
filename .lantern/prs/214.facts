@@ -4,8 +4,8 @@ lantern-facts 1
 #url https://github.com/MobileReality/lantern/pull/214
 #branch feat/setup-migrates-legacy-decisions
 #base 727eaca731086305a236bb5e9993d7666ba63401
-#head 7505da1f74fc4cc002dbfd205c796b17a1070aa7
-#purpose Setup and refresh notice a project's old primitives document and ADR folder and migrate them into the map.
+#head a7439a6c03a48670ee52d9987b352c925ec22c74
+#purpose Setup and refresh notice a project's old primitives document and ADR folder and migrate them into the map without losing anything.
 
 fact + setup.finds-old-decisions effects domain ticket skills
 #say Setup can list the primitives document and ADR folder a project still keeps outside the map, with the instruction-file lines that route to them.
@@ -13,12 +13,27 @@ fact + setup.finds-old-decisions effects domain ticket skills
 @ skills/lantern-setup/scripts/legacy-decisions.mjs#findLegacyDecisions
 @test test/lantern-legacy-decisions.test.ts#"finds the primitives document, the ADR folder and the lines that route to them"
 
+fact + setup.never-offers-wrong-file rules safety ticket skills
+#say A skill file, a file in the ADR folder, a file outside docs or a docs file not named for primitives is never offered as the primitives document, and a folder is matched by its exact name.
+#why The import deletes what it is pointed at, so the detector must not point at the wrong file.
+@ skills/lantern-setup/scripts/legacy-decisions.mjs#isDocument
+@test test/lantern-legacy-decisions.test.ts#"never offers a file of the ADR folder or a general docs file as the primitives document"
+
 fact + setup.imports-through-skills rules decision ticket skills partial
 #say After mapping, setup sends an attended run through the primitives and ADR import procedures and re-maps the instruction file it repointed; a node-only run writes nothing and reports.
 #why The import procedures stay owned by their skills, and a run that cannot delete files must not start one.
 #gap The test performs the import by hand as the skills prescribe; no test drives an agent through step 4b.
 @ skills/lantern-setup/SKILL.md#"Existing decisions."
 @test test/lantern-legacy-decisions.test.ts#"migrates a project with both: the map holds them, the old files are gone, CLAUDE.md points at .lantern/"
+
+fact ~ imports.compare-before-delete rules safety ticket skills partial
+#say Both imports compare the old file with what was written and carry every warning, command and detail over before deleting it, and the ADR import works on the folder the detector printed.
+#was The imports deleted the old file after validation alone, and the ADR import named docs/adr only.
+#why A first pass of this repo's own primitives migration silently dropped warnings and details.
+#gap Skill text only; no test runs an import and checks nothing was lost.
+@ skills/lantern-primitives/SKILL.md#"Compare, then delete."
+@ skills/lantern-adr/SKILL.md#"Compare, then delete: compare each old file"
+@test test/lantern-adr-skill.test.ts#"git rm -r <folder>"
 
 fact ~ adr.import-keeps-live-decisions rules decision agent? skills partial
 #say An old ADR that passes the test is imported as deprecated when the ADR that superseded it does not, so no status names a missing ADR.
