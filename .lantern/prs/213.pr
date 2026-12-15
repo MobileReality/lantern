@@ -1,0 +1,59 @@
+lantern-pr 1
+# 213
+#title Delegates read and record primitives and ADRs
+#url https://github.com/MobileReality/lantern/pull/213
+#branch feat/delegate-primitives-adr
+#base feat/primitives-and-adr
+#opened 2026-12-15
+#head 62787083786f39818e2d244aedcf836cc0061deb
+#describe what Delegate briefs carry the primitives and ADRs that cover the task, and delegates record which ones they used on their PR record.
+#describe before Delegates were kept away from the primitives map and the record said nothing about them.
+#describe after The brief lists what covers the task; the record carries a primitive line per primitive used, added or expanded.
+#describe verified typecheck, the full test suite and the delegate skill test under every delivery, red with an unknown primitive.
+#plan primitives-and-adr s5.1
+~ scripts/e2e-delegate/README.md
+~ scripts/e2e-delegate/checks.mjs
+~ scripts/e2e-delegate/verify.mjs
+~ scripts/skill-test/fake-agent.mjs
+~ scripts/skill-test/run.mjs
+~ skills/lantern-delegate-complex/SKILL.md
+~ skills/lantern-delegate/SKILL.md
+~ skills/lantern-delegate/protocol.md
+~ test/lantern-delegate-delivery-flow.test.ts
+#order skills/lantern-delegate/protocol.md
+#order skills/lantern-delegate/SKILL.md
+#order skills/lantern-delegate-complex/SKILL.md
+#order scripts/skill-test/fake-agent.mjs
+#order scripts/skill-test/run.mjs
+#order scripts/e2e-delegate/checks.mjs
+#order scripts/e2e-delegate/verify.mjs
+#order test/lantern-delegate-delivery-flow.test.ts
+#order scripts/e2e-delegate/README.md
+#story A delegate reuses and reports the project's primitives
+#step actor A delegate
+#step action looks up what the project decided, composes it and records it
+#file skills/lantern-delegate/protocol.md
+#file skills/lantern-delegate/SKILL.md
+#step subject its pull request record
+#file scripts/skill-test/fake-agent.mjs
+#file scripts/e2e-delegate/checks.mjs
+#below consequence the record said nothing about primitives => the record lists each primitive used, added or expanded
+#guide Delegates look up and compose the project's primitives and ADRs, and say which they used on their PR record.
+#risk low Skill text and offline test harness only; no app code or format changes.
+#gstep careful Delegates use and report primitives
+#gwhy The brief carries what covers the task and the delegate records what it composed, replacing the old keep-away rule.
+#ghunk skills/lantern-delegate/protocol.md
+#ghunk skills/lantern-delegate/SKILL.md
+#ghunk skills/lantern-delegate-complex/SKILL.md
+#gstep skim The fake delegate records a primitive
+#gwhy The offline delegate gets a fixture primitive to use, plus a mode that names one the map lacks.
+#ghunk scripts/skill-test/fake-agent.mjs
+#ghunk scripts/skill-test/run.mjs
+#gstep careful The e2e checks assert it
+#gwhy A new check proves the record names a primitive the map holds, so a wrong id turns the gate red.
+#ghunk scripts/e2e-delegate/checks.mjs
+#ghunk scripts/e2e-delegate/verify.mjs
+#ghunk scripts/e2e-delegate/README.md
+#gstep skim A test for both modes
+#gwhy Proves the good run records the primitive and the unknown id fails under every delivery.
+#ghunk test/lantern-delegate-delivery-flow.test.ts

@@ -98,6 +98,21 @@ describe('the delegate PR flow end to end, with the credential variables unset a
     }
   }, 240_000);
 
+  it('a record naming a primitive the map lacks is red under every delivery, and the good run records the one it used', async () => {
+    const good = await delegateRun('push');
+    expect(good.run.detail?.find((line) => line.includes('primitive-recorded'))).toContain('#primitive used render-list');
+    for (const delivery of ['pr', 'push', 'local']) {
+      const lines: string[] = [];
+      const out = { log: (...parts: unknown[]) => void lines.push(parts.join(' ')), err: () => {} };
+      const code = await main(['lantern-delegate', '--delivery', delivery, '--fake', 'unknown-primitive', '--json'], {}, out);
+      const report = JSON.parse(lines.find((line) => line.startsWith('{')) ?? 'null');
+      const run = report.slices.find((slice: Slice) => slice.name === 'delegate-run') as Slice;
+      expect(code, delivery).toBe(1);
+      expect(run.detail?.filter((line) => line.startsWith('FAIL')).map((line) => line.split(':')[0].replace('FAIL ', '')), delivery).toEqual(expect.arrayContaining(['sync-verify-green', 'primitive-recorded']));
+      expect(run.detail?.find((line) => line.includes('sync-verify-green')), delivery).toContain('no-such-primitive');
+    }
+  }, 300_000);
+
   it('a broken run still fails under every delivery, in the paid slice only', async () => {
     for (const delivery of ['pr', 'push', 'local']) {
       const lines: string[] = [];

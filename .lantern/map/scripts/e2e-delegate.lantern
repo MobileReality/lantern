@@ -1,7 +1,7 @@
 lantern 1
 # scripts/e2e-delegate
 
-scripts/e2e-delegate/checks.mjs . util 89214e12b291
+scripts/e2e-delegate/checks.mjs . util dca298dfebad
 #feature skill-checks
   < scripts/lantern-bundle.mjs#BUNDLE_SKILLS
   < skills/lantern-delegate/scripts/bundled-skills.mjs#offEverywhere
@@ -13,6 +13,8 @@ scripts/e2e-delegate/checks.mjs . util 89214e12b291
   < skills/lantern-delegate/scripts/required-skills.mjs#requiredSkills
   < skills/lantern-delegate/scripts/required-skills.mjs#ROLE
   < skills/lantern-delegate/scripts/split-command.mjs#splitPipeline
+  < skills/lantern-setup/scripts/pr-decisions.mjs#PRIMITIVE_USE
+  < skills/lantern-setup/scripts/sections.mjs#loadSections
   < skills/lantern-sync/scripts/record-mode.mjs#recordNeeds
 scripts/e2e-delegate/child.mjs . util 9388c11f1e4a
 #feature skill-checks
@@ -72,7 +74,7 @@ scripts/e2e-delegate/session.mjs . util 8afe9ea65016
   < scripts/e2e-delegate/report.mjs#parseResultLines
 scripts/e2e-delegate/shell-path.mjs . util c24cab7b2af8
 #feature skill-checks
-scripts/e2e-delegate/verify.mjs . service 640bfcf7b24b
+scripts/e2e-delegate/verify.mjs . service c1f7ecbe743e
 #feature skill-checks
   < scripts/e2e-delegate/checks.mjs#checkCrucialLabels
   < scripts/e2e-delegate/checks.mjs#checkExtraReadInFull
@@ -81,6 +83,7 @@ scripts/e2e-delegate/verify.mjs . service 640bfcf7b24b
   < scripts/e2e-delegate/checks.mjs#checkOrchExtraNotInBrief
   < scripts/e2e-delegate/checks.mjs#checkOrchExtraReadInFull
   < scripts/e2e-delegate/checks.mjs#checkPanelRecord
+  < scripts/e2e-delegate/checks.mjs#checkPrimitiveRecorded
   < scripts/e2e-delegate/checks.mjs#checkRecordHandoverRules
   < scripts/e2e-delegate/checks.mjs#checkRecordRulesRead
   < scripts/e2e-delegate/checks.mjs#checkRecordShape
@@ -96,6 +99,7 @@ scripts/e2e-delegate/verify.mjs . service 640bfcf7b24b
   < scripts/e2e-delegate/projects.mjs#recordModeOf
   < scripts/e2e-delegate/workspace.mjs#fetchMockPrs
   < skills/lantern-delegate/scripts/preferences.mjs#DELIVERY
+  < skills/lantern-setup/scripts/prs.mjs#listBranchRecords
   < skills/lantern-setup/scripts/prs.mjs#listPrs
   < skills/lantern-sync/scripts/record-mode.mjs#recordNeeds
   > skills/lantern-setup/scripts/validate.mjs
