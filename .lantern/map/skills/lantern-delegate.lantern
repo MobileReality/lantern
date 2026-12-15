@@ -4,7 +4,7 @@ lantern 1
 skills/lantern-delegate/README.md . skill efffa34ede44
 #feature delegate-runs
 
-skills/lantern-delegate/SKILL.md . skill 23cadecc2336
+skills/lantern-delegate/SKILL.md . skill 54aad22d514f
 #feature delegate-runs
   @ skills/lantern-delegate-complex/SKILL.md
   @ skills/lantern-delegate/agents/lantern-delegate-high.md
@@ -28,11 +28,12 @@ skills/lantern-delegate/SKILL.md . skill 23cadecc2336
   @ skills/lantern-plan-handoff/SKILL.md
   @ skills/lantern-plan/scripts/plan.mjs
   @ skills/lantern-setup/SKILL.md
+  @ skills/lantern-setup/scripts/decisions.mjs
   @ skills/lantern-setup/scripts/model.mjs
   @ skills/lantern-sync/SKILL.md
   @ skills/lantern-sync/scripts/sync.mjs
 
-skills/lantern-delegate/protocol.md . skill 88759f70e708
+skills/lantern-delegate/protocol.md . skill ccc632fb39d7
 #feature delegate-runs
   @ skills/lantern-delegate-complex/agents/reviewer-complex.md
   @ skills/lantern-delegate/agents/reviewer.md
@@ -45,6 +46,7 @@ skills/lantern-delegate/protocol.md . skill 88759f70e708
   @ skills/lantern-delegate/scripts/required-skills.mjs
   @ skills/lantern-setup/SKILL.md
   @ skills/lantern-setup/scripts/areas.mjs
+  @ skills/lantern-setup/scripts/decisions.mjs
   @ skills/lantern-setup/scripts/retag.mjs
   @ skills/lantern-setup/scripts/systems.mjs
   @ skills/lantern-setup/scripts/validate.mjs

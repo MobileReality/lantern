@@ -1,0 +1,75 @@
+lantern-pr 1
+# 212
+#title chore: move docs/primitives.md into the Lantern map
+#url https://github.com/MobileReality/lantern/pull/212
+#branch chore/primitives-into-map
+#base feat/primitives-and-adr
+#opened 2026-12-15
+#head b045e04ceda21171aba19df885d61c9f7bbec6f5
+#describe what Every entry of docs/primitives.md is now a prim in the Lantern map with its texts, the old file is deleted and CLAUDE.md points at the section.
+#describe before CLAUDE.md sent agents to docs/primitives.md, a prose file.
+#describe after CLAUDE.md names .lantern/sections/primitives.section and the decisions.mjs lookup; docs/primitives.md is gone.
+#describe verified typecheck, pnpm test, validate.mjs . --settled and decisions.mjs --file test/support/process-guard.ts are green.
+#plan primitives-and-adr s5.3
+#primitive added pnpm-test
+#primitive added process-guard
+#primitive added event-loop-yield
+#primitive added popover-shim
+#primitive added test-worlds
+#primitive added graph-e2e
+#primitive added graph-macro-e2e
+#primitive added pr-review-e2e
+#primitive added text-select-e2e
+#primitive added lsp-e2e
+#primitive added lsp-tests
+#primitive added skill-test
+#primitive added e2e-delegate
+#primitive added provider-table
+#primitive added pr-host-state
+#primitive added kind-constants
+#primitive added decision-kind-constants
+#primitive added message-catalogue
+#primitive added skill-message-catalogue
+#primitive added host-skill-call
+#primitive added commit-identity
+#primitive added pr-delivery-choice
+#primitive added integration-skills
+#primitive added credential-server
+#primitive added graph-toolbar
+#primitive added icons
+#primitive added tooltips-popovers
+#primitive added dates
+#primitive added path-aliases
+#primitive added bare-literal-guard
+#primitive added extensions-config
+#primitive added record-mode-setting
+#primitive added record-mode-reader
+#primitive added record-rules
+#primitive added plans-in-app
+#primitive added delegate-permissions
+#primitive added edit-targets
+#primitive added headless-runs
+~ CLAUDE.md
+~ docs/architecture.md
+- docs/primitives.md
+#order CLAUDE.md
+#order docs/primitives.md
+#order docs/architecture.md
+#story An agent finds the primitives in the map
+#step actor An agent starts a change here
+#file CLAUDE.md
+#step action reads the line that routes to primitives
+#file CLAUDE.md
+#step subject the project's primitives
+#file docs/primitives.md
+#below interaction Looks up what covers a file with decisions.mjs
+#below consequence Primitives are prose in docs/primitives.md => Primitives are entries in the Lantern map
+#guide The primitives move from a prose file into the Lantern map, and the routing line follows.
+#risk low Docs and routing only; the map entries were validated against mapped files.
+#gstep careful The routing line points at the map
+#gwhy Every agent reads this line first, so it must name the new home and the lookup command.
+#ghunk CLAUDE.md
+#gstep skim The old file goes, the link follows
+#gwhy One source of truth: the prose file is deleted and the architecture page links the section.
+#ghunk docs/primitives.md
+#ghunk docs/architecture.md

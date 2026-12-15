@@ -4,6 +4,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { DELIVERY, storedPreference } from '../../skills/lantern-delegate/scripts/preferences.mjs';
 import { REPO_ROOT } from '../e2e-delegate/workspace.mjs';
+import { readLang } from '../../skills/lantern-setup/scripts/lib.mjs';
 import { BASE_BRANCH, git, mapProject, parseJson, snapshotSources, SYNC_MODEL, syncCommand, validateSettled } from './fixtures.mjs';
 import { areasAdd, areasSetup } from './areas-fake.mjs';
 import { lanternAreasAdd, lanternAreasRetag, lanternAreasSetup } from './lantern-areas-fake.mjs';
@@ -14,6 +15,9 @@ export const BROKEN = 'broken';
 export const NO_REASON = 'no-reason';
 export const NO_GUIDE = 'no-guide';
 export const NO_LABEL = 'no-label';
+export const UNKNOWN_PRIMITIVE = 'unknown-primitive';
+export const FIXTURE_PRIMITIVE = 'render-list';
+const MISSING_PRIMITIVE = 'no-such-primitive';
 const CRUCIAL_FILE = 'cli.mjs';
 const RENAME_RELATION = { arrow: '<', target: 'src.mjs#rename', label: 'The rename function the new command calls' };
 const RENDER_RELATION = { arrow: '<', target: 'src.mjs#render', label: 'Prints the list after the rename' };
@@ -54,11 +58,20 @@ function step(cwd, env, command, args) {
   return res.stdout;
 }
 
+function writePrimitive(cwd) {
+  fs.mkdirSync(path.join(cwd, '.lantern', 'sections'), { recursive: true });
+  fs.writeFileSync(path.join(cwd, '.lantern', 'sections', 'primitives.section'), `lantern-section 1\n# primitives\n\nprim ${FIXTURE_PRIMITIVE} @ src.mjs#render\n`);
+  const texts = path.join(cwd, '.lantern', 'lang', readLang(cwd), 'sections');
+  fs.mkdirSync(texts, { recursive: true });
+  fs.writeFileSync(path.join(texts, 'primitives.json'), `${JSON.stringify({ text: { [`prim ${FIXTURE_PRIMITIVE}`]: 'Use to print a todo list as numbered lines.', [`prim ${FIXTURE_PRIMITIVE} replaces`]: 'a hand-written list formatter' } }, null, 1)}\n`);
+}
+
 function setupMap(cwd, { scenario, prompt }) {
   if (vocabSetup(cwd, scenario) || areasSetup(cwd, scenario) || lanternAreasSetup(cwd, scenario)) return;
   const [first] = Object.keys(snapshotSources(cwd));
   mapProject(cwd, { skip: scenario === BROKEN ? [first] : [] });
   if (!prompt.includes('git push')) return;
+  writePrimitive(cwd);
   const env = settingsEnv(cwd);
   step(cwd, env, 'git', ['add', '.lantern']);
   step(cwd, env, 'git', ['commit', '-q', '-m', 'chore: add the Lantern map']);
@@ -95,7 +108,7 @@ function delegateRun(cwd, { scenario }) {
   const writeRecord = (idArgs, recordFile, subject) => {
     if (scenario === BROKEN) return false;
     writeRecordInputs(cwd, scenario);
-    run(process.execPath, [sync, 'pr', ...idArgs, '--base', BASE_BRANCH, '--branch', DELEGATE_BRANCH, ...(scenario === NO_GUIDE ? ['--reason-file', '.ai/tmp/reason.json'] : []), '--order-file', '.ai/tmp/order.json', '--flow-file', '.ai/tmp/flow.json', ...(scenario === NO_GUIDE ? [] : ['--guide-file', '.ai/tmp/guide.json']), '--describe-file', '.ai/tmp/describe.json']);
+    run(process.execPath, [sync, 'pr', ...idArgs, '--base', BASE_BRANCH, '--branch', DELEGATE_BRANCH, ...(scenario === NO_GUIDE ? ['--reason-file', '.ai/tmp/reason.json'] : []), '--order-file', '.ai/tmp/order.json', '--flow-file', '.ai/tmp/flow.json', ...(scenario === NO_GUIDE ? [] : ['--guide-file', '.ai/tmp/guide.json']), '--describe-file', '.ai/tmp/describe.json', '--primitive', `used:${scenario === UNKNOWN_PRIMITIVE ? MISSING_PRIMITIVE : FIXTURE_PRIMITIVE}`]);
     if (scenario === NO_REASON) dropGuide(path.join(cwd, recordFile));
     if (!subject) return true;
     run('git', ['add', recordFile]);

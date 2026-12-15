@@ -1,7 +1,7 @@
 # Architecture
 
 A short map of how Lantern is built. The conventions and the build pipeline are in
-[CONTRIBUTING.md](../CONTRIBUTING.md); `docs/primitives.md` lists the building blocks a change should reuse.
+[CONTRIBUTING.md](../CONTRIBUTING.md); `.lantern/sections/primitives.section` lists the building blocks a change should reuse.
 
 ## Processes
 

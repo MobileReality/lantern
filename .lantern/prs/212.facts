@@ -1,0 +1,17 @@
+lantern-facts 1
+# 212
+#title chore: move docs/primitives.md into the Lantern map
+#url https://github.com/MobileReality/lantern/pull/212
+#branch chore/primitives-into-map
+#base 8a8c9f597ce3e41dffa9b907c6a42ff22c118e5c
+#head b045e04ceda21171aba19df885d61c9f7bbec6f5
+#purpose The primitives are read from the Lantern map instead of a prose file.
+
+fact ~ primitives.routed-to-map contract decision ticket docs
+#say An agent told to read the primitives before changing code is sent to the map's primitives section and to the lookup command that finds what covers a file.
+#was It was sent to the prose file docs/primitives.md.
+#why The plan chose one source of truth in the map, found by script, and the old file is deleted.
+@ CLAUDE.md#"primitives.section"
+@ docs/architecture.md#"primitives.section"
+@ docs/primitives.md
+@doc .lantern/sections/primitives.section#prim
