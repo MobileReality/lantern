@@ -1,0 +1,32 @@
+lantern-pr 1
+# 197
+#title chore: release 0.7.4
+#url https://github.com/MobileReality/lantern/pull/197
+#branch chore/release-0.7.4
+#base main
+#opened 2026-12-15
+#head b44361063aa828501a2f35236178f92d1dccdd94
+#describe what The version is 0.7.4 and the changelog lists the unreleased changes under a dated 0.7.4 section, with a new line for the Ledger code panel fixes.
+#describe before The version was 0.7.3 and the changes sat under Unreleased.
+#describe after 0.7.4 has its own section, Unreleased is empty and the compare links point at v0.7.4.
+#describe verified typecheck, lint and the version tests pass; no code changed.
+~ CHANGELOG.md
+~ package.json
+#order package.json
+#order CHANGELOG.md
+#story Release 0.7.4
+#step actor A maintainer
+#step action merges the release pull request
+#step subject Lantern's version and changelog
+#file package.json
+#file CHANGELOG.md
+#below interaction Can tag v0.7.4 to publish the build
+#below consequence Version is 0.7.3 => Version is 0.7.4 with a dated changelog entry
+#guide Lantern is versioned 0.7.4 and the changelog has a dated 0.7.4 section.
+#risk low A version string and release notes; no code changes.
+#gstep skim The version number
+#gwhy The installed build and the v0.7.4 tag read the version from here.
+#ghunk package.json
+#gstep skim The 0.7.4 release notes
+#gwhy Unreleased entries move under a dated section so release notes can be cut from it.
+#ghunk CHANGELOG.md
