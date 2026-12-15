@@ -1687,6 +1687,11 @@ test/lantern-sections.test.ts . test 256bff1420c8
   = test/helpers/lantern-map.ts
   = test/helpers/lantern-sections.ts
 
+test/lantern-setup-primitives-section.test.ts . test 14df83d21c1f
+#feature lantern-sections
+  = skills/lantern-setup/scripts/validate.mjs
+  = test/helpers/lantern-vocab-project.ts
+
 test/lantern-shared-map.test.ts . test 8784fa52c5af
 #feature map-sync
   = skills/lantern-setup/scripts/plan.mjs

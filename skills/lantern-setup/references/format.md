@@ -359,8 +359,8 @@ res cancel-order @ src/api/routes.ts#cancelOrder
 cell manager cancel-order allow @ src/api/guards.ts#requireRole
 ```
 
-- **Line 1** `lantern-section 1`; **the first `#` line** is the type — `rbac`, `states`, `db` or
-  `facts` (anything else fails). An optional `#platform <id>` line scopes the section to one
+- **Line 1** `lantern-section 1`; **the first `#` line** is the type — `rbac`, `states`, `db`,
+  `facts` or `primitives` (anything else fails). An optional `#platform <id>` line scopes the section to one
   platform (Platforms); without it the section belongs to all. Like map files, sections record no
   model; an older `#model` line is ignored.
 - **Item** — `<kind> <args…> @ <path[#symbol]> [<path[#symbol]>…]`. Every item cites at least
@@ -385,6 +385,8 @@ cell manager cancel-order allow @ src/api/guards.ts#requireRole
 | | `rel` | `<e> <field> ref\|fk\|embed <target>` | `rel <e> <field> <target>` | optional |
 | | `own` | `<e>` | — | none; cites the repository files that own it |
 | `facts` | `item` | `<id>` | `item <id>`, `item <id> note` | item required, note optional |
+| `primitives` | `prim` | `<id>` | `prim <id>`, `prim <id> replaces` | prim required — when to use it, one line; replaces optional — what it replaces |
+| | `notprim` | `<id>` | `notprim <id>` | required — why it is named but not a primitive |
 
 - **References** — a `cell` names a declared `role` and `res`; a `state` or `tr` a declared
   `machine`, and `tr`'s `from`/`to` states of that machine; `field`, `rel` (both ends) and `own` a
