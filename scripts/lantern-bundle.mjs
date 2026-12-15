@@ -27,6 +27,8 @@ const BUNDLE_SKILLS = [
   { name: 'lantern-jira', skip: [] },
   { name: 'lantern-bitbucket', skip: [] },
   { name: 'lantern-github', skip: [] },
+  { name: 'lantern-primitives', skip: [] },
+  { name: 'lantern-adr', skip: [] },
 ];
 const OBSOLETE_SKILLS = ['commit', 'no-comments', 'local-loop', 'code-reviewer', 'delegate-lantern'];
 const OBSOLETE_AGENTS = ['delegate-lantern-low.md', 'delegate-lantern-medium.md', 'delegate-lantern-high.md', 'delegate-lantern-xhigh.md'];

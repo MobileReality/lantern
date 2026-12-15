@@ -11,7 +11,6 @@ const run = promisify(execFile);
 const SCRIPT = path.join(__dirname, '..', 'scripts', 'install-skills.mjs');
 const SKILLS_SOURCE = path.join(__dirname, '..', 'skills');
 const SKILL_NAMES = BUNDLE_SKILLS.map((s) => s.name);
-const NOT_BUNDLED_YET = ['lantern-adr', 'lantern-primitives'];
 
 let tmp: string;
 let project: string;
@@ -64,7 +63,7 @@ describe('install-skills', () => {
 
   it('installs every bundled skill into a fresh project, lantern-local-loop with its nested files and executable loop.sh', async () => {
     const { stdout } = await install(project);
-    const shipped = fs.readdirSync(SKILLS_SOURCE).filter((entry) => !NOT_BUNDLED_YET.includes(entry) && fs.existsSync(path.join(SKILLS_SOURCE, entry, 'SKILL.md'))).sort();
+    const shipped = fs.readdirSync(SKILLS_SOURCE).filter((entry) => fs.existsSync(path.join(SKILLS_SOURCE, entry, 'SKILL.md'))).sort();
     expect(SKILL_NAMES.length).toBeGreaterThan(0);
     expect(new Set(SKILL_NAMES).size).toBe(SKILL_NAMES.length);
     expect([...SKILL_NAMES].sort()).toEqual(shipped);
