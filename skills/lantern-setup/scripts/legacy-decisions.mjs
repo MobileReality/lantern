@@ -11,7 +11,9 @@ export const ADR_FOLDERS = Object.freeze(['docs/adr', 'docs/decisions']);
 export const INSTRUCTION_FILES = Object.freeze(['CLAUDE.md', 'AGENTS.md', 'GEMINI.md', '.github/copilot-instructions.md']);
 const USAGE = 'usage: legacy-decisions.mjs [root] [--json]';
 const MARKDOWN_PATH = /[\w./-]+\.md\b/g;
-const LANTERN_DIR = '.lantern/';
+const DOCS_DIR = 'docs/';
+const SKILL_DIR = 'skills';
+const SKILL_FILE = 'SKILL.md';
 
 function readLines(root, rel) {
     try {
@@ -48,6 +50,16 @@ function markdownIn(root, rel) {
     return out.sort();
 }
 
+function isDocument(rel) {
+    const segments = rel.split('/');
+    return rel.startsWith(DOCS_DIR) && !segments.includes(SKILL_DIR) && segments.at(-1) !== SKILL_FILE;
+}
+
+function mentions(text, needle) {
+    const escaped = needle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return new RegExp(`(^|[^\\w./-])${escaped}(?![\\w-])`).test(text);
+}
+
 function routedPrimitivePaths(root) {
     const found = [];
     for (const file of INSTRUCTION_FILES) {
@@ -57,7 +69,7 @@ function routedPrimitivePaths(root) {
             if (!/primitive/i.test(text)) return;
             for (const token of text.match(MARKDOWN_PATH) ?? []) {
                 const rel = toPosix(path.normalize(token));
-                if (rel.startsWith(LANTERN_DIR) || INSTRUCTION_FILES.includes(rel) || !isFile(root, rel)) continue;
+                if (!isDocument(rel) || !isFile(root, rel)) continue;
                 found.push({ path: rel, from: `${file}:${index + 1}` });
             }
         });
@@ -89,7 +101,7 @@ function routeLines(root, needles) {
         const lines = readLines(root, file);
         if (!lines) continue;
         lines.forEach((text, index) => {
-            if (needles.some((needle) => text.includes(needle))) routes.push({ file, line: index + 1, text: text.trim() });
+            if (needles.some((needle) => mentions(text, needle))) routes.push({ file, line: index + 1, text: text.trim() });
         });
     }
     return routes;
@@ -98,7 +110,7 @@ function routeLines(root, needles) {
 export function findLegacyDecisions(root) {
     const primitives = findPrimitives(root);
     const adrs = findAdrs(root);
-    const needles = [...(primitives.path ? [primitives.path] : []), ...adrs.folders.map((entry) => entry.folder)];
+    const needles = [...(primitives.pending ? [primitives.path] : []), ...adrs.folders.map((entry) => entry.folder)];
     return { primitives, adrs, routes: routeLines(root, needles) };
 }
 

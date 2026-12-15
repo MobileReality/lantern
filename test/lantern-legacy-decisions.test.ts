@@ -121,6 +121,49 @@ describe('legacy-decisions.mjs', () => {
     expect(found(root).primitives).toMatchObject({ path: 'docs/what-we-compose.md', routedFrom: 'CLAUDE.md:1', pending: true });
   });
 
+  it('never offers a skill file or a file outside docs as the primitives document', () => {
+    const root = makeProject();
+    fs.rmSync(path.join(root, 'docs/primitives.md'));
+    write(root, '.claude/skills/lantern-primitives/SKILL.md', '# skill\n');
+    write(root, 'skills/lantern-primitives/SKILL.md', '# skill\n');
+    write(root, 'docs/skills/primitives.md', '# skill notes\n');
+    write(root, 'README.md', '# readme\n');
+    write(
+      root,
+      'CLAUDE.md',
+      [
+        'Record primitives with `.claude/skills/lantern-primitives/SKILL.md`.',
+        'Primitives skill: `skills/lantern-primitives/SKILL.md`.',
+        'Primitives notes: `docs/skills/primitives.md`.',
+        'Primitives overview: README.md.',
+        '',
+      ].join('\n'),
+    );
+
+    expect(found(root).primitives).toMatchObject({ path: null, pending: false });
+  });
+
+  it('takes a folder by its exact name and finds docs/decisions', () => {
+    const root = makeProject();
+    fs.renameSync(path.join(root, 'docs/adr'), path.join(root, 'docs/decisions'));
+    write(root, 'docs/adr-archive/0001-old.md', '# old\n');
+    write(root, 'CLAUDE.md', 'Old decisions: `docs/adr-archive/`.\nDecisions: `docs/decisions/`.\n');
+
+    const result = found(root);
+    expect(result.adrs.folders.map((entry: { folder: string }) => entry.folder)).toEqual(['docs/decisions']);
+    expect(result.routes.map((route: { line: number }) => route.line)).toEqual([2]);
+  });
+
+  it('drops the routes to a primitives document the map already holds', () => {
+    const root = makeProject();
+    importPrimitives(root);
+    write(root, 'docs/primitives.md', OLD_PRIMITIVES);
+
+    const result = found(root);
+    expect(result.primitives.pending).toBe(false);
+    expect(result.routes.map((route: { line: number }) => route.line)).toEqual([2]);
+  });
+
   it('migrates a project with both: the map holds them, the old files are gone, CLAUDE.md points at .lantern/', () => {
     const root = makeProject();
     expect(runScript('validate.mjs', [root, '--settled']).status).toBe(0);

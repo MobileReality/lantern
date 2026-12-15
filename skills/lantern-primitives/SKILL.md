@@ -159,7 +159,9 @@ project already has a `primitives` section. Needs `validate.mjs . --settled` gre
    map can show. Never invent a citation to make it fit.
 5. **Write** both files as in the example above, then `node $L/scripts/validate.mjs . --settled` must exit
    0. Fix what it names; do not skip.
-6. **Delete the old file** (`git rm docs/primitives.md`) and change the line in `CLAUDE.md` that routed to it
+6. **Compare, then delete.** Before deleting, compare the old file with what you wrote entry by entry, and
+   carry every warning, command and detail it held into a text or the report; delete it only when nothing is
+   lost. **Delete the old file** (`git rm <the file you read>`) and change the line in `CLAUDE.md` that routed to it
    so it points at the section: "primitives: `.lantern/sections/primitives.section` (`node
    <skills>/lantern-setup/scripts/decisions.mjs --file <path>` finds what covers a file)". Only the routing
    line changes in `CLAUDE.md`; the history of the old file stays in git.

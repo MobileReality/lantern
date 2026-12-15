@@ -78,10 +78,11 @@ successor and that the old texts were left alone.
 
 A one-time migration. Do it in one PR.
 
-1. List `docs/adr/` (`git ls-files docs/adr`). Read each file in full.
+1. List the folder `legacy-decisions.mjs` printed (`docs/adr/` or `docs/decisions/`, here `<folder>`) with
+   `git ls-files <folder>`. Read each file in full.
 2. Apply the three-part test to each. One that fails is **dropped**: write no ADR for it, and name it
    and the reason in the PR body. Do not keep a decision log nobody needed.
-3. For each that passes, `docs/adr/NNNN-slug.md` becomes `.lantern/adr/<slug>.adr`: the number dropped,
+3. For each that passes, `docs/adr/NNNN-slug.md` (or the same name in `<folder>`) becomes `.lantern/adr/<slug>.adr`: the number dropped,
    the slug kept (kebab-case; shorten it if it was long). `#opened` is the ADR's own date when the file
    carries one, else the date it was added: `git log --diff-filter=A --format=%cs -- <file>` (the last
    line is the first commit). `#status`: `accepted`, `deprecated` or `superseded <slug>` as the old
@@ -99,8 +100,9 @@ A one-time migration. Do it in one PR.
    reasons `why`, the alternative refused `not-doing`, a condition to reconsider `revisit`, a short
    noun phrase `title`. Keep the author's meaning; do not invent a reason the file does not give.
 6. `node $L/scripts/validate.mjs . --settled` must exit 0.
-7. Delete the old folder: `git rm -r docs/adr`. If `CLAUDE.md` or another instruction file routes to
-   `docs/adr`, repoint that line to `.lantern/adr/` and `node $L/scripts/decisions.mjs --file <path>`.
+7. Compare, then delete: compare each old file with what you wrote and carry every warning, command and
+   detail it held into a text or the PR; delete the folder only when nothing is lost: `git rm -r <folder>`.
+   If `CLAUDE.md` or another instruction file routes to `<folder>`, repoint that line to `.lantern/adr/` and `node $L/scripts/decisions.mjs --file <path>`.
    An attended agent edits the line and shows it in the PR body. An unattended delegate does not edit
    `CLAUDE.md` (it is outside its edit permissions): it reports the exact old and new line in its Report.
 
