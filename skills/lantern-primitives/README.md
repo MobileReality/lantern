@@ -27,5 +27,5 @@ fenced blocks of `SKILL.md`) into a fixture project with a mapped file and a sma
 checks that `validate.mjs . --settled` exits 0 and that `decisions.mjs --file` finds the entry; the same
 section without its `prim` text fails.
 
-Not yet part of the Lantern bundle: it is registered in `scripts/lantern-bundle.mjs` with the plan items
-that wire it into the delegate, reviewer and plan skills.
+Not yet part of the Lantern bundle: it will be registered in `scripts/lantern-bundle.mjs` together with the
+plan items that wire it into the delegate, reviewer and plan skills.
