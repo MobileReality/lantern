@@ -1,6 +1,7 @@
 {
  "text": {
-  "areas-file.mjs": "Parse and load the optional .lantern/areas tree of areas and their feature leaves, with line numbers for syntax errors, and its area texts",
+  "adr.mjs": "Parse and validate the architecture decision files, their links to features and mapped files, their supersede targets and their translated texts",
+  "areas-file.mjs":"Parse and load the optional .lantern/areas tree of areas and their feature leaves, with line numbers for syntax errors, and its area texts",
   "areas-gate.mjs": "The eight deterministic rules that judge a drafted areas tree, with every threshold a named constant and a seeded random baseline for cohesion",
   "areas-propose.mjs": "Derive from the map each feature's partners, feature-to-feature weights and unnamed candidate groups with the share of lines each keeps inside",
   "areas-snapshot.mjs": "Build the snapshot the areas helper reads (blocks, edges, outside systems, platforms, feature texts) from the map, with core blocks for untagged files",
@@ -41,11 +42,11 @@
   "retag-plan.mjs gotcha": "Features used by one platform of their kind are only listed for review; they never block RETAG DONE.",
   "retag.mjs": "Rename, merge or drop outside systems and rename, merge, untag or re-tag features, or mark a file deliberately plumbing, across the whole map, and the feature's leaf in the areas tree, without touching a hash",
   "retag.mjs gotcha": "A finished rename or merge reruns as exit 0, so a mistyped old id is caught only if the new id is unknown too.",
-  "sections.mjs":"Parse and validate project sections, evidence and translated texts",
+  "sections.mjs":"Parse and validate project sections, evidence and translated texts; also the citation check the decision files reuse",
   "systems.mjs": "List, check, seed, suggest merges for and add the canonical outside systems of .lantern/systems with their texts",
   "systems.mjs gotcha": "add refuses a near-duplicate of a listed id unless --allow-similar, and a new id needs --text.",
-  "texts.mjs": "Load map-language texts and check keys and coverage; the areas, systems and platforms text files are read by their own checks",
-  "validate.mjs": "Check map coverage, freshness, relations, texts, vocabulary, cross-platform relations, areas and project metadata; with --require-areas also refuse a map over the areas thresholds that has no passing tree",
+  "texts.mjs": "Load map-language texts and check keys and coverage, with the loader for per-id text files; the areas, systems, platforms, section and decision text files are read by their own checks",
+  "validate.mjs": "Check map coverage, freshness, relations, texts, vocabulary, cross-platform relations, areas, decision files and project metadata; with --require-areas also refuse a map over the areas thresholds that has no passing tree",
   "validate.mjs gotcha": "Vocabulary findings only warn without --strict; cross-platform ones always warn; a malformed .lantern/systems fails.",
   "vocabulary.mjs": "Hold the outside-system list, the channel and generic word lists, name normalisation and the rules that flag platform- or system-named features and unlisted, duplicate or library-like ext targets"
  }
