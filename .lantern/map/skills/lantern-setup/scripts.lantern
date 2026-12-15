@@ -1,6 +1,11 @@
 lantern 1
 # skills/lantern-setup/scripts
 
+skills/lantern-setup/scripts/adr.mjs . service 0ce751bab948
+#feature lantern-sections
+  = skills/lantern-setup/scripts/sections.mjs#checkCite
+  = skills/lantern-setup/scripts/texts.mjs
+
 skills/lantern-setup/scripts/areas-file.mjs . service 7a5a4f4d99e6
 #feature product-areas
   = skills/lantern-setup/scripts/lib.mjs
@@ -195,7 +200,7 @@ skills/lantern-setup/scripts/retag.mjs . script 33d0a65f2832
   = skills/lantern-setup/scripts/retag-edit.mjs
   = skills/lantern-setup/scripts/vocabulary.mjs
 
-skills/lantern-setup/scripts/sections.mjs . service a76097123c95
+skills/lantern-setup/scripts/sections.mjs . service 757cf8c67f2b
 #feature lantern-sections
   = skills/lantern-setup/scripts/lib.mjs
   = skills/lantern-setup/scripts/texts.mjs
@@ -209,12 +214,13 @@ skills/lantern-setup/scripts/systems.mjs . script 90a37edf65f4
   = skills/lantern-setup/scripts/lib.mjs
   = skills/lantern-setup/scripts/vocabulary.mjs
 
-skills/lantern-setup/scripts/texts.mjs . service 68f56c63874c
+skills/lantern-setup/scripts/texts.mjs . service 4fc5b83380ff
 #feature map-setup
   = skills/lantern-setup/scripts/lib.mjs
 
-skills/lantern-setup/scripts/validate.mjs . script 4b5ee241c274
+skills/lantern-setup/scripts/validate.mjs . script cddd10ae309d
 #feature map-setup
+  = skills/lantern-setup/scripts/adr.mjs#checkAdrs
   = skills/lantern-setup/scripts/areas-file.mjs
   = skills/lantern-setup/scripts/areas-required.mjs#areasRequirement
   = skills/lantern-setup/scripts/areas-validate.mjs#checkAreas

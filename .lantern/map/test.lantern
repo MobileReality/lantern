@@ -492,6 +492,11 @@ test/languages.test.ts . test dc7224005092
   < src/shared/settings-registry.ts#SETTING_DEFAULTS
   < src/shared/settings-registry.ts#settingSchema
 
+test/lantern-adr-validate.test.ts . test 2912be02aa54
+#feature lantern-sections
+  = skills/lantern-setup/scripts/validate.mjs
+  = test/helpers/lantern-vocab-project.ts
+
 test/lantern-areas-check.test.ts . test ccff56053b30
 #feature product-areas
   = skills/lantern-setup/scripts/areas.mjs
