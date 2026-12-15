@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { checkCite, parseCite } from './sections.mjs';
-import { LANG_DIR, listLangs, loadScopedTexts, scopedText } from './texts.mjs';
+import { LANG_DIR, isAdrLangFile, listLangs, loadScopedTexts, scopedText } from './texts.mjs';
 
 export const ADR_DIR = '.lantern/adr';
 export const ADR_HEADER = 'lantern-adr 1';
@@ -152,7 +152,7 @@ function orphanFiles(root, adrs, warnings) {
         const dir = path.join(path.resolve(root), LANG_DIR, code, 'adr');
         if (!fs.existsSync(dir)) continue;
         for (const name of fs.readdirSync(dir)) {
-            if (name.endsWith('.json') && !known.has(name.slice(0, -'.json'.length))) warnings.push(`orphan file: ${LANG_DIR}/${code}/adr/${name} (no ${ADR_DIR}/${name.slice(0, -'.json'.length)}${ADR_EXT})`);
+            if (name.endsWith('.json') && isAdrLangFile(`${LANG_DIR}/${code}/adr/${name}`, code) && !known.has(name.slice(0, -'.json'.length))) warnings.push(`orphan file: ${LANG_DIR}/${code}/adr/${name} (no ${ADR_DIR}/${name.slice(0, -'.json'.length)}${ADR_EXT})`);
         }
     }
 }

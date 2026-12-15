@@ -35,6 +35,14 @@ describe('validate.mjs ADR files', () => {
     expect(result.out).not.toContain('adr ');
   });
 
+  it('keeps the map texts of a source folder named adr', () => {
+    const root = makeVocabProject({ files: [{ path: 'src/a.ts' }, { path: 'adr/tools/gen.ts' }] });
+    const result = runScript('validate.mjs', [root]);
+    expect(result.out).not.toContain('orphan file');
+    expect(result.out).not.toContain('no en text');
+    expect(result.status).toBe(0);
+  });
+
   it('accepts an ADR with its links and texts', () => {
     const result = validate({ 'keep-adrs': { texts: { ...FULL_TEXTS, 'not-doing': 'a numbered folder', revisit: 'when ADRs outgrow files' } } });
     expect(result.out).toContain('adr keep-adrs (accepted): features 1, files 1 — OK');

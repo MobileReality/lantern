@@ -16,7 +16,7 @@ export function isSectionLangFile(rel, code) {
 
 export function isAdrLangFile(rel, code) {
     const prefix = `${LANG_DIR}/${code}/adr/`;
-    return rel.startsWith(prefix) && !rel.slice(prefix.length).includes('/');
+    return rel.startsWith(prefix) && !rel.slice(prefix.length).includes('/') && !rel.endsWith('.lantern.json');
 }
 
 export function loadScopedTexts(root, ids, fileOf) {
