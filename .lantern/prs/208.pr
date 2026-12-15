@@ -1,0 +1,49 @@
+lantern-pr 1
+# 208
+#title Print covering primitives and ADRs in plan impact
+#url https://github.com/MobileReality/lantern/pull/208
+#branch feat/plan-impact-decisions
+#base feat/primitives-and-adr
+#opened 2026-12-15
+#head a54691542d63dbfdf7b9c3ac4e7b6a21bfad5c89
+#describe what plan.mjs impact prints the primitives and live ADRs that cover its seeds under their own heading, and --json carries them.
+#describe what The impact skill tells the planner to supersede or avoid breaking an accepted ADR and to reuse a listed primitive.
+#describe before Impact ended after the outside systems.
+#describe after Impact adds a primitives and decisions block with kind, id, where and one line of text.
+#describe verified pnpm run typecheck and pnpm test green; the new tests fail without the script change.
+#plan primitives-and-adr s4.4
+~ skills/lantern-plan-impact/SKILL.md
+~ skills/lantern-plan/README.md
+~ skills/lantern-plan/scripts/messages.json
+~ skills/lantern-plan/scripts/plan-impact.mjs
+~ skills/lantern-plan/scripts/plan.mjs
+~ test/lantern-plan-commands.test.ts
+#order skills/lantern-plan/scripts/plan-impact.mjs
+#order skills/lantern-plan/scripts/plan.mjs
+#order skills/lantern-plan/scripts/messages.json
+#order skills/lantern-plan-impact/SKILL.md
+#order skills/lantern-plan/README.md
+#order test/lantern-plan-commands.test.ts
+#story A planner sees the decisions on what they touch
+#step actor A planner
+#step action runs impact on a file
+#file skills/lantern-plan/scripts/plan.mjs
+#step subject the plan's impact report
+#file skills/lantern-plan/scripts/plan-impact.mjs
+#below interaction Reads which primitives to reuse and which ADRs hold
+#file test/lantern-plan-commands.test.ts
+#below consequence Impact listed files and systems only => Impact also lists covering primitives and ADRs
+#guide Plan impact now shows the primitives and ADRs that cover the files a plan starts from.
+#risk low Read-only addition to one command; a project with no primitives or ADRs prints nothing new.
+#gstep careful Impact asks the decision query
+#gwhy This is where the covering primitives and live ADRs are looked up and printed, so a planner sees them next to the dependents.
+#ghunk skills/lantern-plan/scripts/plan-impact.mjs
+#ghunk skills/lantern-plan/scripts/plan.mjs
+#ghunk skills/lantern-plan/scripts/messages.json
+#gstep skim The planner is told to use them
+#gwhy Listing entries changes nothing unless the planner supersedes a broken ADR or reuses a listed primitive.
+#ghunk skills/lantern-plan-impact/SKILL.md
+#ghunk skills/lantern-plan/README.md
+#gstep skim The new output is tested
+#gwhy Proves a cited file shows its primitive and live ADR, never a deprecated one, and that none breaks nothing.
+#ghunk test/lantern-plan-commands.test.ts
