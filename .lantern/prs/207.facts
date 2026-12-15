@@ -1,0 +1,37 @@
+lantern-facts 1
+# 207
+#title Make the reviewer block changes that break a recorded decision
+#url https://github.com/MobileReality/lantern/pull/207
+#branch feat/reviewer-reads-decisions
+#base 9a86aac3f252197e3ba02f765fde91bd76611826
+#head 23a1fca1b256008bc56daf49be67f2036f69f543
+#purpose The reviewer blocks a change that breaks a recorded decision or reinvents a primitive.
+
+fact ~ reviewer.decisions-block rules decision ticket skills
+#say A reviewer in a project with a Lantern map looks up the decisions covering the changed files and blocks a change that breaks an accepted ADR, duplicates a listed primitive or composes a refused module, naming the entry.
+#was A change could contradict a recorded decision or duplicate a primitive and still pass review.
+#why The plan item asks that recorded decisions and primitives are enforced at review, not only read by the author.
+@ skills/lantern-code-reviewer/SKILL.md### 3a. Read what the project decided
+@test test/lantern-code-reviewer.test.ts#"blocks a change that breaks an accepted ADR or reinvents a primitive, citing the entry, after running decisions.mjs on the changed files"
+
+fact + reviewer.decisions-context rules decision ticket skills
+#say A proposed ADR is only context for the reviewer, and a change that supersedes an ADR is accepted only when the new ADR and the old one's superseded status are in the same diff.
+#why A proposed decision is not yet binding, while a silent departure from an accepted one loses the record of why.
+@ skills/lantern-code-reviewer/SKILL.md#- A proposed ADR is context, never blocking.
+@test test/lantern-code-reviewer.test.ts##status superseded <slug>
+
+fact + reviewer.entries-reviewed rules decision ticket skills partial
+#say A new or changed primitive or ADR in a diff is reviewed against its own skill, and a needless entry is a finding.
+#why Entries written by the change itself would otherwise grow the record unchecked.
+#gap The test pins the wording of the rule, not how a reviewer applies it.
+@ skills/lantern-code-reviewer/SKILL.md#- A new or changed prim or ADR in the diff is reviewed against its skill: a prim cites a real symbol
+
+fact ~ reviewer.citation rules decision ticket skills
+#say A blocking finding may cite a decision entry by path and id instead of a skill rule.
+#was A blocking finding had to cite a skill and a rule.
+#why Decisions live in the project's map, not in a skill, so they need their own citation form.
+@ skills/lantern-code-reviewer/SKILL.md#- **Every blocking finding cites a skill and a rule, or a decision entry by path and id.** No citation, no block.
+
+ceremony test-skill-allowlist
+#say The bundle test accepts the two decision skills as names that are not bundled yet.
+@test test/lantern-code-reviewer.test.ts#DECISION_SKILLS
