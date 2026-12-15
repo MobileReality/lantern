@@ -6,7 +6,7 @@ skills/lantern-adr/README.md . skill e807353c5eee
   @ skills/lantern-setup/references/adr-format.md
   @ skills/lantern-setup/scripts/decisions.mjs
 
-skills/lantern-adr/SKILL.md . skill fdd051c63bc3
+skills/lantern-adr/SKILL.md . skill 30bad14e8112
 #feature map-setup
   @ skills/lantern-setup/references/adr-format.md
   @ skills/lantern-setup/scripts/decisions.mjs
