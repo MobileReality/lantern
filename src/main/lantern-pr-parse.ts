@@ -1,3 +1,5 @@
+import { ADR_ACTION, ADR_REF_TAG, PRIMITIVE_REF_TAG, PRIMITIVE_USE } from '@shared/lantern-kinds';
+import type { AdrAction, PrimitiveUse } from '@shared/lantern-kinds';
 import { PLAN_REF } from '../../skills/lantern-plan/scripts/plan-format.mjs';
 import { hasControlCharacter } from '../shared/control-characters';
 import { REASON_MAX_CHARS } from '../shared/reason';
@@ -7,7 +9,7 @@ import type { FlowLine } from './lantern-flow-parse';
 import { matchGuideLine, parseGuideLines } from './lantern-guide-parse';
 import type { GuideLine } from './lantern-guide-parse';
 import { decodePath } from './lantern-parse';
-import type { LanternFlowStory, LanternGuide, LanternPrDescription, LanternPrFileKind, LanternPrPlanRef } from './lantern-types';
+import type { LanternFlowStory, LanternGuide, LanternPrAdrRef, LanternPrDescription, LanternPrFileKind, LanternPrPlanRef, LanternPrPrimitiveRef } from './lantern-types';
 
 const PR_FORMAT_HEADER = 'lantern-pr 1';
 const PR_DIR = '.lantern/prs';
@@ -23,6 +25,12 @@ const ISO_DATE = /^\d{4}-\d{2}-\d{2}(?:T\S*)?$/;
 const FULL_SHA = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
 const ORDER_LINE = /^#order[ \t]+(\S+)[ \t]*$/;
 const REASON_LINE = /^#(?:reason|why)[ \t]+(\S+)[ \t]+(.*?)[ \t]*$/;
+const PRIMITIVE_LINE = new RegExp(`^#${PRIMITIVE_REF_TAG}[ \\t]+(\\S+)[ \\t]+(\\S+)[ \\t]*$`);
+const ADR_LINE = new RegExp(`^#${ADR_REF_TAG}[ \\t]+(\\S+)[ \\t]+(\\S+)[ \\t]*$`);
+const PRIMITIVE_ID = /^[A-Za-z0-9_$][\w$.:-]*$/;
+const ADR_SLUG = /^[a-z][a-z0-9-]*$/;
+const PRIMITIVE_USES: readonly string[] = Object.values(PRIMITIVE_USE);
+const ADR_ACTIONS: readonly string[] = Object.values(ADR_ACTION);
 const KINDS: Record<string, LanternPrFileKind> = { '+': 'added', '~': 'modified', '-': 'removed' };
 
 interface ParsedPrFile {
@@ -42,6 +50,8 @@ interface ParsedPr {
   summary: string | null;
   description?: LanternPrDescription;
   plans?: LanternPrPlanRef[];
+  primitives?: LanternPrPrimitiveRef[];
+  adrs?: LanternPrAdrRef[];
   files: ParsedPrFile[];
   ordered?: boolean;
   flow?: LanternFlowStory[];
@@ -70,6 +80,10 @@ function isSafePath(rel: string) {
   return !!rel && !rel.startsWith('/') && !rel.includes('\\') && !rel.split('/').some((seg) => seg === '..' || seg === '.' || seg === '');
 }
 
+function addRef<T>(refs: T[], ref: T, same: (a: T, b: T) => boolean) {
+  if (!refs.some((seen) => same(seen, ref))) refs.push(ref);
+}
+
 function fail(error: string): PrParseResult {
   return { pr: null, error };
 }
@@ -88,6 +102,8 @@ function parseRecord(text: string, fileName: string, spec: RecordSpec): PrParseR
   const guideLines: GuideLine[] = [];
   const describeLines: string[] = [];
   const plans: LanternPrPlanRef[] = [];
+  const primitives: LanternPrPrimitiveRef[] = [];
+  const adrs: LanternPrAdrRef[] = [];
   let id: string | null = null;
   for (let i = 1; i < lines.length; i++) {
     const line = lines[i];
@@ -116,6 +132,16 @@ function parseRecord(text: string, fileName: string, spec: RecordSpec): PrParseR
       const planRef = PLAN_REF.exec(line);
       if (planRef) {
         if (!plans.some((p) => p.slug === planRef[1] && p.item === planRef[2])) plans.push({ slug: planRef[1], item: planRef[2] });
+        continue;
+      }
+      const primitiveRef = PRIMITIVE_LINE.exec(line);
+      if (primitiveRef) {
+        if (PRIMITIVE_USES.includes(primitiveRef[1]) && PRIMITIVE_ID.test(primitiveRef[2])) addRef(primitives, { use: primitiveRef[1] as PrimitiveUse, id: primitiveRef[2] }, (a, b) => a.use === b.use && a.id === b.id);
+        continue;
+      }
+      const adrRef = ADR_LINE.exec(line);
+      if (adrRef) {
+        if (ADR_ACTIONS.includes(adrRef[1]) && ADR_SLUG.test(adrRef[2])) addRef(adrs, { action: adrRef[1] as AdrAction, slug: adrRef[2] }, (a, b) => a.action === b.action && a.slug === b.slug);
         continue;
       }
       const describeRaw = matchDescribeLine(line);
@@ -173,6 +199,8 @@ function parseRecord(text: string, fileName: string, spec: RecordSpec): PrParseR
       summary: keys.get('summary') || null,
       ...(description ? { description } : {}),
       ...(plans.length > 0 ? { plans } : {}),
+      ...(primitives.length > 0 ? { primitives } : {}),
+      ...(adrs.length > 0 ? { adrs } : {}),
       files: [...first, ...rest],
       ...(rank.length > 0 ? { ordered: true } : {}),
       ...(flow.stories.length > 0 ? { flow: flow.stories } : {}),

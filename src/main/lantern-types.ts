@@ -1,5 +1,5 @@
 import type { LanternBrokenPlan } from '../shared/lantern-plan-fix';
-import type { LanternAdrStatus, PRIMITIVES_SECTION } from '@shared/lantern-kinds';
+import type { AdrAction, LanternAdrStatus, PRIMITIVES_SECTION, PrimitiveUse } from '@shared/lantern-kinds';
 import type { LanternPlanView } from './lantern-plan-view-types';
 
 type Arrow = '>' | '<' | '=' | '@';
@@ -259,6 +259,16 @@ interface LanternPrPlanRef {
   item: string;
 }
 
+interface LanternPrPrimitiveRef {
+  use: PrimitiveUse;
+  id: string;
+}
+
+interface LanternPrAdrRef {
+  action: AdrAction;
+  slug: string;
+}
+
 interface LanternPrPerson {
   name: string;
   avatar?: string;
@@ -291,6 +301,8 @@ interface LanternPr {
   summary?: string;
   description?: LanternPrDescription;
   plans?: LanternPrPlanRef[];
+  primitives?: LanternPrPrimitiveRef[];
+  adrs?: LanternPrAdrRef[];
   files: LanternPrFile[];
   ordered?: boolean;
   flow?: LanternFlowStory[];
@@ -378,7 +390,9 @@ export type {
   LanternPrInfo,
   LanternPrOverlay,
   LanternPrPerson,
+  LanternPrAdrRef,
   LanternPrPlanRef,
+  LanternPrPrimitiveRef,
   LanternPrReviewer,
   LanternPrState,
   LanternPlatform,

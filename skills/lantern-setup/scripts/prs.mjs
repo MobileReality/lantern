@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { decodePath, hasControlCharacter } from './lib.mjs';
 import { PLAN_REF, PLAN_TAG, isIsoDate } from './plan-ref.mjs';
+import { ADR_SHAPE, ADR_TAG, PRIMITIVE_SHAPE, PRIMITIVE_TAG, parseAdrRef, parsePrimitiveRef } from './pr-decisions.mjs';
 import { DESCRIBE_TAG, parseDescribeLines } from './prdescribe.mjs';
 import { FLOW_TAGS, parseFlowLines } from './prflow.mjs';
 import { GUIDE_TAGS, parseGuideLines } from './prguide.mjs';
@@ -45,7 +46,10 @@ export function reasonProblem(reason) {
     return null;
 }
 
-const PLAN_TAG_LINE = new RegExp(`^#${PLAN_TAG}(?:[ \\t]|$)`);
+const tagLine = (tag) => new RegExp(`^#${tag}(?:[ \\t]|$)`);
+const PLAN_TAG_LINE = tagLine(PLAN_TAG);
+const PRIMITIVE_TAG_LINE = tagLine(PRIMITIVE_TAG);
+const ADR_TAG_LINE = tagLine(ADR_TAG);
 
 function parsePlanEntries(entries, errors) {
     const plans = [];
@@ -65,6 +69,26 @@ function parsePlanEntries(entries, errors) {
     return plans;
 }
 
+function parseRefEntries(entries, { tag, shape, parse, same, label }, errors) {
+    const refs = [];
+    for (const { line, where } of entries) {
+        const ref = parse(line);
+        if (!ref) {
+            errors.push(`${where}: #${tag} must be "${shape}", got "#${tag} ${line.replace(tagLine(tag), '').trim()}"`);
+            continue;
+        }
+        if (refs.some((seen) => same(seen, ref))) {
+            errors.push(`${where}: duplicate #${tag} ${label(ref)}`);
+            continue;
+        }
+        refs.push(ref);
+    }
+    return refs;
+}
+
+const PRIMITIVE_REFS = { tag: PRIMITIVE_TAG, shape: PRIMITIVE_SHAPE, parse: parsePrimitiveRef, same: (a, b) => a.use === b.use && a.id === b.id, label: (ref) => `${ref.use} ${ref.id}` };
+const ADR_REFS = { tag: ADR_TAG, shape: ADR_SHAPE, parse: parseAdrRef, same: (a, b) => a.action === b.action && a.slug === b.slug, label: (ref) => `${ref.action} ${ref.slug}` };
+
 export function parsePr(text, file) {
     return parseRecord(text, file, PR_SPEC);
 }
@@ -82,6 +106,8 @@ function parseRecord(text, file, spec) {
     const files = [];
     const reasonEntries = [];
     const planEntries = [];
+    const primitiveEntries = [];
+    const adrEntries = [];
     const orders = [];
     const flowLines = [];
     const guideLines = [];
@@ -126,6 +152,14 @@ function parseRecord(text, file, spec) {
             }
             if (PLAN_TAG_LINE.test(line)) {
                 planEntries.push({ line, where });
+                return;
+            }
+            if (PRIMITIVE_TAG_LINE.test(line)) {
+                primitiveEntries.push({ line, where });
+                return;
+            }
+            if (ADR_TAG_LINE.test(line)) {
+                adrEntries.push({ line, where });
                 return;
             }
             const describeLine = /^#([a-z]+)(?:[ \t]+(.*))?$/.exec(line);
@@ -216,6 +250,8 @@ function parseRecord(text, file, spec) {
     }
 
     const plans = parsePlanEntries(planEntries, errors);
+    const primitives = parseRefEntries(primitiveEntries, PRIMITIVE_REFS, errors);
+    const adrs = parseRefEntries(adrEntries, ADR_REFS, errors);
     const flow = parseFlowLines(flowLines, listed);
     errors.push(...flow.errors);
     const guide = parseGuideLines(guideLines, listed);
@@ -263,6 +299,8 @@ function parseRecord(text, file, spec) {
         }),
         order,
         plans,
+        primitives,
+        adrs,
         flow: flow.errors.length ? [] : flow.stories,
         guide: guide.guide,
         description: describe.description,
