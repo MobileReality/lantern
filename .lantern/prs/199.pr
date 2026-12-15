@@ -1,0 +1,55 @@
+lantern-pr 1
+# 199
+#title Validate ADR files in .lantern/adr
+#url https://github.com/MobileReality/lantern/pull/199
+#branch feat/adr-validate
+#base feat/primitives-and-adr
+#opened 2026-12-15
+#head 26fb2d07176cfea6dd2403c7281b78302f2084c3
+#describe what validate.mjs now checks decision files: header, title equal to the file name, opened date, status, links to features and mapped files, and the primary-language title, doing and why texts.
+#describe what adr-format.md states the format and the three-part test for when a decision is written.
+#describe before A decision file in the adr folder was ignored.
+#describe after A superseded decision with no or an unknown target, a missing why, an unknown feature or an unmapped file fails the check.
+#describe verified pnpm run typecheck and pnpm test are green; the new test fails with the validate hook reverted.
+#plan primitives-and-adr s1.2
++ skills/lantern-setup/references/adr-format.md
++ skills/lantern-setup/scripts/adr.mjs
++ test/lantern-adr-validate.test.ts
+~ skills/lantern-setup/references/format.md
+~ skills/lantern-setup/scripts/sections.mjs
+~ skills/lantern-setup/scripts/texts.mjs
+~ skills/lantern-setup/scripts/validate.mjs
+#order skills/lantern-setup/scripts/adr.mjs
+#order skills/lantern-setup/references/adr-format.md
+#order skills/lantern-setup/scripts/texts.mjs
+#order skills/lantern-setup/scripts/sections.mjs
+#order skills/lantern-setup/scripts/validate.mjs
+#order skills/lantern-setup/references/format.md
+#order test/lantern-adr-validate.test.ts
+#story A decision file is checked like the rest of the map
+#step actor An agent
+#file skills/lantern-setup/references/adr-format.md
+#step action writes a decision file for
+#file skills/lantern-setup/scripts/adr.mjs
+#step subject the project's Lantern map
+#file skills/lantern-setup/scripts/validate.mjs
+#below interaction can now record a decision, its status and the files it covers
+#below consequence a decision file was never looked at => one with no why or a bad supersede target fails the check
+#guide The map check now reads decision files and fails the ones that are incomplete or point at nothing.
+#risk low A new check on a folder no project has yet; shared helpers moved with their tests still green.
+#crucial skills/lantern-setup/scripts/adr.mjs Joins the section citation check and the text loader into one decision check.
+#gstep careful The decision file rules
+#gwhy Everything else calls these checks. They decide what makes a decision file valid.
+#ghunk skills/lantern-setup/scripts/adr.mjs
+#ghunk skills/lantern-setup/references/adr-format.md
+#gstep careful Shared text and citation helpers
+#gwhy Decisions reuse what sections already do, so it moved into helpers; the adr text folder must not swallow a source folder named adr.
+#ghunk skills/lantern-setup/scripts/texts.mjs
+#ghunk skills/lantern-setup/scripts/sections.mjs
+#gstep skim Run it with the rest of the map
+#gwhy The check only matters if validate runs it and the layout names the folder.
+#ghunk skills/lantern-setup/scripts/validate.mjs
+#ghunk skills/lantern-setup/references/format.md
+#gstep skim The test
+#gwhy Proves valid files pass and each broken kind fails, and fails without the hook.
+#ghunk test/lantern-adr-validate.test.ts
