@@ -163,9 +163,13 @@ the PR, never touch anything else on the remote. Everything outside those two ac
 *(Lantern)* Every push is plain, below: after the PR exists you push the same branch again,
 carrying only `.lantern/` (a step 2a merge may bring the target's commits too).
 
-Where the project has a primitives map, compose what it names and **never write to it unless your
-brief names it as the task**: it is shared state you cannot get agreement for, and a gap you find is
-reported, not filled. Told which file to write, write it.
+**Primitives and decisions** *(Lantern)*. Before you write a helper, wrapper, guard or check, run
+`node <Skills>/lantern-setup/scripts/decisions.mjs --file <path>` for each file you change (the brief's
+`Context` may already list what applies). Compose a primitive it lists rather than writing your own, and
+never contradict an accepted ADR without superseding it (`lantern-adr`). From evidence in your own change
+only, you may add or expand a `prim` or add an ADR, as `lantern-primitives` and `lantern-adr` say; read the
+one you need when you write an entry, not on every run. Write them after the map `finish` loop: a citation
+of a file you just added fails `validate.mjs` until that file is mapped.
 
 ## Green before you report
 
@@ -188,7 +192,7 @@ Loop until both hold at the same time:
    not found, stop: push nothing, open no PR, and report "reviewer agent missing" with the install
    hint (`node scripts/install-skills.mjs <project>` in the Lantern repo, or reopen the project in
    Lantern). Never fall back to `general-purpose` and never review the diff yourself in its place.
-   Where the project has a primitives map, name its path in the spawn prompt as part of the rubric.
+   Where the map has a primitives section or ADRs, tell it to check what you recorded against them.
 3. Green? Stop. Otherwise fix every blocking finding and every failing Verify, and go back to 1.
 
 If Verify fails on a commit made **after** the verdict, revert that commit — don't chase it with
@@ -385,6 +389,9 @@ the map records no model) and `## Procedure` step 3 first.
     **With no host PR** (`push`, `local`) the same call without `<id>`, `--url` and `--title`: it writes the local record (see "Delivery"). Everything below about this step holds for both.
     `--branch` is required: your local branch is `worktree-agent-<id>`, the record names the pushed
     one. Exit 1 (it refused): a refusal your record rules name is fixed as they say, then run `pr` again; for any other refusal (wrong branch, second record) stop and report its message verbatim; the branch is already pushed.
+    **What you used:** add `--primitive used|added|expanded:<id>` for each primitive you composed, wrote or
+    extended and `--adr added|superseded:<slug>` for each ADR you wrote or replaced (`used:<id>`, `added:<slug>`),
+    naming only what the change really did; `verify` is red on an id or slug the map lacks. Re-runs carry them again.
     **A brief with `Plan: <slug>, item <id>`** (a Lantern plan): add `--plan <slug> --item <id>` to this command
     (`--item` again for each further item the brief names). That writes the `#plan` line that ticks the item.
     `pr` refuses a plan or item that does not exist (exit 1): stop and report its message verbatim. Never
@@ -487,8 +494,8 @@ Your final message is all anyone sees. Include, every item, compressed but never
   Don't characterise what that definition contains. Report `n/a` only for a figure the notification
   didn't give you, never a guess
 - every decision this brief didn't settle
-- where the project has a primitives map: which entries you composed, which you extended, and any
-  capability it lacked that you had to write yourself
+- primitives and ADRs: which you composed (`used`), added, expanded or superseded, by id or slug, and any
+  capability that had none that you wrote yourself
 - *(Lantern)* files re-mapped: the count and the paths (from the `finish` work lists); the PR record
   path `.lantern/prs/<id>.pr` (with no host PR, the local record path `.lantern/local/<branch>.branch` and
   that it is not committed); the SHAs of the map commit and the record commit (none for a local record), marked unreviewed;
@@ -501,10 +508,9 @@ Your final message is all anyone sees. Include, every item, compressed but never
 - what to check by hand first
 - **the pull request URL**, or why there isn't one (`Delivery: push` or `local`: the branch name and that no PR was opened by choice)
 
-## When the project has a primitives map
+## When the map has primitives or ADRs
 
-The Report and the PR body say which primitives were composed, which extended, and which gap was
-hit; in the PR body it is a clause on the one-line footer, not a section. Tell your reviewer the map
-is part of the rubric, by its path, so "wrote its own X where the map names one" is an ordinary
-blocking finding. **A gap is not a blocking finding**: where the map names nothing for what the
-change needed, write your own and say so in the Report.
+The Report and the PR body name what you used, added, expanded or superseded: in the PR body a clause on
+the one-line footer, not a section. Tell your reviewer the map's primitives section and ADRs are part of the
+rubric, so "wrote its own X where a primitive names one" is an ordinary blocking finding. **A gap is not a
+blocking finding**: where nothing covers what the change needed, write your own and say so in the Report.

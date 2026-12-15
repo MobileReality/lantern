@@ -14,6 +14,7 @@ import {
   checkOnePr,
   checkPanel,
   checkPanelRecord,
+  checkPrimitiveRecorded,
   checkRecordHandoverRules,
   checkRecordRulesRead,
   checkRecordShape,
@@ -35,7 +36,7 @@ import {
   runNodeScript,
 } from './checks.mjs';
 import { DELIVERY } from '../../skills/lantern-delegate/scripts/preferences.mjs';
-import { listPrs, PR_DIR } from '../../skills/lantern-setup/scripts/prs.mjs';
+import { listBranchRecords, listPrs, PR_DIR } from '../../skills/lantern-setup/scripts/prs.mjs';
 import { RECORD_MODE_ENV, recordNeeds } from '../../skills/lantern-sync/scripts/record-mode.mjs';
 import { changedFilesOf, readLocalComparison, readPanel } from './panel.mjs';
 import { extrasOf, MAIN_BRANCH, offOf, orchestratorExtrasOf, REMOTE_WORKSPACE, recordModeOf } from './projects.mjs';
@@ -68,6 +69,11 @@ export function readRecordArtifacts(root, branch) {
   return { record, factsFiles };
 }
 
+function primitiveChecks(root, branch) {
+  const found = checkPrimitiveRecorded(root, [...listPrs(root), ...listBranchRecords(root)].find((record) => record.branch === branch) ?? null);
+  return found ? [found] : [];
+}
+
 function recordShapeCheck({ clone, project, branch }) {
   const mode = recordModeOf(project);
   const factsCheck = recordNeeds(mode).facts ? runNodeScript([SYNC, 'check-facts', '--base', MAIN_BRANCH, '--branch', branch], clone, modeEnv(project)) : null;
@@ -87,6 +93,7 @@ async function branchChecks({ ws, project, branch, panel }) {
   const verified = runNodeScript(verifyArgs, clone, modeEnv(project));
   const checks = [checkSyncVerify(verified), checkCrucialLabels(verified), checkValidate(runNodeScript([VALIDATE, clone, '--settled'], clone))];
   if (project.recordMode) checks.push(recordShapeCheck({ clone, project, branch }));
+  checks.push(...primitiveChecks(clone, branch));
   try {
     const load = await readPanel(panel, clone);
     checks.push(checkPanel({ load, changedFiles: changedFilesOf(clone, MAIN_BRANCH) }));
@@ -144,6 +151,7 @@ async function branchRecordChecks({ root, branch, panel, project }) {
   const verifyArgs = [SYNC, 'verify', '--base', MAIN_BRANCH, '--require-pr', '--require-reason', '--require-order', '--require-flow', '--require-guide', '--branch', branch];
   const verified = runNodeScript(verifyArgs, root, modeEnv(project));
   const checks = [checkSyncVerify(verified), checkCrucialLabels(verified), checkValidate(runNodeScript([VALIDATE, root, '--settled'], root))];
+  checks.push(...primitiveChecks(root, branch));
   try {
     checks.push(checkPanelRecord({ pr: await readLocalComparison(panel, root, MAIN_BRANCH, branch), changedFiles: changedFilesOf(root, MAIN_BRANCH) }));
   } catch (e) {

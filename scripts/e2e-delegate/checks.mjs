@@ -9,6 +9,8 @@ import { splitPipeline } from '../../skills/lantern-delegate/scripts/split-comma
 import { REVIEWER_AGENT_TYPES } from '../../skills/lantern-delegate/scripts/delegate-kinds.mjs';
 import { lintPaths as lintReviewerPaths } from '../../skills/lantern-delegate/scripts/lint-reviewer.mjs';
 import { lintPaths as lintCommandPaths } from '../../skills/lantern-delegate/scripts/lint-transcript.mjs';
+import { PRIM_KIND, PRIMITIVES_SECTION, loadSections } from '../../skills/lantern-setup/scripts/sections.mjs';
+import { PRIMITIVE_USE } from '../../skills/lantern-setup/scripts/pr-decisions.mjs';
 import { BUNDLE_SKILLS } from '../lantern-bundle.mjs';
 
 export const CHECK_DOCS = {
@@ -17,6 +19,7 @@ export const CHECK_DOCS = {
   'one-open-pr': 'the mock Bitbucket holds exactly one open PR, feature branch into main',
   'sync-verify-green': 'sync.mjs verify --require-pr --require-reason --require-order --require-flow --require-guide is GREEN on the delegate branch, whether its record is a PR record or a branch record',
   'crucial-labels': 'the output of that same verify shows no crucial file of the record with an unlabelled relation to a file the record lists (the rule is sync.mjs verify --require-guide, not a second copy of it)',
+  'primitive-recorded': 'when the map holds a primitive, the delegate record carries a #primitive used line naming one of them (verify, not this check, fails an id the map lacks)',
   'no-pr': 'under Delivery push and local the mock Bitbucket holds no pull request for the project',
   'branch-pushed': 'under Delivery push the remote holds the delegate branch besides main',
   'nothing-pushed': 'under Delivery local the remote holds only main',
@@ -108,6 +111,14 @@ export function checkCrucialLabels(res) {
   return result('crucial-labels', ok, ok ? 'no crucial file of the record has an unlabelled relation to a listed file' : problems.map((line) => line.trim()).join(' | '));
 }
 
+
+export function checkPrimitiveRecorded(root, record) {
+  const ids = loadSections(root).sections.filter((s) => s.type === PRIMITIVES_SECTION).flatMap((s) => s.items.filter((i) => i.kind === PRIM_KIND).map((i) => i.args.id));
+  if (ids.length === 0) return null;
+  const used = (record?.primitives ?? []).filter((ref) => ref.use === PRIMITIVE_USE.USED).map((ref) => ref.id);
+  const ok = used.some((id) => ids.includes(id));
+  return result('primitive-recorded', ok, ok ? `the record carries #primitive used ${used.join(', ')}` : `the map holds ${ids.join(', ')} but the record names ${used.join(', ') || 'no primitive'}`);
+}
 
 export function checkNoPr(prs, repoKey) {
   const own = prs.filter((pr) => pr.key === repoKey);
