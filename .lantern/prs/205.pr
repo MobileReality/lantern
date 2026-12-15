@@ -1,0 +1,36 @@
+lantern-pr 1
+# 205
+#title refactor: name decision kinds, ADR statuses and the primitives section as constants
+#url https://github.com/MobileReality/lantern/pull/205
+#branch chore/decision-kind-constants
+#base feat/primitives-and-adr
+#opened 2026-12-15
+#head 0e80a41161065b5405597155bc061d0b221ca3ab
+#describe what Decision kinds, ADR statuses and the primitives section name become exported constants; renderEntry is a switch on the kind.
+#describe before Strings such as 'adr', 'prim' and 'accepted' were typed in several places.
+#describe after They come from KINDS, STATUS and the sections constants; output is unchanged.
+#describe verified pnpm run typecheck and pnpm test green.
+~ skills/lantern-setup/scripts/adr.mjs
+~ skills/lantern-setup/scripts/decisions.mjs
+~ skills/lantern-setup/scripts/sections.mjs
+#order skills/lantern-setup/scripts/sections.mjs
+#order skills/lantern-setup/scripts/adr.mjs
+#order skills/lantern-setup/scripts/decisions.mjs
+#story Decisions query reads from shared names
+#step actor A maintainer
+#step action adds a decision kind or status
+#step subject the decisions query
+#file skills/lantern-setup/scripts/decisions.mjs
+#below interaction Changes one named constant instead of several strings
+#below consequence Kinds and statuses were retyped in many places => They are defined once and reused
+#guide Decision kinds, ADR statuses and the primitives section name are named constants, and entries render by switch.
+#risk low Same values and output; the existing decision, ADR and section tests stay green unchanged.
+#gstep skim Names for the primitives section and its item kinds
+#gwhy Defined once next to the schema they key, so other scripts stop retyping them.
+#ghunk skills/lantern-setup/scripts/sections.mjs
+#gstep careful Names for the ADR statuses
+#gwhy One frozen status object feeds the status list, so the liveness rule can derive from it.
+#ghunk skills/lantern-setup/scripts/adr.mjs
+#gstep careful Decision kinds, live statuses and the switch
+#gwhy Entry builders, sort order and rendering share one kind constant; output must not change.
+#ghunk skills/lantern-setup/scripts/decisions.mjs

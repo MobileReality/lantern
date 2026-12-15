@@ -2,15 +2,16 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadAdrs, adrLangFile } from './adr.mjs';
+import { loadAdrs, adrLangFile, STATUS } from './adr.mjs';
 import { fail, parseArgs } from './cli-args.mjs';
 import { loadFeatures, loadMap, readLang, toPosix } from './lib.mjs';
-import { loadSections, loadSectionTexts, sectionText } from './sections.mjs';
+import { PRIMITIVES_SECTION, PRIM_KIND, loadSections, loadSectionTexts, sectionText } from './sections.mjs';
 import { loadScopedTexts, scopedText } from './texts.mjs';
 
 export const DEFAULT_LIMIT = 12;
-const LIVE_STATUSES = new Set(['accepted', 'proposed']);
-const KIND_ORDER = { primitive: 0, notprimitive: 1, adr: 2 };
+export const KINDS = Object.freeze({ PRIMITIVE: 'primitive', NOT_PRIMITIVE: 'notprimitive', ADR: 'adr' });
+const LIVE_STATUSES = new Set([STATUS.ACCEPTED, STATUS.PROPOSED]);
+const KIND_ORDER = { [KINDS.PRIMITIVE]: 0, [KINDS.NOT_PRIMITIVE]: 1, [KINDS.ADR]: 2 };
 const USAGE = 'usage: decisions.mjs [--root <dir>] (--file <path> | --feature <id>)... [--limit <n>] [--json]';
 
 const oneLine = (text) => (text ?? '').replace(/\s+/g, ' ').trim();
@@ -54,7 +55,7 @@ function matchReasons(cites, linkedFeatures, files, features, featureByPath) {
 
 function primitiveEntries(root, primary, ctx) {
     const { sections } = loadSections(root);
-    const primitives = sections.filter((s) => s.type === 'primitives');
+    const primitives = sections.filter((s) => s.type === PRIMITIVES_SECTION);
     const texts = loadSectionTexts(root, primitives);
     const out = [];
     for (const section of primitives) {
@@ -62,9 +63,9 @@ function primitiveEntries(root, primary, ctx) {
             const reasons = matchReasons(item.cites, [], ctx.files, ctx.features, ctx.featureByPath);
             if (!reasons.length) continue;
             const key = `${item.kind} ${item.args.id}`;
-            const isPrim = item.kind === 'prim';
+            const isPrim = item.kind === PRIM_KIND;
             out.push({
-                kind: isPrim ? 'primitive' : 'notprimitive',
+                kind: isPrim ? KINDS.PRIMITIVE : KINDS.NOT_PRIMITIVE,
                 id: item.args.id,
                 where: section.file,
                 text: oneLine(sectionText(texts, primary, section.id, key)),
@@ -86,7 +87,7 @@ function adrEntries(root, primary, ctx) {
         if (!reasons.length) continue;
         const text = (key) => oneLine(scopedText(texts, primary, adr.slug, key));
         out.push({
-            kind: 'adr',
+            kind: KINDS.ADR,
             id: adr.slug,
             status: adr.status,
             where: adr.file,
@@ -117,20 +118,24 @@ export function queryDecisions(root, { files = [], featureIds = [], limit = DEFA
 
 function renderEntry(entry) {
     const lines = [];
-    if (entry.kind === 'adr') {
-        lines.push(`adr ${entry.id} (${entry.status}) — ${entry.where}`);
-        lines.push(`  ${entry.title}`);
-        lines.push(`  doing: ${entry.doing}`);
-        lines.push(`  why: ${entry.why}`);
-        if (entry.notDoing) lines.push(`  not doing: ${entry.notDoing}`);
-        if (entry.revisit) lines.push(`  revisit when: ${entry.revisit}`);
-    } else if (entry.kind === 'primitive') {
-        lines.push(`primitive ${entry.id} — ${entry.where}`);
-        lines.push(`  use: ${entry.text}`);
-        if (entry.replaces) lines.push(`  replaces: ${entry.replaces}`);
-    } else {
-        lines.push(`WARNING ${entry.id} — named, but not a primitive — ${entry.where}`);
-        lines.push(`  why not: ${entry.text}`);
+    switch (entry.kind) {
+        case KINDS.ADR:
+            lines.push(`adr ${entry.id} (${entry.status}) — ${entry.where}`);
+            lines.push(`  ${entry.title}`);
+            lines.push(`  doing: ${entry.doing}`);
+            lines.push(`  why: ${entry.why}`);
+            if (entry.notDoing) lines.push(`  not doing: ${entry.notDoing}`);
+            if (entry.revisit) lines.push(`  revisit when: ${entry.revisit}`);
+            break;
+        case KINDS.PRIMITIVE:
+            lines.push(`primitive ${entry.id} — ${entry.where}`);
+            lines.push(`  use: ${entry.text}`);
+            if (entry.replaces) lines.push(`  replaces: ${entry.replaces}`);
+            break;
+        case KINDS.NOT_PRIMITIVE:
+            lines.push(`WARNING ${entry.id} — named, but not a primitive — ${entry.where}`);
+            lines.push(`  why not: ${entry.text}`);
+            break;
     }
     lines.push(`  matched: ${entry.matched.join('; ')}`);
     return lines.join('\n');
