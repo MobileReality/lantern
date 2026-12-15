@@ -515,7 +515,8 @@ step is safe to repeat and an interrupted run resumes by `plan.mjs . retag`.
 ## Hard rules
 
 - **`.lantern/` is the only thing written into the project.** No source comments, no
-  annotations, no edits to any other file. Scratch, if any, goes to `.ai/tmp/` — check it is
+  annotations, no edits to any other file, except what step 4b's imports change (the old decision files
+  and their routing line). Scratch, if any, goes to `.ai/tmp/` — check it is
   gitignored in this project first — and never `git add -A`: stage `.lantern/` by name.
 - **Read every file of a chunk in full** before writing its records. Role, purpose and
   relations come from the code, not from the file name. A `#symbol` must appear literally in its
@@ -587,8 +588,11 @@ unmapped files come back as pending.
    `docs/primitives.md`". An `adr:` line means an ADR folder: read `lantern-adr` in full and run its "Import an
    existing `docs/adr/`". Those skills own the procedure, the deletion of the old files and the `CLAUDE.md`
    line; do not restate or shorten them here. Unattended, with no permission to edit `CLAUDE.md`, report the
-   exact old and new routing line instead of editing it, as they say. `nothing to migrate` writes nothing.
-   Projects mapped before this step existed migrate on their next refresh.
+   exact old and new routing line instead of editing it, as they say. A repointed `CLAUDE.md` is a mapped
+   file with a stale hash: re-map it by step 3 before step 5. A run that may only run `node` scripts
+   ("Commands in an unattended run", the Lantern app's Set up and Refresh) cannot delete the old files: it
+   writes nothing here and reports what the helper printed, for an attended or delegate run to migrate.
+   `nothing to migrate` writes nothing. Projects mapped before this step existed migrate on their next refresh.
 5. **Finish.** `validate.mjs . --settled --require-areas` exits 0 with coverage 100% and every purpose present
    in the primary language (and, over the step 4a thresholds, with a tree that passes `areas.mjs . check`;
    exit 1 names step 4a). On a refresh, records for deleted or newly ignored files never show
