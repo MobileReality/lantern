@@ -106,6 +106,15 @@ src/renderer/lib/lanternctx.ts . component 878d66715247
   < src/renderer/lib/lanternrelview.ts#DenseColumn
   < src/renderer/lib/lanternscope.ts#Scope
 
+src/renderer/lib/lanterndecisionrow.ts . component 5f592977d853
+#feature review-screen
+  < src/main/lantern-types.ts#LanternPr
+  = src/renderer/lib/lanternsections/search.ts#copyText
+  < src/renderer/lib/lanternsections/search.ts#DecisionEntry
+  < src/shared/lantern-kinds.ts#ADR_KIND
+  < src/shared/lantern-kinds.ts#PRIMITIVE_KIND
+  < src/shared/lantern-kinds.ts#DecisionKind
+
 src/renderer/lib/lanterndetail.ts . component 594f824af1a9
 #feature file-graph
   < src/main/lantern.ts
@@ -580,9 +589,12 @@ src/renderer/lib/lanternrelview.ts . pure 9cc7d752f475
   < src/main/lantern.ts
   < src/renderer/lib/lanternlayout.ts
 
-src/renderer/lib/lanternreview.ts . component ba2c06ce97d6
+src/renderer/lib/lanternreview.ts . component 5fc2ac7a0646
 #feature review-screen
   = src/renderer/lib/lanterncrucial.ts#createCrucialView
+  = src/renderer/lib/lanterndecisionrow.ts#decisionRowBlock
+  = src/renderer/lib/lanterndecisionrow.ts#sameDecisions
+  < src/renderer/lib/lanterndecisionrow.ts#DecisionRowItem
   = src/renderer/lib/codemodal.ts#createCodeView
   = src/renderer/lib/modalsteps.ts#createStepper
   = src/renderer/lib/modalreason.ts#reasonBlock
@@ -623,9 +635,11 @@ src/renderer/lib/lanterntoolbar.ts . component d6519615b722
 #feature file-graph
   = src/renderer/lib/lanternctx.ts#esc
 
-src/renderer/lib/lanternview.ts . component aee0da55b7ea
+src/renderer/lib/lanternview.ts . component d982cbda32cd
 #feature file-graph
   < src/main/lantern.ts
+  = src/renderer/lib/lanterndecisionrow.ts#decisionRowItems
+  = src/renderer/lib/lanternsections/registry.ts#decisionsIn
   = src/renderer/lib/fixrequests/store.ts#createFixStores
   = src/renderer/lib/lanternledgerhost.ts#createLedgerHost
   = src/renderer/lib/lanternledgerflow.ts#syncTouched
