@@ -1,8 +1,9 @@
 lantern 1
 # src/renderer/lib/lanternsections
 
-src/renderer/lib/lanternsections/adr.ts . component 095184e4cd39
+src/renderer/lib/lanternsections/adr.ts . component 2b93cdaa0c19
 #feature lantern-sections
+  < src/main/lantern-kinds.ts#ADR_KIND
   < src/main/lantern-types.ts#LanternAdr
   < src/renderer/lib/lanternctx.ts#textHtml
   < src/renderer/lib/lanternsections/common.ts#entryHtml
@@ -33,8 +34,9 @@ src/renderer/lib/lanternsections/facts.ts . component 2f4925805a3f
 #feature lantern-sections
   < src/main/lantern-types.ts#FactsSection
   < src/renderer/lib/lanternsections/common.ts#noteHtml
-src/renderer/lib/lanternsections/primitives.ts . component 41e8ef6ed902
+src/renderer/lib/lanternsections/primitives.ts . component 908b555e12e3
 #feature lantern-sections
+  < src/main/lantern-kinds.ts#PRIMITIVE_KIND
   < src/main/lantern-types.ts#PrimitivesSection
   < src/renderer/lib/lanternctx.ts#textHtml
   < src/renderer/lib/lanternsections/common.ts#entryHtml
@@ -46,8 +48,9 @@ src/renderer/lib/lanternsections/rbac.ts . component fe0fcd7417ab
   < src/main/lantern-types.ts#RbacSection
   < src/renderer/lib/lanternsections/common.ts#noteHtml
   < src/renderer/lib/lanternsections/common.ts#citesHtml
-src/renderer/lib/lanternsections/registry.ts . component 6c0232ace9d3
+src/renderer/lib/lanternsections/registry.ts . component 746ea475a33b
 #feature lantern-sections
+  < src/main/lantern-kinds.ts#PRIMITIVES_SECTION
   < src/main/lantern-types.ts#LanternSection
   < src/renderer/lib/lanternscope.ts#platformLabel
   = src/renderer/lib/lanterntoolbar.ts#panelToggleHtml
@@ -58,8 +61,9 @@ src/renderer/lib/lanternsections/registry.ts . component 6c0232ace9d3
   < src/renderer/lib/lanternsections/common.ts#fieldText
   < src/renderer/lib/lanternsections/search.ts#decisionsBody
   < src/renderer/lib/lanternsections/search.ts#decisionEntries
-src/renderer/lib/lanternsections/search.ts . component 09467851bf9b
+src/renderer/lib/lanternsections/search.ts . component 4d2a7145f761
 #feature lantern-sections
+  < src/main/lantern-kinds.ts#DecisionKind
   < src/main/lantern-types.ts#LanternMap
   < src/renderer/lib/lanternctx.ts#esc
   < src/renderer/lib/lanternsections/adr.ts#adrEntries

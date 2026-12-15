@@ -163,8 +163,9 @@ src/main/hooks.ts . service e15a93bf9c04
   = src/main/hook-cleanup.ts#removeInstalledHooks
   < src/shared/config.ts
 
-src/main/lantern-adr.ts . service a5233289a785
+src/main/lantern-adr.ts . service ac303f032b64
 #feature lantern-sections
+  < src/main/lantern-kinds.ts#ADR_DIR
   < src/main/lantern-sections.ts#parseCite
   < src/main/lantern-texts.ts#LangStore
   < src/main/lantern-types.ts#LanternAdr
@@ -217,6 +218,9 @@ src/main/lantern-guide-parse.ts . pure 02679c4a5ecf
   < src/shared/control-characters.ts#hasControlCharacter
   = src/main/lantern-parse.ts#decodePath
   < src/main/lantern-types.ts#LanternGuide
+
+src/main/lantern-kinds.ts . model b5b530581312
+#feature lantern-sections
 
 src/main/lantern-host-avatar.ts . gateway 56618ca503b1
 #feature pull-requests
@@ -464,8 +468,9 @@ src/main/lantern-prs.ts . service a3b73687239b
 src/main/lantern-run-gate.ts . service 64842994cbf5
 #feature agent-runs
 
-src/main/lantern-sections.ts . service 932a93dc9cbd
+src/main/lantern-sections.ts . service d36fd0c2b866
 #feature lantern-sections
+  < src/main/lantern-kinds.ts#SECTIONS_DIR
   = src/main/lantern-parse.ts
   < src/main/lantern-texts.ts
   < src/main/lantern-types.ts
@@ -483,8 +488,9 @@ src/main/lantern-texts.ts . service 18029fc1c004
   = src/main/lantern-parse.ts
   < src/main/lantern-types.ts
 
-src/main/lantern-types.ts . model b9757bab34f5
+src/main/lantern-types.ts . model 30ade125ebcb
 #feature file-graph
+  < src/main/lantern-kinds.ts#LanternAdrStatus
   < src/main/lantern-plan-view-types.ts#LanternPlanView
   < src/shared/lantern-plan-fix.ts#LanternBrokenPlan
 
