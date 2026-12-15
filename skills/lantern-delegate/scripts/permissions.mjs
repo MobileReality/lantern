@@ -37,6 +37,7 @@ export const EDIT_TARGETS = [
     { pattern: '.lantern/ignore', writer: 'setup agent', source: 'skills/lantern-setup/SKILL.md' },
     { pattern: '.lantern/include', writer: 'setup agent', source: 'skills/lantern-setup/SKILL.md' },
     { pattern: '.lantern/sections/**', writer: 'setup agent', source: 'skills/lantern-setup/SKILL.md' },
+    { pattern: '.lantern/adr/*.adr', writer: 'lantern-adr agent, delegate (a decision its change made)', source: 'skills/lantern-adr/SKILL.md' },
     { pattern: '.lantern/plans/*.plan', writer: 'lantern-plan agent', source: 'skills/lantern-plan/SKILL.md' },
     { pattern: '.ai/tmp/reason.json', writer: 'delegate, lantern-sync (reasons per changed file)', source: 'skills/lantern-sync/record/ledger.md' },
     { pattern: '.ai/tmp/order.json', writer: 'delegate (review order)', source: 'skills/lantern-delegate/protocol.md' },
