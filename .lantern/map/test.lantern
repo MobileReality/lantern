@@ -501,6 +501,12 @@ test/lantern-adr.test.ts . test 572fb0911a04
 #feature lantern-sections
   = src/main/lantern.ts#load
 
+test/lantern-decisions-panel.test.ts . test 48fd85ad51c3
+#feature lantern-sections
+  = src/renderer/lib/lanternview.ts#mountLanternView
+  = test/helpers/lantern-map.ts
+  = test/helpers/lantern-sections.ts
+
 test/lantern-decisions-query.test.ts . test 93f01fe651ec
 #feature map-setup
   = skills/lantern-setup/scripts/decisions.mjs
@@ -1695,7 +1701,7 @@ test/lantern-sections-scope.test.ts . test 40c986ac3add
   = test/helpers/lantern-map.ts
   = test/helpers/lantern-sections.ts
 
-test/lantern-sections.test.ts . test 7342bf2c7ff7
+test/lantern-sections.test.ts . test cc1811fe1652
 #feature lantern-sections
   = src/main/lantern.ts
   = test/helpers/lantern-map.ts

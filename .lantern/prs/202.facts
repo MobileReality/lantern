@@ -1,0 +1,51 @@
+lantern-facts 1
+# 202
+#title Add a decisions panel listing primitives and ADRs with filter and copy
+#url https://github.com/MobileReality/lantern/pull/202
+#branch feat/decisions-panel
+#base c1b15dc9ea9e43d1f019eeada6f762794844f0d4
+#head 68992e86add0e654a0267a56182f40ab4dfef225
+#purpose The sections bar gets a read-only Decisions tab that lists primitives and decisions, filters them and copies an entry.
+
+fact + decisions.tab effects domain ticket app
+#say A Decisions tab appears in the sections bar when the map has primitives or decisions, and not otherwise.
+#why The plan item put the panel under the graph next to the other section tabs, so a project with nothing to list shows no empty tab.
+@ src/renderer/lib/lanternsections/registry.ts#sectionsIn
+@ src/renderer/lib/lanternsections/search.ts#hasDecisions
+@test test/lantern-sections.test.ts#"shows it in the section bar only as the decisions panel"
+@test test/lantern-decisions-panel.test.ts#"has no tab when the map has no primitives or ADRs"
+
+fact + decisions.one-list effects domain ticket app
+#say Primitives, named-but-not-primitives and decisions are shown as one list of one-line entries, with the details a click or hover away.
+#why The brief asks for one line per entry so the panel stays a place to look things up, not a wall of text.
+@ src/renderer/lib/lanternsections/primitives.ts#primitiveEntries
+@ src/renderer/lib/lanternsections/common.ts#entryHtml
+@ src/renderer/lib/lanternsections/search.ts#decisionsBody
+@test test/lantern-decisions-panel.test.ts#"lists primitives, not-primitives and ADRs in one list, marking superseded ones"
+
+fact + decisions.superseded rules domain ticket app
+#say A superseded or deprecated decision stays in the list but is marked, and a superseded one names the decision that replaced it.
+#why Hiding old decisions would hide why they were replaced, so they stay visible and clearly settled.
+@ src/renderer/lib/lanternsections/adr.ts#entryOf
+@test test/lantern-decisions-panel.test.ts#"replaced by no-generic-resource-hook"
+
+fact + decisions.filter rules domain ticket app
+#say One search box keeps the entries whose id, text, cited files or feature ids contain every typed word.
+#why A person looks things up by a file they are editing or a feature as often as by name, so one rule covers all three.
+@ src/renderer/lib/lanternsections/search.ts#matchesQuery
+@ src/renderer/lib/lanternsections/controller.ts#filterDecisions
+@test test/lantern-decisions-panel.test.ts#"filters by a cited file path and copies the entry with its path, id and full text"
+
+fact + decisions.copy effects domain ticket app partial
+#say Each entry's Copy button puts its file path, its id and its full text on the clipboard, ready to paste into an agent chat.
+#why The panel is read-only, so handing an entry to an agent is the one way to act on it, and nothing is written to the map.
+#gap The clipboard write is mocked; no test reaches the real clipboard.
+@ src/renderer/lib/lanternsections/search.ts#copyText
+@ src/renderer/lib/lanternsections/controller.ts#copyDecision
+@ src/renderer/lib/lanternsections/adr.ts#adrPath
+@test test/lantern-decisions-panel.test.ts#"filters by feature id and by text, and copies an ADR with its file path"
+
+ceremony decisions.look
+#say The list's styles and the tab's icon.
+@ src/renderer/lantern-sections.css
+@ src/renderer/assets/icons/panel-decisions.svg
