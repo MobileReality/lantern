@@ -2828,7 +2828,7 @@ test/lantern-delegate-commit-identity.test.ts . test 34d026a5b98d
   = skills/lantern-delegate/scripts/preflight.mjs
   = skills/lantern-delegate/scripts/github/identity.mjs
 
-test/lantern-delegate-delivery-flow.test.ts . test b3a6d10b6527
+test/lantern-delegate-delivery-flow.test.ts . test dfc1c39138de
 #feature delegate-runs
   = scripts/e2e-delegate/checks.mjs
   = scripts/e2e-delegate/fake-lantern.mjs
