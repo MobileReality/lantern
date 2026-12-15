@@ -1,7 +1,7 @@
 lantern 1
 # skills/lantern-setup
 
-skills/lantern-setup/README.md . skill 4dfb3b69320d
+skills/lantern-setup/README.md . skill 9f02aa192872
 #feature map-setup
   @ skills/lantern-setup/SKILL.md
   @ skills/lantern-setup/agents/lantern-mapper.md
@@ -21,7 +21,7 @@ skills/lantern-setup/README.md . skill 4dfb3b69320d
   @ skills/lantern-setup/scripts/systems.mjs
   @ skills/lantern-setup/scripts/validate.mjs
 
-skills/lantern-setup/SKILL.md . skill 486072749145
+skills/lantern-setup/SKILL.md . skill fe60edf85c3f
 #feature map-setup
   @ skills/lantern-setup/README.md
   @ skills/lantern-setup/agents/lantern-mapper.md

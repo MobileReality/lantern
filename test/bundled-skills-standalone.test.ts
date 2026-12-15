@@ -8,7 +8,7 @@ const SKILLS = path.join(__dirname, '..', 'skills');
 const GENERIC_SKILLS = ['lantern-commit', 'lantern-local-loop', 'lantern-no-comments', 'lantern-code-reviewer'];
 const PLANNING_SKILLS = ['lantern-plan', 'lantern-plan-impact', 'lantern-plan-stages', 'lantern-plan-review', 'lantern-plan-handoff'];
 const INTEGRATION_SKILLS = ['lantern-jira', 'lantern-bitbucket', 'lantern-github'];
-const NOT_BUNDLED_YET = ['lantern-adr'];
+const NOT_BUNDLED_YET = ['lantern-adr', 'lantern-primitives'];
 const SKILL_LINKER = /skill[- ]?linker/i;
 const LEAVING_LINK = /\]\(\.\.\//;
 const SKILL_LINKER_ALLOWED = (rel: string) => rel.startsWith('lantern-delegate/');

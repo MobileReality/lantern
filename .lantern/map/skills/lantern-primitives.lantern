@@ -1,0 +1,14 @@
+lantern 1
+# skills/lantern-primitives
+
+skills/lantern-primitives/README.md . skill e9db5f8109fa
+#feature map-setup
+  @ skills/lantern-primitives/SKILL.md
+skills/lantern-primitives/SKILL.md . skill 4ffa63a19467
+#feature map-setup
+  @ skills/lantern-setup/SKILL.md
+  @ skills/lantern-setup/references/format.md
+  @ skills/lantern-setup/scripts/decisions.mjs
+  @ skills/lantern-setup/scripts/enumerate.mjs
+  @ skills/lantern-setup/scripts/lang.mjs
+  @ skills/lantern-setup/scripts/validate.mjs

@@ -11,7 +11,7 @@ const run = promisify(execFile);
 const SCRIPT = path.join(__dirname, '..', 'scripts', 'install-skills.mjs');
 const SKILLS_SOURCE = path.join(__dirname, '..', 'skills');
 const SKILL_NAMES = BUNDLE_SKILLS.map((s) => s.name);
-const NOT_BUNDLED_YET = ['lantern-adr'];
+const NOT_BUNDLED_YET = ['lantern-adr', 'lantern-primitives'];
 
 let tmp: string;
 let project: string;
