@@ -1,0 +1,58 @@
+lantern-pr 1
+# 204
+#title Add the lantern-adr skill
+#url https://github.com/MobileReality/lantern/pull/204
+#branch feat/lantern-adr-skill
+#base feat/primitives-and-adr
+#opened 2026-12-15
+#head b7d247f3704c90e6d959d45d8d84e4e1bda01a31
+#describe what Adds the lantern-adr skill: record, supersede and deprecate ADRs under the three-part test, look decisions up before a change, import docs/adr once.
+#describe what Delegates may now write .lantern/adr files.
+#describe before No skill covered ADRs and delegates could not write them.
+#describe after The skill exists and the delegate edit permission covers .lantern/adr/*.adr.
+#describe verified typecheck and the full test suite pass; the import test fails without the why text.
+#plan primitives-and-adr s3.2
++ skills/lantern-adr/README.md
++ skills/lantern-adr/SKILL.md
++ test/lantern-adr-skill.test.ts
+~ skills/lantern-delegate/scripts/permissions.mjs
+~ test/bundled-skills-standalone.test.ts
+~ test/install-skills.test.ts
+#order skills/lantern-adr/SKILL.md
+#order skills/lantern-delegate/scripts/permissions.mjs
+#order test/lantern-adr-skill.test.ts
+#order test/bundled-skills-standalone.test.ts
+#order test/install-skills.test.ts
+#order skills/lantern-adr/README.md
+#story An agent keeps the decision record
+#step actor A delegate
+#step action records, supersedes or deprecates
+#file skills/lantern-adr/SKILL.md
+#step subject an ADR file
+#below interaction can write ADRs without asking anyone
+#file skills/lantern-delegate/scripts/permissions.mjs
+#below consequence could not write ADRs => may write ADR files
+#file skills/lantern-delegate/scripts/permissions.mjs
+#story An old ADR folder moves in
+#step actor An agent
+#step action imports
+#file skills/lantern-adr/SKILL.md
+#step subject the old docs/adr folder
+#below consequence decisions in loose markdown => decisions as checked records
+#file test/lantern-adr-skill.test.ts
+#guide A new skill tells agents how to keep ADRs, and delegates may now write them.
+#risk low Prose, one permission rule and tests; no app code changes.
+#gstep careful The ADR skill
+#gwhy Everything else exists to serve this procedure, which must not restate the format.
+#ghunk skills/lantern-adr/SKILL.md
+#ghunk skills/lantern-adr/README.md
+#gstep careful Delegates may write ADRs
+#gwhy Without this rule an unattended delegate is refused the edit.
+#ghunk skills/lantern-delegate/scripts/permissions.mjs
+#gstep skim Proof of the import path
+#gwhy Shows the prescribed files pass validation and fail without the why text.
+#ghunk test/lantern-adr-skill.test.ts
+#gstep skim Bundle tests allow the unbundled folder
+#gwhy The skill folder exists before registration, which a later stage does.
+#ghunk test/bundled-skills-standalone.test.ts
+#ghunk test/install-skills.test.ts
