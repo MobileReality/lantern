@@ -1,0 +1,20 @@
+lantern-facts 1
+# 197
+#title chore: release 0.7.4
+#url https://github.com/MobileReality/lantern/pull/197
+#branch chore/release-0.7.4
+#base f109c2f83b0898c8c6355af6c42efa6ab0a92841
+#head b44361063aa828501a2f35236178f92d1dccdd94
+#purpose Lantern is versioned 0.7.4 and its release notes carry the changes since 0.7.3.
+
+fact ~ release.version config compat ticket tooling
+#say Lantern reports its version as 0.7.4.
+#was Lantern reported its version as 0.7.3.
+#why The changes since 0.7.3 are ready to ship and the release is tagged from this version.
+@ package.json#"version": "0.7.4"
+
+fact + release.notes contract domain convention docs partial
+#say The changelog has a dated 0.7.4 section holding the Windows editor trust fix, the Ledger code panel fix and the Explain removal, and compare links for it.
+#why Keep a Changelog: each release gets its own dated section with compare links.
+#gap No test reads the changelog entry text.
+@ CHANGELOG.md#[0.7.4]

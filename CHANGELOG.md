@@ -6,8 +6,12 @@ All notable changes to Lantern are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.7.4] - 2026-12-15
+
 ### Fixed
 
+- In the Ledger review, the "code behind the fact" panel keeps the code readable when a fact lists
+  many files, and the file list scrolls to the file being shown.
 - On Windows, the embedded editor now remembers that you trusted a folder, so Claude Code and Codex
   stay enabled after a restart. Lantern stops the editor server an earlier run left behind, which
   used to push the editor to a new port each time, and when another program holds the port, Lantern
@@ -319,7 +323,8 @@ All notable changes to Lantern are listed here. The format follows
 - Issue templates and a pull request template.
 - GitHub pull request state in the review view.
 
-[Unreleased]: https://github.com/MobileReality/lantern/compare/v0.7.3...HEAD
+[Unreleased]: https://github.com/MobileReality/lantern/compare/v0.7.4...HEAD
+[0.7.4]: https://github.com/MobileReality/lantern/compare/v0.7.3...v0.7.4
 [0.7.3]: https://github.com/MobileReality/lantern/compare/v0.7.2...v0.7.3
 [0.7.2]: https://github.com/MobileReality/lantern/compare/v0.7.1...v0.7.2
 [0.7.1]: https://github.com/MobileReality/lantern/compare/v0.7.0...v0.7.1
