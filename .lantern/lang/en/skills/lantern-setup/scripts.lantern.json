@@ -1,6 +1,8 @@
 {
  "text": {
   "adr.mjs": "Parse and validate the architecture decision files, their links to features and mapped files, their supersede targets and their translated texts",
+  "adr.mjs = skills/lantern-setup/scripts/sections.mjs#checkCite": "checks each file a decision cites the way a section does",
+  "adr.mjs = skills/lantern-setup/scripts/texts.mjs": "loads and reads the decision's translated texts",
   "areas-file.mjs":"Parse and load the optional .lantern/areas tree of areas and their feature leaves, with line numbers for syntax errors, and its area texts",
   "areas-gate.mjs": "The eight deterministic rules that judge a drafted areas tree, with every threshold a named constant and a seeded random baseline for cohesion",
   "areas-propose.mjs": "Derive from the map each feature's partners, feature-to-feature weights and unnamed candidate groups with the share of lines each keeps inside",
