@@ -1,7 +1,7 @@
 lantern 1
 # skills/lantern-delegate/scripts
 
-skills/lantern-delegate/scripts/bundled-skills.mjs . util 7b5f4f364563
+skills/lantern-delegate/scripts/bundled-skills.mjs . util ccec9a2f5160
 #feature delegate-runs
 
 skills/lantern-delegate/scripts/check-skill-use.mjs . script 06661ce6d7c3

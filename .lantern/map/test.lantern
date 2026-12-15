@@ -49,7 +49,7 @@ test/built-bundle.test.ts . test 4be9db1bfd8e
 test/bundle-id.test.ts . test 21fa36f534e1
   < src/main/main.ts
 
-test/bundled-skills-standalone.test.ts . test 77e26dcc00fd
+test/bundled-skills-standalone.test.ts . test 112ded6f6ec4
 #feature skill-installer
   < scripts/lantern-bundle.mjs#BUNDLE_SKILLS
 
@@ -475,7 +475,7 @@ test/idle-tabs.test.ts . test 7dece3b876fc
 #feature serve-web
   = src/renderer/lib/idle-tabs.ts
 
-test/install-skills.test.ts . test 5555ef302d96
+test/install-skills.test.ts . test a43b9a39ee1d
 #feature skill-installer
   = scripts/install-skills.mjs
   = scripts/lantern-bundle.mjs
@@ -596,7 +596,7 @@ test/lantern-bundle-switched-off.test.ts . test 61856ebc5ef4
   < src/main/main.ts
   = test/support/bundle-fixtures.ts
 
-test/lantern-bundle.test.ts . test 0a101a6540a9
+test/lantern-bundle.test.ts . test 6351c53f25fb
 #feature skill-installer
   = scripts/lantern-bundle.mjs
   = src/main/agent.ts
@@ -606,7 +606,7 @@ test/lantern-bundle.test.ts . test 0a101a6540a9
   < src/main/windows.ts
   = test/support/bundle-fixtures.ts
 
-test/lantern-code-reviewer.test.ts . test 65e0cd2fa144
+test/lantern-code-reviewer.test.ts . test d06440d8f04d
 #feature skill-installer
   < skills/lantern-delegate/agents/reviewer.md
   < skills/lantern-delegate/scripts/bundled-skills.mjs#BUNDLED_SKILLS
