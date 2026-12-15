@@ -146,6 +146,27 @@ in full. A skill's *name* is not a rubric, and a half-remembered convention prod
 that cite a rule that doesn't say what you claim. A skill that is not visible to the `Skill` tool
 is still on disk, and the rubric is the **content**.
 
+## 3a. Read what the project decided
+
+Only when the project has a `.lantern/` map. Before judging, ask what covers the changed files, all of
+them in one call (repeat `--file` per path):
+
+```bash
+node <skills folder>/lantern-setup/scripts/decisions.mjs --file <changed path> --file <changed path>
+```
+
+Read the entries it prints. No map, or no entries: nothing changes. With entries:
+
+- **blocking**: the diff contradicts an accepted ADR's doing or not-doing, adds a helper that does what a
+  listed prim covers, or composes a notprim. Cite the entry by path and id, the way a finding cites a
+  skill: `.lantern/adr/<slug>.adr`, or `.lantern/sections/<id>.section` + `prim <id>`.
+- A proposed ADR is context, never blocking.
+- A change that deliberately supersedes an ADR carries the new ADR and `#status superseded <slug>` on the
+  old one in the same diff (`lantern-adr`). Without both it is a finding.
+- A new or changed prim or ADR in the diff is reviewed against its skill: a prim cites a real symbol
+  with callers and says when to use it (`lantern-primitives`); an ADR passes the three-part test in
+  `skills/lantern-setup/references/adr-format.md`. A needless entry is a finding.
+
 ## 4. Read the code
 
 With the rubric read, read the change properly:
@@ -247,7 +268,7 @@ instead of fixed, which is why you are a separate agent at all.
 - **Never review code you wrote.** If you were spawned by its author, you are still a stranger to
   it, and you report findings rather than fixing them.
 - **Never review from memory of a convention.** Load it, or read its `SKILL.md`.
-- **Every blocking finding cites a skill and a rule.** No citation, no block.
+- **Every blocking finding cites a skill and a rule, or a decision entry by path and id.** No citation, no block.
 - **Never claim a check you didn't run**, and never report a verdict on a red gate as *Merge*.
 - **Read-only on the code.** A review doesn't edit, commit, or merge — the decision to merge is the user's, and it comes after the verdict.
 - **End with the four verdict lines**, exact spellings, nothing after them.
