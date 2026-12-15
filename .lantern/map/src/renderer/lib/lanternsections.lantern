@@ -1,15 +1,15 @@
 lantern 1
 # src/renderer/lib/lanternsections
 
-src/renderer/lib/lanternsections/adr.ts . component 2b93cdaa0c19
+src/renderer/lib/lanternsections/adr.ts . component 306f1ff02ba9
 #feature lantern-sections
-  < src/main/lantern-kinds.ts#ADR_KIND
   < src/main/lantern-types.ts#LanternAdr
   < src/renderer/lib/lanternctx.ts#textHtml
-  < src/renderer/lib/lanternsections/common.ts#entryHtml
-  < src/renderer/lib/lanternsections/common.ts#detailRow
   < src/renderer/lib/lanternsections/common.ts#citesHtml
+  < src/renderer/lib/lanternsections/common.ts#detailRow
+  < src/renderer/lib/lanternsections/common.ts#entryHtml
   < src/renderer/lib/lanternsections/search.ts#DecisionEntry
+  < src/shared/lantern-kinds.ts#ADR_KIND
 src/renderer/lib/lanternsections/common.ts . component 5bf312bbce29
 #feature lantern-sections
   < src/main/lantern-types.ts#LanternCite
@@ -34,40 +34,40 @@ src/renderer/lib/lanternsections/facts.ts . component 2f4925805a3f
 #feature lantern-sections
   < src/main/lantern-types.ts#FactsSection
   < src/renderer/lib/lanternsections/common.ts#noteHtml
-src/renderer/lib/lanternsections/primitives.ts . component 908b555e12e3
+src/renderer/lib/lanternsections/primitives.ts . component f8652f588c60
 #feature lantern-sections
-  < src/main/lantern-kinds.ts#PRIMITIVE_KIND
   < src/main/lantern-types.ts#PrimitivesSection
   < src/renderer/lib/lanternctx.ts#textHtml
-  < src/renderer/lib/lanternsections/common.ts#entryHtml
-  < src/renderer/lib/lanternsections/common.ts#detailRow
   < src/renderer/lib/lanternsections/common.ts#citesHtml
+  < src/renderer/lib/lanternsections/common.ts#detailRow
+  < src/renderer/lib/lanternsections/common.ts#entryHtml
   < src/renderer/lib/lanternsections/search.ts#DecisionEntry
+  < src/shared/lantern-kinds.ts#PRIMITIVE_KIND
 src/renderer/lib/lanternsections/rbac.ts . component fe0fcd7417ab
 #feature lantern-sections
   < src/main/lantern-types.ts#RbacSection
   < src/renderer/lib/lanternsections/common.ts#noteHtml
   < src/renderer/lib/lanternsections/common.ts#citesHtml
-src/renderer/lib/lanternsections/registry.ts . component 746ea475a33b
+src/renderer/lib/lanternsections/registry.ts . component 44ee0b10f6fd
 #feature lantern-sections
-  < src/main/lantern-kinds.ts#PRIMITIVES_SECTION
   < src/main/lantern-types.ts#LanternSection
   < src/renderer/lib/lanternscope.ts#platformLabel
-  = src/renderer/lib/lanterntoolbar.ts#panelToggleHtml
+  < src/renderer/lib/lanternsections/common.ts#fieldText
   < src/renderer/lib/lanternsections/db.ts#dbRenderer
   < src/renderer/lib/lanternsections/facts.ts#factsRenderer
   < src/renderer/lib/lanternsections/rbac.ts#rbacRenderer
-  < src/renderer/lib/lanternsections/states.ts#statesRenderer
-  < src/renderer/lib/lanternsections/common.ts#fieldText
-  < src/renderer/lib/lanternsections/search.ts#decisionsBody
   < src/renderer/lib/lanternsections/search.ts#decisionEntries
-src/renderer/lib/lanternsections/search.ts . component 4d2a7145f761
+  < src/renderer/lib/lanternsections/search.ts#decisionsBody
+  < src/renderer/lib/lanternsections/states.ts#statesRenderer
+  = src/renderer/lib/lanterntoolbar.ts#panelToggleHtml
+  < src/shared/lantern-kinds.ts#PRIMITIVES_SECTION
+src/renderer/lib/lanternsections/search.ts . component cd49e4d9de7d
 #feature lantern-sections
-  < src/main/lantern-kinds.ts#DecisionKind
   < src/main/lantern-types.ts#LanternMap
   < src/renderer/lib/lanternctx.ts#esc
   < src/renderer/lib/lanternsections/adr.ts#adrEntries
   < src/renderer/lib/lanternsections/primitives.ts#primitiveEntries
+  < src/shared/lantern-kinds.ts#DecisionKind
 src/renderer/lib/lanternsections/states.ts . component e7e7d143b498
 #feature lantern-sections
   < src/main/lantern-types.ts#StatesSection
