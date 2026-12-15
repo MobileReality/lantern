@@ -4,7 +4,7 @@ lantern-facts 1
 #url https://github.com/MobileReality/lantern/pull/204
 #branch feat/lantern-adr-skill
 #base c1b15dc9ea9e43d1f019eeada6f762794844f0d4
-#head b7d247f3704c90e6d959d45d8d84e4e1bda01a31
+#head c82db096068d9bfe367412bfcd8f8980c653dc80
 #purpose Agents can record, supersede, deprecate and import ADRs, and delegates may write them.
 
 fact + adr.agents-keep-record rules decision ticket skills

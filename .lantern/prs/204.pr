@@ -5,7 +5,7 @@ lantern-pr 1
 #branch feat/lantern-adr-skill
 #base feat/primitives-and-adr
 #opened 2026-12-15
-#head b7d247f3704c90e6d959d45d8d84e4e1bda01a31
+#head c82db096068d9bfe367412bfcd8f8980c653dc80
 #describe what Adds the lantern-adr skill: record, supersede and deprecate ADRs under the three-part test, look decisions up before a change, import docs/adr once.
 #describe what Delegates may now write .lantern/adr files.
 #describe before No skill covered ADRs and delegates could not write them.
