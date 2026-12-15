@@ -1,0 +1,158 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { afterEach, describe, expect, it } from 'vitest';
+import { hashContent } from '../skills/lantern-setup/scripts/lib.mjs';
+import { makeVocabProject, removeVocabProjects, runScript } from './helpers/lantern-vocab-project';
+
+afterEach(removeVocabProjects);
+
+const IDEMPOTENCY = 'src/common/idempotency.ts';
+const SOURCE = 'export function claimOnce(key: string) {\n  return key;\n}\n';
+
+const OLD_PRIMITIVES = [
+  '# Primitives',
+  '',
+  '## claimOnce(key)',
+  '`src/common/idempotency.ts`. Use for anything that must happen once. Replaces check-then-insert.',
+  '',
+].join('\n');
+
+const OLD_ADR = [
+  '# 1. Claim work once',
+  '',
+  'Status: accepted',
+  '',
+  'We claim work through one helper. Check-then-insert races across replicas.',
+  '',
+].join('\n');
+
+const OLD_ROUTES = ['Before changing code, read `docs/primitives.md`.', 'Decisions live in `docs/adr/`.', ''].join('\n');
+const NEW_ROUTES = [
+  'Primitives: `.lantern/sections/primitives.section` (`node <skills>/lantern-setup/scripts/decisions.mjs --file <path>` finds what covers a file).',
+  'Decisions: `.lantern/adr/` (`node <skills>/lantern-setup/scripts/decisions.mjs --file <path>`).',
+  '',
+].join('\n');
+
+const PRIMITIVES_SECTION = [
+  'lantern-section 1',
+  '# primitives',
+  '',
+  'prim claim-once @ src/common/idempotency.ts#claimOnce',
+  '',
+].join('\n');
+
+const PRIMITIVES_TEXTS = {
+  'prim claim-once': 'Use for anything that must happen once. Not check-then-insert.',
+  'prim claim-once replaces': 'check-then-insert guards',
+};
+
+const ADR_FILE = [
+  'lantern-adr 1',
+  '# claim-work-once',
+  '#opened 2026-12-15',
+  '#status accepted',
+  'file src/common/idempotency.ts#claimOnce',
+  '',
+].join('\n');
+
+const ADR_TEXTS = {
+  title: 'Claim work through one helper',
+  doing: 'Anything that must happen once goes through claimOnce.',
+  why: 'Check-then-insert races across replicas.',
+};
+
+function write(root: string, rel: string, content: string) {
+  fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
+  fs.writeFileSync(path.join(root, rel), content);
+}
+
+function makeProject() {
+  const root = makeVocabProject({ files: [{ path: IDEMPOTENCY }] });
+  const mapRel = '.lantern/map/src/common.lantern';
+  const stale = hashContent(Buffer.from(`export const name = '${IDEMPOTENCY}';\n`));
+  write(root, IDEMPOTENCY, SOURCE);
+  write(root, mapRel, fs.readFileSync(path.join(root, mapRel), 'utf8').replace(stale, hashContent(Buffer.from(SOURCE))));
+  write(root, 'docs/primitives.md', OLD_PRIMITIVES);
+  write(root, 'docs/adr/0001-claim-work-once.md', OLD_ADR);
+  write(root, 'CLAUDE.md', OLD_ROUTES);
+  write(root, '.lantern/ignore', 'CLAUDE.md\n');
+  return root;
+}
+
+function found(root: string) {
+  return JSON.parse(runScript('legacy-decisions.mjs', [root, '--json']).stdout);
+}
+
+function importPrimitives(root: string) {
+  write(root, '.lantern/sections/primitives.section', PRIMITIVES_SECTION);
+  write(root, '.lantern/lang/en/sections/primitives.json', `${JSON.stringify({ text: PRIMITIVES_TEXTS })}\n`);
+  fs.rmSync(path.join(root, 'docs/primitives.md'));
+}
+
+function importAdr(root: string) {
+  write(root, '.lantern/adr/claim-work-once.adr', ADR_FILE);
+  write(root, '.lantern/lang/en/adr/claim-work-once.json', `${JSON.stringify({ text: ADR_TEXTS })}\n`);
+  fs.rmSync(path.join(root, 'docs/adr'), { recursive: true });
+}
+
+describe('legacy-decisions.mjs', () => {
+  it('finds the primitives document, the ADR folder and the lines that route to them', () => {
+    const result = found(makeProject());
+
+    expect(result.primitives).toMatchObject({ path: 'docs/primitives.md', hasSection: false, pending: true });
+    expect(result.adrs.pending).toBe(true);
+    expect(result.adrs.folders).toEqual([{ folder: 'docs/adr', files: ['docs/adr/0001-claim-work-once.md'] }]);
+    expect(result.routes.map((route: { line: number }) => route.line)).toEqual([1, 2]);
+  });
+
+  it('prints what it found for the person reading the setup run', () => {
+    const out = runScript('legacy-decisions.mjs', [makeProject()]).out;
+
+    expect(out).toContain('primitives: docs/primitives.md');
+    expect(out).toContain('adr: docs/adr (1 file)');
+    expect(out).toContain('route: CLAUDE.md:2');
+  });
+
+  it('follows the path the instruction file routes primitives to', () => {
+    const root = makeProject();
+    fs.renameSync(path.join(root, 'docs/primitives.md'), path.join(root, 'docs/what-we-compose.md'));
+    write(root, 'CLAUDE.md', 'Primitives are documented in `docs/what-we-compose.md`.\n');
+
+    expect(found(root).primitives).toMatchObject({ path: 'docs/what-we-compose.md', routedFrom: 'CLAUDE.md:1', pending: true });
+  });
+
+  it('migrates a project with both: the map holds them, the old files are gone, CLAUDE.md points at .lantern/', () => {
+    const root = makeProject();
+    expect(runScript('validate.mjs', [root, '--settled']).status).toBe(0);
+
+    importPrimitives(root);
+    expect(found(root).primitives).toMatchObject({ hasSection: true, pending: false });
+    importAdr(root);
+    write(root, 'CLAUDE.md', NEW_ROUTES);
+
+    const validated = runScript('validate.mjs', [root, '--settled']);
+    expect(validated.out).toContain('prim 1');
+    expect(validated.status).toBe(0);
+    expect(fs.existsSync(path.join(root, 'docs/primitives.md'))).toBe(false);
+    expect(fs.existsSync(path.join(root, 'docs/adr'))).toBe(false);
+    expect(fs.readFileSync(path.join(root, 'CLAUDE.md'), 'utf8')).not.toContain('docs/');
+    expect(fs.readFileSync(path.join(root, 'CLAUDE.md'), 'utf8')).toContain('.lantern/adr/');
+
+    const after = found(root);
+    expect(after.primitives.pending).toBe(false);
+    expect(after.adrs.pending).toBe(false);
+    expect(after.routes).toEqual([]);
+    expect(runScript('legacy-decisions.mjs', [root]).out).toContain('nothing to migrate');
+
+    const decided = runScript('decisions.mjs', ['--file', IDEMPOTENCY, '--root', root]).out;
+    expect(decided).toContain('primitive claim-once');
+    expect(decided).toContain('adr claim-work-once');
+  });
+
+  it('stops where there is no map to import into', () => {
+    const root = makeProject();
+    fs.rmSync(path.join(root, '.lantern/map'), { recursive: true });
+
+    expect(runScript('legacy-decisions.mjs', [root]).status).toBe(2);
+  });
+});

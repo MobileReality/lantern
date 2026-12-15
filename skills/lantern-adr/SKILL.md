@@ -88,7 +88,9 @@ A one-time migration. Do it in one PR.
    file's status says; `proposed` stays `proposed`. A `rejected` one has no status here: it becomes
    the `not-doing` text of the ADR that won, or is dropped and listed in the PR. An old ADR that
    supersedes another sets that one's status, and both must be imported (or the superseded one
-   dropped, then the successor is simply `accepted`).
+   dropped, then the successor is simply `accepted`). When an old ADR passes the test but the ADR that
+   superseded it does not, import the old one as `deprecated`, so no `superseded <slug>` names a
+   missing ADR.
 4. Link each to what it is about: `feature <id>` for the features in `.lantern/features` it
    concerns, and `file <path>` for the mapped files it names or shapes. A file's feature is the
    `#feature` line of its record in `.lantern/map/`; the ids and their texts are `.lantern/features` and
