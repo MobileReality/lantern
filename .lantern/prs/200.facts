@@ -1,0 +1,41 @@
+lantern-facts 1
+# 200
+#title Load primitives sections and ADRs into the Lantern map
+#url https://github.com/MobileReality/lantern/pull/200
+#branch feat/load-primitives-and-adr
+#base 819811ab4978d716774865566b87702d20ac2b33
+#head 4a0a231f2d1483b2f68cfd4afc27aff7ac6c9128
+#purpose The Lantern app loads primitives sections and every decision file into the loaded map.
+
+fact + adr.loaded contract domain ticket app
+#say Every decision file of the project reaches the loaded map with its status, the decision that replaces it, its features, cited files and its title, doing, why, not-doing and revisit texts.
+#why The plan item asks the app to carry decisions next to the sections so a panel can show them later.
+@ src/main/lantern-adr.ts#loadAdrs
+@ src/main/lantern-types.ts#LanternAdr
+@ src/main/lantern.ts#loadAdrs
+@test test/lantern-adr.test.ts#adrTexts
+
+fact + adr.bad-warns errors safety ticket app
+#say A decision file that breaks the format is skipped with a warning naming the line; a missing text, unknown feature or unknown replacing decision loads the decision with a warning. Nothing throws.
+#why A bad file must never stop the map from loading, the way a bad section does not.
+@ src/main/lantern-adr.ts#parseAdr
+@test test/lantern-adr.test.ts
+
+fact ~ primitives.loaded contract domain ticket app
+#say A primitives section loads with its primitives (and what each replaces) and the things named but not primitives, each with its text and cited files.
+#was A primitives section was dropped with an unknown section type warning.
+#why The skill already writes this section type; the app has to read it the same way.
+@ src/main/lantern-sections.ts#buildPrimitives
+@ src/main/lantern-types.ts#PrimitivesSection
+@test test/lantern-sections.test.ts
+
+fact + primitives.no-panel-yet effects decision ticket app
+#say The section bar still shows only the sections that have a panel; a primitives section loads but is not drawn.
+#why The panel is a later plan item, and this change builds no UI.
+@ src/renderer/lib/lanternsections/registry.ts#sectionsIn
+@test test/lantern-sections.test.ts
+
+ceremony empty-map-default
+#say The empty map the app falls back to, and the map test builder, carry an empty list of decisions.
+@ src/renderer/features/lantern.ts
+@ test/helpers/lantern-map.ts
