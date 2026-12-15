@@ -48,7 +48,7 @@ describe('the reviewer skill and its required list', () => {
     expect(skill).toContain('`.lantern/sections/<id>.section` + `prim <id>`');
     expect(skill).toMatch(/proposed ADR is context, never blocking/);
     expect(skill).toContain('#status superseded <slug>');
-    expect(skill).toContain('skills/lantern-setup/references/adr-format.md');
+    expect(skill).toContain('<skills folder>/lantern-setup/references/adr-format.md');
   });
 
   it.each(Object.keys(FILES) as Array<keyof typeof FILES>)('%s names no skill outside the bundle', (name) => {

@@ -165,7 +165,7 @@ Read the entries it prints. No map, or no entries: nothing changes. With entries
   old one in the same diff (`lantern-adr`). Without both it is a finding.
 - A new or changed prim or ADR in the diff is reviewed against its skill: a prim cites a real symbol
   with callers and says when to use it (`lantern-primitives`); an ADR passes the three-part test in
-  `skills/lantern-setup/references/adr-format.md`. A needless entry is a finding.
+  `<skills folder>/lantern-setup/references/adr-format.md`. A needless entry is a finding.
 
 ## 4. Read the code
 
