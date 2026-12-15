@@ -49,7 +49,7 @@ test/built-bundle.test.ts . test 4be9db1bfd8e
 test/bundle-id.test.ts . test 21fa36f534e1
   < src/main/main.ts
 
-test/bundled-skills-standalone.test.ts . test e813acd12fbf
+test/bundled-skills-standalone.test.ts . test a340f5abc09f
 #feature skill-installer
   < scripts/lantern-bundle.mjs#BUNDLE_SKILLS
 
@@ -475,7 +475,7 @@ test/idle-tabs.test.ts . test 7dece3b876fc
 #feature serve-web
   = src/renderer/lib/idle-tabs.ts
 
-test/install-skills.test.ts . test a43b9a39ee1d
+test/install-skills.test.ts . test b5120ee55447
 #feature skill-installer
   = scripts/install-skills.mjs
   = scripts/lantern-bundle.mjs
@@ -491,6 +491,12 @@ test/languages.test.ts . test dc7224005092
   = src/main/languages/index.ts#resolveLanguage
   < src/shared/settings-registry.ts#SETTING_DEFAULTS
   < src/shared/settings-registry.ts#settingSchema
+
+test/lantern-adr-skill.test.ts . test ee94fe750be2
+#feature map-setup
+  < skills/lantern-adr/SKILL.md
+  = skills/lantern-setup/scripts/validate.mjs
+  = test/helpers/lantern-vocab-project.ts
 
 test/lantern-adr-validate.test.ts . test 2912be02aa54
 #feature lantern-sections
