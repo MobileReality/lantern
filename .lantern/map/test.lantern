@@ -606,7 +606,7 @@ test/lantern-bundle.test.ts . test 0a101a6540a9
   < src/main/windows.ts
   = test/support/bundle-fixtures.ts
 
-test/lantern-code-reviewer.test.ts . test 51453ba4c0e2
+test/lantern-code-reviewer.test.ts . test 65e0cd2fa144
 #feature skill-installer
   < skills/lantern-delegate/agents/reviewer.md
   < skills/lantern-delegate/scripts/bundled-skills.mjs#BUNDLED_SKILLS
