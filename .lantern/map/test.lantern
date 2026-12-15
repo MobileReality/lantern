@@ -49,7 +49,7 @@ test/built-bundle.test.ts . test 4be9db1bfd8e
 test/bundle-id.test.ts . test 21fa36f534e1
   < src/main/main.ts
 
-test/bundled-skills-standalone.test.ts . test a340f5abc09f
+test/bundled-skills-standalone.test.ts . test 77e26dcc00fd
 #feature skill-installer
   < scripts/lantern-bundle.mjs#BUNDLE_SKILLS
 
@@ -475,7 +475,7 @@ test/idle-tabs.test.ts . test 7dece3b876fc
 #feature serve-web
   = src/renderer/lib/idle-tabs.ts
 
-test/install-skills.test.ts . test b5120ee55447
+test/install-skills.test.ts . test 5555ef302d96
 #feature skill-installer
   = scripts/install-skills.mjs
   = scripts/lantern-bundle.mjs
@@ -1587,6 +1587,14 @@ test/lantern-prfile.test.ts . test 365d9ec57ae7
 test/lantern-primary-lang.test.ts . test 8a343bc2177c
 #feature map-setup
   = src/main/lantern.ts
+
+test/lantern-primitives-import.test.ts . test 896e6d3dedd2
+#feature map-setup
+  < skills/lantern-primitives/SKILL.md
+  = skills/lantern-setup/scripts/decisions.mjs
+  < skills/lantern-setup/scripts/lib.mjs#hashContent
+  = skills/lantern-setup/scripts/validate.mjs
+  = test/helpers/lantern-vocab-project.ts
 
 test/lantern-project-data-ignored.test.ts . test 653fdc742b00
 #feature map-setup
