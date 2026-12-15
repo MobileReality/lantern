@@ -79,6 +79,14 @@ skills/lantern-setup/scripts/cross-platform.mjs . pure ff13a3f047c8
   < skills/lantern-setup/scripts/macro-stats.mjs#platformOf
   < skills/lantern-setup/scripts/platforms.mjs#SHARED
 
+skills/lantern-setup/scripts/decisions.mjs . script 75fa0f94f657
+#feature map-setup
+  = skills/lantern-setup/scripts/adr.mjs#loadAdrs
+  = skills/lantern-setup/scripts/cli-args.mjs
+  = skills/lantern-setup/scripts/lib.mjs#loadMap
+  = skills/lantern-setup/scripts/sections.mjs#loadSections
+  = skills/lantern-setup/scripts/texts.mjs#loadScopedTexts
+
 skills/lantern-setup/scripts/enumerate.mjs . script 91f04ba1df8d
 #feature map-setup
   = skills/lantern-setup/scripts/lib.mjs

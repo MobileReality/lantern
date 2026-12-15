@@ -501,6 +501,11 @@ test/lantern-adr.test.ts . test 572fb0911a04
 #feature lantern-sections
   = src/main/lantern.ts#load
 
+test/lantern-decisions-query.test.ts . test 93f01fe651ec
+#feature map-setup
+  = skills/lantern-setup/scripts/decisions.mjs
+  = test/helpers/lantern-vocab-project.ts
+
 test/lantern-areas-check.test.ts . test ccff56053b30
 #feature product-areas
   = skills/lantern-setup/scripts/areas.mjs
