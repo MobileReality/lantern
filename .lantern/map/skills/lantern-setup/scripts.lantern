@@ -195,7 +195,7 @@ skills/lantern-setup/scripts/retag.mjs . script 33d0a65f2832
   = skills/lantern-setup/scripts/retag-edit.mjs
   = skills/lantern-setup/scripts/vocabulary.mjs
 
-skills/lantern-setup/scripts/sections.mjs . service a342b0af2a48
+skills/lantern-setup/scripts/sections.mjs . service a76097123c95
 #feature lantern-sections
   = skills/lantern-setup/scripts/lib.mjs
   = skills/lantern-setup/scripts/texts.mjs
