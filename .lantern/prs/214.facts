@@ -1,0 +1,28 @@
+lantern-facts 1
+# 214
+#title Setup finds docs/primitives.md and docs/adr and migrates them into the map
+#url https://github.com/MobileReality/lantern/pull/214
+#branch feat/setup-migrates-legacy-decisions
+#base 727eaca731086305a236bb5e9993d7666ba63401
+#head 7505da1f74fc4cc002dbfd205c796b17a1070aa7
+#purpose Setup and refresh notice a project's old primitives document and ADR folder and migrate them into the map.
+
+fact + setup.finds-old-decisions effects domain ticket skills
+#say Setup can list the primitives document and ADR folder a project still keeps outside the map, with the instruction-file lines that route to them.
+#why The ticket wants projects that already keep primitives or ADRs to be migrated rather than left with two sources.
+@ skills/lantern-setup/scripts/legacy-decisions.mjs#findLegacyDecisions
+@test test/lantern-legacy-decisions.test.ts#"finds the primitives document, the ADR folder and the lines that route to them"
+
+fact + setup.imports-through-skills rules decision ticket skills partial
+#say After mapping, setup sends an attended run through the primitives and ADR import procedures and re-maps the instruction file it repointed; a node-only run writes nothing and reports.
+#why The import procedures stay owned by their skills, and a run that cannot delete files must not start one.
+#gap The test performs the import by hand as the skills prescribe; no test drives an agent through step 4b.
+@ skills/lantern-setup/SKILL.md#"Existing decisions."
+@test test/lantern-legacy-decisions.test.ts#"migrates a project with both: the map holds them, the old files are gone, CLAUDE.md points at .lantern/"
+
+fact ~ adr.import-keeps-live-decisions rules decision agent? skills partial
+#say An old ADR that passes the test is imported as deprecated when the ADR that superseded it does not, so no status names a missing ADR.
+#was Its status was imported as superseded, naming an ADR that was dropped.
+#why A review follow-up on the first ADR import found a superseded status could point at nothing.
+#gap Skill text only; no test runs the import.
+@ skills/lantern-adr/SKILL.md#"import the old one as"

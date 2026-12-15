@@ -1,0 +1,46 @@
+lantern-pr 1
+# 214
+#title Setup finds docs/primitives.md and docs/adr and migrates them into the map
+#url https://github.com/MobileReality/lantern/pull/214
+#branch feat/setup-migrates-legacy-decisions
+#base feat/primitives-and-adr
+#opened 2026-12-15
+#head 7505da1f74fc4cc002dbfd205c796b17a1070aa7
+#describe what Setup and refresh find an existing primitives document and ADR folder and send an attended run through the import procedures of the primitives and ADR skills; node-only runs only report them.
+#describe before docs/primitives.md and docs/adr stayed next to the map and nothing in setup noticed them.
+#describe after A detector prints what it found and the routing lines; after the import it prints that nothing is left to migrate.
+#describe verified typecheck and the full test suite pass; the new test fails with the detector removed.
+#plan primitives-and-adr s5.4
++ skills/lantern-setup/scripts/legacy-decisions.mjs
++ test/lantern-legacy-decisions.test.ts
+~ skills/lantern-adr/SKILL.md
+~ skills/lantern-setup/SKILL.md
+#order skills/lantern-setup/scripts/legacy-decisions.mjs
+#order skills/lantern-setup/SKILL.md
+#order skills/lantern-adr/SKILL.md
+#order test/lantern-legacy-decisions.test.ts
+#story Setup migrates decisions a project already kept in docs
+#step actor A person running setup or a refresh
+#step action is told which old primitives and decision files exist
+#file skills/lantern-setup/scripts/legacy-decisions.mjs
+#file test/lantern-legacy-decisions.test.ts
+#step subject their project's map and instruction file
+#file skills/lantern-setup/SKILL.md
+#below interaction can have the old files imported, or get a report when the run cannot
+#below consequence old docs sat beside the map unnoticed => setup imports them and repoints the instruction file
+#guide Setup finds an old primitives document and ADR folder and migrates them through the two skills that own the import.
+#risk low A read-only script, skill text and a test; no app code or format changes.
+#gstep careful The detector
+#gwhy Everything else calls it. It must not report a document the map already holds.
+#ghunk skills/lantern-setup/scripts/legacy-decisions.mjs
+#gstep careful Setup runs the import
+#gwhy Points at the two skills without restating them, and keeps node-only runs from trying to delete files.
+#ghunk skills/lantern-setup/SKILL.md +57-59
+#ghunk skills/lantern-setup/SKILL.md +518-519
+#ghunk skills/lantern-setup/SKILL.md +585-595
+#gstep skim Old ADR whose successor is dropped
+#gwhy Keeps a superseded status from naming an ADR that was never imported.
+#ghunk skills/lantern-adr/SKILL.md +91-93
+#gstep skim A migrated project validates
+#gwhy Proves the detector and the whole hand-over end with the old files gone.
+#ghunk test/lantern-legacy-decisions.test.ts
