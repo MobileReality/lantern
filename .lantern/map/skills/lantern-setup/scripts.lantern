@@ -157,6 +157,11 @@ skills/lantern-setup/scripts/platforms.mjs . service e6f11a43e2e0
   = skills/lantern-setup/scripts/ignore.mjs
   = skills/lantern-setup/scripts/texts.mjs
 
+skills/lantern-setup/scripts/pr-decisions.mjs . pure b0f723de996e
+#feature pull-requests
+  = skills/lantern-setup/scripts/adr.mjs#ADR_SLUG
+  = skills/lantern-setup/scripts/sections.mjs#ITEM_TOKEN
+
 skills/lantern-setup/scripts/prdescribe.mjs . pure 5ad2f81d3f4e
 #feature pull-requests
   = skills/lantern-setup/scripts/lib.mjs#hasControlCharacter
@@ -169,10 +174,11 @@ skills/lantern-setup/scripts/prguide.mjs . pure 592ecec91a40
 #feature pull-requests
   = skills/lantern-setup/scripts/lib.mjs
 
-skills/lantern-setup/scripts/prs.mjs . script dc26f7a62316
+skills/lantern-setup/scripts/prs.mjs . script 97b4da88b135
 #feature pull-requests
   = skills/lantern-setup/scripts/lib.mjs
   < skills/lantern-setup/scripts/plan-ref.mjs#PLAN_REF
+  = skills/lantern-setup/scripts/pr-decisions.mjs#parsePrimitiveRef
   = skills/lantern-setup/scripts/prdescribe.mjs#parseDescribeLines
   = skills/lantern-setup/scripts/prflow.mjs#parseFlowLines
   = skills/lantern-setup/scripts/prguide.mjs#parseGuideLines
@@ -208,7 +214,7 @@ skills/lantern-setup/scripts/retag.mjs . script 33d0a65f2832
   = skills/lantern-setup/scripts/retag-edit.mjs
   = skills/lantern-setup/scripts/vocabulary.mjs
 
-skills/lantern-setup/scripts/sections.mjs . service 97b91375593d
+skills/lantern-setup/scripts/sections.mjs . service 261304620c26
 #feature lantern-sections
   = skills/lantern-setup/scripts/lib.mjs
   = skills/lantern-setup/scripts/texts.mjs
