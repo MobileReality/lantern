@@ -3,8 +3,8 @@ lantern-facts 1
 #title Add the lantern-primitives skill
 #url https://github.com/MobileReality/lantern/pull/203
 #branch feat/lantern-primitives-skill
-#base c1b15dc9ea9e43d1f019eeada6f762794844f0d4
-#head eb756b97e8b03967bcba5723027e063142227629
+#base 7469240978320a2e0e466e5cbabef189377dd695
+#head a252b092e5f41166f20c91b80a6174db44d760ab
 #purpose An agent can find, add, expand, prune and import a project's primitives in the Lantern map.
 
 fact + primitives.find-before-inventing contract domain ticket skills

@@ -5,7 +5,7 @@ lantern-pr 1
 #branch feat/lantern-primitives-skill
 #base feat/primitives-and-adr
 #opened 2026-12-15
-#head eb756b97e8b03967bcba5723027e063142227629
+#head a252b092e5f41166f20c91b80a6174db44d760ab
 #describe what Adds the lantern-primitives skill: find, add, expand and prune a project's primitives in the map, and import docs/primitives.md into it.
 #describe what lantern-setup now lists primitives next to the other section types.
 #describe before Primitives lived only in prose, and lantern-setup named four section types.
