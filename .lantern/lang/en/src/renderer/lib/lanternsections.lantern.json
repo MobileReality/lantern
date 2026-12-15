@@ -10,8 +10,8 @@
   "db.ts": "renders a db section as an overview and entity cards, with search, kind, origin and related-entity filters",
   "facts.ts": "renders a facts section as a bullet list",
   "rbac.ts": "renders an rbac section as a role matrix",
-  "registry.ts": "picks a renderer and a panel icon per section type, builds the bar of panel toggles and the overlay",
-  "registry.ts gotcha": "RENDERERS is exhaustive over section types, so a new type needs a renderer here",
+  "registry.ts": "picks a renderer and a panel icon per section type that has a panel (not the primitives one yet), builds the bar of panel toggles and the overlay",
+  "registry.ts gotcha": "RENDERERS is exhaustive over the section types with a panel, so a new one needs a renderer here",
   "registry.ts < src/renderer/lib/lanternscope.ts#platformLabel": "platform badge",
   "states.ts": "renders a states section as SVG diagrams and tables",
   "states.ts gotcha": "transition numbers follow list order; arcs to undeclared states are dropped but keep their number"

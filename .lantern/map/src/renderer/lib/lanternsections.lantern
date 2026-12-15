@@ -27,7 +27,7 @@ src/renderer/lib/lanternsections/rbac.ts . component fe0fcd7417ab
   < src/main/lantern-types.ts#RbacSection
   < src/renderer/lib/lanternsections/common.ts#noteHtml
   < src/renderer/lib/lanternsections/common.ts#citesHtml
-src/renderer/lib/lanternsections/registry.ts . component 04f71d47ddb3
+src/renderer/lib/lanternsections/registry.ts . component 2bcb5d87e0e3
 #feature lantern-sections
   < src/main/lantern-types.ts#LanternSection
   < src/renderer/lib/lanternscope.ts#platformLabel

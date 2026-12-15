@@ -497,6 +497,10 @@ test/lantern-adr-validate.test.ts . test 2912be02aa54
   = skills/lantern-setup/scripts/validate.mjs
   = test/helpers/lantern-vocab-project.ts
 
+test/lantern-adr.test.ts . test 572fb0911a04
+#feature lantern-sections
+  = src/main/lantern.ts#load
+
 test/lantern-areas-check.test.ts . test ccff56053b30
 #feature product-areas
   = skills/lantern-setup/scripts/areas.mjs
@@ -1686,7 +1690,7 @@ test/lantern-sections-scope.test.ts . test 40c986ac3add
   = test/helpers/lantern-map.ts
   = test/helpers/lantern-sections.ts
 
-test/lantern-sections.test.ts . test 256bff1420c8
+test/lantern-sections.test.ts . test 7342bf2c7ff7
 #feature lantern-sections
   = src/main/lantern.ts
   = test/helpers/lantern-map.ts
