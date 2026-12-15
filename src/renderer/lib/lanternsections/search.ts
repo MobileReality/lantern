@@ -1,10 +1,10 @@
 import type { LanternCite, LanternMap } from '../../../main/lantern';
+import { PRIMITIVES_SECTION } from '@shared/lantern-kinds';
+import type { DecisionKind } from '@shared/lantern-kinds';
 import { esc } from '../lanternctx';
 import { adrEntries } from './adr';
 import type { CiteCtx } from './common';
 import { primitiveEntries } from './primitives';
-
-type DecisionKind = 'prim' | 'notprim' | 'adr';
 
 interface DecisionEntry {
   key: string;
@@ -33,7 +33,7 @@ function decisionEntries(data: LanternMap, platform: string, ctx: CiteCtx): Deci
 }
 
 function hasDecisions(data: LanternMap, platform: string) {
-  return data.adrs.length > 0 || data.sections.some((s) => s.type === 'primitives' && (!platform || !s.platform || s.platform === platform));
+  return data.adrs.length > 0 || data.sections.some((s) => s.type === PRIMITIVES_SECTION && (!platform || !s.platform || s.platform === platform));
 }
 
 function haystackOf(entry: DecisionEntry) {

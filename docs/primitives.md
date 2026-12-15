@@ -141,6 +141,13 @@ derived types. Use for every error code, check failure, connection state and cre
 crosses a module or process boundary. Compare and return the constant, never its string; the guard
 below fails a bare one for the kinds it has patterns for. Add a value here, then handle it where the type now demands.
 
+### Decision kind constants
+`src/shared/lantern-kinds.ts` (`PRIMITIVES_SECTION`, `PRIMITIVE_KIND`, `ADR_KIND`, `DECISION_KIND`, `ADR_STATUS`,
+`ADR_STATUSES`, `ADR_DIR`, `SECTIONS_DIR`) and the derived `LanternAdrStatus` and `DecisionKind`. Use for the
+primitives section type, the item and decision kinds, the ADR statuses and the `.lantern/adr` and
+`.lantern/sections` folders, in main and renderer alike, imported as `@shared/lantern-kinds`. Compare and return
+the constant, never its string. Add a value here, then handle it where the type now demands.
+
 ### Message catalogue and `msg()`
 `src/shared/lang/messages.ts` over `src/shared/lang/<code>/messages.json` (`msg`, `msgCount`,
 `msgList`, `createMessages`). Use for any text a person reads in the app: keys are typed from the
