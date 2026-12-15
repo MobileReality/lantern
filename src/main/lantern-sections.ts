@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { PRIMITIVE_KIND, PRIMITIVES_SECTION, SECTIONS_DIR } from '@shared/lantern-kinds';
 import { decodePath } from './lantern-parse';
 import type { LangStore } from './lantern-texts';
 import type {
@@ -15,14 +16,13 @@ import type {
   StatesSection,
 } from './lantern-types';
 
-const SECTIONS_DIR = '.lantern/sections';
 const SECTION_HEADER = 'lantern-section 1';
 const SECTION_EXT = '.section';
 const SECTION_ID = /^[a-z][a-z0-9-]*$/;
 const TOKEN = /^[A-Za-z0-9_$][\w$.:-]*$/;
 const TYPE_TOKEN = /^[^\s@]+$/;
 const PLATFORM_LINE = /^#platform[ \t]+(\S+)[ \t]*$/;
-const TYPE_ORDER = ['rbac', 'states', 'db', 'facts', 'primitives'];
+const TYPE_ORDER = ['rbac', 'states', 'db', 'facts', PRIMITIVES_SECTION];
 
 interface ItemSpec {
   args: string[];
@@ -57,9 +57,9 @@ const SCHEMA: Record<string, Record<string, ItemSpec>> = {
   facts: {
     item: { args: ['id'] },
   },
-  primitives: {
-    prim: { args: ['id'] },
-    notprim: { args: ['id'] },
+  [PRIMITIVES_SECTION]: {
+    [PRIMITIVE_KIND.prim]: { args: ['id'] },
+    [PRIMITIVE_KIND.notprim]: { args: ['id'] },
   },
 };
 
@@ -321,14 +321,14 @@ function buildFacts(ctx: BuildContext, items: Item[], base: Omit<FactsSection, '
   };
 }
 
-function buildPrimitives(ctx: BuildContext, items: Item[], base: Omit<PrimitivesSection, 'type' | 'primitives' | 'notPrimitives'>): PrimitivesSection {
+function buildPrimitives(ctx: BuildContext, items: Item[], base: Pick<PrimitivesSection, 'id' | 'file' | 'platform' | 'title' | 'intro'>): PrimitivesSection {
   return {
     ...base,
-    type: 'primitives',
+    type: PRIMITIVES_SECTION,
     primitives: items
-      .filter((i) => i.kind === 'prim')
+      .filter((i) => i.kind === PRIMITIVE_KIND.prim)
       .map((i) => ({ id: i.args.id, text: textOf(ctx, i.key), replaces: textOf(ctx, `${i.key} replaces`), cites: citesOf(ctx, i) })),
-    notPrimitives: items.filter((i) => i.kind === 'notprim').map((i) => ({ id: i.args.id, text: textOf(ctx, i.key), cites: citesOf(ctx, i) })),
+    notPrimitives: items.filter((i) => i.kind === PRIMITIVE_KIND.notprim).map((i) => ({ id: i.args.id, text: textOf(ctx, i.key), cites: citesOf(ctx, i) })),
   };
 }
 
@@ -344,7 +344,7 @@ function buildSection(ctx: BuildContext, platformIds: string[] | null): LanternS
   if (section.type === 'rbac') return buildRbac(ctx, items, base);
   if (section.type === 'states') return buildStates(ctx, items, base);
   if (section.type === 'db') return buildDb(ctx, items, base);
-  if (section.type === 'primitives') return buildPrimitives(ctx, items, base);
+  if (section.type === PRIMITIVES_SECTION) return buildPrimitives(ctx, items, base);
   return buildFacts(ctx, items, base);
 }
 

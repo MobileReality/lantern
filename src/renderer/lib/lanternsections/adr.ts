@@ -1,15 +1,11 @@
 import type { LanternAdr, LanternMap } from '../../../main/lantern';
+import { ADR_KIND, ADR_STATUS } from '@shared/lantern-kinds';
 import { esc, textHtml } from '../lanternctx';
 import { citesHtml, detailRow, entryHtml } from './common';
 import type { CiteCtx } from './common';
 import type { DecisionEntry } from './search';
 
-const ADR_DIR = '.lantern/adr';
-const SETTLED = new Set(['superseded', 'deprecated']);
-
-function adrPath(adr: LanternAdr) {
-  return `${ADR_DIR}/${adr.slug}.adr`;
-}
+const SETTLED = new Set<string>([ADR_STATUS.superseded, ADR_STATUS.deprecated]);
 
 function statusLine(adr: LanternAdr) {
   return adr.supersededBy ? `${adr.status}, replaced by ${adr.supersededBy}` : adr.status;
@@ -33,15 +29,15 @@ function entryOf(data: LanternMap, adr: LanternAdr, ctx: CiteCtx): DecisionEntry
   const files = adr.cites.length ? `<p class="dx-fact"><b>Files</b> ${citesHtml(ctx, adr.cites)}</p>` : '';
   return {
     key,
-    kind: 'adr',
+    kind: ADR_KIND,
     id: adr.slug,
-    path: adrPath(adr),
+    path: adr.file,
     features: adr.features,
     cites: adr.cites,
     text: copyBody(adr),
     html: entryHtml({
       key,
-      kind: 'adr',
+      kind: ADR_KIND,
       id: adr.slug,
       badges: `<span class="sx-badge${SETTLED.has(adr.status) ? ' inferred' : ''}">${esc(adr.status)}</span>`,
       line: textHtml(data, `adr ${adr.slug} title`, adr.title),
