@@ -518,6 +518,13 @@ test/lantern-decisions-query.test.ts . test 93f01fe651ec
   = skills/lantern-setup/scripts/decisions.mjs
   = test/helpers/lantern-vocab-project.ts
 
+test/lantern-legacy-decisions.test.ts . test f10f1f9aed4f
+#feature map-setup
+  = skills/lantern-setup/scripts/decisions.mjs
+  = skills/lantern-setup/scripts/legacy-decisions.mjs
+  = skills/lantern-setup/scripts/lib.mjs#hashContent
+  = test/helpers/lantern-vocab-project.ts
+
 test/lantern-decision-row.test.ts . test b55f5021ee0b
 #feature review-screen
   = src/renderer/lib/lanterndecisionrow.ts#decisionRowItems
