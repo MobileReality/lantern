@@ -212,7 +212,7 @@
   "local-reasons.ts": "Asks Claude once for a one-sentence reason per changed file of a local comparison, from a trimmed diff batch sized to the reply cap, and stores the parsed reasons for later lookup.",
   "local-reasons.ts gotcha": "Kept in the app's data folder, not the project; a reason is retired when the file's version changes.",
   "local-reasons.ts = src/main/lantern-local.ts": "file list, versions and revisions of the comparison",
-  "local-reasons.ts = src/main/one-shot.ts#startOneShot":"the one-shot Claude run",
+  "local-reasons.ts = src/main/one-shot.ts#startOneShot": "the one-shot Claude run",
   "local-reasons.ts < src/shared/reason.ts#REASON_MAX_CHARS": "reason length cap",
   "local-reasons.ts < src/shared/reason.ts#REASON_RULE": "the rule each reason must follow",
   "main.ts = src/main/lantern-local.ts": "adds local comparisons to the map and answers the compare channels",
