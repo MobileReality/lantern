@@ -6,7 +6,7 @@ import { makeTmp } from './helpers/git-repo';
 import { DRAFT, EXAMPLE, SKILLS, makeProject, removeDir, runPlan } from './helpers/lantern-plan-world';
 
 const PREFLIGHT = path.join(SKILLS, 'lantern-delegate', 'scripts', 'preflight.mjs');
-const STUBS = ['lantern-sync', 'lantern-delegate', 'lantern-delegate-complex', 'lantern-commit', 'lantern-local-loop', 'lantern-no-comments', 'lantern-code-reviewer', 'lantern-jira'];
+const STUBS = ['lantern-sync', 'lantern-delegate', 'lantern-delegate-complex', 'lantern-commit', 'lantern-local-loop', 'lantern-no-comments', 'lantern-code-reviewer', 'lantern-jira', 'lantern-primitives', 'lantern-adr'];
 const REAL = ['lantern-setup', 'lantern-plan', 'lantern-plan-handoff'];
 
 let tmp: string;
