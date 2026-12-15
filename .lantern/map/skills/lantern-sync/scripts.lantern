@@ -24,7 +24,7 @@ skills/lantern-sync/scripts/selftest.mjs . test 929e8287894e
   = skills/lantern-sync/scripts/facts.mjs#factsSemanticProblems
   = skills/lantern-sync/scripts/sync.mjs
 
-skills/lantern-sync/scripts/sync.mjs . script a9b0b0b8938d
+skills/lantern-sync/scripts/sync.mjs . script 3b135b0d7b02
 #feature map-sync
 #see-also skills/lantern-setup/scripts/prs.mjs
   = ext:git
@@ -34,13 +34,16 @@ skills/lantern-sync/scripts/sync.mjs . script a9b0b0b8938d
   < skills/lantern-plan/scripts/plan-model.mjs#allItems
   = skills/lantern-plan/scripts/plan-run.mjs#runPlanJson
   > skills/lantern-plan/scripts/plan.mjs
+  = skills/lantern-setup/scripts/adr.mjs
   = skills/lantern-setup/scripts/areas.mjs
   = skills/lantern-setup/scripts/lib.mjs
   < skills/lantern-setup/scripts/plan-ref.mjs
+  = skills/lantern-setup/scripts/pr-decisions.mjs#primitiveFromFlag
   = skills/lantern-setup/scripts/prdescribe.mjs#describeFromJson
   = skills/lantern-setup/scripts/prflow.mjs#flowFromJson
   = skills/lantern-setup/scripts/prguide.mjs#guideFromJson
   = skills/lantern-setup/scripts/prs.mjs
+  = skills/lantern-setup/scripts/sections.mjs
   = skills/lantern-setup/scripts/shell.mjs#runGit
   = skills/lantern-setup/scripts/texts.mjs
   = skills/lantern-setup/scripts/validate.mjs

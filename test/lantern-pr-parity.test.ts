@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { ADR_ACTION, ADR_REF_TAG, PRIMITIVE_REF_TAG, PRIMITIVE_USE } from '../src/shared/lantern-kinds';
 import * as appGuide from '../src/main/lantern-guide-parse';
 import { parsePrRecord } from '../src/main/lantern-pr-parse';
 import { CRUCIAL_LINES, CRUCIAL_VALUE, GUIDE_FILE_LINES, GUIDE_LINES, GUIDE_VALUE, LEGACY_PSEUDO_GUIDE, LEGACY_PSEUDO_LINES, REJECTED_CRUCIAL_GUIDES, REJECTED_GUIDES } from './helpers/lantern-guide-cases';
@@ -25,6 +26,8 @@ interface SkillPr {
   files: { kind: string; path: string; reason?: string }[];
   order: string[];
   plans: { slug: string; item: string }[];
+  primitives: { use: string; id: string }[];
+  adrs: { action: string; slug: string }[];
   flow: unknown[];
   guide: unknown;
   description: Record<string, string[]>;
@@ -567,6 +570,84 @@ describe('plan ticks (#plan): both parsers agree', () => {
     expect(skill.errors.join('\n')).toMatch(/duplicate #plan/);
     expect(appAccepts).toBe(true);
     expect(app.pr!.plans).toEqual([{ slug: 'keep-me', item: 's1.1' }]);
+  });
+});
+
+describe('primitives and ADRs (#primitive, #adr): both parsers agree', () => {
+  const files = ['+ src/a.ts'];
+  const primitive = (use: string, id: string) => ({ use, id });
+  const adr = (action: string, slug: string) => ({ action, slug });
+
+  it('read the same verbs, ids and slugs, in record order', () => {
+    const lines = ['#primitive used claim-once', '#primitive added core:retry', '#primitive expanded Zip_2.x', '#adr added one-click-refunds', '#adr superseded old-refunds'];
+    const { skill, app, skillAccepts, appAccepts } = both(record([...VALID, '#plan add-planning s1.1', ...lines, ...files]), '7.pr');
+    expect(skill.errors).toEqual([]);
+    expect(skillAccepts).toBe(true);
+    expect(appAccepts).toBe(true);
+    expect(skill.primitives).toEqual([primitive('used', 'claim-once'), primitive('added', 'core:retry'), primitive('expanded', 'Zip_2.x')]);
+    expect(skill.adrs).toEqual([adr('added', 'one-click-refunds'), adr('superseded', 'old-refunds')]);
+    expect(app.pr!.primitives).toEqual(skill.primitives);
+    expect(app.pr!.adrs).toEqual(skill.adrs);
+    expect(app.pr!.plans).toEqual([{ slug: 'add-planning', item: 's1.1' }]);
+  });
+
+  it('read a tab between the words the same way', () => {
+    const { skill, app } = both(record([...VALID, '#primitive\tused\tclaim-once', '#adr\tadded\tone-click-refunds', ...files]), '7.pr');
+    expect(skill.errors).toEqual([]);
+    expect(app.pr!.primitives).toEqual([primitive('used', 'claim-once')]);
+    expect(app.pr!.adrs).toEqual([adr('added', 'one-click-refunds')]);
+    expect(skill.primitives).toEqual(app.pr!.primitives);
+    expect(skill.adrs).toEqual(app.pr!.adrs);
+  });
+
+  it('read a record without them as having none', () => {
+    const { skill, app } = both(record([...VALID, ...files]), '7.pr');
+    expect(skill.primitives).toEqual([]);
+    expect(skill.adrs).toEqual([]);
+    expect(app.pr).not.toHaveProperty('primitives');
+    expect(app.pr).not.toHaveProperty('adrs');
+  });
+
+  it('mirror the verbs of the skill', async () => {
+    const skillVerbs = await import(pathToFileURL(path.join(SKILL, 'scripts', 'pr-decisions.mjs')).href);
+    expect(Object.values(PRIMITIVE_USE)).toEqual(skillVerbs.PRIMITIVE_USES);
+    expect(Object.values(ADR_ACTION)).toEqual(skillVerbs.ADR_ACTIONS);
+    expect(PRIMITIVE_REF_TAG).toBe(skillVerbs.PRIMITIVE_TAG);
+    expect(ADR_REF_TAG).toBe(skillVerbs.ADR_TAG);
+  });
+
+  it.each([
+    ['a verb that is not one', '#primitive borrowed claim-once'],
+    ['no id', '#primitive used'],
+    ['no verb or id', '#primitive'],
+    ['a third word', '#primitive used claim-once now'],
+    ['an id that does not start with a letter or digit', '#primitive used -claim'],
+    ['an id with a character outside the section grammar', '#primitive used claim@once'],
+    ['an adr action that is not one', '#adr borrowed old-refunds'],
+    ['an adr with no slug', '#adr added'],
+    ['an adr slug that is not kebab-case', '#adr added Old_Refunds'],
+    ['an adr slug with a leading digit', '#adr added 1-refunds'],
+    ['an adr action from the primitive verbs', '#adr used old-refunds'],
+  ])('the skill refuses %s while the app still shows the record without that line', (_label, line) => {
+    const { skill, app, skillAccepts, appAccepts } = both(record([...VALID, '#primitive used keep-me', '#adr added keep-adr', line, ...files]), '7.pr');
+    expect(skillAccepts).toBe(false);
+    expect(skill.errors.join('\n')).toMatch(/#(primitive|adr) must be/);
+    expect(appAccepts).toBe(true);
+    expect(app.pr!.primitives).toEqual([primitive('used', 'keep-me')]);
+    expect(app.pr!.adrs).toEqual([adr('added', 'keep-adr')]);
+    expect(app.pr!.files).toHaveLength(1);
+  });
+
+  it('the skill refuses a repeated line and the app keeps one, while the same id with another verb stays', () => {
+    const { skill, app, skillAccepts, appAccepts } = both(record([...VALID, '#primitive used a', '#primitive used a', '#primitive expanded a', '#adr added b', '#adr added b', '#adr superseded b', ...files]), '7.pr');
+    expect(skillAccepts).toBe(false);
+    expect(skill.errors.join('\n')).toMatch(/duplicate #primitive used a/);
+    expect(skill.errors.join('\n')).toMatch(/duplicate #adr added b/);
+    expect(appAccepts).toBe(true);
+    expect(app.pr!.primitives).toEqual([primitive('used', 'a'), primitive('expanded', 'a')]);
+    expect(app.pr!.adrs).toEqual([adr('added', 'b'), adr('superseded', 'b')]);
+    expect(skill.primitives).toEqual(app.pr!.primitives);
+    expect(skill.adrs).toEqual(app.pr!.adrs);
   });
 });
 

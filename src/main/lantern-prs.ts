@@ -272,6 +272,8 @@ async function loadGitPrs(root: string, mapped: Set<string>): Promise<PrLoadDeta
       ...(pr.summary ? { summary: pr.summary } : {}),
       ...(pr.description ? { description: pr.description } : {}),
       ...(pr.plans ? { plans: pr.plans } : {}),
+      ...(pr.primitives ? { primitives: pr.primitives } : {}),
+      ...(pr.adrs ? { adrs: pr.adrs } : {}),
       files: pr.files.map((f) => ({ path: f.path, kind: f.kind, mapped: mapped.has(f.path), ...(f.reason ? { reason: f.reason } : {}) })),
       ...(pr.ordered ? { ordered: true } : {}),
       ...(pr.flow ? { flow: pr.flow } : {}),

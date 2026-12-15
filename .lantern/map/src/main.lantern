@@ -373,9 +373,10 @@ src/main/lantern-pr-cache.ts . service a9712e7e5e25
   = src/main/lantern-git.ts#git
   < src/main/lantern-pr-parse.ts#PR_DIR
 
-src/main/lantern-pr-parse.ts . pure 0cd3b220afd4
+src/main/lantern-pr-parse.ts . pure 374c02d2b206
 #feature pull-requests
   < src/shared/control-characters.ts#hasControlCharacter
+  < src/shared/lantern-kinds.ts#PRIMITIVE_USE
   < skills/lantern-plan/scripts/plan-format.mjs#PLAN_REF
   = src/main/lantern-describe-parse.ts#parseDescribeLines
   = src/main/lantern-flow-parse.ts#parseFlowLines
@@ -451,7 +452,7 @@ src/main/lantern-proverlay.ts . service 0442b90dfd9c
   < src/main/lantern-types.ts
   = src/main/lantern-local.ts
 
-src/main/lantern-prs.ts . service a3b73687239b
+src/main/lantern-prs.ts . service 329e4042b480
 #feature pull-requests
   = src/main/lantern-git.ts
   = src/main/lantern-host-status.ts
@@ -485,10 +486,10 @@ src/main/lantern-texts.ts . service 18029fc1c004
   = src/main/lantern-parse.ts
   < src/main/lantern-types.ts
 
-src/main/lantern-types.ts . model 8b175f0931cd
+src/main/lantern-types.ts . model 76cebb1c9e15
 #feature file-graph
   < src/main/lantern-plan-view-types.ts#LanternPlanView
-  < src/shared/lantern-kinds.ts#LanternAdrStatus
+  < src/shared/lantern-kinds.ts#AdrAction
   < src/shared/lantern-plan-fix.ts#LanternBrokenPlan
 
 src/main/lantern.ts . service 28590abd13c5
@@ -921,7 +922,7 @@ src/main/windows.ts . service 5b94adb45c50
 src/main/webview-permissions.ts . service a8d4b567a662
 #feature serve-web
 
-src/main/lantern-local.ts . service a05f6368c78c
+src/main/lantern-local.ts . service 0a3e131b070d
 #feature pull-requests
   = src/main/filecontent.ts#regularFileInside
   = src/main/lantern-git.ts#git

@@ -7,7 +7,8 @@ export const SECTIONS_DIR = '.lantern/sections';
 export const SECTION_HEADER = 'lantern-section 1';
 export const SECTION_EXT = '.section';
 export const SECTION_ID = /^[a-z][a-z0-9-]*$/;
-const TOKEN = /^[A-Za-z0-9_$][\w$.:-]*$/;
+export const ITEM_TOKEN = /^[A-Za-z0-9_$][\w$.:-]*$/;
+const TOKEN = ITEM_TOKEN;
 const TYPE_TOKEN = /^[^\s@]+$/;
 const PLATFORM_LINE = /^#platform[ \t]+(\S+)[ \t]*$/;
 

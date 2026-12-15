@@ -1519,12 +1519,14 @@ test/lantern-pr-panel.test.ts . test 46c92f79264f
   = test/helpers/lantern-map.ts
   = test/helpers/pr-rows.ts#openPrFile
 
-test/lantern-pr-parity.test.ts . test c79dbaa76373
+test/lantern-pr-parity.test.ts . test 5c7eddb22989
 #feature pull-requests
+  = skills/lantern-setup/scripts/pr-decisions.mjs
   = skills/lantern-setup/scripts/prguide.mjs
   = skills/lantern-setup/scripts/prs.mjs
   = src/main/lantern-guide-parse.ts
   = src/main/lantern-pr-parse.ts
+  = src/shared/lantern-kinds.ts
   = test/helpers/lantern-flow-cases.ts#REJECTED_FLOWS
   = test/helpers/lantern-guide-cases.ts#REJECTED_GUIDES
 
@@ -1801,6 +1803,14 @@ test/lantern-sync-selftest.test.ts . test 6f4ec74e1322
   = skills/lantern-setup/references/model-floor.json
   = skills/lantern-setup/scripts/model.mjs
   = skills/lantern-sync/scripts/selftest.mjs
+
+test/lantern-sync-decisions.test.ts . test ba2715920627
+#feature pull-requests
+  = skills/lantern-setup/scripts/prs.mjs
+  = skills/lantern-sync/scripts/sync.mjs
+  = src/main/lantern-pr-parse.ts
+  = test/helpers/git-repo.ts
+  = test/helpers/lantern-plan-world.ts
 
 test/lantern-sync-describe.test.ts . test 0f26c391911f
 #feature pull-requests

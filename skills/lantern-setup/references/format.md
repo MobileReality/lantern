@@ -490,6 +490,9 @@ lantern-pr 1
 #describe after The refund button refunds in one click.
 #describe verified Ran the order tests; all green.
 #plan add-refunds s1.2
+#primitive used refund-order
+#primitive added refund-button
+#adr added one-click-refunds
 + src/orders/refund-button.tsx
 + test/orders/refund-button.test.tsx
 + test/support/process-guard.ts
@@ -516,7 +519,7 @@ lantern-pr 1
 - **Header** — line 1 is `lantern-pr 1`. The first `#` line is `# <id>` and equals the file name
   (`24.pr`). `#title`, `#url`, `#branch`, `#base`, `#opened` (ISO date `YYYY-MM-DD`) and `#head`
   (the full 40-hex commit sha the map matches) are required; `#summary` is optional. Each
-  appears at most once. `#reason`, `#order`, `#describe`, `#plan` and the flow lines `#story`, `#step`, `#below`, `#file` and the guide lines `#guide`, `#risk`, `#gstep`, `#gwhy`, `#ghunk` (below) are the repeatable keys. Other `#` lines and blank
+  appears at most once. `#reason`, `#order`, `#describe`, `#plan`, `#primitive`, `#adr` and the flow lines `#story`, `#step`, `#below`, `#file` and the guide lines `#guide`, `#risk`, `#gstep`, `#gwhy`, `#ghunk` (below) are the repeatable keys. Other `#` lines and blank
   lines are ignored.
 - **File lines** — `<kind> <path>`: `+` added, `~` modified, `-` removed. A rename is a `-` and a
   `+`. Every changed file is listed, mapped or not.
@@ -646,6 +649,16 @@ lantern-pr 1
   predates it, so the format stays `lantern-pr 1`. `prs.mjs` errors on a `#plan` that is not exactly a slug
   and an item id (the one `PLAN_REF` pattern of `scripts/plan-ref.mjs`, re-exported by `skills/lantern-plan/scripts/plan-format.mjs`, the same one the app
   reader uses), or that repeats; the app reader drops such a line and still shows the record.
+- **Primitives and decisions** — optional, after the `#plan` lines, one per line, repeatable: `#primitive <used|added|expanded> <id>`
+  names a primitive of a `primitives` section ("Sections") the pull request composed (`used`), wrote new
+  (`added`) or extended (`expanded`), and `#adr <added|superseded> <slug>` an ADR (`.lantern/adr/<slug>.adr`)
+  it added or superseded. `<id>` is a section item id, `<slug>` kebab-case. `lantern-sync pr --primitive <use>:<id>` and
+  `--adr <action>:<slug>` write them (each repeatable; a re-run keeps what is recorded unless the flag is given again).
+  `verify` fails when an id is not a `prim` of a `primitives` section on the branch or a slug has no
+  `.lantern/adr/<slug>.adr` on it, and when an `added` one is already on the base (`added` means new on the branch).
+  Like `#plan`, an unknown `#` line to a reader that predates it, so the format stays `lantern-pr 1`. `prs.mjs`
+  errors on a line that is not exactly its verb and an id or slug (`scripts/pr-decisions.mjs`, the one grammar
+  the app reader mirrors) or that repeats; the app reader drops such a line and still shows the record.
 - **File line order** — kind groups `+`, `~`, `-`, each sorted by the encoded path as written, plain code-unit order. A different order is a warning;
   a path listed twice is an error.
 - **State is never stored.** The app derives it from git: *merged* when `#head` is an ancestor
@@ -733,12 +746,12 @@ lantern-branch 1
 ```
 
 - The lines are those of a pull request record ("Pull requests" above: file lines, `#reason <path> <text>`,
-  `#order`, `#story` / `#step` / `#below` / `#file`, `#describe`, `#plan`, `#summary`) with the header
+  `#order`, `#story` / `#step` / `#below` / `#file`, `#describe`, `#plan`, `#primitive`, `#adr`, `#summary`) with the header
   `lantern-branch 1` and no `# <id>`, `#title` or `#url`. `#branch`, `#base`, `#opened` and `#head` are
   required; `#head` is the last commit that touched anything outside `.lantern/`, and the app shows the
   record only while it equals that commit of the branch. The file name is the branch with `/` as `__`.
 - Opening a PR for the branch later (`pr <id> --url ... --title ...`) adopts it: the PR record keeps its
-  reasons, order, flow, description and plan ticks and the local file is removed.
+  reasons, order, flow, description, plan ticks, primitives and ADRs and the local file is removed.
 
 ## Plans
 

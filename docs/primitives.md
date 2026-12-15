@@ -143,9 +143,11 @@ below fails a bare one for the kinds it has patterns for. Add a value here, then
 
 ### Decision kind constants
 `src/shared/lantern-kinds.ts` (`PRIMITIVES_SECTION`, `PRIMITIVE_KIND`, `ADR_KIND`, `DECISION_KIND`, `ADR_STATUS`,
-`ADR_STATUSES`, `ADR_DIR`, `SECTIONS_DIR`) and the derived `LanternAdrStatus` and `DecisionKind`. Use for the
-primitives section type, the item and decision kinds, the ADR statuses and the `.lantern/adr` and
-`.lantern/sections` folders, in main and renderer alike, imported as `@shared/lantern-kinds`. Compare and return
+`ADR_STATUSES`, `ADR_DIR`, `SECTIONS_DIR`, and for the `#primitive` and `#adr` lines of a PR record `PRIMITIVE_REF_TAG`,
+`ADR_REF_TAG`, `PRIMITIVE_USE`, `ADR_ACTION`) and the derived `LanternAdrStatus`, `DecisionKind`, `PrimitiveUse` and
+`AdrAction`. Use for the primitives section type, the item and decision kinds, the ADR statuses, the verbs of a PR's
+primitive and ADR lines and the `.lantern/adr` and `.lantern/sections` folders, in main and renderer alike, imported as `@shared/lantern-kinds`.
+The skill side keeps the same verbs in `skills/lantern-setup/scripts/pr-decisions.mjs`; `test/lantern-pr-parity.test.ts` pins the two. Compare and return
 the constant, never its string. Add a value here, then handle it where the type now demands.
 
 ### Message catalogue and `msg()`
