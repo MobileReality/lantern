@@ -9,6 +9,8 @@ import { reasonBlock } from './modalreason';
 import { markRows } from './lanternguide';
 import type { GuideNote } from './lanternguide';
 import { guideNoteBlock } from './lanternguidenote';
+import { decisionRowBlock, sameDecisions } from './lanterndecisionrow';
+import type { DecisionRowItem } from './lanterndecisionrow';
 import { createCrucialView } from './lanterncrucial';
 import type { CrucialEntry, CrucialView } from './lanterncrucial';
 import { createDiffView } from './prdiffmodal';
@@ -30,6 +32,7 @@ interface ReviewTarget {
   stat?: { added: number; removed: number };
   guide?: GuideNote;
   crucial?: CrucialEntry;
+  decisions?: DecisionRowItem[];
 }
 
 interface ReviewOptions {
@@ -110,7 +113,7 @@ function sameGuide(a: ReviewTarget | null, b: ReviewTarget | null) {
 }
 
 function sameTarget(a: ReviewTarget | null, b: ReviewTarget | null) {
-  return a?.pr === b?.pr && a?.path === b?.path && a?.reason === b?.reason && a?.version === b?.version && sameSequence(a, b) && sameGuide(a, b) && a?.crucial?.entry.why === b?.crucial?.entry.why;
+  return a?.pr === b?.pr && a?.path === b?.path && a?.reason === b?.reason && a?.version === b?.version && sameSequence(a, b) && sameGuide(a, b) && sameDecisions(a?.decisions, b?.decisions) && a?.crucial?.entry.why === b?.crucial?.entry.why;
 }
 
 function sameStat(a: ReviewTarget, b: ReviewTarget) {
@@ -177,6 +180,7 @@ function createReviewPane(opts: ReviewOptions): ReviewPane {
   const loaded: Record<ReviewMode, string> = { file: '', diff: '' };
   let guideNote: HTMLElement | null = null;
   let reason: HTMLElement | null = null;
+  let decisionRow: HTMLElement | null = null;
   let crucialView: CrucialView | null = null;
   let crucialKey = '';
   let stepper: Stepper | null = null;
@@ -272,6 +276,9 @@ function createReviewPane(opts: ReviewOptions): ReviewPane {
     diffChrome.hidden = mode !== 'diff';
     if (code) code.body.hidden = mode !== 'file';
     if (diff) diff.body.hidden = mode !== 'diff';
+    decisionRow?.remove();
+    decisionRow = decisionRowBlock(next.decisions);
+    if (decisionRow) head.after(decisionRow);
     guideNote?.remove();
     guideNote = guideNoteBlock(next.guide);
     if (guideNote) head.after(guideNote);
@@ -305,6 +312,8 @@ function createReviewPane(opts: ReviewOptions): ReviewPane {
       loaded.diff = '';
       title.textContent = '';
       delete title.dataset.tip;
+      decisionRow?.remove();
+      decisionRow = null;
       guideNote?.remove();
       guideNote = null;
       reason?.remove();

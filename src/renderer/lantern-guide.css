@@ -55,3 +55,10 @@
 .lt-guide-crucial { display: inline-grid; place-items: center; flex: none; width: 16px; height: 16px; margin-left: auto; border-radius: 4px; background: var(--lt-crucial); color: var(--lt-crucial-ink); font: 700 10px/1 var(--lt-mono); }
 .lt-guide-meta { display: inline-flex; align-items: center; gap: 6px; }
 .lt-guide-meta .lt-guide-crucial { margin: 0; }
+.lt-decision-row { display: flex; flex-wrap: nowrap; align-items: center; gap: 6px 12px; padding: 5px 14px; border-bottom: 1px solid var(--lt-rule); background: var(--lt-panel); overflow: hidden; }
+.lt-decision { display: inline-flex; align-items: baseline; gap: 6px; min-width: 0; flex: 0 1 auto; font-size: var(--fs-sm); }
+.lt-decision-verb { color: var(--lt-ink-3); font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+.lt-decision-id { color: var(--lt-ink); white-space: nowrap; }
+.lt-decision-line { color: var(--lt-ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.lt-decision[data-unknown="true"] .lt-decision-line { color: var(--lt-ink-3); font-style: italic; }
+.lt-decision-copy { flex: none; padding: 0 6px; font-size: var(--fs-xs); }

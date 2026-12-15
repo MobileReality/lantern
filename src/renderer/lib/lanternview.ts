@@ -32,6 +32,8 @@ import { browserStore } from './lanternpanewidths';
 import { browserRegionStore, createRegions } from './lanternregions';
 import { mountRegionTools } from './lanternregiontools';
 import { mountSections } from './lanternsections/controller';
+import { decisionsIn } from './lanternsections/registry';
+import { decisionRowItems } from './lanterndecisionrow';
 import { isSelectable, mountPrStrip } from './lanternprs';
 import { fillDescriptions } from './lanternprdescribe';
 import { prHeadHtml, prMarks, prPanelHtml, reviewSequence } from './lanternprpanel';
@@ -412,7 +414,8 @@ function mountLanternView(root: HTMLElement, initial: LanternMap, opts: ViewOpti
     const stop = stops && guide && nav ? stops[nav.index] : undefined;
     const order = reviewOrder(pr);
     const crucial = guide?.crucial?.find((one) => one.path === path);
-    return { pr: pr.id, path, title: pr.title, branch: pr.branch, order, reason: reasonOf(path), version: pr.revision ?? pr.head, nav, stat: statsFor(pr)?.[path], ...(guide && stop ? { guide: noteOf(guide, stop) } : {}), ...(crucial ? { crucial: { entry: crucial, files: pr.files, relations: data.relations, incoming: incoming.get(path) ?? [] } } : {}) };
+    const decisions = pr.primitives?.length || pr.adrs?.length ? decisionRowItems(pr, decisionsIn(data, '', new Set(data.nodes.map((n) => n.path)))) : [];
+    return { pr: pr.id, path, title: pr.title, branch: pr.branch, order, reason: reasonOf(path), version: pr.revision ?? pr.head, nav, stat: statsFor(pr)?.[path], ...(decisions.length ? { decisions } : {}), ...(guide && stop ? { guide: noteOf(guide, stop) } : {}), ...(crucial ? { crucial: { entry: crucial, files: pr.files, relations: data.relations, incoming: incoming.get(path) ?? [] } } : {}) };
   }
 
   function applyFoundationHidden() {

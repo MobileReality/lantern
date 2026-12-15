@@ -33,6 +33,7 @@ function entryOf(data: LanternMap, sec: PrimitivesSection, entry: PrimitiveEntry
     path: sec.file,
     features: [],
     cites: entry.cites,
+    line: entry.text,
     text: copyBody(entry, replaces),
     html: entryHtml({
       key: `${kind}:${sec.id}:${entry.id}`,

@@ -13,6 +13,7 @@ interface DecisionEntry {
   path: string;
   features: string[];
   cites: LanternCite[];
+  line: string;
   text: string;
   html: string;
 }
