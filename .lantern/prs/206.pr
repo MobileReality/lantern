@@ -1,0 +1,50 @@
+lantern-pr 1
+# 206
+#title chore: define primitive and ADR kinds once
+#url https://github.com/MobileReality/lantern/pull/206
+#branch chore/kind-constants
+#base feat/primitives-and-adr
+#opened 2026-12-15
+#head 7cf5d99c34aa9a9417afd1515ec4715f56ca4943
+#describe what Primitive, decision and ADR kinds, the primitives section type, the ADR statuses and the decision folders are defined once and used by the loaders and the decisions panel.
+#describe before Raw strings such as 'primitives', 'adr' and the status names were repeated across files.
+#describe after The constants come from one module; the panel takes an ADR's path from adr.file. No behaviour change.
+#describe verified pnpm run typecheck and pnpm test, all green.
++ src/main/lantern-kinds.ts
+~ src/main/lantern-adr.ts
+~ src/main/lantern-sections.ts
+~ src/main/lantern-types.ts
+~ src/renderer/lib/lanternsections/adr.ts
+~ src/renderer/lib/lanternsections/primitives.ts
+~ src/renderer/lib/lanternsections/registry.ts
+~ src/renderer/lib/lanternsections/search.ts
+#order src/main/lantern-kinds.ts
+#order src/main/lantern-types.ts
+#order src/main/lantern-adr.ts
+#order src/main/lantern-sections.ts
+#order src/renderer/lib/lanternsections/search.ts
+#order src/renderer/lib/lanternsections/primitives.ts
+#order src/renderer/lib/lanternsections/adr.ts
+#order src/renderer/lib/lanternsections/registry.ts
+#story Decision kinds have one definition
+#step actor A maintainer
+#step action adds or renames a decision kind or ADR status
+#step subject the one list of kinds
+#below interaction Edits one place and the loaders and the panel follow
+#below consequence Kinds were spelled out in many files => Kinds come from one module
+#guide Kinds and statuses are named once and the loaders and panel use them.
+#risk low Values are unchanged; only where they are spelled moves.
+#gstep careful The constants
+#gwhy Everything else imports these; the status type is now derived from the list.
+#ghunk src/main/lantern-kinds.ts
+#ghunk src/main/lantern-types.ts
+#gstep careful Loaders use them
+#gwhy The ADR and section parsers must accept exactly the same input as before.
+#ghunk src/main/lantern-adr.ts
+#ghunk src/main/lantern-sections.ts
+#gstep skim The panel uses them
+#gwhy Keeps the decisions panel output identical, with the ADR path read from adr.file.
+#ghunk src/renderer/lib/lanternsections/search.ts
+#ghunk src/renderer/lib/lanternsections/primitives.ts
+#ghunk src/renderer/lib/lanternsections/adr.ts
+#ghunk src/renderer/lib/lanternsections/registry.ts

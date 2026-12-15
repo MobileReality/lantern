@@ -1,0 +1,34 @@
+lantern-facts 1
+# 206
+#title chore: define primitive and ADR kinds once
+#url https://github.com/MobileReality/lantern/pull/206
+#branch chore/kind-constants
+#base 1b1979e404bcf5d15467301e47c3ec6957dbb1ad
+#head 7cf5d99c34aa9a9417afd1515ec4715f56ca4943
+#purpose Primitive and ADR kinds are named once; behaviour stays the same.
+
+fact ~ kinds.one-definition contract decision ticket app
+#say The primitive, decision and ADR kinds, the primitives section type, the ADR statuses and the decision folders come from one list.
+#was Each file spelled the kind and status names itself.
+#why The reviewer asked for the kinds to live in constants used across the implementation.
+@ src/main/lantern-kinds.ts#ADR_STATUSES
+@ src/main/lantern-types.ts#PrimitivesSection
+
+fact ~ kinds.loaders-accept-same rules compat ticket app
+#say The ADR and section loaders accept and reject exactly the same statuses and items as before.
+#was They compared against raw status and kind strings.
+#why The change must not alter what the loaders accept.
+@ src/main/lantern-adr.ts#parseStatus
+@ src/main/lantern-sections.ts#buildPrimitives
+@test test/lantern-adr.test.ts
+@test test/lantern-sections.test.ts
+
+fact ~ panel.adr-path-from-file effects decision ticket app
+#say The decisions panel shows an ADR at the path the loader recorded for it and builds its entries from the shared kinds.
+#was The panel rebuilt the ADR path from the slug and spelled the kinds itself.
+#why Follow-up of the earlier review: use adr.file instead of rebuilding the path.
+@ src/renderer/lib/lanternsections/adr.ts#entryOf
+@ src/renderer/lib/lanternsections/primitives.ts#entryOf
+@ src/renderer/lib/lanternsections/search.ts#hasDecisions
+@ src/renderer/lib/lanternsections/registry.ts#sectionsIn
+@test test/lantern-decisions-panel.test.ts
