@@ -278,8 +278,8 @@ describe('primitives section', () => {
     ]);
   });
 
-  it('keeps it out of the section bar until the panel exists', async () => {
+  it('shows it in the section bar only as the decisions panel', async () => {
     const view = mount(await load(root));
-    expect(view.querySelector('.lt-secbar')).toBeNull();
+    expect([...view.querySelectorAll('.lt-sec')].map((b) => b.getAttribute('data-section'))).toEqual(['decisions']);
   });
 });
