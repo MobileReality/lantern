@@ -14,6 +14,7 @@
   "areas-project.mjs": "Loads the project's areas tree, its texts and the map snapshot for the areas commands, exiting 2 with a reason when unusable",
   "areas-validate.mjs":"Check the areas tree against the declared features, platforms and systems, and the area count, fan-out, naming and text rules, as [areas] findings",
   "cross-platform.mjs": "Find the platforms whose gateway files, or whose infra files, relate to no other platform of the repository, as [relations] warnings with the platform and the counts",
+  "decisions.mjs": "Print only the primitives and the accepted or proposed decisions that cite a given file, link to its feature or cite a file of it, capped, with where each lives and why it matched",
   "check-locales.mjs": "Check viewer translations, role labels and placeholder parity",
   "cli-args.mjs": "Split a command line into root, command, arguments and flags, optionally strict about missing flag values and unknown flags, and fail with a message and exit code",
   "plan-ref.mjs": "Defines the #plan record line pattern with the slug and item patterns, the plans folder and the ISO date check that the plan format and the pull-request parsers share",
