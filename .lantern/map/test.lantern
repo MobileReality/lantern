@@ -1352,7 +1352,7 @@ test/lantern-plan-pr-state-parity.test.ts . test b4c385b5e177
   = test/helpers/git-repo.ts
   = test/helpers/lantern-plan-world.ts
 
-test/lantern-plan-preflight.test.ts . test f66960a758ea
+test/lantern-plan-preflight.test.ts . test bfe29b557697
 #feature planning
   = skills/lantern-delegate/scripts/preflight.mjs
   = test/helpers/git-repo.ts
