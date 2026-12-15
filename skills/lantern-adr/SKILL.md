@@ -85,18 +85,22 @@ A one-time migration. Do it in one PR.
    the slug kept (kebab-case; shorten it if it was long). `#opened` is the ADR's own date when the file
    carries one, else the date it was added: `git log --diff-filter=A --format=%cs -- <file>` (the last
    line is the first commit). `#status`: `accepted`, `deprecated` or `superseded <slug>` as the old
-   file's status says; an old ADR that supersedes another sets that one's status, and both must be
-   imported (or the superseded one dropped, then the successor is simply `accepted`).
+   file's status says; `proposed` stays `proposed`. A `rejected` one has no status here: it becomes
+   the `not-doing` text of the ADR that won, or is dropped and listed in the PR. An old ADR that
+   supersedes another sets that one's status, and both must be imported (or the superseded one
+   dropped, then the successor is simply `accepted`).
 4. Link each to what it is about: `feature <id>` for the features in `.lantern/features` it
-   concerns (`node $L/scripts/decisions.mjs` and the map's texts help), and `file <path>` for the mapped
-   files it names or shapes. Cite only files that are mapped.
+   concerns, and `file <path>` for the mapped files it names or shapes. A file's feature is the
+   `#feature` line of its record in `.lantern/map/`; the ids and their texts are `.lantern/features` and
+   `.lantern/lang/<primary>/features.json`. Cite only files that are mapped.
 5. Put the old prose into the texts, trimmed to the keys: the decision becomes `doing`, the
    reasons `why`, the alternative refused `not-doing`, a condition to reconsider `revisit`, a short
    noun phrase `title`. Keep the author's meaning; do not invent a reason the file does not give.
 6. `node $L/scripts/validate.mjs . --settled` must exit 0.
 7. Delete the old folder: `git rm -r docs/adr`. If `CLAUDE.md` or another instruction file routes to
-   `docs/adr`, repoint that line to `.lantern/adr/` and `node $L/scripts/decisions.mjs --file <path>`
-   (show the line you changed in the PR body).
+   `docs/adr`, repoint that line to `.lantern/adr/` and `node $L/scripts/decisions.mjs --file <path>`.
+   An attended agent edits the line and shows it in the PR body. An unattended delegate does not edit
+   `CLAUDE.md` (it is outside its edit permissions): it reports the exact old and new line in its Report.
 
 Anything the old ADRs held that is not a decision (a convention, a how-to) is not moved here; say in
 the PR where it went or that it was dropped.
@@ -108,5 +112,5 @@ the PR where it went or that it was dropped.
 - **Never delete or rewrite a recorded ADR's texts.** Change its status and add a new ADR.
 - **Names come from the map.** `feature` and `file` lines must exist; `validate.mjs` fails otherwise.
 - **Writes only `.lantern/adr/` and `.lantern/lang/`.** Never the primitives map, never the instruction
-  file except to repoint an imported `docs/adr/` route. A change to the map's own records goes through
+  file except, attended, to repoint an imported `docs/adr/` route. A change to the map's own records goes through
   `lantern-sync`.
