@@ -13,33 +13,35 @@ import { statesRenderer } from './states';
 import { fieldText } from './common';
 import type { Renderer, SectionCtx } from './common';
 
-const RENDERERS: { [T in LanternSection['type']]: Renderer<Extract<LanternSection, { type: T }>> } = {
+type PanelSection = Exclude<LanternSection, { type: 'primitives' }>;
+
+const RENDERERS: { [T in PanelSection['type']]: Renderer<Extract<PanelSection, { type: T }>> } = {
   rbac: rbacRenderer,
   states: statesRenderer,
   db: dbRenderer,
   facts: factsRenderer,
 };
 
-const SECTION_ICONS: { [T in LanternSection['type']]: string } = {
+const SECTION_ICONS: { [T in PanelSection['type']]: string } = {
   rbac: ACCESS_ICON,
   states: STATES_ICON,
   db: DATA_ICON,
   facts: FACTS_ICON,
 };
 
-function rendererOf(sec: LanternSection) {
-  return RENDERERS[sec.type] as Renderer<LanternSection>;
+function rendererOf(sec: PanelSection) {
+  return RENDERERS[sec.type] as Renderer<PanelSection>;
 }
 
 function sectionsIn(data: LanternMap, platform: string) {
-  return data.sections.filter((s) => !platform || !s.platform || s.platform === platform);
+  return data.sections.filter((s): s is PanelSection => s.type !== 'primitives' && (!platform || !s.platform || s.platform === platform));
 }
 
-function countOf(sec: LanternSection) {
+function countOf(sec: PanelSection) {
   return rendererOf(sec).count(sec);
 }
 
-function barHtml(sections: LanternSection[], open: string | null) {
+function barHtml(sections: PanelSection[], open: string | null) {
   if (!sections.length) return '';
   const buttons = sections
     .map((s) => {
@@ -52,7 +54,7 @@ function barHtml(sections: LanternSection[], open: string | null) {
   return `<div class="lt-secbar" role="toolbar" aria-label="Project sections">${buttons}</div>`;
 }
 
-function overlayHtml(data: LanternMap, sec: LanternSection, mapped: Set<string>, canOpenCode = false) {
+function overlayHtml(data: LanternMap, sec: PanelSection, mapped: Set<string>, canOpenCode = false) {
   const r = rendererOf(sec);
   const ctx: SectionCtx = { data, sec, mapped, canOpenCode };
   const title = sec.title ? fieldText(ctx, 'title', sec.title) : esc(r.label);

@@ -1,0 +1,64 @@
+lantern-pr 1
+# 200
+#title Load primitives sections and ADRs into the Lantern map
+#url https://github.com/MobileReality/lantern/pull/200
+#branch feat/load-primitives-and-adr
+#base feat/primitives-and-adr
+#opened 2026-12-15
+#head 4a0a231f2d1483b2f68cfd4afc27aff7ac6c9128
+#describe what The app loads the primitives section type and every decision file in .lantern/adr with its texts.
+#describe what A decision that breaks the format becomes a warning and is skipped, never a crash.
+#describe before A primitives section was dropped as an unknown type and the adr folder was never read.
+#describe after The loaded map carries the primitives section and a list of decisions, one superseded by another, with texts, features and cited files.
+#describe verified typecheck, the full test run and the new decision test, all green.
+#plan primitives-and-adr s2.1
++ src/main/lantern-adr.ts
++ test/lantern-adr.test.ts
+~ src/main/lantern-sections.ts
+~ src/main/lantern-types.ts
+~ src/main/lantern.ts
+~ src/renderer/features/lantern.ts
+~ src/renderer/lib/lanternsections/registry.ts
+~ test/helpers/lantern-map.ts
+~ test/lantern-sections.test.ts
+#order src/main/lantern-types.ts
+#order src/main/lantern-adr.ts
+#order src/main/lantern-sections.ts
+#order src/main/lantern.ts
+#order src/renderer/lib/lanternsections/registry.ts
+#order src/renderer/features/lantern.ts
+#order test/lantern-adr.test.ts
+#order test/lantern-sections.test.ts
+#order test/helpers/lantern-map.ts
+#story A project's decisions and primitives reach the map
+#step actor Project owner
+#file src/main/lantern.ts
+#step action records decisions and primitives in
+#file src/main/lantern-adr.ts
+#file src/main/lantern-sections.ts
+#step subject the Lantern map
+#file src/main/lantern-types.ts
+#below actor Lantern app
+#below interaction now carries both with their texts
+#file test/lantern-adr.test.ts
+#file test/lantern-sections.test.ts
+#below consequence primitives dropped, decisions unread => both loaded, bad files warn
+#guide The app loads primitives sections and every decision file into the loaded map.
+#risk low Read-only loading; a bad file only adds a warning, and the panel stays unchanged.
+#gstep careful The shapes the map now carries
+#gwhy Everything else builds these: a primitives section, a decision record and the adrs list on the map.
+#ghunk src/main/lantern-types.ts
+#gstep careful Read primitives and decisions
+#gwhy Mirrors the skill's own parsers, so the app and the skill agree on what a valid file is; a broken file must warn, not throw.
+#ghunk src/main/lantern-adr.ts
+#ghunk src/main/lantern-sections.ts
+#gstep skim Wire it in and keep the panel as is
+#gwhy Loads decisions beside the sections and keeps primitives out of the existing panel until it exists.
+#ghunk src/main/lantern.ts
+#ghunk src/renderer/lib/lanternsections/registry.ts
+#ghunk src/renderer/features/lantern.ts
+#ghunk test/helpers/lantern-map.ts
+#gstep skim Tests for both loaders
+#gwhy Proves two linked decisions load with texts, bad files warn, and a primitives section loads.
+#ghunk test/lantern-adr.test.ts
+#ghunk test/lantern-sections.test.ts

@@ -33,6 +33,7 @@ function mapOf(extra: Partial<LanternMap> = {}): LanternMap {
     features: [],
     platforms: [],
     sections: [],
+    adrs: [],
     warnings: [],
     language: { primary: 'en', code: 'en', available: [], fallbackCount: 0, fallbackKeys: [] },
     prs: [],

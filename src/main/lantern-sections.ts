@@ -8,6 +8,7 @@ import type {
   FactsSection,
   LanternCite,
   LanternSection,
+  PrimitivesSection,
   RbacEntry,
   RbacSection,
   StateMachine,
@@ -21,7 +22,7 @@ const SECTION_ID = /^[a-z][a-z0-9-]*$/;
 const TOKEN = /^[A-Za-z0-9_$][\w$.:-]*$/;
 const TYPE_TOKEN = /^[^\s@]+$/;
 const PLATFORM_LINE = /^#platform[ \t]+(\S+)[ \t]*$/;
-const TYPE_ORDER = ['rbac', 'states', 'db', 'facts'];
+const TYPE_ORDER = ['rbac', 'states', 'db', 'facts', 'primitives'];
 
 interface ItemSpec {
   args: string[];
@@ -55,6 +56,10 @@ const SCHEMA: Record<string, Record<string, ItemSpec>> = {
   },
   facts: {
     item: { args: ['id'] },
+  },
+  primitives: {
+    prim: { args: ['id'] },
+    notprim: { args: ['id'] },
   },
 };
 
@@ -316,6 +321,17 @@ function buildFacts(ctx: BuildContext, items: Item[], base: Omit<FactsSection, '
   };
 }
 
+function buildPrimitives(ctx: BuildContext, items: Item[], base: Omit<PrimitivesSection, 'type' | 'primitives' | 'notPrimitives'>): PrimitivesSection {
+  return {
+    ...base,
+    type: 'primitives',
+    primitives: items
+      .filter((i) => i.kind === 'prim')
+      .map((i) => ({ id: i.args.id, text: textOf(ctx, i.key), replaces: textOf(ctx, `${i.key} replaces`), cites: citesOf(ctx, i) })),
+    notPrimitives: items.filter((i) => i.kind === 'notprim').map((i) => ({ id: i.args.id, text: textOf(ctx, i.key), cites: citesOf(ctx, i) })),
+  };
+}
+
 function buildSection(ctx: BuildContext, platformIds: string[] | null): LanternSection | null {
   const { section, warnings } = ctx;
   const items = withResolvedRefs(section.type, withoutDuplicates(section.items, warnings), warnings);
@@ -328,6 +344,7 @@ function buildSection(ctx: BuildContext, platformIds: string[] | null): LanternS
   if (section.type === 'rbac') return buildRbac(ctx, items, base);
   if (section.type === 'states') return buildStates(ctx, items, base);
   if (section.type === 'db') return buildDb(ctx, items, base);
+  if (section.type === 'primitives') return buildPrimitives(ctx, items, base);
   return buildFacts(ctx, items, base);
 }
 
@@ -357,4 +374,4 @@ async function loadSections(root: string, store: LangStore, mapped: Set<string>,
   return sections.sort((a, b) => TYPE_ORDER.indexOf(a.type) - TYPE_ORDER.indexOf(b.type) || (a.id < b.id ? -1 : 1));
 }
 
-export { SECTIONS_DIR, SCHEMA, loadSections, parseSection };
+export { SECTIONS_DIR, SCHEMA, loadSections, parseCite, parseSection };

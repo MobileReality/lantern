@@ -120,7 +120,7 @@ test/helpers/lantern-macro-fixture.ts . test b156d5b15127
   = src/main/lantern-platforms.ts#parsePlatforms
   = src/main/lantern-pr-parse.ts#parsePrRecord
 
-test/helpers/lantern-map.ts . test fe6eda938da6
+test/helpers/lantern-map.ts . test ba34526465cc
 #feature file-graph
   < src/main/lantern.ts#LanternMap
 

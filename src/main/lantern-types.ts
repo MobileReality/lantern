@@ -163,7 +163,43 @@ interface FactsSection extends SectionBase {
   items: FactItem[];
 }
 
-type LanternSection = RbacSection | StatesSection | DbSection | FactsSection;
+interface PrimitiveEntry {
+  id: string;
+  text: string;
+  replaces: string;
+  cites: LanternCite[];
+}
+
+interface NotPrimitiveEntry {
+  id: string;
+  text: string;
+  cites: LanternCite[];
+}
+
+interface PrimitivesSection extends SectionBase {
+  type: 'primitives';
+  primitives: PrimitiveEntry[];
+  notPrimitives: NotPrimitiveEntry[];
+}
+
+type LanternSection = RbacSection | StatesSection | DbSection | FactsSection | PrimitivesSection;
+
+type LanternAdrStatus = 'proposed' | 'accepted' | 'deprecated' | 'superseded';
+
+interface LanternAdr {
+  slug: string;
+  file: string;
+  opened: string;
+  status: LanternAdrStatus;
+  supersededBy: string | null;
+  features: string[];
+  cites: LanternCite[];
+  title: string;
+  doing: string;
+  why: string;
+  notDoing: string;
+  revisit: string;
+}
 
 type LanternPrFileKind = 'added' | 'modified' | 'removed';
 type LanternPrState = 'open' | 'merged' | 'closed' | 'declined';
@@ -293,6 +329,7 @@ interface LanternMap {
   features: LanternFeature[];
   platforms: LanternPlatform[];
   sections: LanternSection[];
+  adrs: LanternAdr[];
   warnings: string[];
   language: LanternLanguage;
   prs: LanternPr[];
@@ -317,6 +354,8 @@ export type {
   FactItem,
   FactsSection,
   Freshness,
+  LanternAdr,
+  LanternAdrStatus,
   LanternCite,
   LanternCoverage,
   LanternFeature,
@@ -346,7 +385,10 @@ export type {
   LanternPlatform,
   LanternRelation,
   LanternSection,
+  NotPrimitiveEntry,
   PlatformKind,
+  PrimitiveEntry,
+  PrimitivesSection,
   RbacCell,
   RbacEntry,
   RbacSection,

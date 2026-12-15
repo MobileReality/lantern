@@ -489,7 +489,7 @@ async function load(project: string, fresh = false) {
     if (!data) throw new Error('no map');
   } catch {
     stamp = null;
-    data = { exists: false, project: baseName(project), nodes: [], relations: [], errors: [], unmapped: [], unmappedCount: 0, total: 0, features: [], platforms: [], sections: [], warnings: [], language: { primary: 'en', code: 'en', available: [], fallbackCount: 0, fallbackKeys: [] }, prs: [], plans: [], brokenPlans: [] };
+    data = { exists: false, project: baseName(project), nodes: [], relations: [], errors: [], unmapped: [], unmappedCount: 0, total: 0, features: [], platforms: [], sections: [], adrs: [], warnings: [], language: { primary: 'en', code: 'en', available: [], fallbackCount: 0, fallbackKeys: [] }, prs: [], plans: [], brokenPlans: [] };
   }
   if (token !== panel.loadToken) return;
   const wantsCoverage = !!data.coveragePending;
