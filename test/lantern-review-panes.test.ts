@@ -27,7 +27,7 @@ function open(width = 1200) {
 }
 
 const press = (target: HTMLElement, key: string, init: KeyboardEventInit = {}) => target.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...init }));
-const pointer = (target: HTMLElement, type: string, clientX: number) => target.dispatchEvent(new MouseEvent(type, { clientX, bubbles: true, cancelable: true }));
+const pointer = (target: HTMLElement, type: string, clientX: number) => target.dispatchEvent(new PointerEvent(type, { pointerId: 1, clientX, bubbles: true, cancelable: true }));
 
 describe('the widths the dividers allow', () => {
   it('keeps every pane at its minimum and leaves the graph its minimum, whatever is asked', () => {
