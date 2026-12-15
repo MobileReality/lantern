@@ -128,3 +128,20 @@ button.sx-cite:hover { border-color: var(--lt-k-send); color: var(--lt-ink); }
 .sx-facts li { border-left: 3px solid var(--lt-glow); padding: 2px 0 2px 12px; }
 .sx-facts p { margin: 0; font-size: 14px; line-height: 1.4; }
 .sx-facts .sx-note { display: block; margin: 3px 0 5px; }
+
+.dx-filter { position: sticky; top: 0; z-index: 2; margin: 0 -2px; padding: 12px 2px 10px; background: var(--lt-panel); border-bottom: 1px solid var(--lt-rule); }
+.dx-filter label { display: grid; gap: 4px; color: var(--lt-ink-3); font-size: var(--fs-xs); font-weight: 600; }
+.dx-filter input[type='search'] { min-width: 0; height: 32px; border: 1px solid var(--lt-rule); border-radius: var(--radius-sm); padding: 5px 8px; background: var(--lt-surface); color: var(--lt-ink); font: inherit; }
+.dx-filter input[type='search']:focus-visible, .dx-copy:focus-visible, .dx-fold summary:focus-visible { outline: 2px solid var(--lt-glow); outline-offset: 2px; }
+.dx-list { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 6px; }
+.dx-list li[hidden], .dx-empty[hidden] { display: none; }
+.dx-empty { color: var(--lt-ink-3); font-size: var(--fs-base); }
+.dx-entry { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: start; border: 1px solid var(--lt-rule); border-radius: var(--radius-sm); background: var(--lt-surface); padding: 6px 8px; }
+.dx-fold summary { display: flex; align-items: baseline; gap: 8px; min-width: 0; cursor: default; list-style: none; }
+.dx-fold summary::-webkit-details-marker { display: none; }
+.dx-line { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--lt-ink-2); font-size: var(--fs-base); }
+.dx-detail { display: grid; gap: 4px; padding: 8px 0 2px; }
+.dx-fact { margin: 0; font-size: var(--fs-base); line-height: 1.4; color: var(--lt-ink-2); }
+.dx-fact b { font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: 0.08em; color: var(--lt-ink-3); margin-right: 6px; }
+.dx-copy { border: 1px solid var(--lt-rule); border-radius: var(--radius-sm); background: none; color: var(--lt-ink-2); font: 600 var(--fs-sm) var(--lt-mono); padding: 2px 8px; cursor: default; }
+.dx-copy:hover { border-color: var(--lt-k-send); color: var(--lt-ink); }

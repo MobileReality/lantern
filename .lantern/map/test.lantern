@@ -49,7 +49,7 @@ test/built-bundle.test.ts . test 4be9db1bfd8e
 test/bundle-id.test.ts . test 21fa36f534e1
   < src/main/main.ts
 
-test/bundled-skills-standalone.test.ts . test b7e2e61c7021
+test/bundled-skills-standalone.test.ts . test a340f5abc09f
 #feature skill-installer
   < scripts/lantern-bundle.mjs#BUNDLE_SKILLS
 
@@ -475,7 +475,7 @@ test/idle-tabs.test.ts . test 7dece3b876fc
 #feature serve-web
   = src/renderer/lib/idle-tabs.ts
 
-test/install-skills.test.ts . test e9eedf87543c
+test/install-skills.test.ts . test b5120ee55447
 #feature skill-installer
   = scripts/install-skills.mjs
   = scripts/lantern-bundle.mjs
@@ -492,6 +492,12 @@ test/languages.test.ts . test dc7224005092
   < src/shared/settings-registry.ts#SETTING_DEFAULTS
   < src/shared/settings-registry.ts#settingSchema
 
+test/lantern-adr-skill.test.ts . test ee94fe750be2
+#feature map-setup
+  < skills/lantern-adr/SKILL.md
+  = skills/lantern-setup/scripts/validate.mjs
+  = test/helpers/lantern-vocab-project.ts
+
 test/lantern-adr-validate.test.ts . test 2912be02aa54
 #feature lantern-sections
   = skills/lantern-setup/scripts/validate.mjs
@@ -500,6 +506,12 @@ test/lantern-adr-validate.test.ts . test 2912be02aa54
 test/lantern-adr.test.ts . test 572fb0911a04
 #feature lantern-sections
   = src/main/lantern.ts#load
+
+test/lantern-decisions-panel.test.ts . test 48fd85ad51c3
+#feature lantern-sections
+  = src/renderer/lib/lanternview.ts#mountLanternView
+  = test/helpers/lantern-map.ts
+  = test/helpers/lantern-sections.ts
 
 test/lantern-decisions-query.test.ts . test 93f01fe651ec
 #feature map-setup
@@ -1576,14 +1588,6 @@ test/lantern-primary-lang.test.ts . test 8a343bc2177c
 #feature map-setup
   = src/main/lantern.ts
 
-test/lantern-primitives-import.test.ts . test 896e6d3dedd2
-#feature map-setup
-  < skills/lantern-primitives/SKILL.md
-  = skills/lantern-setup/scripts/decisions.mjs
-  < skills/lantern-setup/scripts/lib.mjs#hashContent
-  = skills/lantern-setup/scripts/validate.mjs
-  = test/helpers/lantern-vocab-project.ts
-
 test/lantern-project-data-ignored.test.ts . test 653fdc742b00
 #feature map-setup
   = skills/lantern-setup/scripts/validate.mjs
@@ -1703,7 +1707,7 @@ test/lantern-sections-scope.test.ts . test 40c986ac3add
   = test/helpers/lantern-map.ts
   = test/helpers/lantern-sections.ts
 
-test/lantern-sections.test.ts . test 7342bf2c7ff7
+test/lantern-sections.test.ts . test cc1811fe1652
 #feature lantern-sections
   = src/main/lantern.ts
   = test/helpers/lantern-map.ts

@@ -1,0 +1,7 @@
+{
+ "text": {
+  "README.md": "Says where the decision-record skill comes from, that it has no scripts of its own and writes only the decision files and their texts, and which test covers it",
+  "SKILL.md": "Tells an agent to record, supersede and deprecate decisions itself under the three-part test, to look up what was decided before a change, and to import an old docs/adr folder once and validate the result",
+  "SKILL.md @ skills/lantern-setup/scripts/decisions.mjs": "the lookup an agent runs before changing something a decision may cover"
+ }
+}

@@ -1,7 +1,8 @@
 import type { LanternMap } from '../../../main/lantern';
 import { applyDbFilters, clearDbFilters, readDbFilters, writeDbFilters } from './db';
 import type { DbFilterState } from './db';
-import { barHtml, overlayHtml, sectionsIn } from './registry';
+import { barHtml, decisionsIn, overlayHtml, sectionsIn } from './registry';
+import { applyDecisionFilter, copyText } from './search';
 
 interface SectionsHost {
   root: HTMLElement;
@@ -28,6 +29,7 @@ function mountSections(host: SectionsHost, remembered: string): SectionsControll
   let shown: string | null = null;
   let listening = false;
   const dbFilters = new Map<string, DbFilterState>();
+  let decisionQuery = '';
 
   function dbFilterKey(section: string) {
     return `${platform}\n${section}`;
@@ -74,7 +76,7 @@ function mountSections(host: SectionsHost, remembered: string): SectionsControll
       host.onChange('');
     }
     const sec = scoped.find((s) => s.id === open);
-    bar.innerHTML = barHtml(scoped, open);
+    bar.innerHTML = barHtml(data, platform, scoped, open);
     const sameSection = shown === open;
     const keep = overlay.querySelector('.sx-body')?.scrollTop ?? 0;
     overlay.hidden = !sec;
@@ -88,7 +90,8 @@ function mountSections(host: SectionsHost, remembered: string): SectionsControll
       restoreFocus(before, previous, false);
       return;
     }
-    overlay.innerHTML = overlayHtml(data, sec, new Set(data.nodes.map((n) => n.path)), !!host.onOpenCode);
+    overlay.innerHTML = overlayHtml(data, platform, sec, new Set(data.nodes.map((n) => n.path)), !!host.onOpenCode);
+    if (sec.type === 'decisions') filterDecisions(decisionQuery, true);
     if (sec.type === 'db') {
       const state = dbFilters.get(dbFilterKey(sec.id));
       if (state) writeDbFilters(overlay, state);
@@ -101,6 +104,27 @@ function mountSections(host: SectionsHost, remembered: string): SectionsControll
     shown = open;
     attachKeys();
     restoreFocus(before, previous, true, sameSection);
+  }
+
+  function decisionEntriesNow() {
+    return data ? decisionsIn(data, platform, new Set(data.nodes.map((n) => n.path)), !!host.onOpenCode) : [];
+  }
+
+  function filterDecisions(query: string, restore = false) {
+    const input = overlay.querySelector<HTMLInputElement>('[data-dec-filter]');
+    if (!input) return;
+    if (restore) input.value = query;
+    decisionQuery = query;
+    applyDecisionFilter(overlay, decisionEntriesNow(), query);
+  }
+
+  function copyDecision(button: HTMLElement) {
+    const entry = decisionEntriesNow().find((e) => e.key === button.getAttribute('data-copy'));
+    if (!entry) return;
+    void navigator.clipboard.writeText(copyText(entry)).then(() => {
+      button.textContent = 'Copied';
+      setTimeout(() => { button.textContent = 'Copy'; }, 1200);
+    });
   }
 
   function revealWithRelated(): DbFilterState | null {
@@ -142,6 +166,7 @@ function mountSections(host: SectionsHost, remembered: string): SectionsControll
     if (!btn) return;
     if (btn.hasAttribute('data-close')) setOpen(null);
     else if (btn.hasAttribute('data-code')) host.onOpenCode?.(btn.getAttribute('data-code') ?? '', btn.getAttribute('data-symbol') ?? '');
+    else if (btn.hasAttribute('data-copy')) copyDecision(btn);
     else if (btn.hasAttribute('data-entity')) jumpToEntity(btn.getAttribute('data-entity') ?? '');
     else if (btn.hasAttribute('data-cite')) {
       const path = btn.getAttribute('data-cite') ?? '';
@@ -150,6 +175,12 @@ function mountSections(host: SectionsHost, remembered: string): SectionsControll
     }
   });
 
+  function updateFilters(ev: Event) {
+    const target = ev.target as Element;
+    if (target.matches('[data-dec-filter]')) filterDecisions((target as HTMLInputElement).value);
+    else updateDbFilters(ev);
+  }
+
   function updateDbFilters(ev: Event) {
     if (!(ev.target as Element).closest('[data-db-filters]') || !open) return;
     const state = readDbFilters(overlay);
@@ -157,8 +188,8 @@ function mountSections(host: SectionsHost, remembered: string): SectionsControll
     applyDbFilters(overlay, state);
   }
 
-  overlay.addEventListener('input', updateDbFilters);
-  overlay.addEventListener('change', updateDbFilters);
+  overlay.addEventListener('input', updateFilters);
+  overlay.addEventListener('change', updateFilters);
 
   overlay.addEventListener('reset', (ev) => {
     if (!(ev.target as Element).matches('[data-db-filters]') || !open) return;
@@ -167,18 +198,18 @@ function mountSections(host: SectionsHost, remembered: string): SectionsControll
   });
 
   overlay.addEventListener('submit', (ev) => {
-    if ((ev.target as Element).matches('[data-db-filters]')) ev.preventDefault();
+    if ((ev.target as Element).matches('[data-db-filters], [data-dec-form]')) ev.preventDefault();
   });
 
   function onKeydown(ev: KeyboardEvent) {
     if (!root.isConnected) return detachKeys();
     if (ev.key !== 'Escape' || !open || root.closest('.hidden, [hidden]') || document.querySelector('.modal:not(.hidden)')) return;
     const target = ev.target;
-    if (target instanceof HTMLInputElement && target.type === 'search' && target.value && target.closest('[data-db-filters]')) {
+    if (target instanceof HTMLInputElement && target.type === 'search' && target.value && target.closest('[data-db-filters], [data-dec-form]')) {
       ev.preventDefault();
       ev.stopPropagation();
       target.value = '';
-      updateDbFilters(ev);
+      updateFilters(ev);
       return;
     }
     setOpen(null);
