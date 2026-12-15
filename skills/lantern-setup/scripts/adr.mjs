@@ -7,14 +7,16 @@ export const ADR_DIR = '.lantern/adr';
 export const ADR_HEADER = 'lantern-adr 1';
 export const ADR_EXT = '.adr';
 export const ADR_SLUG = /^[a-z][a-z0-9-]*$/;
-export const STATUSES = ['proposed', 'accepted', 'deprecated', 'superseded'];
+export const STATUS = Object.freeze({ PROPOSED: 'proposed', ACCEPTED: 'accepted', DEPRECATED: 'deprecated', SUPERSEDED: 'superseded' });
+export const STATUSES = Object.values(STATUS);
+const ADR_LANG_SUBDIR = 'adr';
 const DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 
 const REQUIRED_KEYS = ['title', 'doing', 'why'];
 const OPTIONAL_KEYS = ['not-doing', 'revisit'];
 
 export function adrLangFile(slug, code) {
-    return `${LANG_DIR}/${code}/adr/${slug}.json`;
+    return `${LANG_DIR}/${code}/${ADR_LANG_SUBDIR}/${slug}.json`;
 }
 
 export function listAdrFiles(root) {
@@ -40,7 +42,7 @@ function parseStatus(rest, where, errors) {
         errors.push(`${where}: status "${status ?? ''}" must be one of ${STATUSES.join(', ')}`);
         return null;
     }
-    if (status === 'superseded') {
+    if (status === STATUS.SUPERSEDED) {
         if (!target || extra.length) errors.push(`${where}: "#status superseded" takes the slug of the ADR that replaces it`);
         return { status, supersededBy: target ?? null };
     }
@@ -108,7 +110,7 @@ export function loadAdrs(root) {
 }
 
 function checkLinks(adr, adrs, features, byPath, readContent, errors) {
-    if (adr.status === 'superseded' && adr.supersededBy) {
+    if (adr.status === STATUS.SUPERSEDED && adr.supersededBy) {
         if (adr.supersededBy === adr.slug) errors.push(`${adr.statusWhere}: an ADR cannot supersede itself`);
         else if (!adrs.some((other) => other.slug === adr.supersededBy)) {
             errors.push(`${adr.statusWhere}: superseded by "${adr.supersededBy}", which is not an ADR in ${ADR_DIR}`);
@@ -149,10 +151,10 @@ function checkTexts(adr, texts, primary, errors, warnings) {
 function orphanFiles(root, adrs, warnings) {
     const known = new Set(adrs.map((a) => a.slug));
     for (const code of listLangs(root)) {
-        const dir = path.join(path.resolve(root), LANG_DIR, code, 'adr');
+        const dir = path.join(path.resolve(root), LANG_DIR, code, ADR_LANG_SUBDIR);
         if (!fs.existsSync(dir)) continue;
         for (const name of fs.readdirSync(dir)) {
-            if (name.endsWith('.json') && isAdrLangFile(`${LANG_DIR}/${code}/adr/${name}`, code) && !known.has(name.slice(0, -'.json'.length))) warnings.push(`orphan file: ${LANG_DIR}/${code}/adr/${name} (no ${ADR_DIR}/${name.slice(0, -'.json'.length)}${ADR_EXT})`);
+            if (name.endsWith('.json') && isAdrLangFile(`${LANG_DIR}/${code}/${ADR_LANG_SUBDIR}/${name}`, code) && !known.has(name.slice(0, -'.json'.length))) warnings.push(`orphan file: ${LANG_DIR}/${code}/${ADR_LANG_SUBDIR}/${name} (no ${ADR_DIR}/${name.slice(0, -'.json'.length)}${ADR_EXT})`);
         }
     }
 }

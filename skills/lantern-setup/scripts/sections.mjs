@@ -14,6 +14,10 @@ const PLATFORM_LINE = /^#platform[ \t]+(\S+)[ \t]*$/;
 const REQUIRED = 'required';
 const OPTIONAL = 'optional';
 
+export const PRIMITIVES_SECTION = 'primitives';
+export const PRIM_KIND = 'prim';
+export const NOT_PRIM_KIND = 'notprim';
+
 export const SCHEMA = {
     rbac: {
         role: { args: ['role'], text: REQUIRED },
@@ -59,9 +63,9 @@ export const SCHEMA = {
     facts: {
         item: { args: ['id'], text: REQUIRED, extra: [{ suffix: 'note', text: OPTIONAL }] },
     },
-    primitives: {
-        prim: { args: ['id'], text: REQUIRED, extra: [{ suffix: 'replaces', text: OPTIONAL }] },
-        notprim: { args: ['id'], text: REQUIRED },
+    [PRIMITIVES_SECTION]: {
+        [PRIM_KIND]: { args: ['id'], text: REQUIRED, extra: [{ suffix: 'replaces', text: OPTIONAL }] },
+        [NOT_PRIM_KIND]: { args: ['id'], text: REQUIRED },
     },
 };
 
