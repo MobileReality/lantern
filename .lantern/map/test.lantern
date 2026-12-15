@@ -492,7 +492,7 @@ test/languages.test.ts . test dc7224005092
   < src/shared/settings-registry.ts#SETTING_DEFAULTS
   < src/shared/settings-registry.ts#settingSchema
 
-test/lantern-adr-skill.test.ts . test ee94fe750be2
+test/lantern-adr-skill.test.ts . test 6b002c270947
 #feature map-setup
   < skills/lantern-adr/SKILL.md
   = skills/lantern-setup/scripts/validate.mjs
@@ -518,7 +518,7 @@ test/lantern-decisions-query.test.ts . test 93f01fe651ec
   = skills/lantern-setup/scripts/decisions.mjs
   = test/helpers/lantern-vocab-project.ts
 
-test/lantern-legacy-decisions.test.ts . test f10f1f9aed4f
+test/lantern-legacy-decisions.test.ts . test 31472ddff922
 #feature map-setup
   = skills/lantern-setup/scripts/decisions.mjs
   = skills/lantern-setup/scripts/legacy-decisions.mjs

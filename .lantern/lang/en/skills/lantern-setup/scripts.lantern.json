@@ -24,7 +24,7 @@
   "fold.mjs gotcha": "Overwrites a file that already sits at the real path; the alias file is always the complete new content.",
   "ignore.mjs": "Read and match ordered gitignore-style include and exclude rules",
   "lang-todo.mjs": "List missing translations with their primary-language text",
-  "legacy-decisions.mjs": "Find a primitives document and an ADR folder outside the map, and the instruction-file lines that route to them, for the setup step that imports them",
+  "legacy-decisions.mjs": "Find a primitives document and an ADR folder outside the map, and the instruction-file lines that route to them, for the setup step that imports them; it never offers a skill file, an ADR file or a non-primitives docs file as the document",
   "lang.mjs":"Print the project’s primary map language",
   "lib.mjs": "Enumerate source files and load map structure, roles and the Claude (Sonnet, Opus, Fable), exact-id and Codex (Sol, Astra, Terra) model policy with its below-recommended advice where a family has a recommended version, with the feature-count limits and the %2Eclaude alias of a path",
   "lib.mjs gotcha": "The Codex route is LANTERN_PROVIDER=codex or an .agents/skills install; elsewhere a Sol id fails modelAllowed.",
