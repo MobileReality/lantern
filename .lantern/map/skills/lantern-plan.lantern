@@ -1,7 +1,7 @@
 lantern 1
 # skills/lantern-plan
 
-skills/lantern-plan/README.md . skill 3da5c946c69a
+skills/lantern-plan/README.md . skill af3026781144
 #feature planning
   @ skills/lantern-plan/SKILL.md
   @ skills/lantern-plan/scripts/selftest.mjs

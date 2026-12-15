@@ -1205,7 +1205,7 @@ test/lantern-plan-check.test.ts . test 3fce289bfe32
   = test/helpers/git-repo.ts
   = test/helpers/lantern-plan-world.ts
 
-test/lantern-plan-commands.test.ts . test 2abd34f75a0e
+test/lantern-plan-commands.test.ts . test 065dc2e4f6a0
 #feature planning
   = skills/lantern-plan/scripts/plan.mjs
   = skills/lantern-plan/scripts/planning-skills.mjs
