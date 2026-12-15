@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { ADR_DIR, ADR_STATUS, ADR_STATUSES } from './lantern-kinds';
-import type { LanternAdrStatus } from './lantern-kinds';
+import { ADR_DIR, ADR_STATUS, ADR_STATUSES } from '@shared/lantern-kinds';
+import type { LanternAdrStatus } from '@shared/lantern-kinds';
 import { parseCite } from './lantern-sections';
 import type { LangStore } from './lantern-texts';
 import type { LanternAdr, LanternCite } from './lantern-types';

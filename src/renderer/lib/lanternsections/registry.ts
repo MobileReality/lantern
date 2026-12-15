@@ -4,7 +4,7 @@ import DECISIONS_ICON from '@renderer/assets/icons/panel-decisions.svg';
 import FACTS_ICON from '@renderer/assets/icons/panel-facts.svg';
 import STATES_ICON from '@renderer/assets/icons/panel-states.svg';
 import type { LanternMap, LanternSection } from '../../../main/lantern';
-import { PRIMITIVES_SECTION } from '../../../main/lantern-kinds';
+import { PRIMITIVES_SECTION } from '@shared/lantern-kinds';
 import { esc } from '../lanternctx';
 import { platformLabel } from '../lanternscope';
 import { panelToggleHtml } from '../lanterntoolbar';

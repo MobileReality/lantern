@@ -1,5 +1,5 @@
 import type { LanternMap, NotPrimitiveEntry, PrimitiveEntry, PrimitivesSection } from '../../../main/lantern';
-import { PRIMITIVE_KIND, PRIMITIVES_SECTION } from '../../../main/lantern-kinds';
+import { PRIMITIVE_KIND, PRIMITIVES_SECTION } from '@shared/lantern-kinds';
 import { textHtml } from '../lanternctx';
 import { citesHtml, detailRow, entryHtml } from './common';
 import type { CiteCtx } from './common';

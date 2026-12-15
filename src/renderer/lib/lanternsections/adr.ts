@@ -1,5 +1,5 @@
 import type { LanternAdr, LanternMap } from '../../../main/lantern';
-import { ADR_KIND, ADR_STATUS } from '../../../main/lantern-kinds';
+import { ADR_KIND, ADR_STATUS } from '@shared/lantern-kinds';
 import { esc, textHtml } from '../lanternctx';
 import { citesHtml, detailRow, entryHtml } from './common';
 import type { CiteCtx } from './common';

@@ -1,5 +1,5 @@
 import type { LanternBrokenPlan } from '../shared/lantern-plan-fix';
-import type { LanternAdrStatus, PRIMITIVES_SECTION } from './lantern-kinds';
+import type { LanternAdrStatus, PRIMITIVES_SECTION } from '@shared/lantern-kinds';
 import type { LanternPlanView } from './lantern-plan-view-types';
 
 type Arrow = '>' | '<' | '=' | '@';

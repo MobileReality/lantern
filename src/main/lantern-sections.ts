@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { PRIMITIVE_KIND, PRIMITIVES_SECTION, SECTIONS_DIR } from './lantern-kinds';
+import { PRIMITIVE_KIND, PRIMITIVES_SECTION, SECTIONS_DIR } from '@shared/lantern-kinds';
 import { decodePath } from './lantern-parse';
 import type { LangStore } from './lantern-texts';
 import type {

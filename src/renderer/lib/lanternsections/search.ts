@@ -1,6 +1,6 @@
 import type { LanternCite, LanternMap } from '../../../main/lantern';
-import { PRIMITIVES_SECTION } from '../../../main/lantern-kinds';
-import type { DecisionKind } from '../../../main/lantern-kinds';
+import { PRIMITIVES_SECTION } from '@shared/lantern-kinds';
+import type { DecisionKind } from '@shared/lantern-kinds';
 import { esc } from '../lanternctx';
 import { adrEntries } from './adr';
 import type { CiteCtx } from './common';
