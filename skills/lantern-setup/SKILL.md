@@ -1,6 +1,6 @@
 ---
 name: lantern-setup
-description: Build or refresh a project's `.lantern/` map — one record per source file (and per markdown skill, agent or instruction file: SKILL.md, protocol.md, references, CLAUDE.md, AGENTS.md) giving its architectural role (from a fixed vocabulary), a one-line purpose, a content hash and its relations to other files (for skill files, the references between them) — so the Lantern desktop app can draw the project's structure without anyone reading the code; plus optional project sections — roles and permissions (RBAC), entity state machines, DB/collection schema, other global notes — shown below the graph, and optional platforms (web, backend, mobile, desktop, infra or an open "other" such as a smartwatch) that get a tab each. Use when asked to "set up Lantern", "map this project", "create the lantern map", "refresh/update .lantern", "which files are stale in the map", to "add RBAC / states / DB sections to Lantern", to "split the map by platform / add platform tabs", to resume an unfinished setup, or to "retag" an existing map's features and outside systems (`ext:` targets) so they read the same in every platform. Works on repos far larger than one context window (chunked by directory, resumable from disk, safe unattended). Writes ONLY `.lantern/` — never comments or annotations in source files. Not for keeping the map in step after a change or during delegate runs (that is `lantern-sync` / `lantern-delegate`).
+description: Build or refresh a project's `.lantern/` map — one record per source file (and per markdown skill, agent or instruction file: SKILL.md, protocol.md, references, CLAUDE.md, AGENTS.md) giving its architectural role (from a fixed vocabulary), a one-line purpose, a content hash and its relations to other files (for skill files, the references between them) — so the Lantern desktop app can draw the project's structure without anyone reading the code; plus optional project sections — roles and permissions (RBAC), entity state machines, DB/collection schema, primitives, other global notes — shown below the graph, and optional platforms (web, backend, mobile, desktop, infra or an open "other" such as a smartwatch) that get a tab each. Use when asked to "set up Lantern", "map this project", "create the lantern map", "refresh/update .lantern", "which files are stale in the map", to "add RBAC / states / DB sections to Lantern", to "split the map by platform / add platform tabs", to resume an unfinished setup, or to "retag" an existing map's features and outside systems (`ext:` targets) so they read the same in every platform. Works on repos far larger than one context window (chunked by directory, resumable from disk, safe unattended). Writes ONLY `.lantern/` — never comments or annotations in source files. Not for keeping the map in step after a change or during delegate runs (that is `lantern-sync` / `lantern-delegate`).
 ---
 
 # Lantern setup — map every source file
@@ -247,7 +247,9 @@ older map, grep its `gateway` and `service` records for model SDK imports and re
 
 Optional project-wide blocks shown below the graph: `rbac` (roles × areas matrix, how a role is
 decided, where it is enforced), `states` (per-entity state machines), `db` (tables or collections,
-fields, relations, owning repositories) and `facts` (anything else global). Format, item grammar
+fields, relations, owning repositories), `facts` (anything else global) and `primitives` (the named
+capabilities an agent composes; not written by a setup run: `lantern-primitives` finds, adds, prunes and
+imports them). Format, item grammar
 and text keys: format.md, "Sections".
 
 - **Written by the main agent after mapping** (Procedure step 4) into `.lantern/sections/`, never by chunk workers, under

@@ -39,7 +39,7 @@ target is an outside system, one name each, taken from the optional `.lantern/sy
 (`scripts/retag.mjs`, `plan.mjs . retag`) cleans an existing map without a re-map. Rules in `SKILL.md`,
 formats in `references/format.md`.
 
-**Sections.** Optional `rbac`, `states`, `db` and `facts` blocks in `.lantern/sections/`, texts in
+**Sections.** Optional `rbac`, `states`, `db`, `facts` and `primitives` blocks in `.lantern/sections/` (the `primitives` one is kept by `lantern-primitives`, not by a setup run), texts in
 `.lantern/lang/<code>/sections/`, rendered below the graph (`references/format.md`, "Sections").
 Grounded in NIST RBAC (role × permission assignment, csrc.nist.gov/projects/role-based-access-control),
 UML state machines (initial/final states, transitions with triggers) and the entity-relationship model;
