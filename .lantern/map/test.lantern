@@ -518,6 +518,15 @@ test/lantern-decisions-query.test.ts . test 93f01fe651ec
   = skills/lantern-setup/scripts/decisions.mjs
   = test/helpers/lantern-vocab-project.ts
 
+test/lantern-decision-row.test.ts . test b55f5021ee0b
+#feature review-screen
+  = src/renderer/lib/lanterndecisionrow.ts#decisionRowItems
+  = src/renderer/lib/lanterndecisionrow.ts#decisionRowBlock
+  = src/renderer/lib/lanternsections/registry.ts#decisionsIn
+  = src/renderer/lib/lanternsections/search.ts#copyText
+  = test/helpers/lantern-map.ts#mapOf
+  = test/helpers/lantern-sections.ts#cite
+
 test/lantern-areas-check.test.ts . test ccff56053b30
 #feature product-areas
   = skills/lantern-setup/scripts/areas.mjs

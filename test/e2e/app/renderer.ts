@@ -8,6 +8,8 @@ import { MACRO_SIZED_PR_ID, macroSized } from '../../fixtures/graph/macro-sized-
 import { macroSizeDemo } from '../../fixtures/graph/macro-sizes-demo';
 import { PR_ID, demoGuide, prReviewDemo, readDemoFile, readDemoPrDiff, readDemoPrFile, readDemoPrOverlay, richFlow } from '../../fixtures/graph/pr-review-demo';
 import { RBAC, STATES } from '../../helpers/lantern-sections';
+import { ADR_ACTION, PRIMITIVE_USE, PRIMITIVES_SECTION } from '../../../src/shared/lantern-kinds';
+import type { LanternAdr, PrimitivesSection } from '../../../src/main/lantern';
 
 import macroView from '../../fixtures/lantern-macro-own-view.json';
 import featureTexts from '../../../.lantern/lang/en/features.json';
@@ -32,7 +34,37 @@ const isMacroSized = fixtureName === 'macro-sized';
 const sizeFixtures = { 'macro-lab-small': 'small', 'macro-lab-large': 'large' } as const;
 const macroSize = fixtureName in sizeFixtures ? macroSizeDemo(sizeFixtures[fixtureName as keyof typeof sizeFixtures]) : null;
 const sized = isMacroSized ? macroSized(Number(params.get('areas') ?? 4), Number(params.get('features') ?? 8)) : null;
-const withFlow = params.get('flow') === 'rich' ? { ...prReviewDemo, prs: prReviewDemo.prs.map((one) => ({ ...one, flow: richFlow })) } : prReviewDemo;
+const demoPrimitives: PrimitivesSection = {
+  id: 'primitives',
+  file: '.lantern/sections/primitives.section',
+  type: PRIMITIVES_SECTION,
+  platform: null,
+  title: null,
+  intro: null,
+  primitives: [{ id: 'calculateOrderTotal', text: 'Use for any order total, never add prices by hand', replaces: 'inline reduce over item prices', cites: [{ path: 'src/pricing/calculate-order-total.ts', symbol: 'calculateOrderTotal', mapped: true }] }],
+  notPrimitives: [],
+};
+const demoAdr: LanternAdr = {
+  slug: 'format-money-with-intl',
+  file: '.lantern/adr/format-money-with-intl.adr',
+  opened: '2026-12-10',
+  status: 'accepted',
+  supersededBy: null,
+  features: [],
+  cites: [{ path: 'src/checkout/order-summary.tsx', symbol: 'formatAmount', mapped: true }],
+  title: 'Format money with Intl.NumberFormat',
+  doing: 'Format every amount through Intl.NumberFormat with the order currency',
+  why: 'toFixed drops the currency symbol and the locale separators',
+  notDoing: 'A hand-written money formatter',
+  revisit: 'A second currency needs custom rounding',
+};
+const withDecisions = {
+  ...prReviewDemo,
+  sections: [demoPrimitives],
+  adrs: [demoAdr],
+  prs: prReviewDemo.prs.map((one) => ({ ...one, primitives: [{ use: PRIMITIVE_USE.used, id: 'calculateOrderTotal' }], adrs: [{ action: ADR_ACTION.added, slug: 'format-money-with-intl' }] })),
+};
+const withFlow = params.get('flow') === 'rich' ? { ...withDecisions, prs: withDecisions.prs.map((one) => ({ ...one, flow: richFlow })) } : withDecisions;
 const prReviewMap = params.get('guide') === 'demo' ? { ...withFlow, prs: withFlow.prs.map((one) => ({ ...one, guide: { ...demoGuide, crucial: [{ path: 'src/checkout/use-checkout.ts', why: 'The hook is where checkout takes its total and its currency from the shared pricing helper.' }] }, url: 'https://github.com/example/shop/pull/317' })) } : withFlow;
 const chosen = fixtureName === 'real' ? (__LANTERN_REAL_MAP__ ?? graphFixtures.overview) : isPrReview ? prReviewMap : isAreasPr ? (params.get('guide') === 'demo' ? areasPrGuided : areasPrDemo) : isMacroLab ? macroLabDemo : sized ? sized.map : macroSize ? macroSize.map : graphFixtures[fixtureName as GraphFixtureName];
 const fixture = params.get('sections') === 'demo' ? { ...chosen, sections: [STATES, RBAC] } : chosen;

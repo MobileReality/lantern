@@ -34,6 +34,7 @@ function entryOf(data: LanternMap, adr: LanternAdr, ctx: CiteCtx): DecisionEntry
     path: adr.file,
     features: adr.features,
     cites: adr.cites,
+    line: adr.title,
     text: copyBody(adr),
     html: entryHtml({
       key,

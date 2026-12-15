@@ -42,7 +42,7 @@ src/renderer/lantern-crucial.css . style 922f623c360e
 src/renderer/lantern-flow.css . style 4fb9bdd6395b
 #feature pr-flow
 
-src/renderer/lantern-guide.css . style 50284fedca9f
+src/renderer/lantern-guide.css . style a006f0e8a73c
 #feature review-screen
 
 src/renderer/lantern-ledger.css . style 4799644a6550
