@@ -1,0 +1,42 @@
+lantern-facts 1
+# 203
+#title Add the lantern-primitives skill
+#url https://github.com/MobileReality/lantern/pull/203
+#branch feat/lantern-primitives-skill
+#base c1b15dc9ea9e43d1f019eeada6f762794844f0d4
+#head eb756b97e8b03967bcba5723027e063142227629
+#purpose An agent can find, add, expand, prune and import a project's primitives in the Lantern map.
+
+fact + primitives.find-before-inventing contract domain ticket skills
+#say An agent looks up a file or feature in the map for a primitive or a named non-primitive before writing its own helper.
+#why The ticket wants agents to compose existing capabilities instead of reinventing them.
+@ skills/lantern-primitives/SKILL.md#"## Find: before you invent a helper"
+@doc skills/lantern-primitives/README.md
+
+fact + primitives.no-approval rules decision ticket skills
+#say The agent that makes a change writes the primitive entry itself, a delegate only where its brief says so, and the reviewer checks it.
+#why The ticket drops the per-entry human approval; people read the section in Lantern instead.
+@ skills/lantern-primitives/SKILL.md#"No approval step per entry"
+
+fact + primitives.import effects domain ticket skills
+#say An existing docs/primitives.md is turned into prim and notprim entries that cite mapped files, then deleted and replaced by a pointer.
+#why One source of truth: the map replaces the prose file in a one-time migration.
+@ skills/lantern-primitives/SKILL.md#"## Import `docs/primitives.md`"
+@test test/lantern-primitives-import.test.ts#"fails when the prim text is left out"
+
+fact + primitives.prune-and-refuse rules decision agent skills
+#say Primitives are pruned by usage, and a plausible module that must not be composed is recorded as a named non-primitive.
+#why An old primitive keeps being chosen until it is removed, and silence about a template module reads as an omission.
+@ skills/lantern-primitives/SKILL.md#"## Prune"
+
+fact ~ setup.lists-primitives contract domain ticket skills
+#say lantern-setup lists primitives as a section type kept by lantern-primitives, not by a setup run.
+#was lantern-setup named only rbac, states, db and facts.
+#why Readers of the setup skill should know the fifth section type exists and who owns it.
+@ skills/lantern-setup/SKILL.md#"not written by a setup run"
+@doc skills/lantern-setup/README.md
+
+ceremony bundle-tests-skip-unregistered
+#say The two bundle tests skip the not yet registered primitives folder.
+@test test/bundled-skills-standalone.test.ts
+@test test/install-skills.test.ts

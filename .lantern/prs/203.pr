@@ -1,0 +1,51 @@
+lantern-pr 1
+# 203
+#title Add the lantern-primitives skill
+#url https://github.com/MobileReality/lantern/pull/203
+#branch feat/lantern-primitives-skill
+#base feat/primitives-and-adr
+#opened 2026-12-15
+#head eb756b97e8b03967bcba5723027e063142227629
+#describe what Adds the lantern-primitives skill: find, add, expand and prune a project's primitives in the map, and import docs/primitives.md into it.
+#describe what lantern-setup now lists primitives next to the other section types.
+#describe before Primitives lived only in prose, and lantern-setup named four section types.
+#describe after The skill prescribes prim and notprim entries that cite mapped files, and the import test shows that section passes validate.mjs.
+#describe verified typecheck and the full test suite are green; the import test fails without the prim text.
+#plan primitives-and-adr s3.1
++ skills/lantern-primitives/README.md
++ skills/lantern-primitives/SKILL.md
++ test/lantern-primitives-import.test.ts
+~ skills/lantern-setup/README.md
+~ skills/lantern-setup/SKILL.md
+~ test/bundled-skills-standalone.test.ts
+~ test/install-skills.test.ts
+#order skills/lantern-primitives/SKILL.md
+#order skills/lantern-primitives/README.md
+#order skills/lantern-setup/SKILL.md
+#order skills/lantern-setup/README.md
+#order test/lantern-primitives-import.test.ts
+#order test/bundled-skills-standalone.test.ts
+#order test/install-skills.test.ts
+#story An agent keeps the project's primitives in the map
+#step actor An agent about to write a helper
+#file skills/lantern-primitives/SKILL.md
+#step action looks the file or feature up in the map first
+#step subject the project's primitives section
+#file skills/lantern-primitives/SKILL.md
+#below interaction Add, expand, prune or import entries with no approval step
+#below consequence Primitives lived in prose nobody could query => Primitives are map entries that a script finds by file or feature
+#guide A new skill lets agents keep a project's primitives in the Lantern map and import the old primitives file.
+#risk low Markdown skill and tests only; nothing is registered in the bundle and no source changes.
+#gstep careful The primitives skill
+#gwhy Defines how an entry is found, added, refused, pruned and imported, and the section shape the test relies on.
+#ghunk skills/lantern-primitives/SKILL.md
+#ghunk skills/lantern-primitives/README.md
+#gstep skim Setup names the new section type
+#gwhy A reader of lantern-setup learns primitives exist and who keeps them.
+#ghunk skills/lantern-setup/SKILL.md
+#ghunk skills/lantern-setup/README.md
+#gstep skim The import test and the bundle tests
+#gwhy Proves the prescribed section validates and lets the bundle tests ignore the not yet registered folder.
+#ghunk test/lantern-primitives-import.test.ts
+#ghunk test/bundled-skills-standalone.test.ts
+#ghunk test/install-skills.test.ts
