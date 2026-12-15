@@ -1,0 +1,45 @@
+lantern-facts 1
+# 209
+#title feat: record primitives and ADRs in PR records
+#url https://github.com/MobileReality/lantern/pull/209
+#branch feat/pr-primitive-adr-lines
+#base 9a86aac3f252197e3ba02f765fde91bd76611826
+#head ccba368dfc5d18c3ca3ab3de3eec496cdb459e80
+#purpose A pull request record can name the primitives it used, added or expanded and the ADRs it added or superseded, and verify checks them against the map.
+
+fact + record.decision-lines contract domain ticket skills
+#say A pull request record may carry primitive lines (used, added or expanded, with an id) and ADR lines (added or superseded, with a slug) after its plan ticks, one per line and repeatable.
+#why The ticket wants every PR to say which building blocks it used, so the use of primitives can be read off the records.
+@ skills/lantern-setup/scripts/pr-decisions.mjs#parsePrimitiveRef
+@ skills/lantern-setup/scripts/sections.mjs#ITEM_TOKEN
+@doc skills/lantern-setup/references/format.md
+@doc docs/primitives.md
+
+fact + record.both-parsers-agree rules compat ticket app
+#say The skill refuses a malformed or repeated primitive or ADR line, and the app drops that line and still shows the rest of the record; both read the same verbs, ids and slugs.
+#why The skill is the strict gate and the app must never lose a whole PR over one bad line, so the two are pinned together.
+@ skills/lantern-setup/scripts/prs.mjs#parseRefEntries
+@ src/main/lantern-pr-parse.ts#PRIMITIVE_LINE
+@ src/shared/lantern-kinds.ts#PRIMITIVE_USE
+@ src/main/lantern-types.ts#LanternPrPrimitiveRef
+@test test/lantern-pr-parity.test.ts#"read the same verbs, ids and slugs, in record order"
+
+fact + sync.writes-and-keeps contract domain ticket skills
+#say The sync pr command takes repeatable primitive and ADR flags in a verb:id form, writes them once each, refuses a bad flag, and keeps what is recorded on a re-run unless the flag is given again.
+#why It follows how plan ticks are kept, so a delegate's later runs do not drop what it recorded.
+@ skills/lantern-sync/scripts/sync.mjs#collectRefs
+@test test/lantern-sync-decisions.test.ts#"keeps them on a re-run without the flags and replaces each kind when its flag is given again"
+@doc skills/lantern-sync/SKILL.md
+
+fact + verify.unknown-ids errors safety ticket skills
+#say Verify fails when a recorded primitive is not a prim of a primitives section, when an ADR slug has no file in the ADR folder, or when an added one is already on the base branch.
+#why A record naming something the map lacks would make the usage data untrustworthy.
+@ skills/lantern-sync/scripts/sync.mjs#decisionProblems
+@test test/lantern-sync-decisions.test.ts#"fails on #primitive used nope when no such prim exists"
+
+fact + app.carries-decisions data domain agent app partial
+#say A pull request or local branch the app builds carries the primitives and ADRs its record names, ready for a later screen.
+#why The ticket only asks for parsing; passing the fields on costs nothing and keeps the record's data in one place.
+#gap No screen reads them yet, so no test reaches the pass-through.
+@ src/main/lantern-prs.ts#primitives
+@ src/main/lantern-local.ts#primitives
