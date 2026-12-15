@@ -1,4 +1,5 @@
 import type { LanternMap, NotPrimitiveEntry, PrimitiveEntry, PrimitivesSection } from '../../../main/lantern';
+import { PRIMITIVE_KIND, PRIMITIVES_SECTION } from '../../../main/lantern-kinds';
 import { textHtml } from '../lanternctx';
 import { citesHtml, detailRow, entryHtml } from './common';
 import type { CiteCtx } from './common';
@@ -18,23 +19,24 @@ function copyBody(entry: PrimitiveEntry | NotPrimitiveEntry, replaces: string) {
 
 function entryOf(data: LanternMap, sec: PrimitivesSection, entry: PrimitiveEntry | NotPrimitiveEntry, ctx: CiteCtx): DecisionEntry {
   const primitive = 'replaces' in entry;
-  const textKey = `section ${sec.id} ${primitive ? 'prim' : 'notprim'} ${entry.id}`;
+  const kind = primitive ? PRIMITIVE_KIND.prim : PRIMITIVE_KIND.notprim;
+  const textKey = `section ${sec.id} ${kind} ${entry.id}`;
   const replaces = primitive ? entry.replaces : '';
   const detail =
     detailRow(primitive ? 'When to use' : 'Why not', textHtml(data, textKey, entry.text)) +
     detailRow('Replaces', replaces ? textHtml(data, `${textKey} replaces`, replaces) : '') +
     (entry.cites.length ? `<p class="dx-fact"><b>Files</b> ${citesHtml(ctx, entry.cites)}</p>` : '');
   return {
-    key: `${primitive ? 'prim' : 'notprim'}:${sec.id}:${entry.id}`,
-    kind: primitive ? 'prim' : 'notprim',
+    key: `${kind}:${sec.id}:${entry.id}`,
+    kind,
     id: entry.id,
     path: sec.file,
     features: [],
     cites: entry.cites,
     text: copyBody(entry, replaces),
     html: entryHtml({
-      key: `${primitive ? 'prim' : 'notprim'}:${sec.id}:${entry.id}`,
-      kind: primitive ? 'prim' : 'notprim',
+      key: `${kind}:${sec.id}:${entry.id}`,
+      kind,
       id: entry.id,
       badges: `<span class="sx-badge${primitive ? '' : ' inferred'}">${primitive ? 'primitive' : 'not a primitive'}</span>`,
       line: textHtml(data, textKey, entry.text),
@@ -46,7 +48,7 @@ function entryOf(data: LanternMap, sec: PrimitivesSection, entry: PrimitiveEntry
 
 function primitiveEntries(data: LanternMap, platform: string, ctx: CiteCtx): DecisionEntry[] {
   return data.sections
-    .filter((s): s is PrimitivesSection => s.type === 'primitives' && (!platform || !s.platform || s.platform === platform))
+    .filter((s): s is PrimitivesSection => s.type === PRIMITIVES_SECTION && (!platform || !s.platform || s.platform === platform))
     .flatMap((sec) => [...sec.primitives, ...sec.notPrimitives].map((entry) => entryOf(data, sec, entry, ctx)));
 }
 

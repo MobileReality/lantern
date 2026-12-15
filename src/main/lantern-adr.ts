@@ -1,14 +1,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { ADR_DIR, ADR_STATUS, ADR_STATUSES } from './lantern-kinds';
+import type { LanternAdrStatus } from './lantern-kinds';
 import { parseCite } from './lantern-sections';
 import type { LangStore } from './lantern-texts';
-import type { LanternAdr, LanternAdrStatus, LanternCite } from './lantern-types';
+import type { LanternAdr, LanternCite } from './lantern-types';
 
-const ADR_DIR = '.lantern/adr';
 const ADR_HEADER = 'lantern-adr 1';
 const ADR_EXT = '.adr';
 const ADR_SLUG = /^[a-z][a-z0-9-]*$/;
-const STATUSES: LanternAdrStatus[] = ['proposed', 'accepted', 'deprecated', 'superseded'];
 const DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 
 interface ParsedAdr {
@@ -31,11 +31,11 @@ function isRealDate(value: string) {
 
 function parseStatus(rest: string[], where: string, problems: string[]): { status: LanternAdrStatus; supersededBy: string | null } | null {
   const [status, target, ...extra] = rest;
-  if (!STATUSES.includes(status as LanternAdrStatus)) {
-    problems.push(`${where}: status "${status ?? ''}" must be one of ${STATUSES.join(', ')}`);
+  if (!(ADR_STATUSES as readonly string[]).includes(status)) {
+    problems.push(`${where}: status "${status ?? ''}" must be one of ${ADR_STATUSES.join(', ')}`);
     return null;
   }
-  if (status === 'superseded') {
+  if (status === ADR_STATUS.superseded) {
     if (!target || extra.length) problems.push(`${where}: "#status superseded" takes the slug of the ADR that replaces it`);
     return { status: status as LanternAdrStatus, supersededBy: target ?? null };
   }

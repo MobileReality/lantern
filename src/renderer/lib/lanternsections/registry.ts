@@ -4,6 +4,7 @@ import DECISIONS_ICON from '@renderer/assets/icons/panel-decisions.svg';
 import FACTS_ICON from '@renderer/assets/icons/panel-facts.svg';
 import STATES_ICON from '@renderer/assets/icons/panel-states.svg';
 import type { LanternMap, LanternSection } from '../../../main/lantern';
+import { PRIMITIVES_SECTION } from '../../../main/lantern-kinds';
 import { esc } from '../lanternctx';
 import { platformLabel } from '../lanternscope';
 import { panelToggleHtml } from '../lanterntoolbar';
@@ -16,7 +17,7 @@ import type { Renderer, SectionCtx } from './common';
 import { DECISIONS_PANEL, decisionEntries, decisionsBody, hasDecisions } from './search';
 import type { DecisionPanel } from './search';
 
-type PanelSection = Exclude<LanternSection, { type: 'primitives' }>;
+type PanelSection = Exclude<LanternSection, { type: typeof PRIMITIVES_SECTION }>;
 
 const RENDERERS: { [T in PanelSection['type']]: Renderer<Extract<PanelSection, { type: T }>> } = {
   rbac: rbacRenderer,
@@ -41,7 +42,7 @@ function rendererOf(sec: PanelSection) {
 }
 
 function sectionsIn(data: LanternMap, platform: string): Panel[] {
-  const sections = data.sections.filter((s): s is PanelSection => s.type !== 'primitives' && (!platform || !s.platform || s.platform === platform));
+  const sections = data.sections.filter((s): s is PanelSection => s.type !== PRIMITIVES_SECTION && (!platform || !s.platform || s.platform === platform));
   return hasDecisions(data, platform) ? [...sections, DECISIONS_PANEL] : sections;
 }
 

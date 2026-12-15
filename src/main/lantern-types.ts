@@ -1,4 +1,5 @@
 import type { LanternBrokenPlan } from '../shared/lantern-plan-fix';
+import type { LanternAdrStatus, PRIMITIVES_SECTION } from './lantern-kinds';
 import type { LanternPlanView } from './lantern-plan-view-types';
 
 type Arrow = '>' | '<' | '=' | '@';
@@ -177,14 +178,12 @@ interface NotPrimitiveEntry {
 }
 
 interface PrimitivesSection extends SectionBase {
-  type: 'primitives';
+  type: typeof PRIMITIVES_SECTION;
   primitives: PrimitiveEntry[];
   notPrimitives: NotPrimitiveEntry[];
 }
 
 type LanternSection = RbacSection | StatesSection | DbSection | FactsSection | PrimitivesSection;
-
-type LanternAdrStatus = 'proposed' | 'accepted' | 'deprecated' | 'superseded';
 
 interface LanternAdr {
   slug: string;
