@@ -4,8 +4,9 @@ lantern 1
 test/support/balanced-sequencer.ts . test e4cdfe093336
   < test/support/shard-weights.json
 
-test/support/bundle-fixtures.ts . test 22e2c8fc718f
+test/support/bundle-fixtures.ts . test 6a0d96e70b07
   < scripts/lantern-bundle.mjs#BUNDLE_SKILLS
+  < test/helpers/git-repo.ts#copyTemplateFolder
 test/support/popover-shim.ts . test 6ed673611581
 test/support/process-guard.ts . test 1c48afa7cd5f
 test/support/rtk-fixtures.ts . test 85e8a57b4d59

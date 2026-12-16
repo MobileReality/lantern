@@ -118,6 +118,23 @@ function templateWorld(key: string, build: (world: World) => void): World {
   return world;
 }
 
+const folderTemplates = new Map<string, string>();
+
+function templateFolder(key: string, build: (dir: string) => void): string {
+  const known = folderTemplates.get(key);
+  if (known) return known;
+  const dir = makeTmp('ccm-template-');
+  build(dir);
+  folderTemplates.set(key, dir);
+  templateDirs().add(dir);
+  return dir;
+}
+
+function copyTemplateFolder(key: string, build: (dir: string) => void, to: string) {
+  fs.cpSync(templateFolder(key, build), to, { recursive: true, preserveTimestamps: true });
+  return to;
+}
+
 function makeWorld(): World {
   return copyWorld(templateWorld('base', () => {}));
 }
@@ -156,5 +173,5 @@ function squashMerge(root: string, branch: string, id: number) {
   git(root, ['commit', '-q', '-m', `feat: work ${id} (#${id})`]);
 }
 
-export { git, write, commitFile, commitRecord, prRecord, makeTmp, removeTmp, makeWorld, makeWorldFrom, setRemoteUrl, branchOff, mergeNoFf, squashMerge };
+export { copyTemplateFolder, git, write, commitFile, commitRecord, prRecord, makeTmp, removeTmp, makeWorld, makeWorldFrom, setRemoteUrl, branchOff, mergeNoFf, squashMerge };
 export type { World, PrRecordInput };

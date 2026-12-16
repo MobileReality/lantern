@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { installBundleGuarded, SKILL_MARKER } from '../scripts/lantern-bundle.mjs';
 import { offEverywhere } from '../skills/lantern-delegate/scripts/bundled-skills.mjs';
 import { forgetAttempts, reinstallOf, settled } from '../src/main/bundle';
@@ -21,6 +21,7 @@ let project: string;
 let skills: string;
 let home: string;
 let root: string;
+let bundleHome: string;
 
 const present = (name: string) => fs.existsSync(path.join(skills, name, 'SKILL.md'));
 
@@ -30,14 +31,22 @@ function switchOff(off: Record<string, string[]>) {
 
 const install = () => installBundleGuarded({ project, root, home });
 
+beforeAll(() => {
+  bundleHome = fs.mkdtempSync(path.join(os.tmpdir(), 'bundle-off-source-'));
+  root = path.join(bundleHome, 'bundle');
+  makeBundle(root);
+});
+
+afterAll(() => {
+  fs.rmSync(bundleHome, { recursive: true, force: true });
+});
+
 beforeEach(() => {
   forgetAttempts();
   tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'bundle-off-'));
   project = makeRepo(path.join(tmp, 'project'));
   skills = path.join(project, '.claude', 'skills');
   home = makeHome(path.join(tmp, 'home'));
-  root = path.join(tmp, 'bundle');
-  makeBundle(root);
 });
 
 afterEach(() => {
