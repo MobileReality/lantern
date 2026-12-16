@@ -1,0 +1,32 @@
+lantern-pr 1
+# 217
+#title test: cover the selftest wrapper with a stubbed script
+#url https://github.com/MobileReality/lantern/pull/217
+#branch chore/selftest-wrapper-stub
+#base main
+#opened 2026-12-16
+#head 66323d91281e629255b841a2c7e190ee5256af8d
+#describe what The selftest lookup throws a clear error instead of using a non-null assertion.
+#describe what The self-test wrapper is covered by a fast test using a stubbed script.
+#describe before The wrapper was never exercised without the real 40 s self-test.
+#describe after Three stubbed cases check pass, non-zero exit and missing success line in milliseconds.
+#describe verified typecheck, lint, the harness test file and one full pnpm test, all green.
+~ test/skill-test-harness.test.ts
+#order test/skill-test-harness.test.ts
+#story A broken self-test wrapper is caught fast
+#step actor A maintainer
+#step action runs the skill-test harness tests
+#step subject the lantern-sync self-test wrapper
+#file test/skill-test-harness.test.ts
+#below interaction sees the wrapper's pass and fail mapping checked in milliseconds
+#below consequence the wrapper had no test of its own => a stubbed script proves pass, fail and missing-line cases
+#guide The harness test checks the self-test wrapper against a stubbed script and no longer uses a non-null assertion.
+#risk low Test-only change; no product code is touched.
+#gstep careful Stub the script and look the slice up safely
+#gwhy The mock lets the real wrapper run without the 40 s self-test, and the helper fails loudly when the slice is missing.
+#ghunk test/skill-test-harness.test.ts +16-26
+#ghunk test/skill-test-harness.test.ts +38-43
+#ghunk test/skill-test-harness.test.ts +208-209
+#gstep skim Wrapper pass, fail and missing-line tests
+#gwhy Proves the wrapper maps script output to ok or failed with the right reason.
+#ghunk test/skill-test-harness.test.ts +357-377

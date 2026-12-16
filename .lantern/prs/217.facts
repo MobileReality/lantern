@@ -1,0 +1,20 @@
+lantern-facts 1
+# 217
+#title test: cover the selftest wrapper with a stubbed script
+#url https://github.com/MobileReality/lantern/pull/217
+#branch chore/selftest-wrapper-stub
+#base df337f1a887476773dd2f1674b0c2a46af6dbdaa
+#head 66323d91281e629255b841a2c7e190ee5256af8d
+#purpose The harness's self-test wrapper is checked against a stubbed script, and a missing slice fails with a clear message.
+
+fact + selftest.wrapper-mapping rules domain ticket tests
+#say The self-test wrapper reports a pass with the assertion count, and a failure with the first failing line, without running the real self-test.
+#why The review of PR 215 asked for the wrapper to be covered by a fast test.
+@ test/skill-test-harness.test.ts#selftestStub
+@test test/skill-test-harness.test.ts#'passes and reports the assertion count when the script prints the success line'
+
+fact ~ selftest.missing-slice errors decision ticket tests
+#say A missing self-test slice stops the test with a clear message instead of a null dereference.
+#was A non-null assertion hid the missing slice until it crashed.
+#why The review of PR 215 flagged the non-null assertion.
+@ test/skill-test-harness.test.ts#findSelftest
