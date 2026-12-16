@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { costFailure, runAgent } from '../scripts/skill-test/agent.mjs';
 import { actionFor, parseAgentArgs, resultLine, runFakeAgent, writeFakeClaude } from '../scripts/skill-test/fake-agent.mjs';
 import { changedSources, createTinyProject, mapProject, snapshotSources, validateSettled } from '../scripts/skill-test/fixtures.mjs';
@@ -187,6 +187,11 @@ describe('the fixtures', () => {
 });
 
 describe.skipIf(process.platform === 'win32')('offline runs, one command per skill', () => {
+  beforeEach(() => {
+    const selftest = SKILLS['lantern-sync'].slices.find((slice) => slice.name === 'selftest');
+    vi.spyOn(selftest!, 'run').mockReturnValue({ ok: true, reason: 'stubbed: test/lantern-sync-selftest.test.ts runs the real self-test once' });
+  });
+
   for (const skill of SKILL_NAMES) {
     it(`${skill} passes with the fake agent and spends only what the fake reports`, async () => {
       const { code, report, lines } = await runJson([skill]);

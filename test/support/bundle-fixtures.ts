@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { BUNDLE_SKILLS } from '../../scripts/lantern-bundle.mjs';
+import { copyTemplateFolder } from '../helpers/git-repo';
 
 const SONNET_AGENT_NAMES = ['lantern-delegate-low', 'lantern-delegate-medium', 'lantern-delegate-high', 'lantern-delegate-xhigh', 'reviewer'];
 const COMPLEX_AGENT_NAMES = ['opus', 'fable'].flatMap((model) => ['medium', 'high', 'xhigh'].map((effort) => `lantern-delegate-complex-${model}-${effort}`)).concat('reviewer-complex');
@@ -28,13 +29,13 @@ export function git(dir: string, ...args: string[]) {
 }
 
 export function makeRepo(dir: string, ignore: string | null = '.claude/') {
-  fs.mkdirSync(dir, { recursive: true });
-  git(dir, 'init', '-q');
-  write(path.join(dir, 'README.md'), 'project');
-  if (ignore !== null) write(path.join(dir, '.gitignore'), `${ignore}\n`);
-  git(dir, 'add', '-A');
-  git(dir, 'commit', '-q', '-m', 'init');
-  return dir;
+  return copyTemplateFolder(`bundle-repo:${ignore}`, (template) => {
+    git(template, 'init', '-q');
+    write(path.join(template, 'README.md'), 'project');
+    if (ignore !== null) write(path.join(template, '.gitignore'), `${ignore}\n`);
+    git(template, 'add', '-A');
+    git(template, 'commit', '-q', '-m', 'init');
+  }, dir);
 }
 
 export function makeLinker(dir: string): string {

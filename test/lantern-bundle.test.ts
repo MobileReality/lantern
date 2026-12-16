@@ -377,6 +377,16 @@ describe('guards', () => {
     expect(fs.readdirSync(elsewhere)).toEqual([]);
   });
 
+  it('still installs the skills when .claude/agents is a symlink out of the repository', async () => {
+    const elsewhere = path.join(tmp, 'elsewhere');
+    fs.mkdirSync(elsewhere);
+    fs.mkdirSync(path.join(project, '.claude'));
+    fs.symlinkSync(elsewhere, agentsDir());
+    const result = await run();
+    expect(Object.values(result.skills)).toEqual(ALL_SKILLS.map(() => 'installed'));
+    expect(fs.readdirSync(elsewhere)).toEqual([]);
+  });
+
   it('never installs into the home directory itself', async () => {
     makeRepo(home);
     expect((await run(home)).skipped).toBe('home');

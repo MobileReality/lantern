@@ -1,0 +1,59 @@
+lantern-pr 1
+# 215
+#title fix: partial fix for load-dependent test timeouts (one git call per install, template repos)
+#url https://github.com/MobileReality/lantern/pull/215
+#branch fix/flaky-load-tests
+#base main
+#opened 2026-12-16
+#head 5e63cbfda717fa241dd92719e322dc93a3195e9b
+#describe what A partial fix for six test files that time out only while two full test suites share the machine: the installer asks git once instead of about 58 times, and the test projects are copied from a template.
+#describe before Two concurrent suites: at least one of the six files failed in 5 of 5 runs (8 of 10 suites).
+#describe after Two concurrent suites: at least one of the six failed in 3 of 5 runs (3 of 10 suites). The last commits are not measured under load.
+#describe verified pnpm typecheck, pnpm lint and one full pnpm test alone are green; two reviewers ended merge-with-followups with no blocking finding.
+~ scripts/lantern-bundle.mjs
+~ test/helpers/git-repo.ts
+~ test/lantern-bundle-switched-off.test.ts
+~ test/lantern-bundle.test.ts
+~ test/skill-test-harness.test.ts
+~ test/support/bundle-fixtures.ts
+#order scripts/lantern-bundle.mjs
+#order test/helpers/git-repo.ts
+#order test/support/bundle-fixtures.ts
+#order test/lantern-bundle.test.ts
+#order test/lantern-bundle-switched-off.test.ts
+#order test/skill-test-harness.test.ts
+#story Installing skills no longer floods the machine with git
+#step actor Someone opens a project in Lantern
+#step action Lantern installs the bundled skills and agent types
+#file scripts/lantern-bundle.mjs
+#step subject git, asked once which paths the project ignores
+#file scripts/lantern-bundle.mjs
+#file test/lantern-bundle.test.ts
+#below interaction The project opens without a burst of git processes
+#below consequence About 58 git processes per install => One git process per install
+#story Slow test files stop competing for the machine
+#step actor A developer runs the test suite while another one runs
+#step action The install and harness tests set up their projects
+#file test/support/bundle-fixtures.ts
+#file test/helpers/git-repo.ts
+#file test/lantern-bundle-switched-off.test.ts
+#step subject Copies of a repository built once, and one stubbed self-test
+#file test/skill-test-harness.test.ts
+#below interaction Fewer of those tests time out under load
+#below consequence Two suites: a failure in all 5 of 5 runs => Two suites: a failure in 3 of 5 runs
+#guide The installer asks git once which paths are ignored, and slow tests copy a prebuilt repository, which cuts the process storm behind the load-dependent timeouts.
+#risk medium The installer runs when a project opens; the batched answer must match the per-path one, and a failed batch falls back to it.
+#gstep careful One git question instead of one per path
+#gwhy The installer started about 58 git processes per call, which is what stalled two concurrent suites. A failed batch must still answer path by path or a symlinked agents folder hides every skill.
+#ghunk scripts/lantern-bundle.mjs
+#gstep skim Test repositories copied from a template
+#gwhy Every test paid for git init, add and commit. A folder built once per file and copied is the pattern the primitives map already names.
+#ghunk test/helpers/git-repo.ts
+#ghunk test/support/bundle-fixtures.ts
+#gstep skim Less repeated work in the slow files
+#gwhy The harness test ran the 40 s self-test twice more, and the switched-off test rebuilt the same bundle for every test.
+#ghunk test/skill-test-harness.test.ts
+#ghunk test/lantern-bundle-switched-off.test.ts
+#gstep skim The symlinked agents folder is proven
+#gwhy It pins the fallback: the skills still install when git cannot check the agent paths.
+#ghunk test/lantern-bundle.test.ts
