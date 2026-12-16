@@ -612,7 +612,7 @@ test/lantern-bundle-switched-off.test.ts . test 32a92c527a1a
   < src/main/main.ts
   = test/support/bundle-fixtures.ts
 
-test/lantern-bundle.test.ts . test 4c1ff69b8d93
+test/lantern-bundle.test.ts . test 1636d9c40fcc
 #feature skill-installer
   = scripts/lantern-bundle.mjs
   = src/main/agent.ts
