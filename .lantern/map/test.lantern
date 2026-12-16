@@ -2426,7 +2426,7 @@ test/skill-name-scan.test.ts . test d0bb834e6d78
 #feature skill-installer
   = scripts/lantern-bundle.mjs#OBSOLETE_SKILLS
 
-test/skill-test-harness.test.ts . test 9e7cc88962db
+test/skill-test-harness.test.ts . test bb875e961d28
 #feature skill-checks
   = scripts/skill-test/agent.mjs
   = scripts/skill-test/fake-agent.mjs
