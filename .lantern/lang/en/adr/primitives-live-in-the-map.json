@@ -1,0 +1,9 @@
+{
+  "text": {
+    "title": "Primitives live only in the map's primitives section",
+    "doing": "The project's primitives are recorded once, in the Lantern map's primitives section, and CLAUDE.md points agents at that section. docs/primitives.md was deleted, and other projects get a migration in lantern-setup that moves their old file into the section.",
+    "why": "Two copies of the primitives drift apart, and the app, the reviewer and the delegates read the section while people read the markdown. One source of truth means every reader sees the same entries; the price is that the list is no longer a plain markdown page you can open anywhere.",
+    "not-doing": "Keeping docs/primitives.md next to the section, or regenerating it from the section, was refused: a second copy is exactly what drifts.",
+    "revisit": "Reopen if the map stops being committed with the project, or if people need a readable primitives page outside Lantern."
+  }
+}
