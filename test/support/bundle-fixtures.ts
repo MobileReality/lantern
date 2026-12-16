@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { BUNDLE_SKILLS } from '../../scripts/lantern-bundle.mjs';
 
@@ -27,13 +28,30 @@ export function git(dir: string, ...args: string[]) {
   return execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', ...args], { cwd: dir, encoding: 'utf8', env: { ...process.env, GIT_DIR: undefined, GIT_WORK_TREE: undefined } });
 }
 
-export function makeRepo(dir: string, ignore: string | null = '.claude/') {
+const TEMPLATE_DIRS = Symbol.for('ccm.test.templateWorldDirs');
+const repoTemplates = new Map<string, string>();
+
+function repoTemplate(ignore: string | null) {
+  const key = String(ignore);
+  const known = repoTemplates.get(key);
+  if (known) return known;
+  const dir = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'bundle-repo-template-')), 'repo');
   fs.mkdirSync(dir, { recursive: true });
   git(dir, 'init', '-q');
   write(path.join(dir, 'README.md'), 'project');
   if (ignore !== null) write(path.join(dir, '.gitignore'), `${ignore}\n`);
   git(dir, 'add', '-A');
   git(dir, 'commit', '-q', '-m', 'init');
+  const holder = globalThis as unknown as Record<symbol, Set<string> | undefined>;
+  const dirs = holder[TEMPLATE_DIRS] ?? new Set<string>();
+  holder[TEMPLATE_DIRS] = dirs;
+  dirs.add(path.dirname(dir));
+  repoTemplates.set(key, dir);
+  return dir;
+}
+
+export function makeRepo(dir: string, ignore: string | null = '.claude/') {
+  fs.cpSync(repoTemplate(ignore), dir, { recursive: true });
   return dir;
 }
 
