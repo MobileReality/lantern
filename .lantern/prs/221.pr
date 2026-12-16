@@ -1,0 +1,113 @@
+lantern-pr 1
+# 221
+#title Redesign the Decisions panel: counted groups, status and detail on expand
+#url https://github.com/MobileReality/lantern/pull/221
+#branch feat/decisions-panel-redesign
+#base feat/primitives-and-adr
+#opened 2026-12-16
+#head 489d180818d330103bfcf4ba6ca71c3824ad59c0
+#describe what The Decisions panel groups decisions apart from primitives, with counts and a kind filter.
+#describe what An entry expands in place to its full text, what it covers and, for a decision, its status, doing, why, not doing and revisit.
+#describe before One flat list of 39 identical rows, a PRIMITIVE badge on each, the single decision at the bottom, text cut to one line.
+#describe after Decisions and primitives in counted groups, a status chip on decisions, one line per row, full detail on expand, an empty search that names the query.
+#describe verified Typecheck, lint, the panel's vitest files, a Playwright spec on the real map that failed on the base and passes now, and the full test suite.
+#primitive used message-catalogue
+#primitive used decision-kind-constants
+#primitive used tooltips-popovers
+#primitive used graph-e2e
++ docs/screenshots/decisions/after-collapsed.png
++ docs/screenshots/decisions/after-decision.png
++ docs/screenshots/decisions/after-primitive.png
++ docs/screenshots/decisions/before-collapsed.png
++ docs/screenshots/decisions/before-decision.png
++ docs/screenshots/decisions/before-primitive.png
++ test/e2e/decisions-panel.spec.ts
++ test/e2e/support/real-map-entry.ts
++ test/e2e/support/real-map.ts
+~ package.json
+~ src/renderer/lantern-sections.css
+~ src/renderer/lib/lanternsections/adr.ts
+~ src/renderer/lib/lanternsections/common.ts
+~ src/renderer/lib/lanternsections/controller.ts
+~ src/renderer/lib/lanternsections/primitives.ts
+~ src/renderer/lib/lanternsections/search.ts
+~ src/shared/lang/en/messages.json
+~ test/e2e/app/renderer.ts
+~ test/lantern-decisions-panel.test.ts
+#order src/renderer/lib/lanternsections/search.ts
+#order src/renderer/lib/lanternsections/common.ts
+#order src/renderer/lib/lanternsections/adr.ts
+#order src/renderer/lib/lanternsections/primitives.ts
+#order src/renderer/lib/lanternsections/controller.ts
+#order src/renderer/lantern-sections.css
+#order src/shared/lang/en/messages.json
+#order test/lantern-decisions-panel.test.ts
+#order test/e2e/decisions-panel.spec.ts
+#order test/e2e/support/real-map.ts
+#order test/e2e/support/real-map-entry.ts
+#order test/e2e/app/renderer.ts
+#order package.json
+#order docs/screenshots/decisions/before-collapsed.png
+#order docs/screenshots/decisions/after-collapsed.png
+#order docs/screenshots/decisions/before-primitive.png
+#order docs/screenshots/decisions/after-primitive.png
+#order docs/screenshots/decisions/before-decision.png
+#order docs/screenshots/decisions/after-decision.png
+#reason docs/screenshots/decisions/after-collapsed.png Lockfile, asset or generated file; nothing to reason about beyond its source.
+#reason docs/screenshots/decisions/after-decision.png Lockfile, asset or generated file; nothing to reason about beyond its source.
+#reason docs/screenshots/decisions/after-primitive.png Lockfile, asset or generated file; nothing to reason about beyond its source.
+#reason docs/screenshots/decisions/before-collapsed.png Lockfile, asset or generated file; nothing to reason about beyond its source.
+#reason docs/screenshots/decisions/before-decision.png Lockfile, asset or generated file; nothing to reason about beyond its source.
+#reason docs/screenshots/decisions/before-primitive.png Lockfile, asset or generated file; nothing to reason about beyond its source.
+#story Telling decisions from primitives
+#step actor A person reviewing the project
+#file src/renderer/lib/lanternsections/controller.ts
+#step action opens the Decisions panel
+#file src/renderer/lib/lanternsections/search.ts
+#step subject the project's decisions and primitives
+#file src/renderer/lantern-sections.css
+#below interaction Sees decisions and primitives in counted groups, and narrows by kind
+#below consequence One flat list of 39 rows with a badge on each => Decisions first, then primitives, each group counted
+#story Reading one entry in place
+#step actor A person reading an entry
+#file src/renderer/lib/lanternsections/common.ts
+#step action expands a row
+#file src/renderer/lib/lanternsections/primitives.ts
+#file src/renderer/lib/lanternsections/adr.ts
+#step subject a primitive or a decision
+#file test/e2e/decisions-panel.spec.ts
+#below interaction Reads the full text, the files it covers and a decision's status and fields
+#below consequence Text cut to one line, files hidden => Full text and covered files one click away
+#guide The Decisions panel groups decisions apart from primitives with counts, shows an ADR's status, and expands an entry to its full text and what it covers.
+#risk low Renderer-only markup and styling for a read-only panel; Copy and the loaders are untouched.
+#gstep careful Groups, kind chips and the filter
+#gwhy The kind and search filter decide what a reader sees and what the counts say, including the empty state. This is where the panel's behaviour changed.
+#ghunk src/renderer/lib/lanternsections/search.ts
+#ghunk src/renderer/lib/lanternsections/controller.ts
+#gstep careful One-line rows that expand to full detail
+#gwhy The row shell and the ADR and primitive fields decide what is on the line and what opens on demand. Copy keeps its payload.
+#ghunk src/renderer/lib/lanternsections/common.ts
+#ghunk src/renderer/lib/lanternsections/adr.ts
+#ghunk src/renderer/lib/lanternsections/primitives.ts
+#gstep skim Look of the groups, rows and status
+#gwhy Primitives read as a ledger and a decision as a status-coloured card, with the new strings in the catalogue.
+#ghunk src/renderer/lantern-sections.css
+#ghunk src/shared/lang/en/messages.json
+#gstep skim Unit tests for grouping, counts, expand and empty search
+#gwhy Pins the new behaviour and that Copy still copies path, id and full text.
+#ghunk test/lantern-decisions-panel.test.ts
+#gstep skim Screenshot spec on this repo's real map
+#gwhy Gives the before and after pictures and goal-level checks that failed on the base.
+#ghunk test/e2e/decisions-panel.spec.ts
+#ghunk test/e2e/support/real-map.ts
+#ghunk test/e2e/support/real-map-entry.ts
+#ghunk test/e2e/app/renderer.ts
+#ghunk package.json
+#gstep skim The screenshots
+#gwhy The before and after images the pull request links.
+#ghunk docs/screenshots/decisions/before-collapsed.png
+#ghunk docs/screenshots/decisions/after-collapsed.png
+#ghunk docs/screenshots/decisions/before-primitive.png
+#ghunk docs/screenshots/decisions/after-primitive.png
+#ghunk docs/screenshots/decisions/before-decision.png
+#ghunk docs/screenshots/decisions/after-decision.png
