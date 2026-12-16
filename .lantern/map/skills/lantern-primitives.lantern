@@ -4,7 +4,7 @@ lantern 1
 skills/lantern-primitives/README.md . skill e9db5f8109fa
 #feature map-setup
   @ skills/lantern-primitives/SKILL.md
-skills/lantern-primitives/SKILL.md . skill 4ffa63a19467
+skills/lantern-primitives/SKILL.md . skill 49b05fca1c79
 #feature map-setup
   @ skills/lantern-setup/SKILL.md
   @ skills/lantern-setup/references/format.md

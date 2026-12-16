@@ -1,0 +1,52 @@
+lantern-pr 1
+# 214
+#title Setup finds docs/primitives.md and docs/adr and migrates them into the map
+#url https://github.com/MobileReality/lantern/pull/214
+#branch feat/setup-migrates-legacy-decisions
+#base feat/primitives-and-adr
+#opened 2026-12-15
+#head a7439a6c03a48670ee52d9987b352c925ec22c74
+#describe what Setup and refresh find an existing primitives document and ADR folder and send an attended run through the import procedures of the primitives and ADR skills; node-only runs only report them. The imports compare before deleting.
+#describe before docs/primitives.md and docs/adr stayed next to the map and nothing in setup noticed them.
+#describe after A detector prints what it found and the routing lines, never offering a skill file or an ADR file as the document; after the import it prints that nothing is left to migrate.
+#describe verified typecheck and the full test suite pass; the new test fails with the detector removed.
+#plan primitives-and-adr s5.4
++ skills/lantern-setup/scripts/legacy-decisions.mjs
++ test/lantern-legacy-decisions.test.ts
+~ skills/lantern-adr/SKILL.md
+~ skills/lantern-primitives/SKILL.md
+~ skills/lantern-setup/SKILL.md
+~ test/lantern-adr-skill.test.ts
+#order skills/lantern-setup/scripts/legacy-decisions.mjs
+#order skills/lantern-setup/SKILL.md
+#order skills/lantern-adr/SKILL.md
+#order skills/lantern-primitives/SKILL.md
+#order test/lantern-legacy-decisions.test.ts
+#order test/lantern-adr-skill.test.ts
+#story Setup migrates decisions a project already kept in docs
+#step actor A person running setup or a refresh
+#step action is told which old primitives and decision files exist
+#file skills/lantern-setup/scripts/legacy-decisions.mjs
+#file test/lantern-legacy-decisions.test.ts
+#step subject their project's map and instruction file
+#file skills/lantern-setup/SKILL.md
+#below interaction can have the old files imported, or get a report when the run cannot
+#below consequence old docs sat beside the map unnoticed => setup imports them and repoints the instruction file
+#guide Setup finds an old primitives document and ADR folder and migrates them through the skills that own the import, which delete only what was carried over.
+#risk medium The migration deletes files, so what the detector offers and what the imports check before deleting matter.
+#gstep careful The detector
+#gwhy Everything else calls it. It must never offer a skill file, an ADR file or an unrelated docs file as the document to delete.
+#ghunk skills/lantern-setup/scripts/legacy-decisions.mjs
+#gstep careful Setup runs the import
+#gwhy Points at the two skills without restating them, and keeps node-only runs from trying to delete files.
+#ghunk skills/lantern-setup/SKILL.md +57-59
+#ghunk skills/lantern-setup/SKILL.md +518-519
+#ghunk skills/lantern-setup/SKILL.md +585-595
+#gstep careful Imports are lossless and follow the printed folder
+#gwhy The old files are deleted only after a comparison finds nothing lost, and an ADR folder other than docs/adr is handled.
+#ghunk skills/lantern-adr/SKILL.md
+#ghunk skills/lantern-primitives/SKILL.md
+#gstep skim Tests for the detector and the import steps
+#gwhy Prove the exact-match and never-offer rules and that a migrated project validates with the old files gone.
+#ghunk test/lantern-legacy-decisions.test.ts
+#ghunk test/lantern-adr-skill.test.ts

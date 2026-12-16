@@ -143,7 +143,7 @@ existing primitives into a good outcome? A change that makes the spec longer is 
 A one-time migration of a project that kept its primitives in prose, into the map. Skip it when the
 project already has a `primitives` section. Needs `validate.mjs . --settled` green first.
 
-1. **Read** `docs/primitives.md`, or the path the project's `CLAUDE.md` routes to for primitives, in full.
+1. **Read** `docs/primitives.md`, or the path `legacy-decisions.mjs` printed, in full.
 2. **One entry per capability**, mirroring the old file: each "use for" entry becomes a `prim`, each
    "named, but not primitives" or "do not use" entry a `notprim`. Keep the old ids if they are single
    tokens, otherwise name them for the job. Do not add entries the old file did not have and do not merge
@@ -159,7 +159,9 @@ project already has a `primitives` section. Needs `validate.mjs . --settled` gre
    map can show. Never invent a citation to make it fit.
 5. **Write** both files as in the example above, then `node $L/scripts/validate.mjs . --settled` must exit
    0. Fix what it names; do not skip.
-6. **Delete the old file** (`git rm docs/primitives.md`) and change the line in `CLAUDE.md` that routed to it
+6. **Compare, then delete.** Before deleting, compare the old file with what you wrote entry by entry, and
+   carry every warning, command and detail it held into a text or the report; delete it only when nothing is
+   lost. **Delete the old file** (`git rm <the file you read>`) and change the line in `CLAUDE.md` that routed to it
    so it points at the section: "primitives: `.lantern/sections/primitives.section` (`node
    <skills>/lantern-setup/scripts/decisions.mjs --file <path>` finds what covers a file)". Only the routing
    line changes in `CLAUDE.md`; the history of the old file stays in git.

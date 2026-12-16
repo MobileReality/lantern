@@ -21,8 +21,10 @@ skills/lantern-setup/README.md . skill 9f02aa192872
   @ skills/lantern-setup/scripts/systems.mjs
   @ skills/lantern-setup/scripts/validate.mjs
 
-skills/lantern-setup/SKILL.md . skill fe60edf85c3f
+skills/lantern-setup/SKILL.md . skill eeba0fbd47bf
 #feature map-setup
+  @ skills/lantern-adr/SKILL.md
+  @ skills/lantern-primitives/SKILL.md
   @ skills/lantern-setup/README.md
   @ skills/lantern-setup/agents/lantern-mapper.md
   @ skills/lantern-setup/example-web/render.mjs
@@ -36,6 +38,7 @@ skills/lantern-setup/SKILL.md . skill fe60edf85c3f
   @ skills/lantern-setup/scripts/fold.mjs
   @ skills/lantern-setup/scripts/lang-todo.mjs
   @ skills/lantern-setup/scripts/lang.mjs
+  @ skills/lantern-setup/scripts/legacy-decisions.mjs
   @ skills/lantern-setup/scripts/macro-eval.mjs
   @ skills/lantern-setup/scripts/migrate-lang.mjs
   @ skills/lantern-setup/scripts/migrate-model.mjs

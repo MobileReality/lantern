@@ -42,7 +42,7 @@ function importAdr(root: string, texts: Record<string, string>) {
 
 describe('the lantern-adr import procedure', () => {
   it('prescribes the steps the test follows', () => {
-    for (const step of ['docs/adr/NNNN-slug.md', '.lantern/adr/<slug>.adr', 'validate.mjs . --settled', 'git rm -r docs/adr', '#status superseded <new-slug>']) {
+    for (const step of ['docs/adr/NNNN-slug.md', '.lantern/adr/<slug>.adr', 'validate.mjs . --settled', 'git rm -r <folder>', '#status superseded <new-slug>']) {
       expect(SKILL, step).toContain(step);
     }
   });
