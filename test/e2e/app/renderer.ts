@@ -72,6 +72,13 @@ const root = document.querySelector('#graph-harness');
 
 if (!(root instanceof HTMLElement)) throw new Error('Graph harness root is missing');
 
+if (params.get('styles') === 'sections') {
+  const sheet = document.createElement('link');
+  sheet.rel = 'stylesheet';
+  sheet.href = '../../../src/renderer/lantern-sections.css';
+  document.head.append(sheet);
+}
+
 document.documentElement.dataset.graphDprMode = params.get('dprMode') ?? 'native';
 if (isPrReview) document.title = 'Lantern — PR review demo';
 

@@ -19,6 +19,14 @@ test/e2e/support/integrations-harness.ts . test 98b5ae56d657
   > test/e2e/app/integrations-main.ts
   > test/e2e/app/integrations-renderer.ts
 
+test/e2e/support/real-map-entry.ts . test 99b62acacc5d
+#feature lantern-sections
+  < src/main/lantern.ts#loadGraph
+
+test/e2e/support/real-map.ts . test 5f7183a8e053
+#feature lantern-sections
+  > test/e2e/support/real-map-entry.ts
+
 test/e2e/support/skills-extras-harness.ts . test ead8d774a734
 #feature skill-installer
   < src/preload/workspace.ts

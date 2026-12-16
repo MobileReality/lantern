@@ -1,0 +1,84 @@
+lantern-facts 1
+# 221
+#title Redesign the Decisions panel: counted groups, status and detail on expand
+#url https://github.com/MobileReality/lantern/pull/221
+#branch feat/decisions-panel-redesign
+#base 576824009eb8c4e465153ff8291091b6d204fb8b
+#head 489d180818d330103bfcf4ba6ca71c3824ad59c0
+#purpose The Decisions panel tells decisions from primitives at a glance, shows an ADR's status, and opens each entry in place to its full text and what it covers.
+
+fact ~ decisions.groups-with-counts effects domain ticket app
+#say Decisions, primitives and not-primitives sit in their own groups, each with a count, decisions first, and the primitive badge no longer repeats on every row.
+#was One flat list with a PRIMITIVE badge on every row and the single decision last.
+#why The brief asked for ADRs to be separated visibly from the 38 primitives with counts per kind.
+@ src/renderer/lib/lanternsections/search.ts#groupHtml
+@ src/renderer/lib/lanternsections/primitives.ts#entryOf
+@test test/lantern-decisions-panel.test.ts#"groups decisions apart from primitives and not-primitives, each with its count"
+@test test/e2e/decisions-panel.spec.ts#"decisions sit in their own group with a count, apart from the primitives"
+
+fact + decisions.kind-filter effects domain ticket app
+#say Kind chips narrow the panel to decisions, primitives or not-primitives, and every chip's count follows the search text.
+#why A reader looking for one kind should not scroll past the other, and the counts say what a search found.
+@ src/renderer/lib/lanternsections/search.ts#applyDecisionFilter
+@ src/renderer/lib/lanternsections/controller.ts#filterDecisions
+@test test/lantern-decisions-panel.test.ts#"narrows to one kind from the chips, with the counts following the search"
+
+fact + decisions.search-kept state domain agent app
+#say The search text and the chosen kind stay when the panel is closed and opened again, and the chips disappear when the map holds only one kind.
+#why The search was already kept; the kind choice follows it so reopening does not silently widen the list.
+@ src/renderer/lib/lanternsections/controller.ts#decisionKind
+@test test/lantern-decisions-panel.test.ts#"keeps the search and the kind when the panel is closed and opened again"
+
+fact + decisions.adr-status effects domain ticket app
+#say A decision shows its status (accepted, proposed, deprecated or superseded) as a coloured chip with a hover explanation, and a card edge in the same colour.
+#why The brief asked for the status to be readable instead of one grey chip.
+@ src/renderer/lib/lanternsections/adr.ts#statusChip
+@ src/renderer/lantern-sections.css#dx-status
+@ src/shared/lang/en/messages.json#statusTip
+@test test/lantern-decisions-panel.test.ts#"reads the status of a decision at a glance, and says what replaced a superseded one"
+@test test/e2e/decisions-panel.spec.ts#"an accepted decision shows its status, and each row stays one line"
+
+fact ~ decisions.expand-in-place effects domain ticket app
+#say A row stays one line with a coverage count; opening it shows the full text, what it replaces, the files it covers as links that select in the graph, and for a decision its doing, why, not doing and revisit.
+#was A one-line description cut off with no visible way to read the rest or see what the entry covers.
+#why The brief asked for full text and covered files in place, one sentence per row, details on demand.
+@ src/renderer/lib/lanternsections/common.ts#entryHtml
+@ src/renderer/lib/lanternsections/common.ts#coversHtml
+@ src/renderer/lib/lanternsections/adr.ts#entryOf
+@ src/renderer/lantern-sections.css#dx-detail
+@test test/lantern-decisions-panel.test.ts#"keeps one line per entry and shows the full text, what it covers and the ADR fields on expand"
+@test test/e2e/decisions-panel.spec.ts#"opening a primitive shows its full text and the files it covers, and a file selects in the graph"
+
+fact ~ decisions.empty-search errors domain ticket app
+#say A search that matches nothing says what it looked for and suggests trying a file path, a feature id or a word of the text.
+#was A generic line, No primitive or decision matches, with no query in it.
+#why An empty result should be a visible answer, not a blank list.
+@ src/renderer/lib/lanternsections/search.ts#applyDecisionFilter
+@ src/shared/lang/en/messages.json#emptyHint
+@test test/lantern-decisions-panel.test.ts#"says so, with the query, when nothing matches, and recovers when it is cleared"
+
+fact ~ decisions.copy-quieter effects domain ticket app
+#say Copy is a plain text button that gains its border when the row is hovered or focused, with a spoken label naming the entry; it still copies the same path, id and full text.
+#was A bordered button on every row, labelled Copy for every entry.
+#why The content should out-weigh the Copy buttons, while agents' paste text stays unchanged.
+@ src/renderer/lantern-sections.css#dx-copy
+@ src/renderer/lib/lanternsections/controller.ts#copyDecision
+@test test/lantern-decisions-panel.test.ts#"filters by a cited file path and copies the entry with its path, id and full text"
+
+fact + decisions.real-map-screenshots config domain ticket tests
+#say pnpm test:decisions:e2e opens the panel in the real app on this repo's own map and can save before and after screenshots, and the harness can load the sections stylesheet on request.
+#why The brief asked for screenshots of the real map, made by a Playwright spec that fails on the old panel.
+@ test/e2e/decisions-panel.spec.ts#shoot
+@ test/e2e/support/real-map.ts#writeRealMap
+@ test/e2e/support/real-map-entry.ts#loadGraph
+@ test/e2e/app/renderer.ts#sheet
+@ package.json#test:decisions:e2e
+
+ceremony decisions.screenshots
+#say Before and after screenshots of the panel, linked from the pull request.
+@doc docs/screenshots/decisions/before-collapsed.png
+@doc docs/screenshots/decisions/after-collapsed.png
+@doc docs/screenshots/decisions/before-primitive.png
+@doc docs/screenshots/decisions/after-primitive.png
+@doc docs/screenshots/decisions/before-decision.png
+@doc docs/screenshots/decisions/after-decision.png
