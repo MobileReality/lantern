@@ -1,0 +1,91 @@
+lantern-pr 1
+# 219
+#title fix: decisions review follow-ups
+#url https://github.com/MobileReality/lantern/pull/219
+#branch fix/decisions-review-followups
+#base feat/primitives-and-adr
+#opened 2026-12-16
+#head 089a1cf8506f98d60601f9ed3bf83b4819c8a0a8
+#describe what Closes six review follow-ups of the primitives and ADR work: patterns defined once, unused exports dropped, renderer types imported through the alias, panel strings moved into the message catalogue, an unreadable ADR folder reported, and the test-worlds primitive citing copyTemplateFolder.
+#describe what No panel or parser behaviour changes beyond these points.
+#describe before PRIMITIVE_ID and ADR_SLUG were defined in more than one parser; ADR_DIR, SECTIONS_DIR and DECISION_KIND were unused exports; an unreadable .lantern/adr was skipped silently.
+#describe after Each pattern has one home in lantern-kinds; the loader adds a warning for an ADR folder it cannot read; the panel's words come from the decisions.* messages.
+#describe verified pnpm typecheck and pnpm lint, targeted vitest, validate.mjs --settled and one full pnpm test.
+~ src/main/lantern-adr.ts
+~ src/main/lantern-pr-parse.ts
+~ src/main/lantern-sections.ts
+~ src/renderer/lib/lanterndecisionrow.ts
+~ src/renderer/lib/lanternsections/adr.ts
+~ src/renderer/lib/lanternsections/common.ts
+~ src/renderer/lib/lanternsections/controller.ts
+~ src/renderer/lib/lanternsections/db.ts
+~ src/renderer/lib/lanternsections/facts.ts
+~ src/renderer/lib/lanternsections/primitives.ts
+~ src/renderer/lib/lanternsections/rbac.ts
+~ src/renderer/lib/lanternsections/registry.ts
+~ src/renderer/lib/lanternsections/search.ts
+~ src/renderer/lib/lanternsections/states.ts
+~ src/shared/lang/en/messages.json
+~ src/shared/lantern-kinds.ts
+~ test/lantern-adr.test.ts
+#order src/shared/lantern-kinds.ts
+#order src/main/lantern-pr-parse.ts
+#order src/main/lantern-sections.ts
+#order src/main/lantern-adr.ts
+#order src/shared/lang/en/messages.json
+#order src/renderer/lib/lanterndecisionrow.ts
+#order src/renderer/lib/lanternsections/common.ts
+#order src/renderer/lib/lanternsections/primitives.ts
+#order src/renderer/lib/lanternsections/adr.ts
+#order src/renderer/lib/lanternsections/search.ts
+#order src/renderer/lib/lanternsections/controller.ts
+#order src/renderer/lib/lanternsections/db.ts
+#order src/renderer/lib/lanternsections/facts.ts
+#order src/renderer/lib/lanternsections/rbac.ts
+#order src/renderer/lib/lanternsections/registry.ts
+#order src/renderer/lib/lanternsections/states.ts
+#order test/lantern-adr.test.ts
+#story A broken ADR folder is reported
+#step actor A project owner
+#file test/lantern-adr.test.ts
+#step action opens a project whose decisions folder cannot be read
+#step subject Lantern's map loader
+#file src/main/lantern-adr.ts
+#below interaction Sees a warning that names the decisions folder
+#below consequence The folder was skipped without a word => The map loads and carries a warning
+#story The decisions panel reads its words from one catalogue
+#step actor A reviewer
+#file src/renderer/lib/lanternsections/search.ts
+#step action opens the decisions panel or a pull request row
+#step subject The panel and the row
+#file src/renderer/lib/lanterndecisionrow.ts
+#file src/shared/lang/en/messages.json
+#below interaction Reads the same labels and tips as before
+#below consequence Labels were typed into each file => Labels come from the message catalogue
+#guide Decision constants live in one place, an unreadable ADR folder warns, and the decisions panel takes its words from the message catalogue.
+#risk low Behaviour is unchanged except one new warning; every moved string is byte-identical.
+#gstep careful One home for the id and slug patterns
+#gwhy The parsers must agree on what an id or slug is, so the patterns and the kinds they belong to are defined once and the unused exports go.
+#ghunk src/shared/lantern-kinds.ts
+#ghunk src/main/lantern-pr-parse.ts
+#ghunk src/main/lantern-sections.ts
+#gstep careful An unreadable ADR folder is reported
+#gwhy A permission error or a file in the folder's place used to look like no decisions at all; now the map carries a warning.
+#ghunk src/main/lantern-adr.ts
+#ghunk test/lantern-adr.test.ts
+#gstep skim Panel strings come from the catalogue
+#gwhy The panel's labels and tips move into decisions.* messages with the same text, so they can be translated like other panels.
+#ghunk src/shared/lang/en/messages.json
+#ghunk src/renderer/lib/lanterndecisionrow.ts
+#ghunk src/renderer/lib/lanternsections/common.ts
+#ghunk src/renderer/lib/lanternsections/primitives.ts
+#ghunk src/renderer/lib/lanternsections/adr.ts
+#ghunk src/renderer/lib/lanternsections/search.ts
+#gstep skim Section renderers import main types through the alias
+#gwhy Renderer files reach main-process types the way the rest of the renderer does.
+#ghunk src/renderer/lib/lanternsections/controller.ts
+#ghunk src/renderer/lib/lanternsections/db.ts
+#ghunk src/renderer/lib/lanternsections/facts.ts
+#ghunk src/renderer/lib/lanternsections/rbac.ts
+#ghunk src/renderer/lib/lanternsections/registry.ts
+#ghunk src/renderer/lib/lanternsections/states.ts

@@ -79,6 +79,31 @@ describe('ADRs in the loaded map', () => {
   });
 
   it('has no ADRs when the folder is absent', async () => {
-    expect((await load(root)).adrs).toEqual([]);
+    const data = await load(root);
+    expect(data.adrs).toEqual([]);
+    expect(data.warnings.filter((w) => w.includes('.lantern/adr'))).toEqual([]);
+  });
+
+  it('warns when a file stands where the ADR folder should be, and still loads the map', async () => {
+    put('.lantern/adr', 'not a folder\n');
+
+    const data = await load(root);
+
+    expect(data.adrs).toEqual([]);
+    expect(data.warnings.filter((w) => w.startsWith('.lantern/adr:'))).toHaveLength(1);
+    expect(data.nodes.map((n) => n.path)).toContain('src.ts');
+  });
+
+  it.skipIf(process.platform === 'win32' || process.getuid?.() === 0)('warns when the ADR folder cannot be read', async () => {
+    adr('hidden-one', ['#opened 2026-12-15', '#status proposed']);
+    const folder = path.join(root, '.lantern/adr');
+    fs.chmodSync(folder, 0o000);
+    try {
+      const data = await load(root);
+      expect(data.adrs).toEqual([]);
+      expect(data.warnings.some((w) => w.startsWith('.lantern/adr:') && w.includes('EACCES'))).toBe(true);
+    } finally {
+      fs.chmodSync(folder, 0o755);
+    }
   });
 });

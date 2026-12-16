@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { ADR_DIR, ADR_STATUS, ADR_STATUSES } from '@shared/lantern-kinds';
+import { ADR_DIR, ADR_SLUG, ADR_STATUS, ADR_STATUSES } from '@shared/lantern-kinds';
 import type { LanternAdrStatus } from '@shared/lantern-kinds';
 import { parseCite } from './lantern-sections';
 import type { LangStore } from './lantern-texts';
@@ -8,7 +8,6 @@ import type { LanternAdr, LanternCite } from './lantern-types';
 
 const ADR_HEADER = 'lantern-adr 1';
 const ADR_EXT = '.adr';
-const ADR_SLUG = /^[a-z][a-z0-9-]*$/;
 const DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 
 interface ParsedAdr {
@@ -103,7 +102,8 @@ async function loadAdrs(root: string, store: LangStore, mapped: Set<string>, fea
   try {
     const entries = await fs.promises.readdir(path.join(root, ADR_DIR), { withFileTypes: true });
     names = entries.filter((e) => e.isFile() && e.name.endsWith(ADR_EXT)).map((e) => e.name).sort();
-  } catch {
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code !== 'ENOENT') warnings.push(`${ADR_DIR}: ${(e as Error).message}`);
     return [];
   }
   const parsedAdrs: ParsedAdr[] = [];
@@ -160,4 +160,4 @@ function build(adr: ParsedAdr, slugs: Set<string>, store: LangStore, mapped: Set
   };
 }
 
-export { ADR_DIR, loadAdrs, parseAdr };
+export { loadAdrs, parseAdr };

@@ -1,4 +1,4 @@
-import type { RbacCell, RbacEntry, RbacSection } from '../../../main/lantern';
+import type { RbacCell, RbacEntry, RbacSection } from '@main/lantern';
 import { esc } from '../lanternctx';
 import { citesHtml, noteHtml } from './common';
 import type { Renderer, SectionCtx } from './common';

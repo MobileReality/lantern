@@ -29,7 +29,7 @@ src/shared/extension-slots.ts . config ab1a031fde14
 src/shared/lantern-facts.ts . schema 6526da9c0428
 #feature review-screen
 
-src/shared/lantern-kinds.ts . util 544f5d5492e4
+src/shared/lantern-kinds.ts . util cac74f74e04d
 #feature lantern-sections
 
 src/shared/lantern-main-links.ts . pure 8ecc30147c85

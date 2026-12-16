@@ -1,7 +1,7 @@
 lantern 1
 # src/renderer/lib/lanternsections
 
-src/renderer/lib/lanternsections/adr.ts . component 0aa6cb1dbf16
+src/renderer/lib/lanternsections/adr.ts . component 038e5b20114e
 #feature lantern-sections
   < src/main/lantern-types.ts#LanternAdr
   < src/renderer/lib/lanternctx.ts#textHtml
@@ -9,13 +9,15 @@ src/renderer/lib/lanternsections/adr.ts . component 0aa6cb1dbf16
   < src/renderer/lib/lanternsections/common.ts#detailRow
   < src/renderer/lib/lanternsections/common.ts#entryHtml
   < src/renderer/lib/lanternsections/search.ts#DecisionEntry
+  < src/shared/lang/messages.ts#msg
   < src/shared/lantern-kinds.ts#ADR_KIND
-src/renderer/lib/lanternsections/common.ts . component 5bf312bbce29
+src/renderer/lib/lanternsections/common.ts . component 35ccfd56a0e2
 #feature lantern-sections
   < src/main/lantern-types.ts#LanternCite
   < src/renderer/lib/lanternctx.ts#textHtml
   < src/renderer/lib/lanternctx.ts#codeButton
-src/renderer/lib/lanternsections/controller.ts . hook c5a7ca48e627
+  < src/shared/lang/messages.ts#msg
+src/renderer/lib/lanternsections/controller.ts . hook b1c8d5395eb7
 #feature lantern-sections
   < src/main/lantern-types.ts#LanternMap
   < src/renderer/lib/lanternsections/db.ts#applyDbFilters
@@ -25,16 +27,16 @@ src/renderer/lib/lanternsections/controller.ts . hook c5a7ca48e627
   < src/renderer/lib/lanternsections/registry.ts#decisionsIn
   = src/renderer/lib/lanternsections/search.ts#applyDecisionFilter
   < src/renderer/lib/lanternsections/search.ts#copyText
-src/renderer/lib/lanternsections/db.ts . component 8ede12bc174e
+src/renderer/lib/lanternsections/db.ts . component f5d0d055ed88
 #feature lantern-sections
   < src/main/lantern-types.ts#DbSection
   < src/renderer/lib/lanternsections/common.ts#noteHtml
   < src/renderer/lib/lanternsections/common.ts#citesHtml
-src/renderer/lib/lanternsections/facts.ts . component 2f4925805a3f
+src/renderer/lib/lanternsections/facts.ts . component 08cfa97360a5
 #feature lantern-sections
   < src/main/lantern-types.ts#FactsSection
   < src/renderer/lib/lanternsections/common.ts#noteHtml
-src/renderer/lib/lanternsections/primitives.ts . component 4e62188edfab
+src/renderer/lib/lanternsections/primitives.ts . component 17285a909832
 #feature lantern-sections
   < src/main/lantern-types.ts#PrimitivesSection
   < src/renderer/lib/lanternctx.ts#textHtml
@@ -42,13 +44,14 @@ src/renderer/lib/lanternsections/primitives.ts . component 4e62188edfab
   < src/renderer/lib/lanternsections/common.ts#detailRow
   < src/renderer/lib/lanternsections/common.ts#entryHtml
   < src/renderer/lib/lanternsections/search.ts#DecisionEntry
+  < src/shared/lang/messages.ts#msg
   < src/shared/lantern-kinds.ts#PRIMITIVE_KIND
-src/renderer/lib/lanternsections/rbac.ts . component fe0fcd7417ab
+src/renderer/lib/lanternsections/rbac.ts . component 2f03eb91f60f
 #feature lantern-sections
   < src/main/lantern-types.ts#RbacSection
   < src/renderer/lib/lanternsections/common.ts#noteHtml
   < src/renderer/lib/lanternsections/common.ts#citesHtml
-src/renderer/lib/lanternsections/registry.ts . component 44ee0b10f6fd
+src/renderer/lib/lanternsections/registry.ts . component 55e8b6dcb5f6
 #feature lantern-sections
   < src/main/lantern-types.ts#LanternSection
   < src/renderer/lib/lanternscope.ts#platformLabel
@@ -61,14 +64,15 @@ src/renderer/lib/lanternsections/registry.ts . component 44ee0b10f6fd
   < src/renderer/lib/lanternsections/states.ts#statesRenderer
   = src/renderer/lib/lanterntoolbar.ts#panelToggleHtml
   < src/shared/lantern-kinds.ts#PRIMITIVES_SECTION
-src/renderer/lib/lanternsections/search.ts . component 5784f19269ab
+src/renderer/lib/lanternsections/search.ts . component bac2b368b482
 #feature lantern-sections
   < src/main/lantern-types.ts#LanternMap
   < src/renderer/lib/lanternctx.ts#esc
   < src/renderer/lib/lanternsections/adr.ts#adrEntries
   < src/renderer/lib/lanternsections/primitives.ts#primitiveEntries
+  < src/shared/lang/messages.ts#msg
   < src/shared/lantern-kinds.ts#DecisionKind
-src/renderer/lib/lanternsections/states.ts . component e7e7d143b498
+src/renderer/lib/lanternsections/states.ts . component f874530e1f36
 #feature lantern-sections
   < src/main/lantern-types.ts#StatesSection
   < src/renderer/lib/lanternsections/common.ts#noteHtml

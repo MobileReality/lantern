@@ -1,4 +1,5 @@
-import type { LanternCite, LanternMap } from '../../../main/lantern';
+import type { LanternCite, LanternMap } from '@main/lantern';
+import { msg } from '@shared/lang/messages';
 import { PRIMITIVES_SECTION } from '@shared/lantern-kinds';
 import type { DecisionKind } from '@shared/lantern-kinds';
 import { esc } from '../lanternctx';
@@ -55,8 +56,8 @@ function copyText(entry: DecisionEntry) {
 function decisionsBody(entries: DecisionEntry[]) {
   const list = entries.map((entry) => `<li data-dec-key="${esc(entry.key)}">${entry.html}</li>`).join('');
   return (
-    '<form class="dx-filter" data-dec-form><label>Search text, file or feature<input type="search" name="query" data-dec-filter autocomplete="off" placeholder="e.g. src/auth.ts or a feature id"></label></form>' +
-    `<ul class="dx-list">${list}</ul><p class="dx-empty" hidden>No primitive or decision matches.</p>`
+    `<form class="dx-filter" data-dec-form><label>${msg('decisions.searchLabel')}<input type="search" name="query" data-dec-filter autocomplete="off" placeholder="${msg('decisions.searchPlaceholder')}"></label></form>` +
+    `<ul class="dx-list">${list}</ul><p class="dx-empty" hidden>${msg('decisions.empty')}</p>`
   );
 }
 
