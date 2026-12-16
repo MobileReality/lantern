@@ -507,7 +507,7 @@ test/lantern-adr.test.ts . test a0dae12722e5
 #feature lantern-sections
   = src/main/lantern.ts#load
 
-test/lantern-decisions-panel.test.ts . test 48fd85ad51c3
+test/lantern-decisions-panel.test.ts . test 86e0e52e4209
 #feature lantern-sections
   = src/renderer/lib/lanternview.ts#mountLanternView
   = test/helpers/lantern-map.ts
