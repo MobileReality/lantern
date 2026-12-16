@@ -535,5 +535,32 @@
       "restartNow": "Restart now",
       "close": "Close"
     }
+  },
+  "decisions": {
+    "searchLabel": "Search text, file or feature",
+    "searchPlaceholder": "e.g. src/auth.ts or a feature id",
+    "empty": "No primitive or decision matches.",
+    "copy": "Copy",
+    "copied": "Copied",
+    "copyTip": "Copy path, id and text to paste into an agent chat",
+    "copyAria": "Copy {id}",
+    "unknownLine": "not in the map",
+    "unknownPrimitive": "The map has no primitive named {id}",
+    "unknownDecision": "The map has no decision named {id}",
+    "rowLabel": "Primitives and decisions this pull request records",
+    "primitiveBadge": "primitive",
+    "notPrimitiveBadge": "not a primitive",
+    "whenToUse": "When to use",
+    "whyNot": "Why not",
+    "whyNotPrimitive": "Why it is not a primitive",
+    "replaces": "Replaces",
+    "files": "Files",
+    "features": "Features",
+    "status": "Status",
+    "doing": "Doing",
+    "why": "Why",
+    "notDoing": "Not doing",
+    "revisit": "Revisit when",
+    "replacedBy": "replaced by"
   }
 }

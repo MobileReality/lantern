@@ -1,4 +1,4 @@
-import type { LanternMap } from '../../../main/lantern';
+import type { LanternMap } from '@main/lantern';
 import { applyDbFilters, clearDbFilters, readDbFilters, writeDbFilters } from './db';
 import type { DbFilterState } from './db';
 import { barHtml, decisionsIn, overlayHtml, sectionsIn } from './registry';

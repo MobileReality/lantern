@@ -1,4 +1,4 @@
-import { ADR_ACTION, ADR_REF_TAG, PRIMITIVE_REF_TAG, PRIMITIVE_USE } from '@shared/lantern-kinds';
+import { ADR_ACTION, ADR_REF_TAG, ADR_SLUG, PRIMITIVE_ID, PRIMITIVE_REF_TAG, PRIMITIVE_USE } from '@shared/lantern-kinds';
 import type { AdrAction, PrimitiveUse } from '@shared/lantern-kinds';
 import { PLAN_REF } from '../../skills/lantern-plan/scripts/plan-format.mjs';
 import { hasControlCharacter } from '../shared/control-characters';
@@ -27,8 +27,6 @@ const ORDER_LINE = /^#order[ \t]+(\S+)[ \t]*$/;
 const REASON_LINE = /^#(?:reason|why)[ \t]+(\S+)[ \t]+(.*?)[ \t]*$/;
 const PRIMITIVE_LINE = new RegExp(`^#${PRIMITIVE_REF_TAG}[ \\t]+(\\S+)[ \\t]+(\\S+)[ \\t]*$`);
 const ADR_LINE = new RegExp(`^#${ADR_REF_TAG}[ \\t]+(\\S+)[ \\t]+(\\S+)[ \\t]*$`);
-const PRIMITIVE_ID = /^[A-Za-z0-9_$][\w$.:-]*$/;
-const ADR_SLUG = /^[a-z][a-z0-9-]*$/;
 const PRIMITIVE_USES: readonly string[] = Object.values(PRIMITIVE_USE);
 const ADR_ACTIONS: readonly string[] = Object.values(ADR_ACTION);
 const KINDS: Record<string, LanternPrFileKind> = { '+': 'added', '~': 'modified', '-': 'removed' };

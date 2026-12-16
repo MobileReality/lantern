@@ -1,4 +1,5 @@
-import type { LanternCite, LanternMap, LanternSection } from '../../../main/lantern';
+import type { LanternCite, LanternMap, LanternSection } from '@main/lantern';
+import { msg } from '@shared/lang/messages';
 import { codeButton, esc, textHtml } from '../lanternctx';
 
 interface SectionCtx {
@@ -60,7 +61,7 @@ interface EntryShell {
 function entryHtml(e: EntryShell) {
   return (
     `<article class="dx-entry" data-dec-kind="${esc(e.kind)}"><details class="dx-fold"><summary data-tip="${esc(e.tip)}"><span class="sx-id">${esc(e.id)}</span>${e.badges}<span class="dx-line">${e.line}</span></summary>` +
-    `<div class="dx-detail">${e.detail}</div></details><button type="button" class="dx-copy" data-copy="${esc(e.key)}" data-tip="Copy path, id and text to paste into an agent chat">Copy</button></article>`
+    `<div class="dx-detail">${e.detail}</div></details><button type="button" class="dx-copy" data-copy="${esc(e.key)}" data-tip="${msg('decisions.copyTip')}">${msg('decisions.copy')}</button></article>`
   );
 }
 

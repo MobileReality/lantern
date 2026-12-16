@@ -1,4 +1,4 @@
-import type { StateDef, StateMachine, StatesSection, StateTransition } from '../../../main/lantern';
+import type { StateDef, StateMachine, StatesSection, StateTransition } from '@main/lantern';
 import { esc } from '../lanternctx';
 import { citesHtml, noteHtml } from './common';
 import type { Renderer, SectionCtx } from './common';

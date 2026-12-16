@@ -374,4 +374,4 @@ async function loadSections(root: string, store: LangStore, mapped: Set<string>,
   return sections.sort((a, b) => TYPE_ORDER.indexOf(a.type) - TYPE_ORDER.indexOf(b.type) || (a.id < b.id ? -1 : 1));
 }
 
-export { SECTIONS_DIR, SCHEMA, loadSections, parseCite, parseSection };
+export { SCHEMA, loadSections, parseCite, parseSection };

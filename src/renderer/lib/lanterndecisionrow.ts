@@ -1,4 +1,5 @@
-import type { LanternPr } from '../../main/lantern';
+import type { LanternPr } from '@main/lantern';
+import { msg } from '@shared/lang/messages';
 import { ADR_KIND, PRIMITIVE_KIND } from '@shared/lantern-kinds';
 import type { DecisionKind } from '@shared/lantern-kinds';
 import { copyText } from './lanternsections/search';
@@ -13,14 +14,11 @@ interface DecisionRowItem {
   copy: string | null;
 }
 
-const UNKNOWN_LINE = 'not in the map';
-const COPY_LABEL = 'Copy';
-const COPIED_LABEL = 'Copied';
 const COPIED_MS = 1200;
 
 function itemOf(kind: DecisionKind, verb: string, id: string, entries: DecisionEntry[]): DecisionRowItem {
   const entry = entries.find((e) => e.kind === kind && e.id === id);
-  if (!entry) return { kind, verb, id, line: UNKNOWN_LINE, tip: `The map has no ${kind === ADR_KIND ? 'decision' : 'primitive'} named ${id}`, copy: null };
+  if (!entry) return { kind, verb, id, line: msg('decisions.unknownLine'), tip: kind === ADR_KIND ? msg('decisions.unknownDecision', { id }) : msg('decisions.unknownPrimitive', { id }), copy: null };
   return { kind, verb, id, line: entry.line, tip: entry.text, copy: copyText(entry) };
 }
 
@@ -36,18 +34,18 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, text = '
 }
 
 function copyButton(item: DecisionRowItem, text: string) {
-  const button = el('button', 'lt-decision-copy', COPY_LABEL);
+  const button = el('button', 'lt-decision-copy', msg('decisions.copy'));
   button.type = 'button';
-  button.dataset.tip = 'Copy path, id and text to paste into an agent chat';
+  button.dataset.tip = msg('decisions.copyTip');
   button.addEventListener('click', () => {
     void navigator.clipboard.writeText(text).then(() => {
-      button.textContent = COPIED_LABEL;
+      button.textContent = msg('decisions.copied');
       setTimeout(() => {
-        button.textContent = COPY_LABEL;
+        button.textContent = msg('decisions.copy');
       }, COPIED_MS);
     });
   });
-  button.setAttribute('aria-label', `Copy ${item.id}`);
+  button.setAttribute('aria-label', msg('decisions.copyAria', { id: item.id }));
   return button;
 }
 
@@ -55,7 +53,7 @@ function decisionRowBlock(items: DecisionRowItem[] | undefined) {
   if (!items?.length) return null;
   const row = el('div', 'lt-decision-row');
   row.setAttribute('role', 'group');
-  row.setAttribute('aria-label', 'Primitives and decisions this pull request records');
+  row.setAttribute('aria-label', msg('decisions.rowLabel'));
   for (const item of items) {
     const one = el('span', 'lt-decision');
     one.dataset.decKind = item.kind;

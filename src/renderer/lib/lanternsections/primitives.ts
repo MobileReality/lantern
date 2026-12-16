@@ -1,4 +1,5 @@
-import type { LanternMap, NotPrimitiveEntry, PrimitiveEntry, PrimitivesSection } from '../../../main/lantern';
+import type { LanternMap, NotPrimitiveEntry, PrimitiveEntry, PrimitivesSection } from '@main/lantern';
+import { msg } from '@shared/lang/messages';
 import { PRIMITIVE_KIND, PRIMITIVES_SECTION } from '@shared/lantern-kinds';
 import { textHtml } from '../lanternctx';
 import { citesHtml, detailRow, entryHtml } from './common';
@@ -10,10 +11,10 @@ function plainFiles(entry: PrimitiveEntry | NotPrimitiveEntry) {
 }
 
 function copyBody(entry: PrimitiveEntry | NotPrimitiveEntry, replaces: string) {
-  const lines = [`${'replaces' in entry ? 'When to use' : 'Why it is not a primitive'}: ${entry.text}`];
-  if (replaces) lines.push(`Replaces: ${replaces}`);
+  const lines = [`${'replaces' in entry ? msg('decisions.whenToUse') : msg('decisions.whyNotPrimitive')}: ${entry.text}`];
+  if (replaces) lines.push(`${msg('decisions.replaces')}: ${replaces}`);
   const files = plainFiles(entry);
-  if (files.length) lines.push(`Files: ${files.join(', ')}`);
+  if (files.length) lines.push(`${msg('decisions.files')}: ${files.join(', ')}`);
   return lines.join('\n');
 }
 
@@ -23,9 +24,9 @@ function entryOf(data: LanternMap, sec: PrimitivesSection, entry: PrimitiveEntry
   const textKey = `section ${sec.id} ${kind} ${entry.id}`;
   const replaces = primitive ? entry.replaces : '';
   const detail =
-    detailRow(primitive ? 'When to use' : 'Why not', textHtml(data, textKey, entry.text)) +
-    detailRow('Replaces', replaces ? textHtml(data, `${textKey} replaces`, replaces) : '') +
-    (entry.cites.length ? `<p class="dx-fact"><b>Files</b> ${citesHtml(ctx, entry.cites)}</p>` : '');
+    detailRow(primitive ? msg('decisions.whenToUse') : msg('decisions.whyNot'), textHtml(data, textKey, entry.text)) +
+    detailRow(msg('decisions.replaces'), replaces ? textHtml(data, `${textKey} replaces`, replaces) : '') +
+    (entry.cites.length ? `<p class="dx-fact"><b>${msg('decisions.files')}</b> ${citesHtml(ctx, entry.cites)}</p>` : '');
   return {
     key: `${kind}:${sec.id}:${entry.id}`,
     kind,
@@ -39,7 +40,7 @@ function entryOf(data: LanternMap, sec: PrimitivesSection, entry: PrimitiveEntry
       key: `${kind}:${sec.id}:${entry.id}`,
       kind,
       id: entry.id,
-      badges: `<span class="sx-badge${primitive ? '' : ' inferred'}">${primitive ? 'primitive' : 'not a primitive'}</span>`,
+      badges: `<span class="sx-badge${primitive ? '' : ' inferred'}">${primitive ? msg('decisions.primitiveBadge') : msg('decisions.notPrimitiveBadge')}</span>`,
       line: textHtml(data, textKey, entry.text),
       tip: entry.text,
       detail,
