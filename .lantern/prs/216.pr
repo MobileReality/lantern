@@ -1,0 +1,60 @@
+lantern-pr 1
+# 216
+#title chore: merge main into feat/primitives-and-adr
+#url https://github.com/MobileReality/lantern/pull/216
+#branch chore/merge-main-into-primitives-and-adr
+#base feat/primitives-and-adr
+#opened 2026-12-16
+#head 6096141952a588f55da06f24d17459d918a1b7f6
+#describe what Merges main (including #215, the flaky-load-tests fix) into the primitives-and-adr integration branch so it merges into main cleanly.
+#describe what Both sides had re-mapped the same bundle files; the map records were combined and re-mapped for the merged code.
+#describe before The branch conflicted with main in three Lantern map files.
+#describe after The branch contains main and merges into it without conflict; the map is true for the merged bundle script and test.
+#describe verified pnpm typecheck, pnpm lint and one full pnpm test, plus validate.mjs --settled and sync.mjs verify.
+~ scripts/lantern-bundle.mjs
+~ test/helpers/git-repo.ts
+~ test/lantern-bundle-switched-off.test.ts
+~ test/lantern-bundle.test.ts
+~ test/skill-test-harness.test.ts
+~ test/support/bundle-fixtures.ts
+#order scripts/lantern-bundle.mjs
+#order test/helpers/git-repo.ts
+#order test/support/bundle-fixtures.ts
+#order test/lantern-bundle.test.ts
+#order test/lantern-bundle-switched-off.test.ts
+#order test/skill-test-harness.test.ts
+#story Opening a project checks ignores in one go
+#step actor A developer
+#step action opens a project in
+#step subject Lantern
+#file scripts/lantern-bundle.mjs
+#below interaction gets the skill bundle installed with one git call
+#file scripts/lantern-bundle.mjs
+#file test/lantern-bundle.test.ts
+#below consequence one git call per skill and agent file => one batched git call, per-path on failure
+#file scripts/lantern-bundle.mjs
+#story Bundle tests build their repos from a template
+#step actor A contributor
+#step action runs the bundle tests on
+#step subject the shared test helpers
+#file test/helpers/git-repo.ts
+#file test/support/bundle-fixtures.ts
+#below interaction gets a fresh repo copied from a template
+#file test/lantern-bundle-switched-off.test.ts
+#file test/skill-test-harness.test.ts
+#below consequence each test ran git init and commit => each test copies a prebuilt repository
+#file test/support/bundle-fixtures.ts
+#guide Main's flaky-test fix arrives on the integration branch: one batched ignore check and template-copied test repos.
+#risk low Code merged without conflict; only the Lantern map records needed combining.
+#gstep careful One batched git ignore check
+#gwhy The installer now asks git once which bundle paths are ignored instead of once per path. It falls back to per-path calls when the batch fails.
+#ghunk scripts/lantern-bundle.mjs
+#gstep skim Template-copied test repositories
+#gwhy Test repos are copied from a prebuilt template instead of built with git init each time, which removes the slow setup behind the flaky timeouts.
+#ghunk test/helpers/git-repo.ts
+#ghunk test/support/bundle-fixtures.ts
+#gstep skim Tests that use them
+#gwhy The bundle tests cover the symlinked agents folder and share one bundle source, and the harness test stubs the slow self-test.
+#ghunk test/lantern-bundle.test.ts
+#ghunk test/lantern-bundle-switched-off.test.ts
+#ghunk test/skill-test-harness.test.ts
