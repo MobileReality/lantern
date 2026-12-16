@@ -125,6 +125,8 @@ open:
 
 - `lantern-setup` builds or refreshes the `.lantern/` map.
 - `lantern-sync` keeps the map true after a change and records pull requests in it.
+- `lantern-primitives` records the capabilities an agent should compose instead of rewriting, in the map.
+- `lantern-adr` records the project's decisions and refusals in the map.
 - `lantern-plan` and its helper skills write a plan under `.lantern/plans/` that Lantern shows next to the map.
 - `lantern-delegate` hands tasks to background agents that each work in their own git worktree,
   leave the map true and end their pull request with a `.lantern/prs/<id>.pr` record.

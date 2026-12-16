@@ -1,0 +1,49 @@
+lantern-pr 1
+# 218
+#title fix: legacy-decisions follow-ups and skill lists
+#url https://github.com/MobileReality/lantern/pull/218
+#branch fix/legacy-decisions-followups
+#base feat/primitives-and-adr
+#opened 2026-12-16
+#head 30930207fa67f61c75f37e4906f9fccf60edbf4c
+#describe what legacy-decisions ignores lines that point outside the project and reports the ADR folder under its on-disk name.
+#describe what lantern-primitives gains the unattended CLAUDE.md sentence; both skills are listed in the docs.
+#describe before A ../docs/adr line was a route; docs/ADR was printed as docs/adr.
+#describe after Such a line is ignored; docs/ADR is printed as docs/ADR.
+#describe verified typecheck, lint, targeted vitest; the 7 symlink failures of the full run pass after a real install.
+~ CONTRIBUTING.md
+~ docs/architecture.md
+~ docs/getting-started.md
+~ skills/lantern-primitives/SKILL.md
+~ skills/lantern-setup/scripts/legacy-decisions.mjs
+~ test/lantern-legacy-decisions.test.ts
+#order skills/lantern-setup/scripts/legacy-decisions.mjs
+#order test/lantern-legacy-decisions.test.ts
+#order skills/lantern-primitives/SKILL.md
+#order docs/architecture.md
+#order docs/getting-started.md
+#order CONTRIBUTING.md
+#story Migrating old decisions
+#step actor Person setting up Lantern
+#step action runs the legacy decisions check
+#step subject A project with old ADRs
+#file skills/lantern-setup/scripts/legacy-decisions.mjs
+#file test/lantern-legacy-decisions.test.ts
+#below interaction Sees only lines that point inside the project
+#below consequence A ../docs/adr line was listed as a route => Such a line is left out
+#guide The legacy decisions check stays inside the project and names ADR folders as they are on disk.
+#risk low A read-only helper script and docs; no stored data changes.
+#gstep careful Check only looks inside the project
+#gwhy A line pointing at a parent folder is not a route to migrate. The folder name now comes from the disk, not the probe.
+#ghunk skills/lantern-setup/scripts/legacy-decisions.mjs
+#gstep skim Tests for both rules
+#gwhy They failed on the base, so they prove the fix.
+#ghunk test/lantern-legacy-decisions.test.ts
+#gstep skim Unattended runs report the CLAUDE.md line
+#gwhy Matches lantern-adr: a delegate cannot edit CLAUDE.md, so it reports the line.
+#ghunk skills/lantern-primitives/SKILL.md
+#gstep skim Skill lists name both skills
+#gwhy Readers of the docs find lantern-primitives and lantern-adr; the count follows.
+#ghunk docs/architecture.md
+#ghunk docs/getting-started.md
+#ghunk CONTRIBUTING.md
