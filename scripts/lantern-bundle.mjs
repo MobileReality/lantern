@@ -312,19 +312,26 @@ function gitEnv() {
   return env;
 }
 
-function ignoredPaths(project, rels) {
-  if (!rels.length) return Promise.resolve(new Set());
+function checkIgnoreBatch(project, rels) {
   return new Promise((resolve) => {
     try {
       const child = execFile('git', ['-C', project, 'check-ignore', '-z', '--stdin'], { timeout: GIT_TIMEOUT_MS, env: gitEnv(), windowsHide: true }, (error, stdout) => {
-        resolve(error && error.code !== 1 ? new Set() : new Set(String(stdout).split('\0').filter(Boolean)));
+        resolve(error && error.code !== 1 ? null : new Set(String(stdout).split('\0').filter(Boolean)));
       });
       child.stdin.on('error', () => {});
       child.stdin.end(`${rels.join('\0')}\0`);
     } catch {
-      resolve(new Set());
+      resolve(null);
     }
   });
+}
+
+async function ignoredPaths(project, rels) {
+  if (!rels.length) return new Set();
+  const batch = await checkIgnoreBatch(project, rels);
+  if (batch || rels.length === 1) return batch ?? new Set();
+  const singles = await Promise.all(rels.map((rel) => checkIgnoreBatch(project, [rel])));
+  return new Set(rels.filter((rel, i) => singles[i]?.has(rel)));
 }
 
 async function gitIgnores(project, rel) {
