@@ -54,13 +54,13 @@ function markdownIn(root, rel) {
 function isDocument(rel) {
     const segments = rel.split('/');
     const name = segments.at(-1).toLowerCase();
-    const inAdrFolder = ADR_FOLDERS.some((folder) => rel.startsWith(`${folder}/`));
+    const inAdrFolder = ADR_FOLDERS.some((folder) => rel.toLowerCase().startsWith(`${folder}/`));
     return rel.startsWith(DOCS_DIR) && !inAdrFolder && !segments.includes(SKILL_DIR) && name !== SKILL_FILE && name.includes(PRIMITIVES_WORD);
 }
 
 function mentions(text, needle) {
     const escaped = needle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    return new RegExp(`(?<![\\w/-])(?:\\./)?${escaped}(?![\\w-]|\\.\\w)`).test(text);
+    return new RegExp(`(?<![\\w/.-])(?:\\./)?${escaped}(?![\\w-]|\\.\\w)`, 'i').test(text);
 }
 
 function routedPrimitivePaths(root) {
@@ -93,8 +93,27 @@ function findPrimitives(root) {
     };
 }
 
+function onDiskName(root, rel) {
+    let dir = '';
+    for (const segment of rel.split('/')) {
+        let names;
+        try {
+            names = fs.readdirSync(path.join(root, dir));
+        } catch {
+            return null;
+        }
+        const real = names.find((name) => name === segment) ?? names.find((name) => name.toLowerCase() === segment.toLowerCase());
+        if (!real) return null;
+        dir = dir ? `${dir}/${real}` : real;
+    }
+    return dir;
+}
+
 function findAdrs(root) {
-    const folders = ADR_FOLDERS.map((folder) => ({ folder, files: markdownIn(root, folder) })).filter((entry) => entry.files.length);
+    const folders = ADR_FOLDERS.map((probe) => onDiskName(root, probe))
+        .filter(Boolean)
+        .map((folder) => ({ folder, files: markdownIn(root, folder) }))
+        .filter((entry) => entry.files.length);
     return { folders, pending: folders.length > 0 };
 }
 

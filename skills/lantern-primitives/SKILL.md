@@ -165,6 +165,8 @@ project already has a `primitives` section. Needs `validate.mjs . --settled` gre
    so it points at the section: "primitives: `.lantern/sections/primitives.section` (`node
    <skills>/lantern-setup/scripts/decisions.mjs --file <path>` finds what covers a file)". Only the routing
    line changes in `CLAUDE.md`; the history of the old file stays in git.
+   An attended agent edits the line and shows it in the PR body. An unattended delegate does not edit
+   `CLAUDE.md` (it is outside its edit permissions): it reports the exact old and new line in its Report.
 
 The map and the old file are never kept side by side: two sources go stale in different ways.
 

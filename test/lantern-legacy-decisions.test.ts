@@ -173,6 +173,26 @@ describe('legacy-decisions.mjs', () => {
     expect(result.routes.map((route: { line: number }) => route.line)).toEqual([2]);
   });
 
+  it('does not report a line that points at a folder outside the project', () => {
+    const root = makeProject();
+    write(root, 'CLAUDE.md', 'Shared decisions: `../docs/adr/`.\nDecisions: `docs/adr/`.\n');
+    write(root, 'AGENTS.md', 'Upstream: ../docs/adr and ../../docs/adr/0001.md\n');
+
+    expect(found(root).routes.map((route: { file: string; line: number }) => `${route.file}:${route.line}`)).toEqual(['CLAUDE.md:2']);
+  });
+
+  it('reports the ADR folder under its name on disk', () => {
+    const root = makeProject();
+    fs.renameSync(path.join(root, 'docs/adr'), path.join(root, 'docs/ADR-tmp'));
+    fs.renameSync(path.join(root, 'docs/ADR-tmp'), path.join(root, 'docs/ADR'));
+    write(root, 'CLAUDE.md', 'Decisions live in `docs/ADR/`.\n');
+
+    const result = found(root);
+    expect(result.adrs.folders).toEqual([{ folder: 'docs/ADR', files: ['docs/ADR/0001-claim-work-once.md'] }]);
+    expect(result.routes.map((route: { line: number }) => route.line)).toEqual([1]);
+    expect(runScript('legacy-decisions.mjs', [root]).out).toContain('adr: docs/ADR (1 file)');
+  });
+
   it('drops the routes to a primitives document the map already holds', () => {
     const root = makeProject();
     importPrimitives(root);
