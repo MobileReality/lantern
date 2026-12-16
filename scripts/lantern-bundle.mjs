@@ -314,19 +314,35 @@ function gitEnv() {
   return env;
 }
 
-function gitIgnores(project, rel) {
+function checkIgnoreBatch(project, rels) {
   return new Promise((resolve) => {
     try {
-      execFile('git', ['-C', project, 'check-ignore', '-q', rel], { timeout: GIT_TIMEOUT_MS, env: gitEnv(), windowsHide: true }, (error) => resolve(!error));
+      const child = execFile('git', ['-C', project, 'check-ignore', '-z', '--stdin'], { timeout: GIT_TIMEOUT_MS, env: gitEnv(), windowsHide: true }, (error, stdout) => {
+        resolve(error && error.code !== 1 ? null : new Set(String(stdout).split('\0').filter(Boolean)));
+      });
+      child.stdin.on('error', () => {});
+      child.stdin.end(`${rels.join('\0')}\0`);
     } catch {
-      resolve(false);
+      resolve(null);
     }
   });
 }
 
+async function ignoredPaths(project, rels) {
+  if (!rels.length) return new Set();
+  const batch = await checkIgnoreBatch(project, rels);
+  if (batch || rels.length === 1) return batch ?? new Set();
+  const singles = await Promise.all(rels.map((rel) => checkIgnoreBatch(project, [rel])));
+  return new Set(rels.filter((rel, i) => singles[i]?.has(rel)));
+}
+
+async function gitIgnores(project, rel) {
+  return (await ignoredPaths(project, [rel])).has(rel);
+}
+
 async function ignoredAmong(project, names, dir) {
-  const flags = await Promise.all(names.map((name) => gitIgnores(project, `${dir}/${name}`)));
-  return names.filter((_, i) => flags[i]);
+  const ignored = await ignoredPaths(project, names.map((name) => `${dir}/${name}`));
+  return names.filter((name) => ignored.has(`${dir}/${name}`));
 }
 
 function gitOut(project, args) {
@@ -392,12 +408,12 @@ async function excludeBundlePaths({ project, home = os.homedir(), skillDir, skil
 }
 
 async function probeIgnored(project, skillDir, skills, agentNames, agents) {
-  const [allowedSkills, allowedAgents, markerIgnored] = await Promise.all([
-    ignoredAmong(project, skills, skillDir),
-    ignoredAmong(project, agentNames, CLAUDE_AGENTS.join('/')),
-    agents ? gitIgnores(project, AGENTS_GUARD_PATH) : false,
-  ]);
-  return { allowedSkills, allowedAgents, agentsAllowed: markerIgnored && allowedAgents.length > 0 };
+  const agentDir = CLAUDE_AGENTS.join('/');
+  const skillPaths = skills.map((name) => `${skillDir}/${name}`);
+  const agentPaths = agentNames.map((name) => `${agentDir}/${name}`);
+  const ignored = await ignoredPaths(project, [...skillPaths, ...agentPaths, ...(agents ? [AGENTS_GUARD_PATH] : [])]);
+  const allowedAgents = agentNames.filter((_, i) => ignored.has(agentPaths[i]));
+  return { allowedSkills: skills.filter((_, i) => ignored.has(skillPaths[i])), allowedAgents, agentsAllowed: agents && ignored.has(AGENTS_GUARD_PATH) && allowedAgents.length > 0 };
 }
 
 async function loadDelegateRules(root, project, home) {

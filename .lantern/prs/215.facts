@@ -1,0 +1,41 @@
+lantern-facts 1
+# 215
+#title fix: partial fix for load-dependent test timeouts (one git call per install, template repos)
+#url https://github.com/MobileReality/lantern/pull/215
+#branch fix/flaky-load-tests
+#base 45b824a70e8f30e8594a68ed2335a0252e1304bf
+#head 5e63cbfda717fa241dd92719e322dc93a3195e9b
+#purpose Installing the bundled skills no longer starts about 58 git processes, and test projects are copied from a template, so the install tests survive two concurrent suites better.
+
+fact ~ install.git-asked-once effects performance agent tooling
+#say Installing the bundled skills asks git once which of the skill and agent paths it ignores, instead of once per path.
+#was The installer started one git process per skill and per agent, about 58 at once for each install.
+#why Hundreds of simultaneous git processes under two concurrent test suites stalled the install tests for minutes.
+@ scripts/lantern-bundle.mjs#ignoredPaths
+@ scripts/lantern-bundle.mjs#probeIgnored
+@test test/lantern-bundle.test.ts#"still installs the skills when .claude/agents is a symlink out of the repository"
+
+fact + install.failed-batch-falls-back errors compat agent tooling
+#say When git cannot answer the batched question, for example because the agents folder is a symlink out of the repository, each path is asked on its own and the skills still install.
+#why A first review showed that one unanswerable path made every skill count as not ignored, which would have installed nothing.
+@ scripts/lantern-bundle.mjs#checkIgnoreBatch
+@test test/lantern-bundle.test.ts#"still installs the skills when .claude/agents is a symlink out of the repository"
+
+fact ~ tests.repos-copied-from-template effects performance convention tests
+#say The install tests get their git repository by copying a template built once per test file, with no git init, add or commit for each test.
+#was Each test ran git init, add and commit in its own folder.
+#why The primitives map says tests that spawn many processes build their repos from a copied template.
+@ test/helpers/git-repo.ts#copyTemplateFolder
+@ test/support/bundle-fixtures.ts#makeRepo
+
+fact ~ tests.selftest-runs-once effects performance agent tests partial
+#say The skill-test harness test no longer runs the 40 second lantern-sync self-test; that script still runs for real in its own test file.
+#was Two harness tests each ran the whole self-test again.
+#why The same script ran three times in one suite, and each run held its worker in a blocking call.
+#gap Nothing now tests the harness's own wrapper that reads the self-test's last line.
+@ test/skill-test-harness.test.ts#selftest
+@test test/lantern-sync-selftest.test.ts
+
+ceremony switched-off-fixture
+#say The switched-off test builds its fixture bundle once per file instead of once per test.
+@test test/lantern-bundle-switched-off.test.ts#bundleHome

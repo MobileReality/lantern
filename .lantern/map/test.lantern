@@ -603,7 +603,7 @@ test/lantern-bundle-permissions.test.ts . test ea48391d2900
   < skills/lantern-delegate/scripts/skill-linker.mjs#resolveSkillLinker
   = test/support/bundle-fixtures.ts
 
-test/lantern-bundle-switched-off.test.ts . test 61856ebc5ef4
+test/lantern-bundle-switched-off.test.ts . test 32a92c527a1a
 #feature skill-installer
   = scripts/lantern-bundle.mjs
   = skills/lantern-delegate/scripts/bundled-skills.mjs#offEverywhere
@@ -612,7 +612,7 @@ test/lantern-bundle-switched-off.test.ts . test 61856ebc5ef4
   < src/main/main.ts
   = test/support/bundle-fixtures.ts
 
-test/lantern-bundle.test.ts . test 6351c53f25fb
+test/lantern-bundle.test.ts . test 4c1ff69b8d93
 #feature skill-installer
   = scripts/lantern-bundle.mjs
   = src/main/agent.ts
@@ -2491,7 +2491,7 @@ test/skill-name-scan.test.ts . test d0bb834e6d78
 #feature skill-installer
   = scripts/lantern-bundle.mjs#OBSOLETE_SKILLS
 
-test/skill-test-harness.test.ts . test 69466483da97
+test/skill-test-harness.test.ts . test 9e7cc88962db
 #feature skill-checks
   = scripts/skill-test/agent.mjs
   = scripts/skill-test/fake-agent.mjs

@@ -60,7 +60,7 @@ scripts/install-skills.mjs . script 5f4ffd03709a
 scripts/lantern-bundle.d.mts . schema 9b4b011f0bab
 #feature skill-installer
 
-scripts/lantern-bundle.mjs . service bc186e280b8f
+scripts/lantern-bundle.mjs . service 85fed69b578a
 #feature skill-installer
   = ext:git
   < skills/lantern-delegate/scripts/bundled-skills.mjs#offEverywhere
