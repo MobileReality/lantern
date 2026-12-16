@@ -503,7 +503,7 @@ test/lantern-adr-validate.test.ts . test 2912be02aa54
   = skills/lantern-setup/scripts/validate.mjs
   = test/helpers/lantern-vocab-project.ts
 
-test/lantern-adr.test.ts . test 572fb0911a04
+test/lantern-adr.test.ts . test a0dae12722e5
 #feature lantern-sections
   = src/main/lantern.ts#load
 

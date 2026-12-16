@@ -106,11 +106,12 @@ src/renderer/lib/lanternctx.ts . component 878d66715247
   < src/renderer/lib/lanternrelview.ts#DenseColumn
   < src/renderer/lib/lanternscope.ts#Scope
 
-src/renderer/lib/lanterndecisionrow.ts . component 5f592977d853
+src/renderer/lib/lanterndecisionrow.ts . component 0a2c9336f2d9
 #feature review-screen
   < src/main/lantern-types.ts#LanternPr
   = src/renderer/lib/lanternsections/search.ts#copyText
   < src/renderer/lib/lanternsections/search.ts#DecisionEntry
+  < src/shared/lang/messages.ts#msg
   < src/shared/lantern-kinds.ts#ADR_KIND
   < src/shared/lantern-kinds.ts#PRIMITIVE_KIND
   < src/shared/lantern-kinds.ts#DecisionKind
