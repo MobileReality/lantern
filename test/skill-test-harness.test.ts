@@ -13,6 +13,17 @@ import { main, parseArgs, renderPlan, resolveCap, runSkill } from '../scripts/sk
 import { SETUP_PROMPT, SKILLS, SYNC_PROMPT } from '../scripts/skill-test/slices.mjs';
 import { POSIX } from './helpers/platform';
 
+const selftestStub = vi.hoisted(() => ({ result: null as null | { status: number; stdout: string; stderr: string } }));
+
+vi.mock('../scripts/skill-test/fixtures.mjs', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../scripts/skill-test/fixtures.mjs')>();
+  return {
+    ...actual,
+    runScript: (script: string, args: string[], cwd: string) =>
+      selftestStub.result && script.endsWith('selftest.mjs') ? selftestStub.result : actual.runScript(script, args, cwd),
+  };
+});
+
 const exec = promisify(execFile);
 const RUN = path.join(__dirname, '..', 'scripts', 'skill-test', 'run.mjs');
 const SKILL_NAMES = ['lantern-setup', 'lantern-sync', 'lantern-delegate', 'lantern-vocabulary', 'lantern-areas'];
@@ -23,6 +34,12 @@ afterEach(() => {
   vi.unstubAllEnvs();
   for (const d of dirs.splice(0)) fs.rmSync(d, { recursive: true, force: true });
 });
+
+function findSelftest() {
+  const slice = SKILLS['lantern-sync'].slices.find((candidate) => candidate.name === 'selftest');
+  if (!slice) throw new Error('lantern-sync has no selftest slice');
+  return slice;
+}
 
 function tmp(prefix = 'skill-test-') {
   const d = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), prefix));
@@ -188,8 +205,8 @@ describe('the fixtures', () => {
 
 describe.skipIf(process.platform === 'win32')('offline runs, one command per skill', () => {
   beforeEach(() => {
-    const selftest = SKILLS['lantern-sync'].slices.find((slice) => slice.name === 'selftest');
-    vi.spyOn(selftest!, 'run').mockReturnValue({ ok: true, reason: 'stubbed: test/lantern-sync-selftest.test.ts runs the real self-test once' });
+    const selftest = findSelftest();
+    vi.spyOn(selftest, 'run').mockReturnValue({ ok: true, reason: 'stubbed: test/lantern-sync-selftest.test.ts runs the real self-test once' });
   });
 
   for (const skill of SKILL_NAMES) {
@@ -336,4 +353,25 @@ process.exitCode = runFakeAgent(process.argv.slice(2), { costUsd: 0.2 });
     expect(code).toBe(0);
     expect(fs.existsSync(claude.log)).toBe(false);
   }, 120_000);
+});
+
+describe('the lantern-sync selftest wrapper', () => {
+  afterEach(() => {
+    selftestStub.result = null;
+  });
+
+  it('passes and reports the assertion count when the script prints the success line', async () => {
+    selftestStub.result = { status: 0, stdout: 'ok 1\nall 42 assertions passed\n', stderr: '' };
+    expect(await findSelftest().run({} as never)).toMatchObject({ ok: true, reason: '42 assertions passed' });
+  });
+
+  it('fails with the first not ok line when the script exits non-zero', async () => {
+    selftestStub.result = { status: 1, stdout: 'ok 1\nnot ok 2 - broken\n', stderr: '' };
+    expect(await findSelftest().run({} as never)).toMatchObject({ ok: false, reason: 'selftest exit 1: not ok 2 - broken' });
+  });
+
+  it('fails when the script exits zero but never prints the success line', async () => {
+    selftestStub.result = { status: 0, stdout: 'ok 1\n', stderr: '' };
+    expect(await findSelftest().run({} as never)).toMatchObject({ ok: false });
+  });
 });
