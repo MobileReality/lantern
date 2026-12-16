@@ -1,12 +1,14 @@
 import type { LanternAdr, LanternMap } from '@main/lantern';
 import { msg } from '@shared/lang/messages';
-import { ADR_KIND, ADR_STATUS } from '@shared/lantern-kinds';
+import { ADR_KIND } from '@shared/lantern-kinds';
 import { esc, textHtml } from '../lanternctx';
-import { citesHtml, detailRow, entryHtml } from './common';
+import { SEPARATOR, coverageMeta, coversHtml, detailRow, entryHtml } from './common';
 import type { CiteCtx } from './common';
 import type { DecisionEntry } from './search';
 
-const SETTLED = new Set<string>([ADR_STATUS.superseded, ADR_STATUS.deprecated]);
+function statusChip(adr: LanternAdr) {
+  return `<span class="dx-status" data-status="${esc(adr.status)}" data-tip="${esc(msg(`decisions.statusTip.${adr.status}`))}">${esc(adr.status)}</span>`;
+}
 
 function statusLine(adr: LanternAdr) {
   return adr.supersededBy ? `${adr.status}, ${msg('decisions.replacedBy')} ${adr.supersededBy}` : adr.status;
@@ -25,9 +27,7 @@ function copyBody(adr: LanternAdr) {
 function entryOf(data: LanternMap, adr: LanternAdr, ctx: CiteCtx): DecisionEntry {
   const key = `adr:${adr.slug}`;
   const field = (name: string, label: string, text: string) => detailRow(label, text ? textHtml(data, `adr ${adr.slug} ${name}`, text) : '');
-  const replacedBy = adr.supersededBy ? `, ${msg('decisions.replacedBy')} <span class="sx-id">${esc(adr.supersededBy)}</span>` : '';
-  const features = adr.features.length ? `<p class="dx-fact"><b>${msg('decisions.features')}</b> ${adr.features.map((f) => `<span class="sx-badge">${esc(f)}</span>`).join(' ')}</p>` : '';
-  const files = adr.cites.length ? `<p class="dx-fact"><b>${msg('decisions.files')}</b> ${citesHtml(ctx, adr.cites)}</p>` : '';
+  const sub = [`<span class="sx-id">${esc(adr.slug)}</span>`, msg('decisions.opened', { date: adr.opened }), adr.supersededBy ? `${msg('decisions.replacedBy')} <span class="sx-id">${esc(adr.supersededBy)}</span>` : ''].filter(Boolean).join(SEPARATOR);
   return {
     key,
     kind: ADR_KIND,
@@ -41,17 +41,17 @@ function entryOf(data: LanternMap, adr: LanternAdr, ctx: CiteCtx): DecisionEntry
       key,
       kind: ADR_KIND,
       id: adr.slug,
-      badges: `<span class="sx-badge${SETTLED.has(adr.status) ? ' inferred' : ''}">${esc(adr.status)}</span>`,
+      badges: statusChip(adr),
       line: textHtml(data, `adr ${adr.slug} title`, adr.title),
       tip: adr.title,
+      meta: coverageMeta(adr.cites.length, adr.features.length),
       detail:
-        `<p class="dx-fact"><b>${msg('decisions.status')}</b> ${esc(adr.status)}${replacedBy}</p>` +
+        `<p class="dx-sub">${sub}</p>` +
         field('doing', msg('decisions.doing'), adr.doing) +
         field('why', msg('decisions.why'), adr.why) +
         field('not-doing', msg('decisions.notDoing'), adr.notDoing) +
         field('revisit', msg('decisions.revisit'), adr.revisit) +
-        features +
-        files,
+        coversHtml(ctx, adr.cites, adr.features),
     }),
   };
 }

@@ -68,15 +68,104 @@ describe('decisions panel', () => {
     expect(root.querySelector('.lt-sec[data-section="decisions"]')).toBeNull();
   });
 
-  it('lists primitives, not-primitives and ADRs in one list, marking superseded ones', () => {
+  it('groups decisions apart from primitives and not-primitives, each with its count', () => {
     const root = mountPanel();
     expect(q(root, '.lt-sec[data-section="decisions"]').textContent).toBe('Decisions 5');
     openSection(root, 'decisions');
-    expect(keys(root)).toEqual(['prim:primitives:checkAccess', 'prim:primitives:orderState', 'notprim:primitives:legacyGuard', 'adr:no-generic-resource-hook', 'adr:old-auth-flow']);
-    expect(overlay(root).textContent).toContain('not a primitive');
-    const old = q(root, '[data-dec-key="adr:old-auth-flow"]');
-    expect(old.textContent).toContain('superseded');
-    expect(old.textContent).toContain('replaced by no-generic-resource-hook');
+    const groups = [...overlay(root).querySelectorAll<HTMLElement>('[data-dec-group]')];
+    expect(groups.map((g) => g.dataset.decGroup)).toEqual(['adr', 'prim', 'notprim']);
+    expect(groups.map((g) => q(g, '.dx-group-count').textContent)).toEqual(['2', '2', '1']);
+    expect(keys(root)).toEqual(['adr:no-generic-resource-hook', 'adr:old-auth-flow', 'prim:primitives:checkAccess', 'prim:primitives:orderState', 'notprim:primitives:legacyGuard']);
+    expect([...root.querySelectorAll('.dx-kind')].map((c) => c.textContent)).toEqual(['All 5', 'Decisions 2', 'Primitives 2', 'Not primitives 1']);
+    expect(overlay(root).querySelector('[data-dec-key^="prim:"] .sx-badge')).toBeNull();
+  });
+
+  it('reads the status of a decision at a glance, and says what replaced a superseded one', () => {
+    const root = mountPanel();
+    openSection(root, 'decisions');
+    const status = (slug: string) => q(root, `[data-dec-key="adr:${slug}"] .dx-status`);
+    expect(status('no-generic-resource-hook').dataset.status).toBe('accepted');
+    expect(status('no-generic-resource-hook').textContent).toBe('accepted');
+    expect(status('old-auth-flow').dataset.status).toBe('superseded');
+    expect(status('old-auth-flow').dataset.tip).toContain('replaced by a newer decision');
+    expect(q(root, '[data-dec-key="adr:old-auth-flow"] .dx-sub').textContent).toContain('replaced by no-generic-resource-hook');
+  });
+
+  it('keeps one line per entry and shows the full text, what it covers and the ADR fields on expand', () => {
+    const root = mountPanel();
+    openSection(root, 'decisions');
+    const row = q(root, '[data-dec-key="prim:primitives:checkAccess"]');
+    expect(row.querySelectorAll('summary')).toHaveLength(1);
+    expect(q(row, '.dx-line').textContent).toBe('Use for every permission check');
+    expect(q(row, '.dx-meta').textContent).toBe('1 file');
+    expect(row.querySelector('details')?.open).toBe(false);
+    expect(q(row, '.dx-detail').textContent).toContain('Use for every permission check');
+    expect(q(row, '.dx-covers [data-cite="src/auth.ts"]').textContent).toBe('auth.ts#isAdmin');
+
+    const adr = q(root, '[data-dec-key="adr:no-generic-resource-hook"]');
+    const labels = [...adr.querySelectorAll('.dx-label')].map((l) => l.textContent);
+    expect(labels).toEqual(['Doing', 'Why', 'Not doing', 'Revisit when', 'Covers']);
+    expect(q(adr, '.dx-covers').textContent).toContain('orders');
+    expect(q(adr, '.dx-meta').textContent).toBe('1 file\u2002\u00b7\u20021 feature');
+  });
+
+  it('narrows to one kind from the chips, with the counts following the search', () => {
+    const root = mountPanel();
+    openSection(root, 'decisions');
+    const chip = (kind: string) => q(root, `[data-dec-kind-input][value="${kind}"]`) as HTMLInputElement;
+    chip('adr').checked = true;
+    chip('adr').dispatchEvent(new Event('change', { bubbles: true }));
+    expect(keys(root)).toEqual(['adr:no-generic-resource-hook', 'adr:old-auth-flow']);
+    expect(q(root, '[data-dec-group="prim"]').hidden).toBe(true);
+
+    const search = q(root, '[data-dec-filter]') as HTMLInputElement;
+    search.value = 'src/auth.ts';
+    search.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(keys(root)).toEqual(['adr:old-auth-flow']);
+    expect(q(root, '[data-dec-count="all"]').textContent).toBe('2');
+    expect(q(root, '[data-dec-count="prim"]').textContent).toBe('1');
+    expect(q(root, '[data-dec-count="notprim"]').textContent).toBe('0');
+  });
+
+  it('shows no chips when the map holds only one kind', () => {
+    const root = mount(mapOf({ nodes: NODES, adrs: [ADRS[0]] }));
+    openSection(root, 'decisions');
+    expect(root.querySelector('.dx-kinds')).toBeNull();
+    expect(keys(root)).toEqual(['adr:no-generic-resource-hook']);
+  });
+
+  it('says so, with the query, when nothing matches, and recovers when it is cleared', () => {
+    const root = mountPanel();
+    openSection(root, 'decisions');
+    const empty = q(root, '.dx-empty');
+    expect(empty.hidden).toBe(true);
+    const search = q(root, '[data-dec-filter]') as HTMLInputElement;
+    search.value = 'nothing like this';
+    search.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(keys(root)).toEqual([]);
+    expect(empty.hidden).toBe(false);
+    expect(empty.textContent).toContain('Nothing matches \u201cnothing like this\u201d.');
+    expect([...overlay(root).querySelectorAll<HTMLElement>('[data-dec-group]')].every((g) => g.hidden)).toBe(true);
+    search.value = '';
+    search.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(empty.hidden).toBe(true);
+    expect(keys(root)).toHaveLength(5);
+  });
+
+  it('keeps the search and the kind when the panel is closed and opened again', () => {
+    const root = mountPanel();
+    openSection(root, 'decisions');
+    const search = q(root, '[data-dec-filter]') as HTMLInputElement;
+    search.value = 'orders';
+    search.dispatchEvent(new Event('input', { bubbles: true }));
+    const chip = q(root, '[data-dec-kind-input][value="adr"]') as HTMLInputElement;
+    chip.checked = true;
+    chip.dispatchEvent(new Event('change', { bubbles: true }));
+    openSection(root, 'decisions');
+    openSection(root, 'decisions');
+    expect((q(root, '[data-dec-filter]') as HTMLInputElement).value).toBe('orders');
+    expect((q(root, '[data-dec-kind-input][value="adr"]') as HTMLInputElement).checked).toBe(true);
+    expect(keys(root)).toEqual(['adr:no-generic-resource-hook']);
   });
 
   it('filters by a cited file path and copies the entry with its path, id and full text', async () => {
@@ -85,7 +174,7 @@ describe('decisions panel', () => {
     const search = q(root, '[data-dec-filter]') as HTMLInputElement;
     search.value = 'src/auth.ts';
     search.dispatchEvent(new Event('input', { bubbles: true }));
-    expect(keys(root)).toEqual(['prim:primitives:checkAccess', 'adr:old-auth-flow']);
+    expect(keys(root)).toEqual(['adr:old-auth-flow', 'prim:primitives:checkAccess']);
 
     q(root, '[data-dec-key="prim:primitives:checkAccess"] [data-copy]').click();
     await vi.waitFor(() => expect(write).toHaveBeenCalledTimes(1));

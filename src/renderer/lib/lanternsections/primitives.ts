@@ -2,7 +2,7 @@ import type { LanternMap, NotPrimitiveEntry, PrimitiveEntry, PrimitivesSection }
 import { msg } from '@shared/lang/messages';
 import { PRIMITIVE_KIND, PRIMITIVES_SECTION } from '@shared/lantern-kinds';
 import { textHtml } from '../lanternctx';
-import { citesHtml, detailRow, entryHtml } from './common';
+import { coverageMeta, coversHtml, detailRow, entryHtml } from './common';
 import type { CiteCtx } from './common';
 import type { DecisionEntry } from './search';
 
@@ -26,7 +26,7 @@ function entryOf(data: LanternMap, sec: PrimitivesSection, entry: PrimitiveEntry
   const detail =
     detailRow(primitive ? msg('decisions.whenToUse') : msg('decisions.whyNot'), textHtml(data, textKey, entry.text)) +
     detailRow(msg('decisions.replaces'), replaces ? textHtml(data, `${textKey} replaces`, replaces) : '') +
-    (entry.cites.length ? `<p class="dx-fact"><b>${msg('decisions.files')}</b> ${citesHtml(ctx, entry.cites)}</p>` : '');
+    coversHtml(ctx, entry.cites, []);
   return {
     key: `${kind}:${sec.id}:${entry.id}`,
     kind,
@@ -40,9 +40,10 @@ function entryOf(data: LanternMap, sec: PrimitivesSection, entry: PrimitiveEntry
       key: `${kind}:${sec.id}:${entry.id}`,
       kind,
       id: entry.id,
-      badges: `<span class="sx-badge${primitive ? '' : ' inferred'}">${primitive ? msg('decisions.primitiveBadge') : msg('decisions.notPrimitiveBadge')}</span>`,
+      badges: '',
       line: textHtml(data, textKey, entry.text),
       tip: entry.text,
+      meta: coverageMeta(entry.cites.length, 0),
       detail,
     }),
   };

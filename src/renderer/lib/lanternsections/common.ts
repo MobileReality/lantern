@@ -1,5 +1,5 @@
 import type { LanternCite, LanternMap, LanternSection } from '@main/lantern';
-import { msg } from '@shared/lang/messages';
+import { msg, msgCount } from '@shared/lang/messages';
 import { codeButton, esc, textHtml } from '../lanternctx';
 
 interface SectionCtx {
@@ -17,6 +17,8 @@ interface Renderer<S extends LanternSection> {
   count(sec: S): number;
   body(ctx: SectionCtx, sec: S): string;
 }
+
+const SEPARATOR = '\u2002\u00b7\u2002';
 
 function baseOf(path: string) {
   return path.slice(path.lastIndexOf('/') + 1);
@@ -54,20 +56,32 @@ interface EntryShell {
   badges: string;
   line: string;
   tip: string;
+  meta: string;
   detail: string;
   kind: string;
 }
 
 function entryHtml(e: EntryShell) {
+  const meta = e.meta ? `<span class="dx-meta">${esc(e.meta)}</span>` : '';
   return (
-    `<article class="dx-entry" data-dec-kind="${esc(e.kind)}"><details class="dx-fold"><summary data-tip="${esc(e.tip)}"><span class="sx-id">${esc(e.id)}</span>${e.badges}<span class="dx-line">${e.line}</span></summary>` +
-    `<div class="dx-detail">${e.detail}</div></details><button type="button" class="dx-copy" data-copy="${esc(e.key)}" data-tip="${msg('decisions.copyTip')}">${msg('decisions.copy')}</button></article>`
+    `<article class="dx-entry" data-dec-kind="${esc(e.kind)}"><details class="dx-fold"><summary data-tip="${esc(e.tip)}"><span class="dx-chev" aria-hidden="true"></span><span class="sx-id">${esc(e.id)}</span><span class="dx-line">${e.line}</span><span class="dx-aside">${e.badges}${meta}</span></summary>` +
+    `<div class="dx-detail">${e.detail}</div></details><button type="button" class="dx-copy" data-copy="${esc(e.key)}" aria-label="${esc(msg('decisions.copyAria', { id: e.id }))}" data-tip="${msg('decisions.copyTip')}">${msg('decisions.copy')}</button></article>`
   );
 }
 
 function detailRow(label: string, html: string) {
-  return html ? `<p class="dx-fact"><b>${esc(label)}</b> ${html}</p>` : '';
+  return html ? `<p class="dx-field"><b class="dx-label">${esc(label)}</b><span class="dx-value">${html}</span></p>` : '';
 }
 
-export { baseOf, detailRow, entryHtml, citeHtml, citeLabel, citesHtml, fieldText, isLinked, noteHtml };
+function coversHtml(ctx: CiteCtx, cites: LanternCite[], features: string[]) {
+  if (!cites.length && !features.length) return '';
+  const chips = features.map((f) => `<span class="dx-chip">${esc(f)}</span>`).join('');
+  return `<div class="dx-field dx-covers"><b class="dx-label">${msg('decisions.covers')}</b><span class="dx-value">${citesHtml(ctx, cites)}${chips}</span></div>`;
+}
+
+function coverageMeta(files: number, features: number) {
+  return [files ? msgCount('decisions.fileCount', files) : '', features ? msgCount('decisions.featureCount', features) : ''].filter(Boolean).join(SEPARATOR);
+}
+
+export { SEPARATOR, baseOf, coversHtml, coverageMeta, detailRow, entryHtml, citeHtml, citeLabel, citesHtml, fieldText, isLinked, noteHtml };
 export type { CiteCtx, Renderer, SectionCtx };

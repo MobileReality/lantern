@@ -1,8 +1,12 @@
 import type { LanternMap } from '@main/lantern';
+import { msg } from '@shared/lang/messages';
 import { applyDbFilters, clearDbFilters, readDbFilters, writeDbFilters } from './db';
 import type { DbFilterState } from './db';
 import { barHtml, decisionsIn, overlayHtml, sectionsIn } from './registry';
-import { applyDecisionFilter, copyText } from './search';
+import { KIND_ALL, applyDecisionFilter, copyText } from './search';
+import type { KindFilter } from './search';
+
+const COPIED_MS = 1200;
 
 interface SectionsHost {
   root: HTMLElement;
@@ -30,6 +34,7 @@ function mountSections(host: SectionsHost, remembered: string): SectionsControll
   let listening = false;
   const dbFilters = new Map<string, DbFilterState>();
   let decisionQuery = '';
+  let decisionKind: KindFilter = KIND_ALL;
 
   function dbFilterKey(section: string) {
     return `${platform}\n${section}`;
@@ -91,7 +96,7 @@ function mountSections(host: SectionsHost, remembered: string): SectionsControll
       return;
     }
     overlay.innerHTML = overlayHtml(data, platform, sec, new Set(data.nodes.map((n) => n.path)), !!host.onOpenCode);
-    if (sec.type === 'decisions') filterDecisions(decisionQuery, true);
+    if (sec.type === 'decisions') filterDecisions(decisionQuery, decisionKind, true);
     if (sec.type === 'db') {
       const state = dbFilters.get(dbFilterKey(sec.id));
       if (state) writeDbFilters(overlay, state);
@@ -110,20 +115,26 @@ function mountSections(host: SectionsHost, remembered: string): SectionsControll
     return data ? decisionsIn(data, platform, new Set(data.nodes.map((n) => n.path)), !!host.onOpenCode) : [];
   }
 
-  function filterDecisions(query: string, restore = false) {
+  function filterDecisions(query: string, kind: KindFilter = decisionKind, restore = false) {
     const input = overlay.querySelector<HTMLInputElement>('[data-dec-filter]');
     if (!input) return;
-    if (restore) input.value = query;
+    const chips = [...overlay.querySelectorAll<HTMLInputElement>('[data-dec-kind-input]')];
+    const effective = chips.some((c) => c.value === kind) ? kind : KIND_ALL;
+    if (restore) {
+      input.value = query;
+      for (const chip of chips) chip.checked = chip.value === effective;
+    }
     decisionQuery = query;
-    applyDecisionFilter(overlay, decisionEntriesNow(), query);
+    decisionKind = effective;
+    applyDecisionFilter(overlay, decisionEntriesNow(), query, effective);
   }
 
   function copyDecision(button: HTMLElement) {
     const entry = decisionEntriesNow().find((e) => e.key === button.getAttribute('data-copy'));
     if (!entry) return;
     void navigator.clipboard.writeText(copyText(entry)).then(() => {
-      button.textContent = 'Copied';
-      setTimeout(() => { button.textContent = 'Copy'; }, 1200);
+      button.textContent = msg('decisions.copied');
+      setTimeout(() => { button.textContent = msg('decisions.copy'); }, COPIED_MS);
     });
   }
 
@@ -178,6 +189,7 @@ function mountSections(host: SectionsHost, remembered: string): SectionsControll
   function updateFilters(ev: Event) {
     const target = ev.target as Element;
     if (target.matches('[data-dec-filter]')) filterDecisions((target as HTMLInputElement).value);
+    else if (target.matches('[data-dec-kind-input]')) filterDecisions(decisionQuery, (target as HTMLInputElement).value as KindFilter);
     else updateDbFilters(ev);
   }
 
