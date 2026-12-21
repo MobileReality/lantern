@@ -159,7 +159,7 @@ Read the entries it prints. No map, or no entries: nothing changes. With entries
 
 - **blocking**: the diff contradicts an accepted ADR's doing or not-doing, adds a helper that does what a
   listed prim covers, or composes a notprim. Going around a core prim is blocking, also when the
-  diff only skips it and adds no helper, unless the plan, brief or PR body states a reason that holds ("simpler"
+  diff only skips it and adds no helper, unless the plan, brief, PR body or the review request states a reason that holds ("simpler"
   or "not needed" is none); check for it and judge it. Cite the entry by path and id, the way a finding cites a
   skill: `.lantern/adr/<slug>.adr`, or `.lantern/sections/<id>.section` + `prim <id>`.
 - Composing a niche prim outside the situation its text names is a non-blocking finding, unless it breaks something.
