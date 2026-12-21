@@ -14,7 +14,9 @@ Only when all three hold:
 3. **A real trade-off.** There was a genuine alternative, and something was given up for the choice.
 
 Fail one and it is not an ADR: a convention goes in the instruction file, a capability in the
-primitives section. A log of every option anybody raised is read by nobody.
+primitives section. A log of every option anybody raised is read by nobody. Because the test already
+filters, an ADR has no importance level and no group (those are the primitives section's); readers
+order ADRs by status, then date.
 
 ## The file
 

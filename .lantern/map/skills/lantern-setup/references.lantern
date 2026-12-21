@@ -1,7 +1,7 @@
 lantern 1
 # skills/lantern-setup/references
 
-skills/lantern-setup/references/adr-format.md . skill b374306c0eca
+skills/lantern-setup/references/adr-format.md . skill 284933dd9a18
 #feature map-setup
   @ skills/lantern-setup/scripts/adr.mjs
 
@@ -17,7 +17,7 @@ skills/lantern-setup/references/codex.md . skill bd1dfb875ece
   @ skills/lantern-setup/scripts/model.mjs
   @ skills/lantern-setup/scripts/systems.mjs
 
-skills/lantern-setup/references/format.md . skill b92ae6e0bcfb
+skills/lantern-setup/references/format.md . skill 5c75d6f6148c
 #feature map-setup
   @ skills/lantern-plan/scripts/plan-format.mjs
   @ skills/lantern-plan/scripts/plan-parse.mjs

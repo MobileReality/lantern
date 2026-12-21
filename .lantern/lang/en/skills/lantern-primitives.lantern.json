@@ -1,6 +1,6 @@
 {
   "text": {
-    "README.md": "Says the skill keeps primitives as a section of the map, writes nothing else but the old primitives file's routing, and is not yet in the bundle",
-    "SKILL.md": "Directs finding, adding, expanding and pruning primitives in the map's primitives section, and importing docs/primitives.md into it with no approval step per entry"
+    "README.md": "Says the skill keeps primitives, with an importance word and a group each, as a section of the map, writes nothing else but the old primitives file's routing, and is not yet in the bundle",
+    "SKILL.md": "Directs finding, adding, expanding and pruning primitives in the map's primitives section, judging each one's core or niche level by a test with evidence and grouping them by job, and importing docs/primitives.md into it with no approval step per entry"
   }
 }

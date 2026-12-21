@@ -109,6 +109,12 @@ A one-time migration. Do it in one PR.
 Anything the old ADRs held that is not a decision (a convention, a how-to) is not moved here; say in
 the PR where it went or that it was dropped.
 
+## No importance on an ADR
+
+An ADR carries no importance word and no group: the three-part test already keeps out everything minor, so
+every ADR that exists matters. Readers order them by status (accepted and proposed first), then by `#opened`
+date. Importance and groups belong to primitives (`lantern-primitives`).
+
 ## Rules
 
 - **Three-part test or no ADR.** A refusal that fails it goes in the PR or the instruction file.

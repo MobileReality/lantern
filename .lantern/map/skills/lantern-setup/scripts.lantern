@@ -79,7 +79,7 @@ skills/lantern-setup/scripts/cross-platform.mjs . pure ff13a3f047c8
   < skills/lantern-setup/scripts/macro-stats.mjs#platformOf
   < skills/lantern-setup/scripts/platforms.mjs#SHARED
 
-skills/lantern-setup/scripts/decisions.mjs . script 68c37a0debfd
+skills/lantern-setup/scripts/decisions.mjs . script ed7404db3478
 #feature map-setup
   = skills/lantern-setup/scripts/adr.mjs#loadAdrs
   = skills/lantern-setup/scripts/cli-args.mjs
@@ -220,7 +220,7 @@ skills/lantern-setup/scripts/retag.mjs . script 33d0a65f2832
   = skills/lantern-setup/scripts/retag-edit.mjs
   = skills/lantern-setup/scripts/vocabulary.mjs
 
-skills/lantern-setup/scripts/sections.mjs . service 261304620c26
+skills/lantern-setup/scripts/sections.mjs . service 27b1084d073b
 #feature lantern-sections
   = skills/lantern-setup/scripts/lib.mjs
   = skills/lantern-setup/scripts/texts.mjs

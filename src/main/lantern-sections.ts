@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { PRIMITIVE_KIND, PRIMITIVES_SECTION, SECTIONS_DIR } from '@shared/lantern-kinds';
+import { PRIMITIVE_GROUP_KIND, PRIMITIVE_GROUP_PREFIX, PRIMITIVE_IMPORTANCE, PRIMITIVE_IMPORTANCE_WORDS, PRIMITIVE_KIND, PRIMITIVES_SECTION, SECTIONS_DIR } from '@shared/lantern-kinds';
+import type { PrimitiveImportance } from '@shared/lantern-kinds';
 import { decodePath } from './lantern-parse';
 import type { LangStore } from './lantern-texts';
 import type {
@@ -31,6 +32,9 @@ interface ItemSpec {
   enums?: Record<string, string[]>;
   refs?: Record<string, string>;
   stateRefs?: string[];
+  uncited?: boolean;
+  leveled?: boolean;
+  grouped?: boolean;
 }
 
 const ORIGINS = ['declared', 'inferred'];
@@ -58,8 +62,9 @@ const SCHEMA: Record<string, Record<string, ItemSpec>> = {
     item: { args: ['id'] },
   },
   [PRIMITIVES_SECTION]: {
-    [PRIMITIVE_KIND.prim]: { args: ['id'] },
-    [PRIMITIVE_KIND.notprim]: { args: ['id'] },
+    [PRIMITIVE_GROUP_KIND]: { args: ['id'], uncited: true },
+    [PRIMITIVE_KIND.prim]: { args: ['id'], leveled: true, grouped: true },
+    [PRIMITIVE_KIND.notprim]: { args: ['id'], grouped: true },
   },
 };
 
@@ -69,6 +74,8 @@ interface Item {
   kind: string;
   args: Record<string, string>;
   flags: string[];
+  importance: PrimitiveImportance;
+  group: string | null;
   cites: { token: string; path: string; symbol: string | null }[];
   key: string;
   where: string;
@@ -87,14 +94,27 @@ function parseCite(token: string) {
   return { token, path: decodePath(hash === -1 ? token : token.slice(0, hash)), symbol: hash === -1 ? null : token.slice(hash + 1) || null };
 }
 
+function parseTail(spec: ItemSpec, words: string[], where: string, warnings: string[]) {
+  let importance: PrimitiveImportance = PRIMITIVE_IMPORTANCE.normal;
+  let group: string | null = null;
+  for (const word of words) {
+    const level = PRIMITIVE_IMPORTANCE_WORDS.find((w) => w === word);
+    if (spec.leveled && level) importance = level;
+    else if (spec.grouped && word.startsWith(PRIMITIVE_GROUP_PREFIX) && TOKEN.test(word.slice(PRIMITIVE_GROUP_PREFIX.length))) group = word.slice(PRIMITIVE_GROUP_PREFIX.length);
+    else warnings.push(`${where}: unknown word "${word}"; ignored`);
+  }
+  return { importance, group };
+}
+
 function parseItem(spec: ItemSpec, kind: string, tokens: string[], where: string, warnings: string[]): Item | null {
   const at = tokens.indexOf('@');
   const head = at === -1 ? tokens : tokens.slice(0, at);
   const citeTokens = at === -1 ? [] : tokens.slice(at + 1);
   const flags = spec.flags ?? [];
+  const tailed = Boolean(spec.leveled || spec.grouped);
   const positional = head.slice(0, spec.args.length);
   const extra = head.slice(spec.args.length);
-  if (positional.length < spec.args.length || (extra.length && !flags.length)) {
+  if (positional.length < spec.args.length || (extra.length && !flags.length && !tailed)) {
     warnings.push(`${where}: "${kind}" takes ${spec.args.map((a) => `<${a}>`).join(' ')}${flags.length ? ` [${flags.join('] [')}]` : ''} @ <path[#symbol]>...; item skipped`);
     return null;
   }
@@ -110,17 +130,27 @@ function parseItem(spec: ItemSpec, kind: string, tokens: string[], where: string
       return null;
     }
   }
-  const unknownFlag = extra.find((f) => !flags.includes(f));
+  const unknownFlag = tailed ? undefined : extra.find((f) => !flags.includes(f));
   if (unknownFlag) {
     warnings.push(`${where}: unknown flag "${unknownFlag}"; item skipped`);
     return null;
   }
-  if (!citeTokens.length) {
+  if (!citeTokens.length && !spec.uncited) {
     warnings.push(`${where}: "${kind}" cites no file; item skipped`);
     return null;
   }
+  const { importance, group } = tailed ? parseTail(spec, extra, where, warnings) : { importance: PRIMITIVE_IMPORTANCE.normal, group: null };
   const keyArgs = (spec.key ?? spec.args).map((name) => args[name]);
-  return { kind, args, flags: extra, cites: citeTokens.map(parseCite), key: `${kind} ${keyArgs.join(' ')}`, where };
+  return {
+    kind,
+    args,
+    flags: tailed ? [] : extra,
+    importance,
+    group,
+    cites: spec.uncited ? [] : citeTokens.map(parseCite),
+    key: `${kind} ${keyArgs.join(' ')}`,
+    where,
+  };
 }
 
 function parseSection(text: string, file: string, warnings: string[]): ParsedSection | null {
@@ -322,13 +352,23 @@ function buildFacts(ctx: BuildContext, items: Item[], base: Omit<FactsSection, '
 }
 
 function buildPrimitives(ctx: BuildContext, items: Item[], base: Pick<PrimitivesSection, 'id' | 'file' | 'platform' | 'title' | 'intro'>): PrimitivesSection {
+  const groups = items.filter((i) => i.kind === PRIMITIVE_GROUP_KIND).map((i) => ({ id: i.args.id, label: textOf(ctx, i.key) || i.args.id }));
+  const declared = new Set(groups.map((g) => g.id));
+  const groupOf = (item: Item) => {
+    if (item.group === null || declared.has(item.group)) return item.group;
+    ctx.warnings.push(`${item.where}: group "${item.group}" is not declared; shown without a group`);
+    return null;
+  };
   return {
     ...base,
     type: PRIMITIVES_SECTION,
+    groups,
     primitives: items
       .filter((i) => i.kind === PRIMITIVE_KIND.prim)
-      .map((i) => ({ id: i.args.id, text: textOf(ctx, i.key), replaces: textOf(ctx, `${i.key} replaces`), cites: citesOf(ctx, i) })),
-    notPrimitives: items.filter((i) => i.kind === PRIMITIVE_KIND.notprim).map((i) => ({ id: i.args.id, text: textOf(ctx, i.key), cites: citesOf(ctx, i) })),
+      .map((i) => ({ id: i.args.id, text: textOf(ctx, i.key), replaces: textOf(ctx, `${i.key} replaces`), importance: i.importance, group: groupOf(i), cites: citesOf(ctx, i) })),
+    notPrimitives: items
+      .filter((i) => i.kind === PRIMITIVE_KIND.notprim)
+      .map((i) => ({ id: i.args.id, text: textOf(ctx, i.key), group: groupOf(i), cites: citesOf(ctx, i) })),
   };
 }
 

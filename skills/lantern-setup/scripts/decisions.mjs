@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { loadAdrs, adrLangFile, STATUS } from './adr.mjs';
 import { fail, parseArgs } from './cli-args.mjs';
 import { loadFeatures, loadMap, readLang, toPosix } from './lib.mjs';
-import { PRIMITIVES_SECTION, PRIM_KIND, loadSections, loadSectionTexts, sectionText } from './sections.mjs';
+import { GROUP_KIND, IMPORTANCE, IMPORTANCE_RANK, PRIMITIVES_SECTION, PRIM_KIND, loadSections, loadSectionTexts, sectionText } from './sections.mjs';
 import { loadScopedTexts, scopedText } from './texts.mjs';
 
 export const DEFAULT_LIMIT = 12;
@@ -64,14 +64,19 @@ function primitiveEntries(root, primary, ctx) {
             if (!reasons.length) continue;
             const key = `${item.kind} ${item.args.id}`;
             const isPrim = item.kind === PRIM_KIND;
+            const importance = item.importance ?? IMPORTANCE.NORMAL;
             out.push({
                 kind: isPrim ? KINDS.PRIMITIVE : KINDS.NOT_PRIMITIVE,
                 id: item.args.id,
                 where: section.file,
+                ...(isPrim ? { importance } : {}),
+                group: item.group,
+                groupLabel: item.group ? oneLine(sectionText(texts, primary, section.id, `${GROUP_KIND} ${item.group}`)) || item.group : null,
                 text: oneLine(sectionText(texts, primary, section.id, key)),
                 replaces: isPrim ? oneLine(sectionText(texts, primary, section.id, `${key} replaces`)) : '',
                 matched: reasons.map((r) => r.text),
                 strength: Math.min(...reasons.map((r) => r.strength)),
+                rank: isPrim ? IMPORTANCE_RANK[importance] : 0,
             });
         }
     }
@@ -111,8 +116,8 @@ export function queryDecisions(root, { files = [], featureIds = [], limit = DEFA
     const features = targetFeatures(normalized, featureIds, featureByPath);
     const ctx = { files: normalized, features, featureByPath };
     const all = [...primitiveEntries(root, primary, ctx), ...adrEntries(root, primary, ctx)]
-        .sort((a, b) => a.strength - b.strength || KIND_ORDER[a.kind] - KIND_ORDER[b.kind] || a.id.localeCompare(b.id));
-    const shown = all.slice(0, limit).map(({ strength, ...entry }) => entry);
+        .sort((a, b) => a.strength - b.strength || KIND_ORDER[a.kind] - KIND_ORDER[b.kind] || (a.rank ?? 0) - (b.rank ?? 0) || a.id.localeCompare(b.id));
+    const shown = all.slice(0, limit).map(({ strength, rank, ...entry }) => entry);
     return { files: normalized, features: [...features.keys()], total: all.length, omitted: all.length - shown.length, entries: shown };
 }
 
@@ -129,11 +134,13 @@ function renderEntry(entry) {
             break;
         case KINDS.PRIMITIVE:
             lines.push(`primitive ${entry.id} — ${entry.where}`);
+            lines.push(`  importance: ${entry.importance}${entry.group ? `; group: ${entry.groupLabel}` : ''}`);
             lines.push(`  use: ${entry.text}`);
             if (entry.replaces) lines.push(`  replaces: ${entry.replaces}`);
             break;
         case KINDS.NOT_PRIMITIVE:
             lines.push(`WARNING ${entry.id} — named, but not a primitive — ${entry.where}`);
+            if (entry.group) lines.push(`  group: ${entry.groupLabel}`);
             lines.push(`  why not: ${entry.text}`);
             break;
     }

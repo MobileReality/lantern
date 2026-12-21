@@ -1,0 +1,75 @@
+lantern-facts 1
+# 225
+#title Add importance and groups to the primitives section
+#url https://github.com/MobileReality/lantern/pull/225
+#branch feat/primitive-importance-and-groups
+#base 7df249b1e3c0d32c18a6bbe9fcbeb29432bb9d7d
+#head 8b4855df3c8d39dc06739e37022e893ac77ac5ec
+#purpose A primitive can say how important it is and which group it belongs to, and the tools that read the map respect it.
+
+fact + primitives.grammar contract domain ticket skills
+#say A primitive line can carry the word core or niche and a group, a group is declared with its own label and takes no citation, and a line with neither means the normal level with no group.
+#why The ticket asks for importance and grouping from the map; every existing section must keep validating and loading.
+@ skills/lantern-setup/scripts/sections.mjs#IMPORTANCE_WORDS
+@ skills/lantern-setup/references/format.md#"Primitive groups and importance"
+@test test/lantern-primitive-levels.test.ts#"still accepts the old form with no groups and no importance"
+
+fact + primitives.words-shared contract compat ticket app
+#say The skill and the app use the same importance words and group prefix, so a section the skill accepts reads the same in the app.
+#why The words live as constants next to the other kinds, and a parity test pins the skill side to them.
+@ src/shared/lantern-kinds.ts#PRIMITIVE_IMPORTANCE
+@test test/lantern-primitive-levels.test.ts#"pins the skill constants against the shared ones"
+
+fact + primitives.errors errors domain ticket skills
+#say A wrong word, a word out of order, an importance on a not-primitive, a citation on a group or a group nobody declared fails validation, naming the line and the accepted form.
+#why An author fixing the section needs the line and the shape, not a general failure.
+@ skills/lantern-setup/scripts/sections.mjs#parseTail
+@test test/lantern-primitive-levels.test.ts#"fails a group that is not declared, naming the line and the accepted form"
+
+fact + primitives.warnings errors domain agent skills
+#say A primitive with no group, in a section that declares groups, and a group no entry uses are warnings, never failures.
+#why They signal an unfinished classification without blocking a map that is otherwise true.
+@ skills/lantern-setup/scripts/sections.mjs#checkGroups
+@test test/lantern-primitive-levels.test.ts#"warns about a primitive with no group once the section declares groups"
+
+fact ~ decisions.ranks-importance rules domain ticket skills
+#say Among equally strong matches the lookup lists core primitives first and niche ones last, so a limit never drops a core primitive for a niche one.
+#was Equally strong matches were ordered by kind and name only.
+#why The limit cut is where an agent loses the primitive that matters most.
+@ skills/lantern-setup/scripts/decisions.mjs#queryDecisions
+@test test/lantern-primitive-levels.test.ts#"puts core before normal before niche among equally strong matches"
+
+fact + decisions.prints-importance effects domain ticket skills
+#say The lookup prints a primitive's importance and its group label, and a not-primitive's group, in text and in JSON.
+#why A reader sees at once which primitives matter and which job each belongs to.
+@ skills/lantern-setup/scripts/decisions.mjs#renderEntry
+@test test/lantern-primitive-levels.test.ts#"carries the importance and group in --json"
+
+fact + app.loads-importance data domain ticket app
+#say The app loads each primitive's importance and group and the groups in declared order with their labels; an old section loads as normal with no group.
+#was The app knew neither a primitive's level nor its group.
+#why A second delegate builds the panel on top of this, so the loader has to carry them.
+@ src/main/lantern-sections.ts#buildPrimitives
+@ src/main/lantern-types.ts#PrimitivesSection
+@test test/lantern-primitive-levels.test.ts#"loads the groups in declaration order with their labels"
+@test test/lantern-sections.test.ts#"loads a primitives section with its texts and cites instead of dropping it as unknown"
+
+fact + app.keeps-section errors safety ticket app
+#say An unknown word or an undeclared group never makes the app drop the section: the entry stays at the normal level or with no group and a warning is recorded.
+#why The app stays read-only and lenient; a typo must not hide every primitive.
+@ src/main/lantern-sections.ts#parseTail
+@test test/lantern-primitive-levels.test.ts#"keeps the section when a group is undeclared or a word is unknown"
+
+fact + skills.levels-are-a-test rules decision ticket skills
+#say The primitives skill defines core, normal and niche as a test with evidence, says core is few, how to choose groups, when to re-judge a level and that Add and Import set both.
+#why Importance has to come from evidence an agent can name, not taste, or the word stops meaning anything.
+@ skills/lantern-primitives/SKILL.md#"The levels: a test, with evidence"
+@ skills/lantern-primitives/README.md
+@test test/lantern-primitives-import.test.ts#"writes a section that validate.mjs --settled accepts and decisions.mjs finds"
+
+fact + adr.no-importance rules decision ticket skills partial
+#say A decision record carries no importance and no group; readers order decisions by status, then date.
+#why The three-part test already keeps minor decisions out, so every record that exists matters.
+#gap A statement of how readers order decisions; no test reaches it.
+@ skills/lantern-adr/SKILL.md#"No importance on an ADR"
+@ skills/lantern-setup/references/adr-format.md#"an ADR has no importance level and no group"
