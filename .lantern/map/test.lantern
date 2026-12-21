@@ -195,6 +195,23 @@ test/comments-tools.test.ts . test e52e7fc6b79d
   = src/renderer/lib/comments/tools.ts
   < src/renderer/lib/fixrequests/intent.ts#CopyChoice
 
+test/delegate-e2e-decisions.test.ts . test 0e609350aa0c
+#feature skill-checks
+  < test/helpers/decisions-world.mjs#playScenario
+  < skills/lantern-setup/scripts/legacy-decisions.mjs#findLegacyDecisions
+  = scripts/e2e-delegate/checks.mjs
+  = scripts/e2e-delegate/decisions-fixtures.mjs
+  = scripts/e2e-delegate/decisions-verify.mjs
+  = scripts/e2e-delegate/execute.mjs
+  = scripts/e2e-delegate/plan.mjs
+  = scripts/e2e-delegate/projects.mjs
+  = scripts/e2e-delegate/report.mjs
+  = scripts/e2e-delegate/run.mjs
+  = scripts/e2e-delegate/session.mjs
+  = scripts/e2e-delegate/stages.mjs
+  = scripts/e2e-delegate/workspace.mjs
+  > test/helpers/fake-decisions-claude.mjs
+
 test/delegate-e2e-harness.test.ts . test 083f90565f38
 #feature skill-checks
   = scripts/e2e-delegate/checks.mjs

@@ -117,7 +117,7 @@ export function fetchKeptRefs(ws) {
 }
 
 export function keptSummary(ws) {
-  return [`kept ${ws.root}`, ...ws.projects.map((p) => `  ${p.name}${p.recordMode ? ` (record mode ${p.recordMode})` : ''}: ${p.dir}`)];
+  return [`kept ${ws.root}`, ...ws.projects.map((p) => `  ${p.name}${p.recordMode ? ` (record mode ${p.recordMode})` : ''}${p.decisions ? ` (decisions ${p.decisions})` : ''}: ${p.dir}`)];
 }
 
 export function disposeWorkspace(ws, { keep, projectsHome }) {

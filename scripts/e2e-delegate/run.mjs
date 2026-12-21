@@ -60,8 +60,8 @@ export async function main(argv, env) {
       console.log(USAGE);
       return 0;
     }
-    projects = selectProjects(opts.only, opts.recordModes);
-    plan = renderPlan({ env, projects, claudeBin: bin, recordModes: opts.recordModes });
+    projects = selectProjects(opts.only, opts.recordModes, opts.decisions);
+    plan = renderPlan({ env, projects, claudeBin: bin, recordModes: opts.recordModes, decisions: opts.decisions });
   } catch (e) {
     console.error(`${e.message}\n${USAGE}`);
     return 2;

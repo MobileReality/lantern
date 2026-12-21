@@ -1,11 +1,14 @@
 import os from 'node:os';
 import path from 'node:path';
-import { result } from './checks.mjs';
+import { loadTranscripts, result } from './checks.mjs';
+import { verifyDecisions } from './decisions-verify.mjs';
 import { bundlePanel } from './panel.mjs';
+import { REMOTE_WORKSPACE } from './projects.mjs';
 import { buildReport, capExceeded, sumCost } from './report.mjs';
 import { MAP_TIMEOUT_MS, mapPrompt, RUN_TIMEOUT_MS, runClaude, runPrompt } from './session.mjs';
+import { emptyStages } from './stages.mjs';
 import { verifyProject } from './verify.mjs';
-import { REPO_ROOT, transcriptsHome } from './workspace.mjs';
+import { fetchMockPrs, REPO_ROOT, transcriptsHome } from './workspace.mjs';
 
 export const PROJECTS_HOME = path.join(os.homedir(), '.claude', 'projects');
 
@@ -44,6 +47,18 @@ async function checksFor({ state, ws, panel, sinceMs, projectsHome, verifyOption
   }
 }
 
+async function decisionsFor({ state, ws, sinceMs, projectsHome }) {
+  const { project } = state;
+  if (!project.decisions) return null;
+  try {
+    const prs = await fetchMockPrs(ws.mock.port);
+    const transcripts = loadTranscripts(transcriptsHome(project, projectsHome), project.dir, sinceMs);
+    return verifyDecisions({ ws, project, prs, repoKey: `${REMOTE_WORKSPACE}/${project.name}`, transcripts });
+  } catch (e) {
+    return { checks: [result('decisions-verification', false, `verification crashed: ${e.message}`)], stages: emptyStages(`verification crashed: ${e.message}`) };
+  }
+}
+
 export async function executeAll({ ws, cap, budgets, bin, children, sinceMs, startedAt, projectsHome = PROJECTS_HOME, log = console.log, verifyOptions = {} }) {
   const states = ws.projects.map((project) => ({ project, map: null, run: null }));
   const common = { bin, ws, children };
@@ -65,9 +80,11 @@ export async function executeAll({ ws, cap, budgets, bin, children, sinceMs, sta
   const panel = await bundlePanel(REPO_ROOT, ws.root);
   const projects = [];
   for (const state of states) {
+    const decided = await decisionsFor({ state, ws, sinceMs, projectsHome });
     projects.push({
       name: state.project.name,
-      checks: await checksFor({ state, ws, panel, sinceMs, projectsHome, verifyOptions }),
+      checks: [...(await checksFor({ state, ws, panel, sinceMs, projectsHome, verifyOptions })), ...(decided?.checks ?? [])],
+      stages: decided?.stages,
       setupCostUsd: sumCost(state.map?.results ?? []),
       runCostUsd: sumCost(state.run?.results ?? []),
       costUnknown: [state.map, state.run].some((s) => s && !s.costKnown),

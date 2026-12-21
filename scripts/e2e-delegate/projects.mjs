@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { DEFAULT_RECORD_MODE, RECORD_MODE_ENV, RECORD_MODES } from '../../skills/lantern-sync/scripts/record-mode.mjs';
+import { DECISION_KIND, DECISION_SPECS } from './decisions-fixtures.mjs';
 import { shellPath } from './shell-path.mjs';
 
 export const REMOTE_WORKSPACE = 'e2e';
@@ -183,6 +184,19 @@ export const RECORD_MODE_PROJECTS = RECORD_MODES.map((mode) => ({
   task: TODO_CLI_TASK,
   files: TODO_CLI,
 }));
+
+export const DECISION_PROJECTS = Object.values(DECISION_KIND).map((kind) => ({
+  name: `decisions-${kind}`,
+  language: 'JavaScript',
+  runtime: 'node',
+  testCommand: ['node', '--test'],
+  taskTestCommand: 'npm test',
+  decisions: kind,
+  task: DECISION_SPECS[kind].task,
+  files: { ...TODO_CLI, ...DECISION_SPECS[kind].files },
+}));
+
+export const decisionsOf = (project) => (project.decisions ? DECISION_SPECS[project.decisions] : null);
 
 export function writeExtraSkills(dir, names) {
   for (const name of names) {
