@@ -1,4 +1,5 @@
 import { queryDecisions } from '../../lantern-setup/scripts/decisions.mjs';
+import { IMPORTANCE } from '../../lantern-setup/scripts/sections.mjs';
 import { cmp } from '../../lantern-setup/scripts/shell.mjs';
 import { TARGET_KIND } from './plan-format.mjs';
 import { describeFile } from './plan-map.mjs';
@@ -88,7 +89,7 @@ function systemsOf(map, seeds) {
 
 export function decisionsOf(root, seedPaths, featureIds = []) {
     const { entries, omitted } = queryDecisions(root, { files: [...seedPaths], featureIds });
-    return { entries: entries.map(({ kind, id, where, text, title }) => ({ kind, id, where, text: text || title })), omitted };
+    return { entries: entries.map(({ kind, id, where, text, title, importance, groupLabel }) => ({ kind, id, where, text: text || title, importance, groupLabel })), omitted };
 }
 
 export function computeImpact(map, seedPaths, depth = DEFAULT_DEPTH) {
@@ -119,7 +120,10 @@ const rollupLine = (entry) => say(LINE.IMPACT_ROLLUP, { ...entry, area: entry.ar
 
 const systemLine = (system) => say(LINE.IMPACT_SYSTEM, system);
 
-const decisionLine = (entry) => say(LINE.IMPACT_DECISION, entry);
+const decisionLine = (entry) => {
+    const tags = [entry.importance === IMPORTANCE.NORMAL ? null : entry.importance, entry.groupLabel].filter(Boolean).join(', ');
+    return say(LINE.IMPACT_DECISION, { ...entry, tags: tags ? ` [${tags}]` : '' });
+};
 
 export function formatImpact(result) {
     const { counts } = result;

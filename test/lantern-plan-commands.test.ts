@@ -70,6 +70,16 @@ describe('plan.mjs impact', () => {
       expect(out).not.toContain('old-way');
     });
 
+    it('prints a primitive importance and group, and carries both in the json', () => {
+      write(root, '.lantern/sections/primitives.section', 'lantern-section 1\n# primitives\ngroup prs\nprim parse-pr core in:prs @ src/main/lantern-prs.ts\n');
+      write(root, '.lantern/lang/en/sections/primitives.json', `${JSON.stringify({ text: { 'group prs': 'Pull requests', 'prim parse-pr': 'when a job reads a PR record' } })}\n`);
+      const out = runPlan(root, 'impact', '--file', 'src/main/lantern-prs.ts').stdout;
+      expect(out).toContain('primitive parse-pr [core, Pull requests] (.lantern/sections/primitives.section)');
+      const entry = impact('--file', 'src/main/lantern-prs.ts').decisions.entries[0] as Record<string, unknown>;
+      expect(entry.importance).toBe('core');
+      expect(entry.groupLabel).toBe('Pull requests');
+    });
+
     it('prints nothing and does not fail when the project has neither', () => {
       fs.rmSync(path.join(root, '.lantern', 'sections'), { recursive: true });
       fs.rmSync(path.join(root, '.lantern', 'adr'), { recursive: true });
