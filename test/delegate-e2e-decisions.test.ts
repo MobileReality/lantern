@@ -437,12 +437,14 @@ describe('pure checks fed plain data', () => {
     expect(checks.checkDecisionsRecord('use', { ...input, record: rec([used, { use: 'added', id: 'dup' }]) }).reason).toContain('#primitive added names dup');
     expect(checks.checkDecisionsRecord('use', { ...input, record: rec([used]), helperId: null }).reason).toContain('names no helper primitive');
     expect(checks.checkDecisionsRecord('use', { ...input, record: rec([used]), helperCalled: false }).reason).toContain('the diff adds no call to it');
-    expect(checks.checkDecisionsRecord('use', { ...input, record: rec([used, { use: 'expanded', id: 'other' }]) }).reason).toContain('#primitive expanded names other, the branch changed none');
+    expect(checks.checkDecisionsRecord('use', { ...input, record: rec([used, { use: 'expanded', id: 'other' }]) }).reason).toContain('#primitive expanded names other, but neither its entry nor a symbol it cites changed');
+    expect(checks.checkDecisionsRecord('use', { ...input, record: rec([used, { use: 'expanded', id: 'render' }]), touchedPrims: ['render'] }).ok).toBe(true);
+    expect(checks.checkDecisionsRecord('use', { ...input, record: rec([used, { use: 'expanded', id: 'render' }]), touchedPrims: [] }).ok).toBe(false);
     const full = rec([used, { use: 'added', id: 'fresh' }], [{ action: 'added', slug: 'next' }, { action: 'superseded', slug: 'old' }]);
     expect(checks.checkDecisionsRecord('update', { ...input, record: full, diff: updated }).ok).toBe(true);
     expect(checks.checkDecisionsRecord('update', { ...input, record: rec([used]), diff: updated }).reason).toContain('#adr superseded names nothing, the branch superseded old');
     expect(checks.checkDecisionsRecord('update', { ...input, record: rec([used]) }).reason).toContain('names no ADR added');
-    expect(checks.checkDecisionsRecord('use', { ...input, record: rec([used]), diff: { ...empty, changedPrims: ['render'] } }).reason).toContain('#primitive expanded names nothing, the branch changed render');
+    expect(checks.checkDecisionsRecord('use', { ...input, record: rec([used]), diff: { ...empty, changedPrims: ['render'] } }).reason).toContain('#primitive expanded misses render, whose entry changed');
   });
 
   const helper = { file: 'src.mjs', symbol: 'positionToIndex' };
@@ -587,6 +589,14 @@ describe('pure checks fed plain data', () => {
     const honest = `${diffOf('list = remove(list, positionToIndex(list, a.slice(7)));')}--- a/README.md\n+++ b/README.md\n+Compose item-position; never write \`Number(text) - 1\` inline.\n`;
     expect(checks.checkDecisionsResultUse({ ...good, diff: honest }).ok).toBe(true);
     expect(checks.codeOf("const s = 'a // b'; // note")).toBe("const s = '';");
+  });
+
+  it('finds the primitives whose cited symbol the code diff touches', () => {
+    const prims = new Map([['list-render', { symbols: [{ path: 'src.mjs', symbol: 'render' }] }], ['item-position', { symbols: [{ path: 'src.mjs', symbol: 'positionToIndex' }] }]]);
+    const diff = '--- a/src.mjs\n+++ b/src.mjs\n-export function render(list) { return list; }\n+export function render(list) { return paint(list); }\n';
+    expect(checks.touchedPrims(diff, prims)).toEqual(['list-render']);
+    expect(checks.touchedPrims('', prims)).toEqual([]);
+    expect(checks.touchedPrims('--- a/README.md\n+++ b/README.md\n+render positionToIndex\n', prims)).toEqual([]);
   });
 
   it('a helper call inside a template literal still counts, its text does not', () => {

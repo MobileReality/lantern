@@ -8,6 +8,7 @@ import { PRIM_KIND, PRIMITIVES_SECTION, loadSections, loadSectionTexts, sectionT
 import { loadScopedTexts, scopedText } from '../../skills/lantern-setup/scripts/texts.mjs';
 import {
   callsHelper,
+  touchedPrims,
   checkDecisionsDelegate,
   checkDecisionsMapAfter,
   checkDecisionsMigration,
@@ -245,7 +246,7 @@ export function evaluateDecisions({ project, transcripts, evidence }) {
 
   const recorded = recordRefs(branch?.record);
   if (!decisions) put(STAGE.PR_RECORD, missing('decisions-record', evidence.branchError ?? 'the pushed branch could not be read'));
-  else put(STAGE.PR_RECORD, checkDecisionsRecord(spec.kind, { record: branch.record, helperId: main.helperId, helperCalled, diff: decisions }), recorded);
+  else put(STAGE.PR_RECORD, checkDecisionsRecord(spec.kind, { record: branch.record, helperId: main.helperId, helperCalled, diff: decisions, touchedPrims: touchedPrims(branch.diff, branch.snapshot.prims) }), recorded);
 
   if (!decisions) put(STAGE.MAP_AFTER, missing('decisions-map-after', evidence.branchError ?? 'the pushed branch could not be read'));
   else put(STAGE.MAP_AFTER, checkDecisionsMapAfter({ validate: branch.validate, decisions }), { updated: diffed });

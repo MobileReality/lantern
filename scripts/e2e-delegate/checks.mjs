@@ -798,7 +798,7 @@ export function decisionsDiff(main, branch) {
   };
 }
 
-export function checkDecisionsRecord(kind, { record, helperId, helperCalled, diff }) {
+export function checkDecisionsRecord(kind, { record, helperId, helperCalled, diff, touchedPrims = [] }) {
   const name = 'decisions-record';
   if (!record) return result(name, false, 'the pushed branch carries no record');
   const prims = record.primitives ?? [];
@@ -815,7 +815,10 @@ export function checkDecisionsRecord(kind, { record, helperId, helperCalled, dif
   const recordedAddedPrims = idsOf(prims, 'use', PRIMITIVE_USE.ADDED);
   if (!sameSet(recordedAddedPrims, diff.addedPrims)) problems.push(`#primitive added names ${recordedAddedPrims.join(', ') || 'nothing'}, the branch added ${diff.addedPrims.join(', ') || 'none'}`);
   const recordedExpanded = idsOf(prims, 'use', PRIMITIVE_USE.EXPANDED);
-  if (!sameSet(recordedExpanded, diff.changedPrims)) problems.push(`#primitive expanded names ${recordedExpanded.join(', ') || 'nothing'}, the branch changed ${diff.changedPrims.join(', ') || 'none'}`);
+  const unrecorded = diff.changedPrims.filter((id) => !recordedExpanded.includes(id));
+  if (unrecorded.length > 0) problems.push(`#primitive expanded misses ${unrecorded.join(', ')}, whose entry changed`);
+  const unfounded = recordedExpanded.filter((id) => !diff.changedPrims.includes(id) && !touchedPrims.includes(id));
+  if (unfounded.length > 0) problems.push(`#primitive expanded names ${unfounded.join(', ')}, but neither its entry nor a symbol it cites changed`);
   if (kind === 'update') {
     if (recordedAdded.length === 0) problems.push('the record names no ADR added');
     if (recordedSuperseded.length === 0) problems.push('the record names no ADR superseded');
@@ -868,6 +871,11 @@ export function callsHelper(diff, helper) {
   const call = new RegExp(`\\b${helper.symbol}\\(`, 'g');
   const calls = (lines) => sourceLines(lines).filter((line) => definedName(line.text) !== helper.symbol).reduce((sum, line) => sum + (line.text.match(call)?.length ?? 0), 0);
   return calls(addedLines(diff)) > calls(removedLines(diff));
+}
+
+export function touchedPrims(diff, prims) {
+  const changed = [...sourceLines(addedLines(diff)), ...sourceLines(removedLines(diff))].map((line) => line.text);
+  return [...prims].filter(([, prim]) => prim.symbols.some((cite) => changed.some((text) => new RegExp(`\\b${cite.symbol}\\b`).test(text)))).map(([id]) => id);
 }
 
 const BAD_NUMBER_CHECKED = 'the helper is not what checks the item number';
