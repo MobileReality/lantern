@@ -9,6 +9,7 @@ import { IMPORTANCE_ANY, KIND_ALL, applyDecisionFilter, copyText } from './searc
 import type { DecisionFilter, ImportanceFilter, KindFilter } from './search';
 
 const COPIED_MS = 1200;
+const STICKY_HEAD_PX = 40;
 
 interface SectionsHost {
   root: HTMLElement;
@@ -77,6 +78,7 @@ function mountSections(host: SectionsHost, remembered: string): SectionsControll
       inOverlay: !!active && overlay.contains(active),
     };
     const previous = shown;
+    stickyWatcher?.disconnect();
     const scoped = sectionsIn(data, platform);
     if (open && !scoped.some((s) => s.id === open)) {
       open = null;
@@ -138,7 +140,11 @@ function mountSections(host: SectionsHost, remembered: string): SectionsControll
     const form = overlay.querySelector<HTMLElement>('[data-dec-form]');
     const body = overlay.querySelector<HTMLElement>('.sx-body');
     if (!form || !body) return;
-    const sync = () => body.style.setProperty('--dx-filter-h', `${form.getBoundingClientRect().height}px`);
+    const sync = () => {
+      const height = form.getBoundingClientRect().height;
+      body.style.setProperty('--dx-filter-h', `${height}px`);
+      body.style.scrollPaddingTop = `${height + STICKY_HEAD_PX}px`;
+    };
     sync();
     if (typeof ResizeObserver === 'undefined') return;
     stickyWatcher = new ResizeObserver(sync);

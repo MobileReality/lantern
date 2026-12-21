@@ -1,6 +1,5 @@
 import type { LanternMap, PrimitiveGroup } from '@main/lantern';
 import { msg } from '@shared/lang/messages';
-import { PRIMITIVES_SECTION } from '@shared/lantern-kinds';
 import type { DecisionKind } from '@shared/lantern-kinds';
 import { esc } from '../lanternctx';
 import { adrEntries } from './adr';
@@ -9,7 +8,7 @@ import { bandHtml, bandsOf } from './decision-bands';
 import type { DecisionEntry } from './decision-entry';
 import { CLEAR, IMPORTANCE_ANY, IMPORTANCE_LABEL, KIND_ALL, KIND_LABEL, WITHOUT_IMPORTANCE, countsOf, emptyFor, kindsIn, levelsIn, matchesQuery, passes, reconcile } from './decision-filter';
 import type { DecisionFilter, ImportanceFilter, KindFilter } from './decision-filter';
-import { primitiveEntries } from './primitives';
+import { primitiveEntries, scopedSections } from './primitives';
 
 interface DecisionPanel {
   id: 'decisions';
@@ -29,17 +28,16 @@ function decisionEntries(data: LanternMap, platform: string, ctx: CiteCtx): Deci
 }
 
 function hasDecisions(data: LanternMap, platform: string) {
-  return data.adrs.length > 0 || data.sections.some((s) => s.type === PRIMITIVES_SECTION && (!platform || !s.platform || s.platform === platform));
+  return data.adrs.length > 0 || scopedSections(data, platform).length > 0;
 }
 
 function copyText(entry: DecisionEntry) {
   return `${entry.path}\n${entry.id}\n\n${entry.text}`;
 }
 
-function chipHtml(name: string, value: string, label: string, count: number, attrs: { input: string; count: string }, tip = '') {
+function chipHtml(name: string, value: string, label: string, count: number, attrs: { input: string; count: string }) {
   const checked = value === KIND_ALL || value === IMPORTANCE_ANY ? ' checked' : '';
-  const hint = tip ? ` data-tip="${esc(tip)}"` : '';
-  return `<label class="dx-kind"${hint}><input type="radio" name="${name}" value="${value}" ${attrs.input}${checked}><span>${esc(label)}</span> <em ${attrs.count}="${value}">${count}</em></label>`;
+  return `<label class="dx-kind"><input type="radio" name="${name}" value="${value}" ${attrs.input}${checked}><span>${esc(label)}</span> <em ${attrs.count}="${value}">${count}</em></label>`;
 }
 
 function kindsHtml(entries: DecisionEntry[]) {

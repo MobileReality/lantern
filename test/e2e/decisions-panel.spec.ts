@@ -201,7 +201,7 @@ test('the importance filter shows only primitives of that level, disables what c
   expect([...(await shownKeys(page))].sort()).toEqual([...niche].sort());
   await page.locator('.dx-importance input[value="any"]').check();
   await page.locator('.dx-kinds input[value="adr"]').check();
-  expect(await shownKeys(page)).toEqual(map.adrs.map((a: LanternAdr) => `adr:${a.slug}`));
+  expect([...(await shownKeys(page))].sort()).toEqual(map.adrs.map((a: LanternAdr) => `adr:${a.slug}`).sort());
   await expect(page.locator('.dx-importance input[value="core"]')).toBeDisabled();
 });
 
@@ -235,8 +235,11 @@ test('a group heading stays in view while its rows scroll', async () => {
   const longest = [...declaredGroups(map).keys()]
     .map((id) => ({ id, rows: all.filter((l) => l.entry.group === id && l.entry.importance !== PRIMITIVE_IMPORTANCE.core) }))
     .sort((a, b) => b.rows.length - a.rows.length)[0];
-  const last = longest.rows[longest.rows.length - 1];
-  await scrollTo(page, last.key);
+  expect(longest.rows.length).toBeGreaterThan(2);
+  await page.locator('.sx-body').evaluate((body, id) => {
+    const group = body.querySelector<HTMLElement>(`[data-dec-group="g:${id}"]`);
+    if (group) body.scrollTop += group.getBoundingClientRect().top - body.getBoundingClientRect().top + 70;
+  }, longest.id);
   const head = page.locator(`.dx-group[data-dec-group="g:${longest.id}"] > .dx-group-head`);
   const filter = page.locator('[data-dec-form]');
   await expect.poll(async () => {

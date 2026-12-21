@@ -174,7 +174,7 @@ button.sx-cite:hover { border-color: var(--lt-k-send); color: var(--lt-ink); }
 .dx-entry:has([data-status='superseded']) { --dx-accent: var(--lt-adr-superseded); }
 .dx-entry[data-dec-kind='notprim'] .sx-id { color: var(--lt-ink-3); font-style: italic; }
 .dx-entry[data-dec-importance='core'] { background: color-mix(in srgb, var(--lt-glow) 6%, transparent); box-shadow: inset 3px 0 0 var(--lt-glow); }
-.dx-entry[data-dec-importance='core']:hover { background: color-mix(in srgb, var(--lt-glow) 12%, var(--lt-surface)); }
+.dx-entry[data-dec-importance='core']:hover { background: var(--lt-surface); }
 .dx-entry[data-dec-importance='core'] .sx-id { font-weight: 700; }
 .dx-entry[data-dec-importance='core'] .dx-line { color: var(--lt-ink); }
 .dx-entry[data-dec-importance='niche'] .sx-id { color: var(--lt-ink-2); font-weight: 500; }

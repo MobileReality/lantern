@@ -29,7 +29,7 @@ function bandsOf(entries: DecisionEntry[], groups: PrimitiveGroup[]): Band[] {
   const decisions: Band = { id: BAND.adr, title: msg('decisions.kindAdr'), tip: '', entries: entries.filter((e) => e.kind === ADR_KIND), withGroup: false };
   const notPrimitives: Band = { id: BAND.notprim, title: msg('decisions.kindNotprim'), tip: '', entries: entries.filter((e) => e.kind === PRIMITIVE_KIND.notprim), withGroup: true };
   const structured = core.length > 0 || grouped.length > 0;
-  const remainder: Band = structured && grouped.length
+  const remainder: Band = grouped.length
     ? { id: BAND.other, title: msg('decisions.groupOther'), tip: '', entries: ungrouped, withGroup: false }
     : { id: BAND.prim, title: msg('decisions.kindPrim'), tip: '', entries: ungrouped, withGroup: false };
   if (!structured) return [decisions, { ...remainder, entries: nicheLast(primitives) }, notPrimitives].filter((b) => b.entries.length > 0);
@@ -43,5 +43,4 @@ function bandHtml(band: Band) {
   return `<section class="dx-group" data-dec-group="${esc(band.id)}"><header class="dx-group-head"><h3${tip}>${esc(band.title)}</h3><span class="dx-group-count">${band.entries.length}</span></header><ul class="dx-list">${items}</ul></section>`;
 }
 
-export { BAND, bandHtml, bandsOf };
-export type { Band };
+export { bandHtml, bandsOf };

@@ -104,5 +104,5 @@ function cleared(filter: DecisionFilter, target: ClearTarget): DecisionFilter {
   return target === CLEAR.kind ? { ...filter, kind: KIND_ALL } : { ...filter, importance: IMPORTANCE_ANY };
 }
 
-export { CLEAR, IMPORTANCE_ANY, IMPORTANCE_LABEL, IMPORTANCE_ORDER, KIND_ALL, KIND_LABEL, KIND_ORDER, WITHOUT_IMPORTANCE, cleared, countsOf, emptyFor, kindsIn, levelsIn, matchesQuery, passes, reconcile };
+export { CLEAR, IMPORTANCE_ANY, IMPORTANCE_LABEL, KIND_ALL, KIND_LABEL, WITHOUT_IMPORTANCE, cleared, countsOf, emptyFor, kindsIn, levelsIn, matchesQuery, passes, reconcile };
 export type { ClearTarget, DecisionFilter, ImportanceFilter, KindFilter };
