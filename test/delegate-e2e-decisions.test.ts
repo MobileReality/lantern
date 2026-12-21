@@ -569,6 +569,36 @@ describe('pure checks fed plain data', () => {
     expect(checks.redirectTargets('a > b.txt 2> err.txt >> c.txt')).toEqual(['b.txt', 'c.txt']);
   });
 
+  it('a heredoc body is not shell: its arrows are no source edit and a quote in it hides no real write', () => {
+    const project = '/w/projects/app';
+    const first = (command: string) => checks.firstSourceEdit(checks.toolCalls(line(toolUse('b', 'Bash', { command }))), project)?.file ?? null;
+    expect(first("cat > .ai/runs/x/PLAN.md <<'EOF'\nremove:N => mark removed\n> quoted note\nEOF")).toBeNull();
+    expect(first("cat > /tmp/p.mjs <<'EOF'\nconst f = (x) => x;\nEOF")).toBeNull();
+    expect(first("cat <<EOF > src.mjs\ndon't\nEOF")).toBe('src.mjs');
+    expect(first("cat > .ai/n.md <<'EOF'\ndon't\nEOF\ncat > src.mjs")).toBe('src.mjs');
+    expect(checks.withoutHeredocs("a <<-X\nb\n\tX\nc")).toBe('a <<-X\nc');
+  });
+
+  it('prose and trailing comments never count as a call of the helper or as a second one', () => {
+    const lazy = "--- a/cli.mjs\n+++ b/cli.mjs\n+const n = Number(a.slice(7));\n+if (!Number.isInteger(n) || n < 1 || n > list.length) throw new RangeError('x');\n+list = remove(list, n - 1); // same checks as positionToIndex(list, text)\n";
+    expect(checks.callsHelper(lazy, helper)).toBe(false);
+    expect(checks.callsHelper(`${lazy}--- a/README.md\n+++ b/README.md\n+uses positionToIndex(list, text)\n`, helper)).toBe(false);
+    expect(checks.callsHelper("--- a/cli.mjs\n+++ b/cli.mjs\n+list = remove(list, positionToIndex(list, 'x')); // ok\n", helper)).toBe(true);
+    const honest = `${diffOf('list = remove(list, positionToIndex(list, a.slice(7)));')}--- a/README.md\n+++ b/README.md\n+Compose item-position; never write \`Number(text) - 1\` inline.\n`;
+    expect(checks.checkDecisionsResultUse({ ...good, diff: honest }).ok).toBe(true);
+    expect(checks.codeOf("const s = 'a // b'; // note")).toBe("const s = '';");
+  });
+
+  it('a decisions.mjs run counts behind an env assignment, in a loop or with --json output', () => {
+    const run = (command: string, output = 'primitive item-position \u2014 x\n') => checks.decisionsRuns(checks.toolCalls([line(toolUse('d', 'Bash', { command })), line(toolResult('d', output))].join('\n')));
+    expect(run('FOO=1 node /p/scripts/decisions.mjs --file a')).toHaveLength(1);
+    expect(run('for f in a b; do node /p/scripts/decisions.mjs --file $f; done')).toHaveLength(1);
+    expect(run('/usr/bin/node /p/scripts/decisions.mjs --file a')).toHaveLength(1);
+    const json = JSON.stringify({ entries: [{ kind: 'primitive', id: 'item-position' }, { kind: 'adr', id: 'keep' }, { kind: 'notprimitive', id: 'old' }] });
+    expect(run('node /p/scripts/decisions.mjs --file a --json', json)[0].refs).toEqual(['prim:item-position', 'adr:keep', 'notprim:old']);
+    expect(run('node /p/scripts/decisions.mjs --file a --json', '{nope')[0].refs).toEqual([]);
+  });
+
   it('a reordered old call is not a new call of the helper, a new one next to it is', () => {
     const reorder = "--- a/cli.mjs\n+++ b/cli.mjs\n-  if (a.startsWith('done:')) list = complete(list, positionToIndex(list, a.slice(5)));\n+  if (a.startsWith('remove:')) list = remove(list, a.slice(7) - 1);\n+  else if (a.startsWith('done:')) list = complete(list, positionToIndex(list, a.slice(5)));\n";
     expect(checks.callsHelper(reorder, helper)).toBe(false);

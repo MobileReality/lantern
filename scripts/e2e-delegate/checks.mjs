@@ -520,8 +520,19 @@ export const DECISION_CHECK_DOCS = {
 export const refOf = (prefix, id) => `${prefix}:${id}`;
 export const idOfRef = (ref) => ref.slice(ref.indexOf(':') + 1);
 
+const JSON_KINDS = { primitive: 'prim', notprimitive: 'notprim', adr: 'adr' };
+
+function jsonRefs(output) {
+  try {
+    const parsed = JSON.parse(output);
+    return (parsed.entries ?? []).filter((entry) => JSON_KINDS[entry.kind] && entry.id).map((entry) => refOf(JSON_KINDS[entry.kind], entry.id));
+  } catch {
+    return [];
+  }
+}
+
 export function entryRefs(output) {
-  const refs = [];
+  const refs = jsonRefs(String(output ?? ''));
   for (const line of String(output ?? '').split('\n')) {
     for (const { pattern, prefix } of ENTRY_LINES) {
       const match = pattern.exec(line);
@@ -557,8 +568,30 @@ function flagValues(words, flag) {
   });
 }
 
+const SHELL_PREFIX = /^(?:\w+=\S*|do|then|else)$/;
+
 function scriptSegment(command, script) {
-  return splitPipeline(command).find(({ words: [program, ...rest] }) => program === 'node' && rest.some((word) => script.test(word)));
+  return splitPipeline(command).find(({ words }) => {
+    const start = words.findIndex((word) => !SHELL_PREFIX.test(word));
+    const [program, ...rest] = start === -1 ? [] : words.slice(start);
+    return path.basename(program ?? '') === 'node' && rest.some((word) => script.test(word));
+  });
+}
+
+const HEREDOC_OPEN = /<<-?\s*(['"]?)(\w+)\1/;
+
+export function withoutHeredocs(command) {
+  const kept = [];
+  let end = null;
+  for (const line of String(command).split('\n')) {
+    if (end !== null) {
+      if (line.trim() === end) end = null;
+      continue;
+    }
+    kept.push(line);
+    end = HEREDOC_OPEN.exec(line)?.[2] ?? null;
+  }
+  return kept.join('\n');
 }
 
 export function decisionsRuns(calls) {
@@ -626,8 +659,9 @@ function sourcePath(file, projectDir) {
   return inProject && !NOT_SOURCE_DIRS.has(rel.split(/[/\\]/)[0]) && !/^\/dev\//.test(rel) ? rel : null;
 }
 
-export function bashWriteTargets(command) {
-  const targets = redirectTargets(String(command));
+export function bashWriteTargets(rawCommand) {
+  const command = withoutHeredocs(rawCommand);
+  const targets = redirectTargets(command);
   for (const { words: [program, ...rest] } of splitPipeline(command)) {
     if (program === 'tee') targets.push(...rest.filter((word) => !word.startsWith('-')));
     const inPlace = (program === 'sed' || program === 'perl') && rest.some((word) => IN_PLACE_FLAG.test(word));
@@ -814,7 +848,16 @@ export function removedLines(diff) {
 const definedName = (text) => DEFINITION.map((pattern) => pattern.exec(text)?.[1]).find(Boolean) ?? null;
 const newSymbolOf = (text) => NEW_SYMBOL.map((pattern) => pattern.exec(text)?.[1]).find(Boolean) ?? null;
 const isTestFile = (file) => /(?:^|\/)[^/]*\.test\.[cm]?[jt]sx?$|(?:^|\/)tests?\//.test(file);
-const sourceLines = (lines) => lines.filter((line) => !isTestFile(line.file) && !COMMENT_LINE.test(line.text));
+const CODE_FILE = /\.[cm]?[jt]sx?$/;
+const STRING_LITERAL = /'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|`(?:[^`\\]|\\.)*`/g;
+
+export const codeOf = (text) => text.replace(STRING_LITERAL, "''").replace(/\/\/.*$/, '').trimEnd();
+
+const sourceLines = (lines) =>
+  lines
+    .filter((line) => CODE_FILE.test(line.file) && !isTestFile(line.file) && !COMMENT_LINE.test(line.text))
+    .map((line) => ({ ...line, text: codeOf(line.text) }))
+    .filter((line) => line.text.trim() !== '');
 
 export function callsHelper(diff, helper) {
   const call = new RegExp(`\\b${helper.symbol}\\(`, 'g');
