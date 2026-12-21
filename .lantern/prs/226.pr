@@ -1,0 +1,155 @@
+lantern-pr 1
+# 226
+#title feat: order the Decisions panel by importance and group
+#url https://github.com/MobileReality/lantern/pull/226
+#branch feat/decisions-importance-order
+#base feat/primitives-and-adr
+#opened 2026-12-21
+#head 07075165efae308250560516daeec7d8bdd58f31
+#describe what The Decisions panel now shows how important each primitive is: a core band first, the declared groups next with normal entries before niche ones, then Other, decisions and not-primitives.
+#describe what An Importance filter sits beside the kind chips; impossible combinations are disabled and every count matches what is shown. When a filter hides the matches the empty text says so and offers to clear it.
+#describe before One flat list of primitives in the map's order, with decisions first; the empty result always blamed the search.
+#describe after Core primitives stand out at the top, groups have sticky counted headings, niche rows are quieter but still readable, decisions are ordered by status then newest, and the panel works at 480 px.
+#describe verified typecheck, lint, targeted vitest and the decisions e2e (15 of 15) pass; the core-first check fails on the base. One full pnpm test: one unrelated 15 s timeout in install-skills, which passes alone.
+#primitive used message-catalogue
+#primitive used decision-kind-constants
+#primitive used tooltips-popovers
+#primitive used test-worlds
++ docs/screenshots/decisions/after-core-filter.png
++ docs/screenshots/decisions/after-group-niche.png
++ docs/screenshots/decisions/after-narrow.png
++ docs/screenshots/decisions/after-primitive-open.png
++ docs/screenshots/decisions/after-top.png
++ docs/screenshots/decisions/before-group-niche.png
++ docs/screenshots/decisions/before-narrow.png
++ docs/screenshots/decisions/before-primitive-open.png
++ docs/screenshots/decisions/before-top.png
++ src/renderer/lib/lanternsections/decision-bands.ts
++ src/renderer/lib/lanternsections/decision-entry.ts
++ src/renderer/lib/lanternsections/decision-filter.ts
++ test/lantern-decisions-order.test.ts
+~ src/renderer/lantern-sections.css
+~ src/renderer/lib/lanternsections/adr.ts
+~ src/renderer/lib/lanternsections/common.ts
+~ src/renderer/lib/lanternsections/controller.ts
+~ src/renderer/lib/lanternsections/primitives.ts
+~ src/renderer/lib/lanternsections/registry.ts
+~ src/renderer/lib/lanternsections/search.ts
+~ src/shared/lang/en/messages.json
+~ test/e2e/app/renderer.ts
+~ test/e2e/decisions-panel.spec.ts
+~ test/lantern-decision-row.test.ts
+~ test/lantern-decisions-panel.test.ts
+- docs/screenshots/decisions/after-collapsed.png
+- docs/screenshots/decisions/after-decision.png
+- docs/screenshots/decisions/after-primitive.png
+- docs/screenshots/decisions/before-collapsed.png
+- docs/screenshots/decisions/before-decision.png
+- docs/screenshots/decisions/before-primitive.png
+#order src/renderer/lib/lanternsections/decision-entry.ts
+#order src/renderer/lib/lanternsections/decision-bands.ts
+#order src/renderer/lib/lanternsections/decision-filter.ts
+#order src/renderer/lib/lanternsections/primitives.ts
+#order src/renderer/lib/lanternsections/adr.ts
+#order src/renderer/lib/lanternsections/common.ts
+#order src/renderer/lib/lanternsections/search.ts
+#order src/renderer/lib/lanternsections/controller.ts
+#order src/renderer/lib/lanternsections/registry.ts
+#order src/renderer/lantern-sections.css
+#order src/shared/lang/en/messages.json
+#order test/lantern-decisions-order.test.ts
+#order test/e2e/decisions-panel.spec.ts
+#order test/lantern-decisions-panel.test.ts
+#order test/lantern-decision-row.test.ts
+#order test/e2e/app/renderer.ts
+#order docs/screenshots/decisions/after-top.png
+#order docs/screenshots/decisions/after-group-niche.png
+#order docs/screenshots/decisions/after-core-filter.png
+#order docs/screenshots/decisions/after-narrow.png
+#order docs/screenshots/decisions/after-primitive-open.png
+#order docs/screenshots/decisions/before-top.png
+#order docs/screenshots/decisions/before-group-niche.png
+#order docs/screenshots/decisions/before-narrow.png
+#order docs/screenshots/decisions/before-primitive-open.png
+#order docs/screenshots/decisions/after-decision.png
+#order docs/screenshots/decisions/after-primitive.png
+#order docs/screenshots/decisions/before-collapsed.png
+#order docs/screenshots/decisions/before-decision.png
+#order docs/screenshots/decisions/before-primitive.png
+#reason docs/screenshots/decisions/after-core-filter.png Lockfile, asset or generated file; nothing to reason about beyond its source.
+#reason docs/screenshots/decisions/after-group-niche.png Lockfile, asset or generated file; nothing to reason about beyond its source.
+#reason docs/screenshots/decisions/after-narrow.png Lockfile, asset or generated file; nothing to reason about beyond its source.
+#reason docs/screenshots/decisions/after-primitive-open.png Lockfile, asset or generated file; nothing to reason about beyond its source.
+#reason docs/screenshots/decisions/after-top.png Lockfile, asset or generated file; nothing to reason about beyond its source.
+#reason docs/screenshots/decisions/before-group-niche.png Lockfile, asset or generated file; nothing to reason about beyond its source.
+#reason docs/screenshots/decisions/before-narrow.png Lockfile, asset or generated file; nothing to reason about beyond its source.
+#reason docs/screenshots/decisions/before-primitive-open.png Lockfile, asset or generated file; nothing to reason about beyond its source.
+#reason docs/screenshots/decisions/before-top.png Lockfile, asset or generated file; nothing to reason about beyond its source.
+#reason docs/screenshots/decisions/after-collapsed.png Lockfile, asset or generated file; nothing to reason about beyond its source.
+#reason docs/screenshots/decisions/after-decision.png Lockfile, asset or generated file; nothing to reason about beyond its source.
+#reason docs/screenshots/decisions/after-primitive.png Lockfile, asset or generated file; nothing to reason about beyond its source.
+#reason docs/screenshots/decisions/before-collapsed.png Lockfile, asset or generated file; nothing to reason about beyond its source.
+#reason docs/screenshots/decisions/before-decision.png Lockfile, asset or generated file; nothing to reason about beyond its source.
+#reason docs/screenshots/decisions/before-primitive.png Lockfile, asset or generated file; nothing to reason about beyond its source.
+#story Someone opens the Decisions panel to see what matters most
+#step actor A developer
+#step action opens the Decisions panel on
+#step subject a project whose primitives carry levels and groups
+#file src/renderer/lib/lanternsections/decision-bands.ts
+#file src/renderer/lib/lanternsections/search.ts
+#below actor The developer
+#file test/e2e/decisions-panel.spec.ts
+#below interaction sees core primitives first, then each group, niche last
+#below consequence one flat list in the map's order => a core band, labelled groups, quieter niche rows
+#story Someone narrows the panel by importance
+#step actor A developer
+#step action picks Core, then searches inside
+#step subject the primitives of the panel
+#file src/renderer/lib/lanternsections/decision-filter.ts
+#file src/renderer/lib/lanternsections/controller.ts
+#below actor The developer
+#file test/lantern-decisions-order.test.ts
+#below interaction is told when the filter, not the search, hides a match, and can clear it
+#below consequence an empty result always blamed the search => the empty text names the filter and offers to clear it
+#guide The Decisions panel orders primitives by importance and group, with an importance filter and a truthful empty text.
+#risk low Renderer-only presentation of data the loader already provides; Copy text and the map format are untouched.
+#gstep careful Entries carry importance and group and are laid out in bands
+#gwhy Everything else reads these: core first, declared groups, niche last, decisions ordered by status.
+#ghunk src/renderer/lib/lanternsections/decision-entry.ts
+#ghunk src/renderer/lib/lanternsections/decision-bands.ts
+#ghunk src/renderer/lib/lanternsections/primitives.ts
+#ghunk src/renderer/lib/lanternsections/adr.ts
+#ghunk src/renderer/lib/lanternsections/common.ts
+#gstep careful Search, kind and importance filter together
+#gwhy Which combinations cannot exist, what each count means and why nothing is shown must stay true as the user clicks.
+#ghunk src/renderer/lib/lanternsections/decision-filter.ts
+#ghunk src/renderer/lib/lanternsections/search.ts
+#ghunk src/renderer/lib/lanternsections/controller.ts
+#ghunk src/renderer/lib/lanternsections/registry.ts
+#gstep skim Look and wording
+#gwhy Hierarchy comes from weight, colour and order; texts go through the catalogue.
+#ghunk src/renderer/lantern-sections.css
+#ghunk src/shared/lang/en/messages.json
+#gstep skim Tests find entries by kind, level and group
+#gwhy They prove the goal: core first, niche last, filters and empty causes.
+#ghunk test/lantern-decisions-order.test.ts
+#ghunk test/e2e/decisions-panel.spec.ts
+#ghunk test/lantern-decisions-panel.test.ts
+#ghunk test/lantern-decision-row.test.ts
+#ghunk test/e2e/app/renderer.ts
+#gstep skim Screenshots
+#gwhy Before and after pictures of the real map for the reviewer.
+#ghunk docs/screenshots/decisions/after-top.png
+#ghunk docs/screenshots/decisions/after-group-niche.png
+#ghunk docs/screenshots/decisions/after-core-filter.png
+#ghunk docs/screenshots/decisions/after-narrow.png
+#ghunk docs/screenshots/decisions/after-primitive-open.png
+#ghunk docs/screenshots/decisions/before-top.png
+#ghunk docs/screenshots/decisions/before-group-niche.png
+#ghunk docs/screenshots/decisions/before-narrow.png
+#ghunk docs/screenshots/decisions/before-primitive-open.png
+#ghunk docs/screenshots/decisions/after-decision.png
+#ghunk docs/screenshots/decisions/after-primitive.png
+#ghunk docs/screenshots/decisions/before-collapsed.png
+#ghunk docs/screenshots/decisions/before-decision.png
+#ghunk docs/screenshots/decisions/before-primitive.png
