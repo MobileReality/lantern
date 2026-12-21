@@ -50,7 +50,6 @@ function decisionListItems(pr: Pick<LanternPr, 'primitives' | 'adrs'>, entries: 
 function copyButton(item: DecisionListItem, text: string) {
   const button = el('button', 'lt-decision-copy');
   button.type = 'button';
-  button.innerHTML = COPY_ICON;
   const rest = () => {
     button.dataset.tip = msg('decisions.copyTip');
     button.setAttribute('aria-label', msg('decisions.copyAria', { id: item.id }));
