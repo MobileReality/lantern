@@ -163,6 +163,7 @@ button.sx-cite:hover { border-color: var(--lt-k-send); color: var(--lt-ink); }
 .dx-group[data-dec-group='core'] .dx-group-head h3 { color: var(--lt-ink); font-size: var(--fs-base); font-weight: 800; }
 .dx-list { list-style: none; padding: 0; margin: 4px 0 0; display: grid; }
 .dx-list li[hidden], .dx-empty[hidden] { display: none; }
+.dx-list > li { scroll-margin-top: 4px; }
 
 .dx-entry { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: start; border-bottom: 1px solid var(--lt-rule); padding-right: 4px; }
 .dx-entry:hover { background: var(--lt-surface); }

@@ -128,6 +128,11 @@ async function expectContrast(list: Locator) {
   expect(low, 'text below AA contrast').toEqual([]);
 }
 
+async function expectClearOfHeading(panel: Locator, key: string) {
+  const [entry, heading] = await Promise.all([boxesOf(panel.locator(`[data-dec-key="${key}"] .dx-entry`)), boxesOf(panel.locator(`.dx-group:has([data-dec-key="${key}"]) .dx-group-head`))]);
+  expect(entry[0].y, 'the entry starts under the sticky heading').toBeGreaterThanOrEqual(heading[0].y + heading[0].height + 2);
+}
+
 async function shoot(page: Page, name: string, target?: Locator) {
   if (!SHOTS) return;
   await page.evaluate(() => Promise.all(document.getAnimations().map((animation) => animation.finished)));
@@ -349,6 +354,7 @@ test.describe('real pull requests of this repository', () => {
       const entry = panel.locator(`[data-dec-key="${key}"]`);
       await expect(entry.locator('details.dx-fold')).toHaveAttribute('open', '');
       await expect(entry.locator('summary')).toBeInViewport({ ratio: 1 });
+      await expectClearOfHeading(panel, key as string);
       await page.keyboard.press('Escape');
       await expect(panel).toBeHidden();
       await expect(sideList(page)).toBeVisible();
@@ -369,6 +375,12 @@ test.describe('real pull requests of this repository', () => {
       expect(listBox[0].y + listBox[0].height).toBeLessThanOrEqual(summary[0].y + 0.5);
       await expect(page.locator('.lt-decisions:visible')).toHaveCount(1);
       await expectReadable(list);
+      const [title, heading, firstName, firstDetail] = await Promise.all([boxesOf(page.locator('.lt-ledger-title')), boxesOf(list.locator('.lt-decisions-head')), boxesOf(shown(list).first().locator('.lt-decision-name')), boxesOf(shown(list).first().locator('.lt-decision-detail'))]);
+      expect(Math.abs(heading[0].x - title[0].x)).toBeLessThanOrEqual(1);
+      expect(Math.abs(firstName[0].x - title[0].x)).toBeLessThanOrEqual(1);
+      expect(firstDetail[0].x - (firstName[0].x + firstName[0].width)).toBeLessThanOrEqual(24);
+      const rows = new Set((await boxesOf(shown(list))).map((row) => Math.round(row.y)));
+      expect(rows.size, 'entries fill the width instead of stacking').toBeLessThanOrEqual(1);
       await shoot(page, 'several-ledger');
     });
 
@@ -379,10 +391,13 @@ test.describe('real pull requests of this repository', () => {
       await expect(shown(list)).toHaveCount(FIRST_SHOWN);
       await expect(list.locator('.lt-decisions-more')).toHaveText(`Show all ${entriesOf(MANY)}`);
       await expectReadable(list);
+      const manyRows = new Set((await boxesOf(shown(list))).map((row) => Math.round(row.y)));
+      expect(manyRows.size).toBeLessThanOrEqual(2);
       await shoot(page, 'many-ledger');
       await list.locator('.lt-decisions-more').click();
       await expect(shown(list)).toHaveCount(entriesOf(MANY));
       await expectReadable(list);
+      await shoot(page, 'many-ledger-all');
     });
 
     test('holds in a narrow window', async () => {
@@ -413,6 +428,7 @@ test.describe('real pull requests of this repository', () => {
       await expect(panel).toBeVisible();
       await expect(panel.locator(`[data-dec-key="${key}"] details.dx-fold`)).toHaveAttribute('open', '');
       await expect(panel.locator(`[data-dec-key="${key}"] summary`)).toBeInViewport({ ratio: 1 });
+      await expectClearOfHeading(panel, key as string);
       await shoot(page, 'several-ledger-open');
       await page.keyboard.press('Escape');
       await expect(panel).toBeHidden();

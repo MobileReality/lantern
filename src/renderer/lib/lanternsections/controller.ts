@@ -10,6 +10,7 @@ import type { DecisionFilter, ImportanceFilter, KindFilter } from './search';
 
 const COPIED_MS = 1200;
 const STICKY_HEAD_PX = 40;
+const STICKY_GAP_PX = 4;
 
 interface SectionsHost {
   root: HTMLElement;
@@ -152,6 +153,13 @@ function mountSections(host: SectionsHost, remembered: string): SectionsControll
     stickyWatcher.observe(form);
   }
 
+  function clearStickyHeading(row: HTMLElement) {
+    const body = overlay.querySelector<HTMLElement>('.sx-body');
+    const heading = row.closest('.dx-group')?.querySelector<HTMLElement>('.dx-group-head');
+    if (!body || !heading) return;
+    body.scrollTop += row.getBoundingClientRect().top - (heading.getBoundingClientRect().bottom + STICKY_GAP_PX);
+  }
+
   function revealDecision(key: string) {
     const row = [...overlay.querySelectorAll<HTMLElement>('[data-dec-key]')].find((one) => one.dataset.decKey === key);
     if (!row) return;
@@ -159,6 +167,7 @@ function mountSections(host: SectionsHost, remembered: string): SectionsControll
     const fold = row.querySelector('details');
     if (fold) fold.open = true;
     row.scrollIntoView?.({ block: 'start' });
+    clearStickyHeading(row);
     row.querySelector<HTMLElement>('summary')?.focus({ preventScroll: true });
   }
 
