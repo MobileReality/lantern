@@ -1,7 +1,7 @@
 lantern 1
 # test/e2e
 
-test/e2e/decisions-panel.spec.ts . test 741efe7d949a
+test/e2e/decisions-panel.spec.ts . test 6abb699cdb31
 #feature lantern-sections
   < src/shared/lantern-kinds.ts#ADR_STATUS
   < src/shared/lantern-kinds.ts#PRIMITIVE_IMPORTANCE

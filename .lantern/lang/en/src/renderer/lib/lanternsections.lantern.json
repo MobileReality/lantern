@@ -12,7 +12,7 @@
   "controller.ts < src/renderer/lib/lanternsections/registry.ts#decisionsIn": "entries to find and copy",
   "controller.ts = src/renderer/lib/lanternsections/search.ts#applyDecisionFilter": "hides entries the search does not match",
   "controller.ts < src/renderer/lib/lanternsections/search.ts#copyText": "text a copy button writes",
-  "decision-bands.ts": "lays the decision entries out in bands: core first, then each declared group with niche entries last, the ungrouped as Other, then decisions and not-primitives, each band with a count and a sticky heading; a map with no core and no groups keeps decisions, primitives, not-primitives",
+  "decision-bands.ts": "lays the decision entries out in bands: decisions first, then core, each declared group with niche entries last, the ungrouped as Other, then not-primitives, each band with a count and a sticky heading; a map with no core and no groups keeps decisions, primitives, not-primitives",
   "decision-bands.ts gotcha": "a core entry is in the core band only, never again in its group",
   "decision-entry.ts": "the shape of one decision panel entry: key, kind, text to copy, importance, group and a function that renders its row",
   "decision-filter.ts": "the rules of the decisions filter: search text, kind and importance together, which combinations cannot exist, what each chip's count is, and why nothing is shown (the search, or a filter that hides matches the search finds)",

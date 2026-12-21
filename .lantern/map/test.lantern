@@ -507,7 +507,7 @@ test/lantern-adr.test.ts . test a0dae12722e5
 #feature lantern-sections
   = src/main/lantern.ts#load
 
-test/lantern-decisions-order.test.ts . test 011f84b6e92b
+test/lantern-decisions-order.test.ts . test 060c17d0ee78
 #feature lantern-sections
   = src/renderer/lib/lanternsections/decision-filter.ts#reconcile
   = src/renderer/lib/lanternsections/registry.ts#decisionsIn

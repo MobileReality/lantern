@@ -34,7 +34,7 @@ function bandsOf(entries: DecisionEntry[], groups: PrimitiveGroup[]): Band[] {
     : { id: BAND.prim, title: msg('decisions.kindPrim'), tip: '', entries: ungrouped, withGroup: false };
   if (!structured) return [decisions, { ...remainder, entries: nicheLast(primitives) }, notPrimitives].filter((b) => b.entries.length > 0);
   const coreBand: Band = { id: BAND.core, title: msg('decisions.groupCore'), tip: msg('decisions.importanceTip'), entries: core, withGroup: true };
-  return [coreBand, ...grouped, remainder, decisions, notPrimitives].filter((b) => b.entries.length > 0);
+  return [decisions, coreBand, ...grouped, remainder, notPrimitives].filter((b) => b.entries.length > 0);
 }
 
 function bandHtml(band: Band) {

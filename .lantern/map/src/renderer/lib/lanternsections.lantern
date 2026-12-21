@@ -37,7 +37,7 @@ src/renderer/lib/lanternsections/db.ts . component f5d0d055ed88
   < src/main/lantern-types.ts#DbSection
   < src/renderer/lib/lanternsections/common.ts#noteHtml
   < src/renderer/lib/lanternsections/common.ts#citesHtml
-src/renderer/lib/lanternsections/decision-bands.ts . component 8329ceabe95e
+src/renderer/lib/lanternsections/decision-bands.ts . component 397b5ac4d359
 #feature lantern-sections
   < src/main/lantern-types.ts#PrimitiveGroup
   < src/renderer/lib/lanternctx.ts#esc
