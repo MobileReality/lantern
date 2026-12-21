@@ -1,0 +1,57 @@
+lantern-pr 1
+# 228
+#title Show primitive importance in plan impact and act on it
+#url https://github.com/MobileReality/lantern/pull/228
+#branch feat/importance-in-plan-impact
+#base feat/primitives-and-adr
+#opened 2026-12-21
+#head 86f3604a3792b85bc642649a8fe0a6f7652ca906
+#describe what Plan impact prints each primitive's importance (core or niche) and group; the reviewer and delegate rules act on it.
+#describe before primitive test-worlds (where): text
+#describe after primitive test-worlds [core, Tests] (where): text
+#describe verified typecheck, lint and the covering vitest files are green
+#primitive used test-worlds
+~ skills/lantern-code-reviewer/SKILL.md
+~ skills/lantern-delegate/protocol.md
+~ skills/lantern-plan-impact/SKILL.md
+~ skills/lantern-plan/scripts/messages.json
+~ skills/lantern-plan/scripts/plan-impact.mjs
+~ test/lantern-plan-commands.test.ts
+#order skills/lantern-plan/scripts/plan-impact.mjs
+#order skills/lantern-plan/scripts/messages.json
+#order skills/lantern-plan-impact/SKILL.md
+#order skills/lantern-code-reviewer/SKILL.md
+#order skills/lantern-delegate/protocol.md
+#order test/lantern-plan-commands.test.ts
+#story A planner sees how important a primitive is
+#step actor A planner
+#step action runs plan impact
+#step subject a file a core primitive covers
+#file skills/lantern-plan/scripts/plan-impact.mjs
+#file skills/lantern-plan/scripts/messages.json
+#file test/lantern-plan-commands.test.ts
+#below interaction Sees core or niche and the group beside the primitive
+#below consequence All primitives looked equal => Core ones stand out
+#story Reviews and delegates weigh core primitives more
+#step actor A reviewer or delegate
+#step action reads the rules
+#step subject the importance of each primitive
+#file skills/lantern-code-reviewer/SKILL.md
+#file skills/lantern-delegate/protocol.md
+#file skills/lantern-plan-impact/SKILL.md
+#below interaction Blocks a change that goes around a core primitive
+#below consequence Only helpers that duplicated a primitive blocked => Skipping a core one blocks too
+#guide Plan impact shows a primitive's importance and group, and the rules for planners, reviewers and delegates act on it.
+#risk low One output line gains a tag; the rest is short skill text.
+#gstep careful Impact prints importance and group
+#gwhy This is where the importance reaches the planner, in text and in json.
+#ghunk skills/lantern-plan/scripts/plan-impact.mjs
+#ghunk skills/lantern-plan/scripts/messages.json
+#gstep skim The rules that use it
+#gwhy Planner, reviewer and delegate each get one short rule on core and niche primitives.
+#ghunk skills/lantern-plan-impact/SKILL.md
+#ghunk skills/lantern-code-reviewer/SKILL.md
+#ghunk skills/lantern-delegate/protocol.md
+#gstep skim A test that proves core is printed
+#gwhy It failed before the change and pins the printed format.
+#ghunk test/lantern-plan-commands.test.ts
