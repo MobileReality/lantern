@@ -386,12 +386,24 @@ cell manager cancel-order allow @ src/api/guards.ts#requireRole
 | | `rel` | `<e> <field> ref\|fk\|embed <target>` | `rel <e> <field> <target>` | optional |
 | | `own` | `<e>` | — | none; cites the repository files that own it |
 | `facts` | `item` | `<id>` | `item <id>`, `item <id> note` | item required, note optional |
-| `primitives` | `prim` | `<id>` | `prim <id>`, `prim <id> replaces` | prim required — when to use it, one line; replaces optional — what it replaces |
-| | `notprim` | `<id>` | `notprim <id>` | required — why it is named but not a primitive |
+| `primitives` | `group` | `<id>` | `group <id>` | required — the label a person reads ("Tests"); takes no citation |
+| | `prim` | `<id> [core\|niche] [in:<group>]` | `prim <id>`, `prim <id> replaces` | prim required — when to use it, one line; replaces optional — what it replaces |
+| | `notprim` | `<id> [in:<group>]` | `notprim <id>` | required — why it is named but not a primitive |
 
 - **References** — a `cell` names a declared `role` and `res`; a `state` or `tr` a declared
   `machine`, and `tr`'s `from`/`to` states of that machine; `field`, `rel` (both ends) and `own` a
   declared `entity`. Order inside the file is free. A key used twice fails.
+- **Primitive groups and importance** (`primitives` sections only; both parts are optional, so a section
+  without them still validates and loads). `group <id>` declares a group and takes no citation; the order
+  of the `group` lines is the order a reader sees the groups in, and its text `group <id>` is the short
+  label for a person. `prim <id> [core|niche] [in:<group>] @ <path[#symbol]>…`: the importance word comes
+  first, then the group, either may be left out, and no word means the normal level (`normal` is never
+  written). `notprim <id> [in:<group>] @ …` takes a group and never an importance. `in:` must name a
+  declared group. `validate.mjs` fails a line that breaks this, naming the line and the accepted form, and
+  warns on a `prim` with no group in a section that declares groups and on a group no entry uses. What
+  `core` and `niche` mean is `lantern-primitives`'s test, not a count. `decisions.mjs` prints both and, among
+  equally strong matches, lists core first and niche last; the app reads the same words and ignores an
+  unknown one with a warning.
 - **`declared`** means read from DDL, a migration, an ORM entity or security rules; **`inferred`**
   means read off repository code and types. A Firestore project with no rules in the repo is all
   `inferred`.
