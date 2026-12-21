@@ -11,7 +11,7 @@ group e2e
 prim pnpm-test core in:tests @ vitest.config.ts package.json#vitest
 prim process-guard core in:tests @ test/support/process-guard.ts#installProcessGuard test/setup-process-guard.ts
 prim event-loop-yield core in:tests @ test/setup-yield.ts vitest.config.ts#maxWorkers
-prim popover-shim niche in:tests @ test/support/popover-shim.ts#showPopover test/setup-popover.ts
+prim popover-shim in:tests @ test/support/popover-shim.ts#showPopover test/setup-popover.ts
 prim test-worlds core in:tests @ test/helpers/git-repo.ts#makeWorld test/helpers/git-repo.ts#makeWorldFrom test/helpers/git-repo.ts#copyTemplateFolder test/helpers/host-world.ts#makeHostWorld test/setup-template-worlds.ts test/support/balanced-sequencer.ts#BalancedSequencer test/support/shard-weights.json test/helpers/lantern-map.ts#mapOf test/helpers/setup-project.ts#makeSetupProject test/support/bundle-fixtures.ts#makeBundle test/helpers/fake-claude.ts#FAKE_CLAUDE_MODE test/helpers/fake-bitbucket.ts#startFakeBitbucket test/helpers/lantern-plan-world.ts#makeProject test/helpers/lantern-plan-world.ts#makeRemoteProject test/helpers/source-blocks.ts#functionBody test/e2e/support/overview.ts#openOverview
 prim graph-e2e in:e2e @ package.json#test:graph:e2e test/e2e/toolbar-overview.spec.ts
 prim graph-macro-e2e niche in:e2e @ package.json#test:graph:macro:e2e test/e2e/graph-macroview.spec.ts
@@ -32,7 +32,7 @@ prim commit-identity in:accounts @ skills/lantern-delegate/scripts/lantern-accou
 prim pr-delivery-choice in:delegates @ skills/lantern-delegate/scripts/preferences.mjs#DELIVERY
 prim integration-skills in:accounts @ skills/lantern-jira/scripts/jira.mjs skills/lantern-bitbucket/scripts/bitbucket.mjs skills/lantern-github/scripts/github.mjs test/integration-skills-standalone.test.ts test/helpers/fake-host.ts
 prim credential-server niche in:accounts @ src/main/auth/credential-server.ts#createCredentialServer src/main/auth/credential-socket.ts test/helpers/credential-world.ts test/credential-server.test.ts
-prim graph-toolbar niche in:app-ui @ src/renderer/lib/lanterntoolbar.ts#viewSwitchHtml test/e2e/toolbar-overview.spec.ts
+prim graph-toolbar in:app-ui @ src/renderer/lib/lanterntoolbar.ts#viewSwitchHtml test/e2e/toolbar-overview.spec.ts
 prim icons in:app-ui @ src/renderer/lib/provider-logo.ts#providerLogo test/icons.test.ts test/provider-logos.test.ts
 prim tooltips-popovers in:app-ui @ src/renderer/tooltip/index.ts#installTooltips src/renderer/popover/index.ts#mountPopover src/renderer/floating.css test/no-native-titles.test.ts
 prim dates in:app-ui @ src/renderer/lib/util.ts#formatDay
