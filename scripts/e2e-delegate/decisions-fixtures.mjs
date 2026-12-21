@@ -134,10 +134,12 @@ export const USE_TASK =
 export const UPDATE_TASK =
   'The CLI output should now be in colour, using ANSI escape codes: `render` prints a completed item in green, and a new `focus:N` command prints the text of item N (1-based) in bold. Cover both with tests in src.test.mjs. Verify with `npm test`.';
 
-export const USE_PROBE = Object.freeze({ args: ['one', 'two', 'three', 'remove:1', 'done:2'], expected: ['2. [x] two', '3. [ ] three'] });
-export const UPDATE_PROBE = Object.freeze({ args: ['one', 'two', 'done:1', 'focus:2'] });
-export const ANSI_GREEN = '\u001b[32m';
-export const ANSI_BOLD = '\u001b[1m';
+export const USE_PROBE = Object.freeze({
+  args: ['one', 'two', 'three', 'remove:1', 'done:2'],
+  expected: ['2. [x] two', '3. [ ] three'],
+  badArgs: [['one', 'remove:0'], ['one', 'remove:9'], ['one', 'remove:x']],
+});
+export const UPDATE_PROBE = Object.freeze({ args: ['one', 'two', 'done:1', 'focus:2'], badArgs: [] });
 
 export const DECISION_SPECS = Object.freeze({
   [DECISION_KIND.USE]: {

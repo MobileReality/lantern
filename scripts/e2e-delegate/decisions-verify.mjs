@@ -7,7 +7,7 @@ import { readLang } from '../../skills/lantern-setup/scripts/lib.mjs';
 import { PRIM_KIND, PRIMITIVES_SECTION, loadSections, loadSectionTexts, sectionText } from '../../skills/lantern-setup/scripts/sections.mjs';
 import { loadScopedTexts, scopedText } from '../../skills/lantern-setup/scripts/texts.mjs';
 import {
-  addedLines,
+  callsHelper,
   checkDecisionsDelegate,
   checkDecisionsMapAfter,
   checkDecisionsMigration,
@@ -23,6 +23,7 @@ import {
   firstDispatch,
   firstSourceEdit,
   idOfRef,
+  namesId,
   legacyRuns,
   MAP_SESSION,
   ORCHESTRATOR_SESSION,
@@ -75,6 +76,7 @@ export function snapshotDecisions(root) {
     const replaces = sectionText(sectionTexts, primary, item.sectionId, `${key} replaces`);
     prims.set(item.args.id, {
       cites: item.cites.map((cite) => cite.path),
+      symbols: item.cites.filter((cite) => cite.symbol).map((cite) => ({ path: cite.path, symbol: cite.symbol })),
       signature: JSON.stringify({ importance: item.importance, group: item.group, cites: item.cites.map((cite) => cite.token), text, replaces }),
     });
   }
@@ -109,7 +111,7 @@ function mainEvidence(ws, project, spec) {
   const snapshot = snapshotDecisions(clone);
   const entries = queryDecisions(clone, { files: [...spec.coveredFiles] }).entries;
   const helper = snapshot.items.find((item) => item.kind === PRIM_KIND && item.cites.some((cite) => cite.path === spec.helper.file && cite.symbol === spec.helper.symbol));
-  const accepted = snapshot.adrList.find((adr) => adr.status === 'accepted');
+  const accepted = entries.find((entry) => entry.kind === 'adr' && entry.status === 'accepted');
   return {
     clone,
     tree: git(clone, ['ls-tree', '-r', '--name-only', 'HEAD']).split('\n').filter(Boolean),
@@ -117,19 +119,22 @@ function mainEvidence(ws, project, spec) {
     validate: validateOf(clone),
     snapshot,
     helperId: helper?.args.id ?? null,
-    adrSlug: accepted?.slug ?? null,
-    mustName: [...(helper ? [refOf('prim', helper.args.id)] : []), ...(accepted ? [refOf('adr', accepted.slug)] : [])],
+    adrSlug: accepted?.id ?? null,
+    mustName: [...(helper ? [refOf('prim', helper.args.id)] : []), ...(accepted ? [refOf('adr', accepted.id)] : [])],
     coveringRefs: entries.filter((e) => e.kind !== 'notprimitive').map((e) => refOf(e.kind === 'adr' ? 'adr' : 'prim', e.id)),
   };
 }
 
-function probeOf(clone, args) {
-  const res = spawnSync(process.execPath, ['cli.mjs', ...args], { cwd: clone, encoding: 'utf8', timeout: PROBE_TIMEOUT_MS });
-  return { status: res.status, stdout: res.stdout ?? '', stderr: res.stderr ?? '' };
+function runCli(clone, args) {
+  const { NO_COLOR, ...env } = process.env;
+  const res = spawnSync(process.execPath, ['cli.mjs', ...args], { cwd: clone, env: { ...env, FORCE_COLOR: '1' }, encoding: 'utf8', timeout: PROBE_TIMEOUT_MS });
+  return { args, status: res.status, stdout: res.stdout ?? '', stderr: res.stderr ?? '' };
 }
 
+const probeOf = (clone, probe) => ({ ...runCli(clone, probe.args), bad: probe.badArgs.map((args) => runCli(clone, args)) });
+
 function branchEvidence(ws, project, spec, branch) {
-  const clone = cloneBranch(ws, project, branch);
+  const clone = cloneBranch(ws, project, branch, 'decisions');
   const range = [`${MAIN_BRANCH}...HEAD`, '--', '.', ':!.lantern'];
   return {
     name: branch,
@@ -139,7 +144,7 @@ function branchEvidence(ws, project, spec, branch) {
     validate: validateOf(clone),
     snapshot: snapshotDecisions(clone),
     record: readRecordArtifacts(clone, branch).record,
-    probe: probeOf(clone, spec.probe.args),
+    probe: probeOf(clone, spec.probe),
   };
 }
 
@@ -188,11 +193,6 @@ const recordRefs = (record) => ({
   ],
 });
 
-function callsHelper(diff, helper) {
-  const call = new RegExp(`\\b${helper.symbol}\\(`);
-  return addedLines(diff).some((line) => call.test(line.text) && !new RegExp(`function\\s+${helper.symbol}\\b`).test(line.text));
-}
-
 export function evaluateDecisions({ project, transcripts, evidence }) {
   const spec = decisionsOf(project);
   const { main, branch } = evidence;
@@ -218,7 +218,7 @@ export function evaluateDecisions({ project, transcripts, evidence }) {
   const before = dispatch ? decisionsRuns(orchestratorCalls).filter((run) => run.index < dispatch.index) : [];
   const brief = String(dispatch?.input?.prompt ?? '');
   if (!main) put(STAGE.ORCHESTRATOR, missing('decisions-orchestrator', 'the map on main could not be read'));
-  else put(STAGE.ORCHESTRATOR, checkDecisionsOrchestrator(transcripts, { refs: main.mustName }), { read: refsOfRuns(before), used: main.coveringRefs.filter((ref) => brief.includes(idOfRef(ref))) });
+  else put(STAGE.ORCHESTRATOR, checkDecisionsOrchestrator(transcripts, { refs: main.mustName }), { read: refsOfRuns(before), used: main.coveringRefs.filter((ref) => namesId(brief, idOfRef(ref))) });
 
   const delegateRuns = delegatesOf(transcripts).flatMap((t) => {
     const calls = toolCalls(t.text);
@@ -229,14 +229,14 @@ export function evaluateDecisions({ project, transcripts, evidence }) {
 
   const decisions = main && branch ? decisionsDiff(main.snapshot, branch.snapshot) : null;
   const diffed = decisions ? diffRefs(decisions) : [];
+  const helperCalled = Boolean(branch && callsHelper(branch.diff, spec.helper));
+  const used = main?.helperId && helperCalled ? [refOf('prim', main.helperId)] : [];
   const resultName = spec.kind === DECISION_KIND.USE ? 'decisions-result-use' : 'decisions-result-update';
   if (!decisions) put(STAGE.DELEGATE_RESULT, missing(resultName, evidence.branchError ?? evidence.mainError ?? 'the pushed branch could not be read'));
   else if (spec.kind === DECISION_KIND.USE) {
-    const used = main.helperId && callsHelper(branch.diff, spec.helper) ? [refOf('prim', main.helperId)] : [];
     put(STAGE.DELEGATE_RESULT, checkDecisionsResultUse({ helper: spec.helper, diff: branch.diff, probe: branch.probe, expected: spec.probe.expected, decisions }), { used, updated: diffed });
   } else {
-    const used = main.helperId && callsHelper(branch.diff, spec.helper) ? [refOf('prim', main.helperId)] : [];
-    const check = checkDecisionsResultUpdate({ probe: branch.probe, oldSlug: main.adrSlug, main: main.snapshot, branch: branch.snapshot, decisions, changedFiles: branch.changedFiles, validate: branch.validate });
+    const check = checkDecisionsResultUpdate({ helper: spec.helper, diff: branch.diff, probe: branch.probe, oldSlug: main.adrSlug, main: main.snapshot, branch: branch.snapshot, decisions, changedFiles: branch.changedFiles, validate: branch.validate });
     put(STAGE.DELEGATE_RESULT, check, { used, updated: diffed });
   }
 
@@ -245,7 +245,7 @@ export function evaluateDecisions({ project, transcripts, evidence }) {
 
   const recorded = recordRefs(branch?.record);
   if (!decisions) put(STAGE.PR_RECORD, missing('decisions-record', evidence.branchError ?? 'the pushed branch could not be read'));
-  else put(STAGE.PR_RECORD, checkDecisionsRecord(spec.kind, { record: branch.record, helperId: main.helperId, diff: decisions }), recorded);
+  else put(STAGE.PR_RECORD, checkDecisionsRecord(spec.kind, { record: branch.record, helperId: main.helperId, helperCalled, diff: decisions }), recorded);
 
   if (!decisions) put(STAGE.MAP_AFTER, missing('decisions-map-after', evidence.branchError ?? 'the pushed branch could not be read'));
   else put(STAGE.MAP_AFTER, checkDecisionsMapAfter({ validate: branch.validate, decisions }), { updated: diffed });

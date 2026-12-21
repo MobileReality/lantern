@@ -51,8 +51,8 @@ export function git(cwd, args) {
   return res.stdout;
 }
 
-export function cloneBranch(ws, project, branch) {
-  const clone = path.join(ws.root, 'checks', project.name);
+export function cloneBranch(ws, project, branch, scope = '') {
+  const clone = path.join(ws.root, 'checks', scope ? `${project.name}-${scope}` : project.name);
   git(ws.root, ['clone', '-q', '--branch', branch, project.bare, clone]);
   git(clone, ['branch', '-q', MAIN_BRANCH, `origin/${MAIN_BRANCH}`]);
   return clone;

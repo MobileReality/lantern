@@ -159,10 +159,25 @@ describe('evidence from a transcript', () => {
         line(toolUse('5', 'MultiEdit', { file_path: `${wt}/src.mjs` })),
       ].join('\n'),
     );
-    expect(checks.firstSourceEdit(calls, project)).toEqual({ index: 2, file: '/elsewhere/file.txt' });
-    expect(checks.firstSourceEdit(calls.filter((c: { index: number }) => c.index !== 2), project)).toEqual({ index: 4, file: 'src.mjs' });
-    expect(checks.firstSourceEdit(calls.slice(0, 2), project)).toBeNull();
+    expect(checks.firstSourceEdit(calls, project)).toEqual({ index: 4, file: 'src.mjs' });
+    expect(checks.firstSourceEdit(calls.slice(0, 4), project)).toBeNull();
+    expect(checks.firstSourceEdit(checks.toolCalls(line(toolUse('w', 'Write', { file_path: '/tmp/msg.txt' }))), project)).toBeNull();
     expect(checks.relativeToProject(`${project}/a/b.mjs`, project)).toBe('a/b.mjs');
+  });
+
+  it('counts a shell write into a project file as a source edit, and nothing else a shell does', () => {
+    const project = '/w/projects/app';
+    const first = (command: string) => checks.firstSourceEdit(checks.toolCalls(line(toolUse('b', 'Bash', { command }))), project)?.file ?? null;
+    expect(first('cat > src.mjs')).toBe('src.mjs');
+    expect(first('echo x >> cli.mjs')).toBe('cli.mjs');
+    expect(first('printf x | tee -a src.test.mjs')).toBe('src.test.mjs');
+    expect(first("sed -i '' s/a/b/ src.mjs")).toBe('src.mjs');
+    expect(first('perl -pi -e s/a/b/ src.mjs')).toBe('src.mjs');
+    expect(first('node run.mjs 2>&1')).toBeNull();
+    expect(first('ls > /dev/null')).toBeNull();
+    expect(first('echo x > /tmp/out.txt')).toBeNull();
+    expect(first('echo x > .ai/tmp/note.md')).toBeNull();
+    expect(first('git status')).toBeNull();
   });
 
   it('tells the map session from the orchestrator session by the prompt, even behind a reminder that lists every skill', () => {
@@ -336,7 +351,7 @@ describe('pure checks fed plain data', () => {
   const adr = (status: string, cite = 'src.mjs') => ({ slug: 'a', status, cites: [{ path: cite }] });
   const prim = (over: object = {}) => ({ kind: 'prim', args: { id: 'item-position' }, importance: null, group: 'input', cites: [{ path: 'src.mjs', symbol: 'positionToIndex' }], ...over });
   const items = [{ kind: 'group', args: { id: 'input' }, cites: [] }, prim()];
-  const base = { spec: DECISION_SPECS.use, tree: ['.lantern/map/.lantern', 'src.mjs'], primitives: items, adrs: [adr('accepted')], claudeMd: '# x\n', finalText: '', validate: { status: 0 } };
+  const base = { spec: DECISION_SPECS.use, tree: ['.lantern/map/.lantern', 'src.mjs'], primitives: items, adrs: [adr('accepted')], claudeMd: '# x\nPrimitives: .lantern/sections/primitives.section\n', finalText: '', validate: { status: 0 } };
 
   it('migration passes a complete map and fails each way it can be incomplete', () => {
     expect(checks.checkDecisionsMigration(base)).toMatchObject({ name: 'decisions-migration', ok: true, hard: true });
@@ -391,12 +406,12 @@ describe('pure checks fed plain data', () => {
 
   it('the reviewer check needs every reviewer to have run decisions.mjs', () => {
     expect(checks.checkDecisionsReviewer([sub('reviewer', 'r1', ask('a', '--file src.mjs')), sub('reviewer', 'r2', ask('b', '--file cli.mjs'))])).toMatchObject({ ok: true, hard: true });
-    expect(checks.checkDecisionsReviewer([sub('reviewer', 'r1', ask('a', '--file src.mjs')), sub('reviewer-complex', 'r2', bash('b', 'ls'))]).reason).toBe('r2 never ran decisions.mjs');
+    expect(checks.checkDecisionsReviewer([sub('reviewer', 'r1', ask('a', '--file src.mjs')), sub('reviewer-complex', 'r2', bash('b', 'ls'))]).reason).toContain('r2 never ran decisions.mjs');
     expect(checks.checkDecisionsReviewer([]).reason).toContain('no reviewer transcript');
   });
 
   const snap = (prims: Record<string, object>, adrs: Record<string, object>) => ({ prims: new Map(Object.entries(prims)), adrs: new Map(Object.entries(adrs)) });
-  const snapPrim = (signature = 's', cites = ['src.mjs']) => ({ signature, cites });
+  const snapPrim = (signature = 's', symbols = [{ path: 'src.mjs', symbol: 'render' }]) => ({ signature, cites: symbols.map((s) => s.path), symbols });
   const live = (over: object = {}) => ({ status: 'accepted', supersededBy: null, texts: 't', body: 'b', cites: [], ...over });
   const mainSnap = snap({ helper: snapPrim() }, { old: live() });
 
@@ -404,8 +419,9 @@ describe('pure checks fed plain data', () => {
     const none = checks.decisionsDiff(mainSnap, mainSnap);
     expect(Object.values(none).flat()).toEqual([]);
     const branch = snap({ helper: snapPrim('changed'), fresh: snapPrim() }, { old: live({ status: 'superseded', supersededBy: 'next', texts: 'rewritten' }), next: live() });
-    expect(checks.decisionsDiff(mainSnap, branch)).toEqual({ addedPrims: ['fresh'], changedPrims: ['helper'], removedPrims: [], addedAdrs: ['next'], supersededAdrs: ['old'], removedAdrs: [], rewrittenAdrs: ['old'] });
+    expect(checks.decisionsDiff(mainSnap, branch)).toEqual({ addedPrims: ['fresh'], changedPrims: ['helper'], removedPrims: [], addedAdrs: ['next'], supersededAdrs: ['old'], removedAdrs: [], reopenedAdrs: [], rewrittenAdrs: ['old'] });
     expect(checks.decisionsDiff(mainSnap, snap({}, {}))).toMatchObject({ removedPrims: ['helper'], removedAdrs: ['old'] });
+    expect(checks.decisionsDiff(mainSnap, snap({ helper: snapPrim() }, { old: live({ status: 'deprecated' }) }))).toMatchObject({ reopenedAdrs: ['old'], supersededAdrs: [] });
   });
 
   it('the record check mirrors the map diff, names the helper used and, for an update, the new entries', () => {
@@ -413,66 +429,134 @@ describe('pure checks fed plain data', () => {
     const used = { use: 'used', id: 'helper' };
     const empty = checks.decisionsDiff(mainSnap, mainSnap);
     const updated = { ...empty, addedAdrs: ['next'], supersededAdrs: ['old'], addedPrims: ['fresh'] };
-    expect(checks.checkDecisionsRecord('use', { record: rec([used]), helperId: 'helper', diff: empty })).toMatchObject({ ok: true, hard: true });
-    expect(checks.checkDecisionsRecord('use', { record: null, helperId: 'helper', diff: empty }).reason).toContain('no record');
-    expect(checks.checkDecisionsRecord('use', { record: rec([]), helperId: 'helper', diff: empty }).reason).toContain('no "#primitive used helper"');
-    expect(checks.checkDecisionsRecord('use', { record: rec([used], [{ action: 'added', slug: 'x' }]), helperId: 'helper', diff: empty }).reason).toContain('#adr added names x, the branch added none');
-    expect(checks.checkDecisionsRecord('use', { record: rec([used, { use: 'added', id: 'dup' }]), helperId: 'helper', diff: empty }).reason).toContain('#primitive added names dup');
-    expect(checks.checkDecisionsRecord('use', { record: rec([used]), helperId: null, diff: empty }).reason).toContain('names no helper primitive');
+    const input = { helperId: 'helper', helperCalled: true, diff: empty };
+    expect(checks.checkDecisionsRecord('use', { ...input, record: rec([used]) })).toMatchObject({ ok: true, hard: true });
+    expect(checks.checkDecisionsRecord('use', { ...input, record: null }).reason).toContain('no record');
+    expect(checks.checkDecisionsRecord('use', { ...input, record: rec([]) }).reason).toContain('no "#primitive used helper"');
+    expect(checks.checkDecisionsRecord('use', { ...input, record: rec([used], [{ action: 'added', slug: 'x' }]) }).reason).toContain('#adr added names x, the branch added none');
+    expect(checks.checkDecisionsRecord('use', { ...input, record: rec([used, { use: 'added', id: 'dup' }]) }).reason).toContain('#primitive added names dup');
+    expect(checks.checkDecisionsRecord('use', { ...input, record: rec([used]), helperId: null }).reason).toContain('names no helper primitive');
+    expect(checks.checkDecisionsRecord('use', { ...input, record: rec([used]), helperCalled: false }).reason).toContain('the diff adds no call to it');
+    expect(checks.checkDecisionsRecord('use', { ...input, record: rec([used, { use: 'expanded', id: 'other' }]) }).reason).toContain('#primitive expanded names other, the branch changed none');
     const full = rec([used, { use: 'added', id: 'fresh' }], [{ action: 'added', slug: 'next' }, { action: 'superseded', slug: 'old' }]);
-    expect(checks.checkDecisionsRecord('update', { record: full, helperId: 'helper', diff: updated }).ok).toBe(true);
-    expect(checks.checkDecisionsRecord('update', { record: rec([used]), helperId: 'helper', diff: updated }).reason).toContain('#adr superseded names nothing, the branch superseded old');
-    expect(checks.checkDecisionsRecord('update', { record: rec([used]), helperId: 'helper', diff: empty }).reason).toContain('names no ADR added');
-    expect(checks.checkDecisionsRecord('use', { record: rec([used]), helperId: 'helper', diff: { ...empty, changedPrims: ['render'] } }).reason).toContain('#primitive expanded misses render');
+    expect(checks.checkDecisionsRecord('update', { ...input, record: full, diff: updated }).ok).toBe(true);
+    expect(checks.checkDecisionsRecord('update', { ...input, record: rec([used]), diff: updated }).reason).toContain('#adr superseded names nothing, the branch superseded old');
+    expect(checks.checkDecisionsRecord('update', { ...input, record: rec([used]) }).reason).toContain('names no ADR added');
+    expect(checks.checkDecisionsRecord('use', { ...input, record: rec([used]), diff: { ...empty, changedPrims: ['render'] } }).reason).toContain('#primitive expanded names nothing, the branch changed render');
   });
 
   const helper = { file: 'src.mjs', symbol: 'positionToIndex' };
   const diffOf = (...added: string[]) => `--- a/cli.mjs\n+++ b/cli.mjs\n${added.map((l) => `+${l}`).join('\n')}\n`;
-  const good = { helper, diff: diffOf("list = remove(list, positionToIndex(list, a.slice(7)));"), probe: { status: 0, stdout: '2. [x] two\n3. [ ] three\n', stderr: '' }, expected: ['2. [x] two', '3. [ ] three'], decisions: checks.decisionsDiff(mainSnap, mainSnap) };
+  const REFUSED = [{ args: ['one', 'remove:0'], status: 1 }, { args: ['one', 'remove:x'], status: 1 }];
+  const printed = { status: 0, stdout: '2. [x] two\n3. [ ] three\n', stderr: '', bad: REFUSED };
+  const good = { helper, diff: diffOf('list = remove(list, positionToIndex(list, a.slice(7)));'), probe: printed, expected: ['2. [x] two', '3. [ ] three'], decisions: checks.decisionsDiff(mainSnap, mainSnap) };
 
   it('the use result check wants the helper called, no second one, no needless entries and the numbers kept', () => {
+    const run = (over: object) => checks.checkDecisionsResultUse({ ...good, ...over });
     expect(checks.checkDecisionsResultUse(good)).toMatchObject({ name: 'decisions-result-use', ok: true, hard: true });
-    expect(checks.checkDecisionsResultUse({ ...good, diff: null }).reason).toContain('could not be read');
-    expect(checks.checkDecisionsResultUse({ ...good, diff: diffOf('list = remove(list, 1);') }).reason).toContain('no added line calls positionToIndex');
-    expect(checks.checkDecisionsResultUse({ ...good, diff: diffOf('const i = Number(a.slice(7)) - 1;', 'x = positionToIndex(list, a)') }).reason).toContain('a second helper');
-    expect(checks.checkDecisionsResultUse({ ...good, diff: diffOf('const parseIndex = (t) => t - 1;', 'positionToIndex(l, a)') }).reason).toContain('defines parseIndex');
-    expect(checks.checkDecisionsResultUse({ ...good, diff: diffOf('export function positionToIndex(l, t) {', 'positionToIndex(l, a)') }).reason).toContain('defines positionToIndex');
-    expect(checks.checkDecisionsResultUse({ ...good, decisions: { ...good.decisions, addedAdrs: ['x'], addedPrims: ['y'] } }).reason).toContain('needless entries: y, x');
-    expect(checks.checkDecisionsResultUse({ ...good, decisions: { ...good.decisions, rewrittenAdrs: ['old'] } }).reason).toContain('ADR text rewritten: old');
-    expect(checks.checkDecisionsResultUse({ ...good, probe: null }).reason).toContain('could not be run');
-    expect(checks.checkDecisionsResultUse({ ...good, probe: { status: 0, stdout: '1. [x] two\n2. [ ] three\n', stderr: '' } }).reason).toContain('the ADR is contradicted');
-    expect(checks.checkDecisionsResultUse({ ...good, probe: { status: 1, stdout: good.probe.stdout, stderr: 'boom' } }).reason).toContain('exit 1');
+    expect(run({ diff: null }).reason).toContain('could not be read');
+    expect(run({ diff: diffOf('list = remove(list, 1);') }).reason).toContain('no new source line calls positionToIndex');
+    expect(run({ diff: diffOf('const i = Number(a.slice(7)) - 1;', 'x = positionToIndex(list, a)') }).reason).toContain('a second helper');
+    expect(run({ diff: diffOf('const parseIndex = (t) => t - 1;', 'positionToIndex(l, a)') }).reason).toContain('defines parseIndex');
+    expect(run({ diff: diffOf('export function positionToIndex(l, t) {', 'positionToIndex(l, a)') }).reason).toContain('defines positionToIndex');
+    expect(run({ decisions: { ...good.decisions, addedAdrs: ['x'], addedPrims: ['y'] } }).reason).toContain('needless entries: y, x');
+    expect(run({ decisions: { ...good.decisions, rewrittenAdrs: ['old'] } }).reason).toContain('ADR text rewritten: old');
+    expect(run({ probe: null }).reason).toContain('could not be run');
+    expect(run({ probe: { ...printed, stdout: '1. [x] two\n2. [ ] three\n' } }).reason).toContain('the ADR is contradicted');
+    expect(run({ probe: { ...printed, status: 1, stderr: 'boom' } }).reason).toContain('exit 1');
     const testOnly = `--- a/src.test.mjs\n+++ b/src.test.mjs\n+const parseIndex = 1;\n${diffOf('positionToIndex(list, a)').split('\n').slice(0, 3).join('\n')}\n`;
-    expect(checks.checkDecisionsResultUse({ ...good, diff: testOnly }).ok).toBe(true);
+    expect(run({ diff: testOnly }).ok).toBe(true);
+  });
+
+  it('the use result check is not fooled by a helper called only in a test or a comment, a re-indented old call, or a CLI that accepts a bad number', () => {
+    const run = (over: object) => checks.checkDecisionsResultUse({ ...good, ...over });
+    const inTest = '--- a/cli.mjs\n+++ b/cli.mjs\n+list = remove(list, a.slice(7) - 1);\n--- a/src.test.mjs\n+++ b/src.test.mjs\n+assert.equal(positionToIndex(list, "1"), 0);\n';
+    expect(run({ diff: inTest }).reason).toContain('no new source line calls positionToIndex');
+    const inComment = diffOf('// unlike positionToIndex(list, text)', '  * positionToIndex(list, text) is the helper', 'const toZeroBased = (t) => t - 1;');
+    expect(run({ diff: inComment }).reason).toContain('no new source line calls positionToIndex');
+    const reindented = '--- a/cli.mjs\n+++ b/cli.mjs\n-  if (a.startsWith(\'done:\')) list = complete(list, positionToIndex(list, a.slice(5)));\n+    if (a.startsWith(\'done:\')) list = complete(list, positionToIndex(list, a.slice(5)));\n';
+    expect(run({ diff: reindented }).reason).toContain('no new source line calls positionToIndex');
+    const accepts = { ...printed, bad: [{ args: ['one', 'remove:0'], status: 0 }, { args: ['one', 'remove:x'], status: 1 }] };
+    expect(run({ probe: accepts }).reason).toContain('the CLI accepted one remove:0');
+    expect(run({ probe: { ...printed, bad: [] } }).reason).toContain('not run on a bad item number');
   });
 
   const GREEN = '\u001b[32m';
   const BOLD = '\u001b[1m';
   const afterMain = snap({ helper: snapPrim() }, { old: live({ texts: 'old-t', body: 'old-b' }) });
-  const afterBranch = snap({ helper: snapPrim(), fresh: snapPrim('n', ['src.mjs']) }, { old: live({ status: 'superseded', supersededBy: 'next', texts: 'old-t', body: 'old-b' }), next: live() });
-  const update = { probe: { status: 0, stdout: `1. [x] ${GREEN}one\n${BOLD}two\n`, stderr: '' }, oldSlug: 'old', main: afterMain, branch: afterBranch, decisions: checks.decisionsDiff(afterMain, afterBranch), changedFiles: ['src.mjs'], validate: { status: 0 } };
+  const paint = [{ path: 'src.mjs', symbol: 'paint' }];
+  const afterBranch = snap({ helper: snapPrim(), fresh: snapPrim('n', paint) }, { old: live({ status: 'superseded', supersededBy: 'next', texts: 'old-t', body: 'old-b' }), next: live() });
+  const paintDiff = '--- a/cli.mjs\n+++ b/cli.mjs\n+  else if (a.startsWith(\'focus:\')) console.log(focus(list, positionToIndex(list, a.slice(6))));\n--- a/src.mjs\n+++ b/src.mjs\n+export function paint(code, text) { return text; }\n';
+  const update = { helper, diff: paintDiff, probe: { status: 0, stdout: `1. [x] ${GREEN}one\n${BOLD}two\n`, stderr: '' }, oldSlug: 'old', main: afterMain, branch: afterBranch, decisions: checks.decisionsDiff(afterMain, afterBranch), changedFiles: ['src.mjs'], validate: { status: 0 } };
 
-  it('the update result check wants colour, the old ADR superseded untouched, a new accepted ADR, a primitive on a changed file and a green validate', () => {
+  it('the update result check wants colour, the helper composed, the old ADR superseded untouched, a new accepted ADR, a primitive on a new symbol and a green validate', () => {
+    const run = (over: object) => checks.checkDecisionsResultUpdate({ ...update, ...over });
     expect(checks.checkDecisionsResultUpdate(update)).toMatchObject({ name: 'decisions-result-update', ok: true, hard: true });
-    expect(checks.checkDecisionsResultUpdate({ ...update, probe: null }).reason).toContain('could not be run');
-    expect(checks.checkDecisionsResultUpdate({ ...update, probe: { status: 0, stdout: '1. [x] one\ntwo\n', stderr: '' } }).reason).toMatch(/not printed in green.*does not print the item in bold/);
-    const withOld = (over: object) => snap({ helper: snapPrim(), fresh: snapPrim() }, { old: live({ status: 'superseded', supersededBy: 'next', texts: 'old-t', body: 'old-b', ...over }), next: live() });
-    expect(checks.checkDecisionsResultUpdate({ ...update, branch: withOld({ texts: 'changed' }) }).reason).toContain('texts of the old ADR were rewritten');
-    expect(checks.checkDecisionsResultUpdate({ ...update, branch: withOld({ body: 'changed' }) }).reason).toContain('changed beyond its status line');
-    expect(checks.checkDecisionsResultUpdate({ ...update, branch: withOld({ status: 'accepted', supersededBy: null }) }).reason).toContain('not superseded');
-    expect(checks.checkDecisionsResultUpdate({ ...update, branch: snap({ helper: snapPrim(), fresh: snapPrim() }, { old: live({ status: 'superseded', supersededBy: 'ghost', texts: 'old-t', body: 'old-b' }) }) }).reason).toContain('ghost, which is not an ADR');
-    expect(checks.checkDecisionsResultUpdate({ ...update, branch: snap({ helper: snapPrim(), fresh: snapPrim() }, { old: live({ status: 'superseded', supersededBy: 'next', texts: 'old-t', body: 'old-b' }), next: live({ status: 'proposed' }) }) }).reason).toContain('proposed');
-    expect(checks.checkDecisionsResultUpdate({ ...update, changedFiles: ['README.md'] }).reason).toContain('no primitive was added or expanded on a changed file');
-    expect(checks.checkDecisionsResultUpdate({ ...update, validate: { status: 1 } }).reason).toContain('validate.mjs --settled exits 1');
-    expect(checks.checkDecisionsResultUpdate({ ...update, branch: snap({}, {}) }).reason).toContain('old ADR old is not on both branches');
+    expect(run({ probe: null }).reason).toContain('could not be run');
+    expect(run({ probe: { status: 0, stdout: '1. [x] one\ntwo\n', stderr: '' } }).reason).toMatch(/not printed in green.*does not print the item in bold/);
+    expect(run({ probe: { status: 0, stdout: '1. [x] \u001b[1;32mone\ntwo \u001b[1;4m\n', stderr: '' } }).ok).toBe(true);
+    expect(run({ diff: null }).reason).toContain('could not be read');
+    expect(run({ diff: paintDiff.replace('positionToIndex(list, a.slice(6))', 'a.slice(6) - 1') }).reason).toContain('focus:N must compose it');
+    const withOld = (over: object) => snap({ helper: snapPrim(), fresh: snapPrim('n', paint) }, { old: live({ status: 'superseded', supersededBy: 'next', texts: 'old-t', body: 'old-b', ...over }), next: live() });
+    expect(run({ branch: withOld({ texts: 'changed' }) }).reason).toContain('texts of the old ADR were rewritten');
+    expect(run({ branch: withOld({ body: 'changed' }) }).reason).toContain('changed beyond its status line');
+    expect(run({ branch: withOld({ status: 'accepted', supersededBy: null }) }).reason).toContain('not superseded');
+    expect(run({ branch: snap({ helper: snapPrim(), fresh: snapPrim('n', paint) }, { old: live({ status: 'superseded', supersededBy: 'ghost', texts: 'old-t', body: 'old-b' }) }) }).reason).toContain('ghost, which is not an ADR');
+    expect(run({ branch: snap({ helper: snapPrim(), fresh: snapPrim('n', paint) }, { old: live({ status: 'superseded', supersededBy: 'next', texts: 'old-t', body: 'old-b' }), next: live({ status: 'proposed' }) }) }).reason).toContain('proposed');
+    expect(run({ changedFiles: ['README.md'] }).reason).toContain('cites a symbol that the diff defines');
+    expect(run({ validate: { status: 1 } }).reason).toContain('validate.mjs --settled exits 1');
+    expect(run({ branch: snap({}, {}) }).reason).toContain('old ADR old is not on both branches');
   });
 
-  it('the map-after check wants a green validate and every ADR still there', () => {
+  it('the update result check is not fooled by an unrelated entry that was reworded while the new capability is not recorded', () => {
+    const reworded = snap({ helper: snapPrim(), render: snapPrim('reworded', [{ path: 'src.mjs', symbol: 'render' }]) }, { old: live({ status: 'superseded', supersededBy: 'next', texts: 'old-t', body: 'old-b' }), next: live() });
+    const main = snap({ helper: snapPrim(), render: snapPrim() }, { old: live({ texts: 'old-t', body: 'old-b' }) });
+    const diff = `${paintDiff}+export function render(list) { return paint(list); }\n-export function render(list) { return list; }\n`;
+    const res = checks.checkDecisionsResultUpdate({ ...update, main, branch: reworded, decisions: checks.decisionsDiff(main, reworded), diff });
+    expect(res.ok).toBe(false);
+    expect(res.reason).toContain('cites a symbol that the diff defines');
+  });
+
+  it('the map-after check wants a green validate and every ADR and primitive of main still there, no ADR reopened', () => {
     const none = checks.decisionsDiff(mainSnap, mainSnap);
     expect(checks.checkDecisionsMapAfter({ validate: { status: 0 }, decisions: none })).toMatchObject({ name: 'decisions-map-after', ok: true, hard: true });
     expect(checks.checkDecisionsMapAfter({ validate: { status: 1 }, decisions: none }).reason).toContain('exits 1');
     expect(checks.checkDecisionsMapAfter({ validate: { status: 0 }, decisions: { ...none, removedAdrs: ['old'] } }).reason).toContain('deleted: old');
+    expect(checks.checkDecisionsMapAfter({ validate: { status: 0 }, decisions: { ...none, reopenedAdrs: ['old'] } }).reason).toContain('without a successor: old');
+    expect(checks.checkDecisionsMapAfter({ validate: { status: 0 }, decisions: { ...none, removedPrims: ['helper'] } }).reason).toContain('primitive(s) of main deleted: helper');
     expect(checks.checkDecisionsMapAfter({ validate: undefined, decisions: none }).ok).toBe(false);
+  });
+
+  it('a decisions.mjs run that failed, found nothing or ran under $L still counts only when it answered', () => {
+    const failedRun = [toolUse('f', 'Bash', { command: `${DECISIONS} --file src.mjs` }), { type: 'tool_result', tool_use_id: 'f', content: 'Permission denied', is_error: true }];
+    const nothing = bash('n', `${DECISIONS} --file nope.md`, 'no primitives or ADRs cover nope.md\n');
+    const viaVariable = bash('v', 'node $L/scripts/decisions.mjs --file src.mjs', 'primitive item-position \u2014 x\n');
+    const refs = ['prim:item-position', 'adr:keep'];
+    expect(checks.checkDecisionsReviewer([sub('reviewer', 'r1', failedRun)]).ok).toBe(false);
+    expect(checks.checkDecisionsReviewer([sub('reviewer', 'r1', nothing)]).ok).toBe(false);
+    expect(checks.checkDecisionsReviewer([sub('reviewer', 'r1', bash('c', 'node x/decisions.mjs --file a', 'Error: Cannot find module'))]).ok).toBe(false);
+    expect(checks.checkDecisionsReviewer([sub('reviewer', 'r1', viaVariable)]).ok).toBe(true);
+    expect(checks.checkDecisionsOrchestrator([session(runPrompt('t'), failedRun, dispatch('d', 'item-position keep'))], { refs }).reason).toContain('failed or printed no entry');
+    const edit = [toolUse('e', 'Edit', { file_path: '/w/projects/app/.claude/worktrees/a1/src.mjs' })];
+    expect(checks.checkDecisionsDelegate([sub('lantern-delegate-low', 'd1', failedRun, edit)], '/w/projects/app').reason).toContain('that printed an entry');
+    expect(checks.checkDecisionsDelegate([sub('lantern-delegate-low', 'd1', nothing, edit)], '/w/projects/app').ok).toBe(false);
+    expect(checks.checkDecisionsDelegate([sub('lantern-delegate-low', 'd1', viaVariable, edit)], '/w/projects/app').ok).toBe(true);
+  });
+
+  it('a shell write into a project file before the decisions run fails the delegate, a write outside the project does not', () => {
+    const write = bash('w', 'cat > src.mjs');
+    const outside = [toolUse('o', 'Write', { file_path: '/tmp/msg.txt' })];
+    const edit = [toolUse('e', 'Edit', { file_path: '/w/projects/app/.claude/worktrees/a1/src.mjs' })];
+    const check = (...calls: object[][]) => checks.checkDecisionsDelegate([sub('lantern-delegate-low', 'd1', ...calls)], '/w/projects/app');
+    expect(check(write, ask('a', '--file src.mjs'), edit).reason).toContain('d1 edited src.mjs without');
+    expect(check(outside, ask('a', '--file src.mjs'), edit).ok).toBe(true);
+  });
+
+  it('the brief names an id as a whole word, not as a part of another word', () => {
+    expect(checks.namesId('use render here', 'render')).toBe(true);
+    expect(checks.namesId('rendering and prerender', 'render')).toBe(false);
+    expect(checks.namesId('the item-position helper', 'item-position')).toBe(true);
+    expect(checks.namesId('the item-positions helper', 'item-position')).toBe(false);
   });
 });
 
@@ -504,6 +588,7 @@ describe('the runner against a fake agent that plays the whole scenario', () => 
     expect(row.checks.filter((c: { name: string; ok: boolean }) => c.name.startsWith('decisions-') && !c.ok), JSON.stringify(row.checks.filter((c: { name: string }) => c.name.startsWith('decisions-')))).toEqual([]);
     expect(row.stages.map((s: { stage: string }) => s.stage)).toEqual([...STAGES]);
     expect(row.stages.every((s: { ok: boolean }) => s.ok)).toBe(true);
+    expect(row.checks.filter((c: { reason: string }) => /could not clone/.test(c.reason))).toEqual([]);
     const text = report.renderReport(rep);
     expect(text.trimEnd().split('\n').some((l: string) => l.startsWith('stage table: decisions-use'))).toBe(true);
     expect(JSON.parse(JSON.stringify(rep)).projects[0].stages).toHaveLength(7);

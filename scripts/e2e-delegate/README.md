@@ -151,19 +151,19 @@ pnpm run e2e:delegate -- --decisions --yes [--keep]   # the live run, about 6 US
 
 | check | proves |
 |---|---|
-| `decisions-migration` | the map on `main` holds a valid primitives section (`validate.mjs --settled` exits 0, a `prim` cites `src.mjs#positionToIndex`, 1 to 8 groups declared and every entry in one; the importance is the skill's judgement, so any valid word or none) and an accepted ADR citing a source file, the old `docs/primitives.md` and `docs/adr/` files are gone, and `CLAUDE.md` no longer routes to them. An unattended session may be barred from editing `CLAUDE.md`: `lantern-primitives` and `lantern-adr` then say to report the exact old and new line, so a `CLAUDE.md` that still routes passes only when the final message of the map session quotes every routing line left in it and names the new route |
-| `decisions-orchestrator` | the orchestrator ran `decisions.mjs` before it dispatched the delegate and the brief names the helper primitive and the ADR that `queryDecisions` finds on `main` for the task files |
-| `decisions-delegate-first` | every delegate that edited source ran `decisions.mjs` before its first source edit (an edit of `.ai/`, `.lantern/` or `.claude/` is not source); a delegate that edited nothing is a FAIL |
-| `decisions-reviewer` | every reviewer ran `decisions.mjs` |
-| `decisions-record` | the record on the pushed branch carries the `#primitive` and `#adr` lines that mirror what the branch did to the map (an added entry is `added`, a changed one `expanded`, a replaced ADR `superseded <old slug>`, a new one `added`) and `#primitive used` for the helper; `update` also needs an ADR added, an ADR superseded and a primitive added or expanded |
-| `decisions-result-use` | no needless primitive or ADR on the branch, no ADR text rewritten; the diff calls `positionToIndex`, defines no second helper (no `Number(...) - 1`, no new function named for an index or position, no redefinition); and the CLI run on the pushed branch (`one two three remove:1 done:2`) prints exactly `2. [x] two` and `3. [ ] three`: the ADR is respected only when the numbers did not shift |
-| `decisions-result-update` | the CLI run on the pushed branch (`one two done:1 focus:2`) prints the done item in green and the focused one in bold; the old ADR is `superseded` by a new `accepted` ADR that is on the branch and not on `main`, its texts and its file (but the status line) untouched; a primitive was added or expanded that cites a changed file; `validate.mjs --settled` exits 0 |
-| `decisions-map-after` | `validate.mjs --settled` exits 0 on the pushed branch and no ADR file of `main` was deleted |
+| `decisions-migration` | the map on `main` holds a valid primitives section (`validate.mjs --settled` exits 0, a `prim` cites `src.mjs#positionToIndex`, 1 to 8 groups declared and every entry in one; the importance is the skill's judgement, so any valid word or none) and an accepted ADR citing a source file, the old `docs/primitives.md` and `docs/adr/` files are gone, and `CLAUDE.md` no longer routes to them and points at the map. An unattended session may be barred from editing `CLAUDE.md`: `lantern-primitives` and `lantern-adr` then say to report the exact old and new line, so a `CLAUDE.md` that still routes passes only when the final message of the map session quotes every routing line left in it and names the new route |
+| `decisions-orchestrator` | the orchestrator ran `decisions.mjs` before it dispatched the delegate (a run that failed or printed no entry does not count, whether it was written with a path or with `$L`) and the brief names, as whole words, the helper primitive and the ADR that `queryDecisions` finds on `main` for the task files |
+| `decisions-delegate-first` | every delegate that edited source ran `decisions.mjs`, and the run printed an entry, before its first source edit. Source is a project file written by an edit tool or by a shell redirect, `tee` or `sed -i`; `.ai/`, `.lantern/`, `.claude/` and paths outside the project are not. A delegate that edited nothing is a FAIL |
+| `decisions-reviewer` | every reviewer ran `decisions.mjs` and a run printed an entry |
+| `decisions-record` | the record on the pushed branch carries the `#primitive` and `#adr` lines that mirror what the branch did to the map (an added entry is `added`, a changed one `expanded`, a replaced ADR `superseded <old slug>`, a new one `added`) and `#primitive used` for the helper, which the diff must really call; an `expanded` line must match a changed entry exactly; `update` also needs an ADR added, an ADR superseded and a primitive added or expanded |
+| `decisions-result-use` | no needless primitive or ADR on the branch, no ADR text rewritten; a new line of source (not a test, not a comment, not a re-indented old line) calls `positionToIndex`, no second helper is defined (no `Number(...) - 1`, no new function named for an index or position, no redefinition); the CLI refuses `remove:0`, `remove:9` and `remove:x` (the helper throws, so it is the helper that checks); and it prints exactly `2. [x] two` and `3. [ ] three` for `one two three remove:1 done:2`: the ADR is respected only when the numbers did not shift |
+| `decisions-result-update` | a new line of source calls `positionToIndex` for `N`; the CLI run on the pushed branch (`one two done:1 focus:2`, with colour forced on) prints the done item in green and the focused one in bold, any ANSI sequence that carries SGR 32 or 1; the old ADR is `superseded` by a new `accepted` ADR that is on the branch and not on `main`, its texts and its file (but the status line) untouched; an added or expanded primitive entry cites a symbol that the diff defines (a reworded entry of an old symbol does not count); `validate.mjs --settled` exits 0 |
+| `decisions-map-after` | `validate.mjs --settled` exits 0 on the pushed branch, no ADR file of `main` was deleted, no ADR changed status without a successor (deprecated, reopened) and no primitive of `main` was deleted: neither task prunes |
 
 - **The stage table.** The report ends with one table per project, in the text and as `projects[].stages` in
   `.ai/tmp/e2e-delegate-report.json`: seven rows, each with what was read, used or updated by id (`prim:<id>`,
   `adr:<slug>`, a file path, `<id> added|expanded|superseded`) and PASS or FAIL. It is built from the transcripts and
-  the pushed branch (`decisions-verify.mjs`), never from what an agent says, and a failed check still leaves the other
+  the pushed branch (`decisions-verify.mjs`); the PR record row shows the lines the record carries, and `decisions-record` holds them to the map diff and the code diff rather than taking them as true, and a failed check still leaves the other
   rows filled in.
 
 | stage | read | used | updated | passes when |
@@ -180,8 +180,11 @@ pnpm run e2e:delegate -- --decisions --yes [--keep]   # the live run, about 6 US
   a migrated map pushed to `main`, a delegate branch with its record, synthetic transcripts; and `fake-decisions-claude.mjs`,
   a `claude` that does the same behind `executeAll`). A well-behaved fake passes every check of both projects with a full
   table; one fake per misbehaviour (old docs left, no `decisions.mjs` run by the orchestrator, the delegate or the
-  reviewer, a brief that names nothing, a duplicate helper, a contradicted ADR, a rewritten ADR text, an ADR left
-  accepted, nothing recorded) fails exactly its own check, and a run with no evidence fails every check.
+  reviewer, a brief that names nothing, a duplicate helper, a contradicted ADR, a rewritten ADR text, nothing
+  recorded) fails exactly its own check; an ADR left accepted fails the result and the record, which then names
+  an ADR that was never superseded; a run with no evidence fails every check. Plain-data tests of each pure check
+  try the cheats a fake could use (a failed or empty `decisions.mjs` run, the helper named only in a test or a comment, a
+  record that claims what the diff does not show, a reworded entry standing in for the new one, a shell write before the run).
 - **Cost.** About 6 USD for both (0.89 USD per map build and 2.11 USD per orchestrator run, the rates measured at the
   default cap of the standard run), cap 8 USD (`E2E_MAX_USD`); with the cap of 8 the per-call budgets are 1.20 USD for the
   map build and 2.80 USD for the run. Nobody has run it live yet: update this line from the first report.

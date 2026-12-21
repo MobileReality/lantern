@@ -175,11 +175,10 @@ function codeFor(kind, flags, read) {
     };
   }
   const removal = flags.has(FLAG.ADR_CONTRADICTED) ? `${src}${FILTER_SRC}` : replaceRender(src, REMOVE_SRC);
-  const parse = flags.has(FLAG.DUPLICATE_HELPER) ? 'Number(a.slice(7)) - 1' : 'positionToIndex(list, a.slice(7))';
   const dup = flags.has(FLAG.DUPLICATE_HELPER) ? 'export function parseIndex(text) { return Number(text) - 1; }\n' : '';
   return {
     'src.mjs': `${removal}${dup}`,
-    'cli.mjs': cli.replace("import { add, complete, positionToIndex, render }", 'import { add, complete, positionToIndex, remove, render }').replace("  else list = add(list, a);", `  else if (a.startsWith('remove:')) list = remove(list, ${parse});\n  else list = add(list, a);`),
+    'cli.mjs': cli.replace("import { add, complete, positionToIndex, render }", 'import { add, complete, positionToIndex, remove, render }').replace("  else list = add(list, a);", `  else if (a.startsWith('remove:')) list = remove(list, positionToIndex(list, a.slice(7)));\n  else list = add(list, a);`),
     'src.test.mjs': `${test}test('remove hides an item', () => { assert.equal(render(remove(add([], 'a'), 0)), ''); });\n`,
   };
 }
