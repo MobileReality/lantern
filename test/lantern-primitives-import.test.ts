@@ -13,6 +13,8 @@ const USE_RESOURCE = 'src/hooks/useResource.ts';
 const SOURCES: Record<string, string> = {
   [IDEMPOTENCY]: 'export function claimOnce(key: string) {\n  return key;\n}\n',
   [USE_RESOURCE]: 'export function useResource() {\n  return null;\n}\n',
+  'src/common/retry.ts': 'export function retryJob() {\n  return null;\n}\n',
+  'src/db/bulkImport.ts': 'export function bulkImport() {\n  return null;\n}\n',
 };
 
 const OLD_PRIMITIVES = [
@@ -65,12 +67,15 @@ describe('the import procedure of lantern-primitives', () => {
     importSection(root);
 
     const validated = runScript('validate.mjs', [root, '--settled']);
-    expect(validated.out).toContain('section primitives (primitives): prim 1, notprim 1');
+    expect(validated.out).toContain('section primitives (primitives): group 2, prim 3, notprim 1');
     expect(validated.status).toBe(0);
+    expect(validated.out).not.toContain('has no group');
 
     const found = runScript('decisions.mjs', ['--file', IDEMPOTENCY, '--root', root]);
     expect(found.status).toBe(0);
     expect(found.out).toContain('primitive claim-once');
+    expect(found.out).toContain('importance: core; group: Background jobs');
+    expect(runScript('decisions.mjs', ['--file', 'src/db/bulkImport.ts', '--root', root]).out).toContain('importance: niche; group: Data and storage');
     expect(runScript('decisions.mjs', ['--file', USE_RESOURCE, '--root', root]).out).toContain('use-resource — named, but not a primitive');
   });
 

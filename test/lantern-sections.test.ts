@@ -272,9 +272,12 @@ describe('primitives section', () => {
     const sec = data.sections[0];
     expect(sec).toMatchObject({ id: 'primitives', type: 'primitives', title: 'Building blocks' });
     if (sec.type !== 'primitives') throw new Error('not a primitives section');
-    expect(sec.primitives).toEqual([{ id: 'claim-once', text: 'Run something once', replaces: 'check then insert', cites: [{ path: 'src.ts', symbol: 'claim', mapped: true }] }]);
+    expect(sec.groups).toEqual([]);
+    expect(sec.primitives).toEqual([
+      { id: 'claim-once', text: 'Run something once', replaces: 'check then insert', importance: 'normal', group: null, cites: [{ path: 'src.ts', symbol: 'claim', mapped: true }] },
+    ]);
     expect(sec.notPrimitives).toEqual([
-      { id: 'use-resource', text: 'A hook nobody calls', cites: [{ path: 'src.ts', symbol: null, mapped: true }, { path: 'gone.ts', symbol: null, mapped: false }] },
+      { id: 'use-resource', text: 'A hook nobody calls', group: null, cites: [{ path: 'src.ts', symbol: null, mapped: true }, { path: 'gone.ts', symbol: null, mapped: false }] },
     ]);
   });
 
