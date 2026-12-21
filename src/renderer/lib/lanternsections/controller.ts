@@ -5,11 +5,12 @@ import type { DbFilterState } from './db';
 import { cleared } from './decision-filter';
 import type { ClearTarget } from './decision-filter';
 import { barHtml, decisionsIn, overlayHtml, sectionsIn } from './registry';
-import { IMPORTANCE_ANY, KIND_ALL, applyDecisionFilter, copyText } from './search';
+import { DECISIONS_PANEL, IMPORTANCE_ANY, KIND_ALL, applyDecisionFilter, copyText } from './search';
 import type { DecisionFilter, ImportanceFilter, KindFilter } from './search';
 
 const COPIED_MS = 1200;
 const STICKY_HEAD_PX = 40;
+const STICKY_GAP_PX = 4;
 
 interface SectionsHost {
   root: HTMLElement;
@@ -26,6 +27,7 @@ interface SectionsHost {
 interface SectionsController {
   sync(data: LanternMap, platform: string): void;
   close(): void;
+  openDecision(key: string): void;
 }
 
 function mountSections(host: SectionsHost, remembered: string): SectionsController {
@@ -151,6 +153,24 @@ function mountSections(host: SectionsHost, remembered: string): SectionsControll
     stickyWatcher.observe(form);
   }
 
+  function clearStickyHeading(row: HTMLElement) {
+    const body = overlay.querySelector<HTMLElement>('.sx-body');
+    const heading = row.closest('.dx-group')?.querySelector<HTMLElement>('.dx-group-head');
+    if (!body || !heading) return;
+    body.scrollTop += row.getBoundingClientRect().top - (heading.getBoundingClientRect().bottom + STICKY_GAP_PX);
+  }
+
+  function revealDecision(key: string) {
+    const row = [...overlay.querySelectorAll<HTMLElement>('[data-dec-key]')].find((one) => one.dataset.decKey === key);
+    if (!row) return;
+    if (row.hidden) filterDecisions({ query: '', kind: KIND_ALL, importance: IMPORTANCE_ANY }, true);
+    const fold = row.querySelector('details');
+    if (fold) fold.open = true;
+    row.scrollIntoView?.({ block: 'start' });
+    clearStickyHeading(row);
+    row.querySelector<HTMLElement>('summary')?.focus({ preventScroll: true });
+  }
+
   function copyDecision(button: HTMLElement) {
     const entry = decisionEntriesNow().find((e) => e.key === button.getAttribute('data-copy'));
     if (!entry) return;
@@ -270,6 +290,11 @@ function mountSections(host: SectionsHost, remembered: string): SectionsControll
       render();
     },
     close: () => setOpen(null),
+    openDecision(key) {
+      if (!data || !sectionsIn(data, platform).some((s) => s.id === DECISIONS_PANEL.id)) return;
+      setOpen(DECISIONS_PANEL.id);
+      revealDecision(key);
+    },
   };
 }
 

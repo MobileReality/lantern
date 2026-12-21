@@ -33,7 +33,7 @@ import { browserRegionStore, createRegions } from './lanternregions';
 import { mountRegionTools } from './lanternregiontools';
 import { mountSections } from './lanternsections/controller';
 import { decisionsIn } from './lanternsections/registry';
-import { decisionRowItems } from './lanterndecisionrow';
+import { decisionListBlock, decisionListItems } from './lanterndecisionlist';
 import { isSelectable, mountPrStrip } from './lanternprs';
 import { fillDescriptions } from './lanternprdescribe';
 import { prHeadHtml, prMarks, prPanelHtml, reviewSequence } from './lanternprpanel';
@@ -302,6 +302,8 @@ function mountLanternView(root: HTMLElement, initial: LanternMap, opts: ViewOpti
     stores: fixStores,
     language: () => source.language.code,
     order: reviewOrder,
+    decisions: decisionItems,
+    openDecision,
     read: opts.readPrFacts,
     readDiff: diffCache?.read,
     readFile: opts.readPrFile,
@@ -349,6 +351,21 @@ function mountLanternView(root: HTMLElement, initial: LanternMap, opts: ViewOpti
     } },
     opts.section ?? '',
   );
+
+  function decisionItems(pr: LanternPr) {
+    return pr.primitives?.length || pr.adrs?.length ? decisionListItems(pr, decisionsIn(data, '', new Set(data.nodes.map((n) => n.path)))) : [];
+  }
+
+  function openDecision(key: string) {
+    sections.openDecision(key);
+  }
+
+  function drawDecisions(pr: LanternPr) {
+    const slot = side.querySelector<HTMLElement>('[data-decisions-slot]');
+    const block = decisionListBlock(decisionItems(pr), { pr: pr.id, place: 'side', open: openDecision });
+    if (block) slot?.replaceChildren(block);
+    else slot?.remove();
+  }
 
   function openCode(path: string, symbol: string) {
     if (opts.readFile) openCodeModal(root, opts.readFile, path, symbol, undefined, undefined, opts.readSemantic);
@@ -414,8 +431,7 @@ function mountLanternView(root: HTMLElement, initial: LanternMap, opts: ViewOpti
     const stop = stops && guide && nav ? stops[nav.index] : undefined;
     const order = reviewOrder(pr);
     const crucial = guide?.crucial?.find((one) => one.path === path);
-    const decisions = pr.primitives?.length || pr.adrs?.length ? decisionRowItems(pr, decisionsIn(data, '', new Set(data.nodes.map((n) => n.path)))) : [];
-    return { pr: pr.id, path, title: pr.title, branch: pr.branch, order, reason: reasonOf(path), version: pr.revision ?? pr.head, nav, stat: statsFor(pr)?.[path], ...(decisions.length ? { decisions } : {}), ...(guide && stop ? { guide: noteOf(guide, stop) } : {}), ...(crucial ? { crucial: { entry: crucial, files: pr.files, relations: data.relations, incoming: incoming.get(path) ?? [] } } : {}) };
+    return { pr: pr.id, path, title: pr.title, branch: pr.branch, order, reason: reasonOf(path), version: pr.revision ?? pr.head, nav, stat: statsFor(pr)?.[path], ...(guide && stop ? { guide: noteOf(guide, stop) } : {}), ...(crucial ? { crucial: { entry: crucial, files: pr.files, relations: data.relations, incoming: incoming.get(path) ?? [] } } : {}) };
   }
 
   function applyFoundationHidden() {
@@ -1347,7 +1363,10 @@ function mountLanternView(root: HTMLElement, initial: LanternMap, opts: ViewOpti
         guidePane.show(pr, { stops: macroStops, at: guideAt, marked: pickedNow()?.files });
         side.querySelector('.lt-side-list')?.append(guidePane.el);
       }
-      if (pr) drawDescription(pr);
+      if (pr) {
+        drawDescription(pr);
+        drawDecisions(pr);
+      }
       regionTools.attachList();
       return;
     }
@@ -1363,7 +1382,10 @@ function mountLanternView(root: HTMLElement, initial: LanternMap, opts: ViewOpti
       guidePane.show(pr, { stops, at: guideAt, marked: pickedNow()?.files });
       side.append(guidePane.el);
     }
-    if (pr) drawDescription(pr);
+    if (pr) {
+      drawDescription(pr);
+      drawDecisions(pr);
+    }
     if (pr && filters.only) {
       const template = document.createElement('template');
       template.innerHTML = statsHtml(sideContext());

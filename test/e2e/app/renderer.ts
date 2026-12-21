@@ -22,6 +22,7 @@ type MacroPayload = Omit<Extract<MacroLoad, { ok: true }>, 'ok'>;
 const MIN_STRONG_EDGE = Math.min(...macroView.edges.filter((edge) => edge.strong).map((edge) => edge.count));
 
 declare const __LANTERN_REAL_MAP__: import('../../../src/main/lantern').LanternMap | null;
+declare const __LANTERN_REAL_FACTS__: Record<string, import('../../../src/shared/lantern-facts').LedgerRead>;
 
 installTooltips();
 
@@ -88,9 +89,11 @@ async function bootstrap() {
   mountLanternView(root as HTMLElement, fixture, {
     ...(params.get('pr') || isPrReview ? { pr: params.get('pr') || PR_ID } : isAreasPr ? { pr: AREAS_PR_ID } : isMacroLab ? { pr: MACRO_LAB_PR_ID } : isMacroSized ? { pr: MACRO_SIZED_PR_ID } : {}),
     platform: params.get('platform') ?? '',
+    ...(params.get('now') ? { now: () => Date.parse(params.get('now') as string) } : {}),
     ...(params.get('project') ? { project: params.get('project') as string } : {}),
     ...(sized ? { readMacro: async () => ({ ok: true as const, ...sized.payload }) } : macroSize ? { readMacro: async () => ({ ok: true as const, ...macroSize.payload }) } : isMacroLab ? { readMacro: async () => ({ ok: true as const, ...macroLabPayload }) } : params.get('macro') === 'areas' ? { readMacro: async () => ({ ok: true as const, ...(areasPayload as unknown as MacroPayload) }) } : params.get('macro') ? { readMacro: async () => ({ ok: true as const, view: macroView as MacroView, texts: featureTexts.text, blockByPath: {}, systemsByPath: {}, minStrongEdge: MIN_STRONG_EDGE }) } : {}),
     ...(isPrReview ? { readFile: readDemoFile, readPrFile: readDemoPrFile, readPrDiff: readDemoPrDiff, readPrOverlay: readDemoPrOverlay } : {}),
+    ...(fixtureName === 'real' ? { readPrFacts: async (id: string) => __LANTERN_REAL_FACTS__[id] ?? { present: false as const } } : {}),
     ...(isAreasPr || isMacroLab || isMacroSized ? { readFile: readAreasFile, readPrFile: readAreasPrFile, readPrDiff: readAreasPrDiff } : {}),
   });
   if (isPrReview) {

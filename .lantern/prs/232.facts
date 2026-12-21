@@ -1,0 +1,101 @@
+lantern-facts 1
+# 232
+#title feat: list a pull request's decisions and primitives in the ledger and the left panel
+#url https://github.com/MobileReality/lantern/pull/232
+#branch feat/decisions-list-in-ledger
+#base 072eede37f3aed3fce7d4d87ecc12e617336c28d
+#head 25892952882d356b9044dc945e41d626fb4a0455
+#purpose The primitives and decisions of a pull request are one tidy list, in the Ledger and under the left panel's title card, from the moment it opens.
+
+fact + list.order rules domain ticket app
+#say The list puts decisions first, then primitives as core, normal and niche, keeping the record's order inside each group.
+#why The reviewer must see the decisions and the most relied-on primitives before the quiet ones; the user asked for this order.
+@ src/renderer/lib/lanterndecisionlist.ts#decisionListItems
+@test test/lantern-decision-list.test.ts#"puts decisions first, then core, normal and niche primitives, each resolved against the map"
+
+fact + list.entry-shape effects domain ticket app
+#say Each entry shows its name first and what the pull request did with it quietly after; added, expanded and superseded stand out from plain use, and the level shows only for core and niche.
+#why A reviewer must check changes to primitives and decisions, so they stand out; the level is told like the Decisions panel tells it.
+@ src/renderer/lib/lanterndecisionlist.ts#itemEl
+@ src/renderer/lantern-guide.css
+@test test/lantern-decision-list.test.ts#"shows one line per entry: the name, what the pull request did, and the level only where it is core or niche"
+
+fact ~ list.always-there effects domain ticket app
+#say The list is under the title card of every pull request in the left panel, above the guide steps or the file list, with no file picked, for a local comparison, and for a pull request with no files.
+#was A row above the code appeared only after a file was picked, so a pull request that only added a decision never showed it.
+#why The entries are about the whole pull request, not one file, and a decision-only pull request has no file to pick.
+@ src/renderer/lib/lanternprpanel.ts#prHeadHtml
+@ src/renderer/lib/lanternview.ts#drawDecisions
+@ src/shared/lang/en/messages.json#listHeading
+@test test/e2e/pr-review-decisions.spec.ts#"a pull request that used several primitives shows every entry under its title card, none overlapping"
+
+fact + ledger.list effects domain ticket app
+#say The Ledger shows the list inside its head right after the purpose, in columns when there is room and in one column when narrow, with its left edge level with the title, and keeps it above the error when the facts cannot be read.
+#why The user reads pull requests in the Ledger, which takes the full width, so the list belongs there and must not push the facts down.
+@ src/renderer/lib/lanternledgerview.ts#decisionsEl
+@ src/renderer/lib/lanternledgerhost.ts#createLedgerHost
+@ src/renderer/lantern-ledger.css
+@test test/e2e/pr-review-decisions.spec.ts#"a pull request that used several primitives shows them in the ledger itself, at once, none overlapping"
+
+fact + list.show-all effects domain ticket app
+#say A list longer than five shows the first five and a Show all N toggle, which turns into Show fewer and is remembered for that pull request.
+#why A pull request such as #212 adds 38 entries; the whole list would bury the facts and the file steps.
+@ src/renderer/lib/lanterndecisionlist.ts#decisionListBlock
+@test test/lantern-decision-list.test.ts#"shows the first five of many and a toggle for the rest, and remembers it for the pull request"
+
+fact + list.open-in-panel effects domain ticket app
+#say Clicking an entry opens it in the Decisions panel, expanded, with a filter that hides it cleared and the entry clear of the sticky group heading; closing the panel leaves the Ledger where it was.
+#why The line carries no description, so the full entry has to be one click away from either place.
+@ src/renderer/lib/lanternsections/controller.ts#revealDecision
+@ src/renderer/lib/lanternview.ts#openDecision
+@ src/renderer/lantern-sections.css
+@test test/e2e/pr-review-decisions.spec.ts#"opens an entry in the Decisions panel, and closing it returns to the same place in the ledger"
+
+fact + list.unknown-and-copy contract compat ticket app
+#say An id the map no longer holds still shows, marked not in the map, with nothing to open or copy; Copy on any other entry writes the text the Decisions panel copies.
+#why A record can outlive a map entry, and Copy must keep writing what it wrote before.
+@ src/renderer/lib/lanterndecisionlist.ts#itemOf
+@test test/lantern-decision-list.test.ts#"keeps an id the map lacks as unknown, with no key and nothing to copy, and does not throw"
+
+fact - row.removed effects domain ticket app
+#say The review pane no longer shows a row of entries above the code.
+#was After a file was picked, one line above the code listed the entries, and on #226 four of them overlapped into an unreadable line.
+#why The list replaces it and does not depend on a picked file.
+@ src/renderer/lib/lanternreview.ts#paintHead
+@ src/renderer/lib/lanterndecisionrow.ts#decisionRowBlock
+
+fact + tests.real-records config decision ticket tests
+#say The browser tests can open this repository's real pull requests with their facts and a fixed clock, so the list is checked on #226, #220 and #212 and not only on the two-entry demo.
+#why The demo pull request had two short entries, which is how the overlap got through.
+@ test/e2e/support/real-map-entry.ts#factsOut
+@ test/e2e/support/real-map.ts#writeRealMap
+@ test/e2e/support/graph-harness.ts#realFacts
+@ test/e2e/app/renderer.ts#__LANTERN_REAL_FACTS__
+@test test/e2e/pr-review-decisions.spec.ts#"real pull requests of this repository"
+
+ceremony old-row-test
+#say The test of the removed row is replaced by the tests of the list.
+@test test/lantern-decision-row.test.ts
+@test test/lantern-decision-list-view.test.ts
+
+ceremony screenshots
+#say Before and after screenshots of the three real records, wide and narrow.
+@doc docs/screenshots/pr-decisions/before-several-guide.png
+@doc docs/screenshots/pr-decisions/before-adr-only-guide.png
+@doc docs/screenshots/pr-decisions/before-many-guide.png
+@doc docs/screenshots/pr-decisions/before-narrow-panel.png
+@doc docs/screenshots/pr-decisions/before-several-ledger.png
+@doc docs/screenshots/pr-decisions/before-many-ledger.png
+@doc docs/screenshots/pr-decisions/before-several-ledger-narrow.png
+@doc docs/screenshots/pr-decisions/before-many-ledger-narrow.png
+@doc docs/screenshots/pr-decisions/after-several-guide.png
+@doc docs/screenshots/pr-decisions/after-adr-only-files.png
+@doc docs/screenshots/pr-decisions/after-many-guide-collapsed.png
+@doc docs/screenshots/pr-decisions/after-many-guide-all.png
+@doc docs/screenshots/pr-decisions/after-narrow-panel.png
+@doc docs/screenshots/pr-decisions/after-several-ledger.png
+@doc docs/screenshots/pr-decisions/after-many-ledger.png
+@doc docs/screenshots/pr-decisions/after-many-ledger-all.png
+@doc docs/screenshots/pr-decisions/after-several-ledger-narrow.png
+@doc docs/screenshots/pr-decisions/after-many-ledger-narrow.png
+@doc docs/screenshots/pr-decisions/after-several-ledger-open.png
