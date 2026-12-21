@@ -5,7 +5,7 @@ lantern-pr 1
 #branch feat/importance-in-plan-impact
 #base feat/primitives-and-adr
 #opened 2026-12-21
-#head 86f3604a3792b85bc642649a8fe0a6f7652ca906
+#head 99adb8d3ccc5ec48794c315332a1dbcb6599f7e1
 #describe what Plan impact prints each primitive's importance (core or niche) and group; the reviewer and delegate rules act on it.
 #describe before primitive test-worlds (where): text
 #describe after primitive test-worlds [core, Tests] (where): text

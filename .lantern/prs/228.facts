@@ -4,7 +4,7 @@ lantern-facts 1
 #url https://github.com/MobileReality/lantern/pull/228
 #branch feat/importance-in-plan-impact
 #base e8620e790ef7dcaf0246fb097febb9ad6adf31fb
-#head 86f3604a3792b85bc642649a8fe0a6f7652ca906
+#head 99adb8d3ccc5ec48794c315332a1dbcb6599f7e1
 #purpose Plan impact shows how important each primitive is, and the rules act on it.
 
 fact ~ impact.shows-importance contract domain ticket skills
