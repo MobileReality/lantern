@@ -1,0 +1,92 @@
+lantern-pr 1
+# 225
+#title Add importance and groups to the primitives section
+#url https://github.com/MobileReality/lantern/pull/225
+#branch feat/primitive-importance-and-groups
+#base feat/primitives-and-adr
+#opened 2026-12-21
+#head 8b4855df3c8d39dc06739e37022e893ac77ac5ec
+#describe what A primitive in the map can say how important it is (core or niche) and which group it belongs to; groups are declared once, in order, with a label.
+#describe what The skills write it, the validator checks it, the decisions lookup ranks by it and the app loader exposes it. This repo's own 38 primitives are classified: 4 core, 9 niche, 6 groups.
+#describe before A primitives section was a flat list; nothing said which entries matter or which job they serve.
+#describe after prim claim-once core in:jobs @ ... and group jobs, with the level defined as a test with evidence in lantern-primitives; core comes first in the lookup.
+#describe verified Typecheck, lint, the targeted vitest files, validate --settled on this map, and the full test suite; the new tests fail on the base.
+#primitive used pnpm-test
+#primitive expanded decision-kind-constants
++ test/lantern-primitive-levels.test.ts
+~ skills/lantern-adr/SKILL.md
+~ skills/lantern-primitives/README.md
+~ skills/lantern-primitives/SKILL.md
+~ skills/lantern-setup/references/adr-format.md
+~ skills/lantern-setup/references/format.md
+~ skills/lantern-setup/scripts/decisions.mjs
+~ skills/lantern-setup/scripts/sections.mjs
+~ src/main/lantern-sections.ts
+~ src/main/lantern-types.ts
+~ src/shared/lantern-kinds.ts
+~ test/lantern-primitives-import.test.ts
+~ test/lantern-sections.test.ts
+#order src/shared/lantern-kinds.ts
+#order skills/lantern-setup/scripts/sections.mjs
+#order skills/lantern-setup/scripts/decisions.mjs
+#order src/main/lantern-types.ts
+#order src/main/lantern-sections.ts
+#order skills/lantern-primitives/SKILL.md
+#order skills/lantern-setup/references/format.md
+#order skills/lantern-primitives/README.md
+#order skills/lantern-adr/SKILL.md
+#order skills/lantern-setup/references/adr-format.md
+#order test/lantern-primitive-levels.test.ts
+#order test/lantern-sections.test.ts
+#order test/lantern-primitives-import.test.ts
+#story Sorting primitives by importance and job
+#step actor A person or agent keeping the primitives
+#step action marks a primitive core or niche and puts it in a group
+#file skills/lantern-primitives/SKILL.md
+#file skills/lantern-setup/references/format.md
+#step subject the project's primitives section
+#file skills/lantern-setup/scripts/sections.mjs
+#file src/shared/lantern-kinds.ts
+#below interaction Gets an error with the line and the accepted form for a wrong word or group
+#below consequence A primitive had no level and no group => A primitive can be core or niche and sits in a declared group
+#story Looking up what to compose
+#step actor An agent about to write a helper
+#step action asks which primitives cover a file
+#step subject the decisions lookup
+#file skills/lantern-setup/scripts/decisions.mjs
+#file test/lantern-primitive-levels.test.ts
+#below interaction Sees each primitive's importance and group, core first
+#below consequence Equal matches came in name order, so a limit could cut a core one => Core comes first and niche last, so a limit cuts niche first
+#story Reading the groups in the app
+#step actor The Lantern app
+#step action loads the primitives section
+#step subject each primitive's importance and the ordered groups
+#file src/main/lantern-sections.ts
+#file src/main/lantern-types.ts
+#below interaction Keeps an entry with an unknown group or word and warns
+#below consequence The app knew neither level nor group of a primitive => Each entry carries its importance and group; groups keep their order
+#guide A primitive can be core or niche and sit in a declared group; the validator, the lookup and the app all read it.
+#risk medium The section grammar is parsed by the skill and by the app; both stay additive, so old sections still load.
+#gstep careful The words and the grammar
+#gwhy Everything else reads these words. The validator fails a bad line with its accepted form; the app takes the same words.
+#ghunk src/shared/lantern-kinds.ts
+#ghunk skills/lantern-setup/scripts/sections.mjs
+#gstep careful The app loads importance and groups
+#gwhy Entries carry importance and group and the section keeps its groups in order. An unknown word or group warns and never drops the section.
+#ghunk src/main/lantern-types.ts
+#ghunk src/main/lantern-sections.ts
+#gstep careful The lookup shows and ranks them
+#gwhy Equal matches now sort core, normal, niche, so a limit never cuts a core primitive for a niche one. Importance and group print in text and JSON.
+#ghunk skills/lantern-setup/scripts/decisions.mjs
+#gstep skim What the levels mean
+#gwhy The skill states core, normal and niche as a test with evidence, how to pick groups and when to re-judge. The format and ADR notes say the same.
+#ghunk skills/lantern-primitives/SKILL.md
+#ghunk skills/lantern-primitives/README.md
+#ghunk skills/lantern-setup/references/format.md
+#ghunk skills/lantern-adr/SKILL.md
+#ghunk skills/lantern-setup/references/adr-format.md
+#gstep skim Tests that fail on the base
+#gwhy They pin the grammar, the errors, the ranking, the app loader and the shared words; the old-form checks prove nothing changed for old sections.
+#ghunk test/lantern-primitive-levels.test.ts
+#ghunk test/lantern-sections.test.ts
+#ghunk test/lantern-primitives-import.test.ts
