@@ -142,11 +142,6 @@ async function shoot(page: Page, name: string, target?: Locator) {
   else await page.screenshot({ path: file });
 }
 
-async function pickFirstFile(page: Page) {
-  const file = page.locator('[data-pr-go], [data-guide-open]').first();
-  if (await file.count()) await file.click();
-}
-
 async function narrowestLeftPanel(page: Page) {
   const split = page.locator('.lt-split').first();
   await split.focus();
@@ -384,6 +379,20 @@ test.describe('real pull requests of this repository', () => {
       await shoot(page, 'several-ledger');
     });
 
+    test('keeps the names of one row level when a decision sits beside primitives', async () => {
+      const page = harness.page;
+      await openPr(SEVERAL, 'ledger');
+      const list = ledgerList(page);
+      await list.locator('.lt-decision').first().evaluate((row) => {
+        const adr = row.cloneNode(true) as HTMLElement;
+        adr.dataset.decKind = 'adr';
+        row.before(adr);
+      });
+      const names = (await boxesOf(shown(list).locator('.lt-decision-name'))).slice(0, 4);
+      expect(names).toHaveLength(4);
+      for (const name of names) expect(Math.abs(name.y - names[0].y)).toBeLessThanOrEqual(1);
+    });
+
     test('a pull request with many entries shows the first few and a toggle', async () => {
       const page = harness.page;
       await openPr(MANY, 'ledger');
@@ -442,23 +451,5 @@ test.describe('real pull requests of this repository', () => {
     await openPr(ONLY_ADR, 'files');
     await expect(sideList(page)).toBeVisible();
     await expect(page.locator('.lt-ledger .lt-decisions')).toHaveCount(0);
-  });
-
-  test('screenshots of the old row for the before set', async () => {
-    test.skip(!SHOTS || LABEL !== 'before', 'only for the before screenshots, on the base');
-    const page = harness.page;
-    for (const [name, id] of [['several', SEVERAL], ['adr-only', ONLY_ADR], ['many', MANY]] as const) {
-      await openPr(id, 'files');
-      await pickFirstFile(page);
-      await shoot(page, `${name}-guide`);
-    }
-    await narrowestLeftPanel(page);
-    await shoot(page, 'narrow-panel', side(page));
-    for (const [name, id] of [['several', SEVERAL], ['many', MANY]] as const) {
-      await openPr(id, 'ledger');
-      await shoot(page, `${name}-ledger`);
-      await openPr(id, 'ledger', { width: NARROW_WINDOW, height: WIDE.height });
-      await shoot(page, `${name}-ledger-narrow`);
-    }
   });
 });
