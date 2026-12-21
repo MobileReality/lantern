@@ -1,9 +1,9 @@
 {
   "text": {
-    "real-map-entry.ts": "Loads this repo's own Lantern map with the app's loader and writes it as JSON for the real graph fixture",
-    "real-map.ts": "Bundles the real-map entry with esbuild, runs it on a project folder and hands back the map and the file it wrote, because the Playwright loader cannot import the main-process loader directly",
+    "real-map-entry.ts": "Loads this repo's own Lantern map with the app's loader and writes it as JSON for the real graph fixture, and beside it the facts of every pull request as the app reads them",
+    "real-map.ts": "Bundles the real-map entry with esbuild, runs it on a project folder and hands back the map and the files it wrote (the map and the facts), because the Playwright loader cannot import the main-process loader directly",
     "comments.ts": "Selects added diff lines, comments on the selection and records the clipboard for the review comment specs",
-    "graph-harness.ts":"Builds and manages isolated Electron graph fixtures for browser tests",
+    "graph-harness.ts":"Builds and manages isolated Electron graph fixtures for browser tests, handing the real fixture this repo's map and, when given, the facts of its pull requests",
     "tray-popover-harness.ts": "Bundles the popover page and launches the hidden Electron popover harness at a chosen pixel density, finds its frame and lets a test open or update the popover with a model and read the calls it made",
     "skills-extras-harness.ts": "Builds and launches the Electron Skills window harness over a temporary home and a git project seeded with installed skills and extras files and, on request, a skills repo with a skill linker that is saved or only returned, resolving the import aliases in its bundles, and cleans them up",
     "integrations-harness.ts": "Builds and launches the Electron Integrations harness with git projects and a stub provider server, resolving the import aliases and loading svg icons as text in its bundles, and cleans them up",
