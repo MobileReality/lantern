@@ -514,7 +514,7 @@ export const DECISION_CHECK_DOCS = {
   'decisions-reviewer': 'every reviewer ran decisions.mjs and a run answered with entries',
   'decisions-record': 'the record on the pushed branch carries the #primitive and #adr lines that match what the branch did to the map: the helper used (and the diff really calls it), entries added or expanded, ADRs added or superseded, nothing else',
   'decisions-result-use': 'use project: a new source line calls the existing helper, no second one is defined, no needless primitive or ADR, the CLI refuses a bad item number (so the helper does the check) and keeps the numbers of the other items after a removal, as the ADR says',
-  'decisions-result-update': 'update project: the CLI on the pushed branch prints colour and a bad item number in red, the old ADR is superseded by a new accepted one with its texts untouched, the diff calls the existing helper, a primitive entry added cites the new symbol the diff defines and uses in two source files (an expanded one whose cited definition changed is accepted beside it, never alone), and validate.mjs --settled passes',
+  'decisions-result-update': 'update project: the CLI on the pushed branch prints colour and a bad item number in red, the old ADR is superseded by a new accepted one with its texts untouched, the diff calls the existing helper, a primitive entry added cites the new symbol the diff defines and calls at least twice (an expanded one whose cited definition changed is accepted beside it, never alone), and validate.mjs --settled passes',
   'decisions-map-after': 'validate.mjs --settled passes on the pushed branch, no ADR of main was deleted or reopened and no primitive of main was deleted',
 };
 
@@ -934,12 +934,13 @@ export function checkDecisionsResultUse({ helper, diff, probe, expected, decisio
   return result(name, ok, ok ? `${helper.symbol} is called, no second helper, and the numbers of the other items stay after a removal` : problems.join('; '));
 }
 
+const MIN_SHARED_USES = 2;
+const IMPORT_LINE = /^\s*import\b/;
+
 export function sharedSymbols(diff) {
-  const usedIn = new Map();
-  for (const line of sourceLines(addedLines(diff))) {
-    for (const word of line.text.match(/[\w$]+/g) ?? []) usedIn.set(word, (usedIn.get(word) ?? new Set()).add(line.file));
-  }
-  return new Set([...newSymbols(diff)].filter((symbol) => (usedIn.get(symbol)?.size ?? 0) >= 2));
+  const added = sourceLines(addedLines(diff));
+  const usesOf = (symbol) => added.filter((line) => !IMPORT_LINE.test(line.text) && newSymbolOf(line.text) !== symbol).reduce((sum, line) => sum + (line.text.match(new RegExp(`(?<![\\w$])${symbol.replace(/\$/g, '\\$')}(?![\\w$])`, 'g'))?.length ?? 0), 0);
+  return new Set([...newSymbols(diff)].filter((symbol) => usesOf(symbol) >= MIN_SHARED_USES));
 }
 
 export function checkDecisionsResultUpdate({ helper, diff, probe, oldSlug, main, branch, decisions, changedFiles, validate, touchedPrims = [] }) {
@@ -971,7 +972,7 @@ export function checkDecisionsResultUpdate({ helper, diff, probe, oldSlug, main,
   }
   const shared = sharedSymbols(diff);
   const covering = decisions.addedPrims.filter((id) => branch.prims.get(id)?.symbols.some((cite) => changedFiles.includes(cite.path) && shared.has(cite.symbol)));
-  if (covering.length === 0) problems.push('no primitive entry added cites a new symbol that the diff defines and uses in two source files');
+  if (covering.length === 0) problems.push('no primitive entry added cites a new symbol that the diff defines and calls at least twice');
   const unfounded = decisions.changedPrims.filter((id) => !touchedPrims.includes(id));
   if (unfounded.length > 0) problems.push(`primitive entry expanded without a change to the definition it cites: ${unfounded.join(', ')}`);
   if (validate?.status !== 0) problems.push(`validate.mjs --settled exits ${validate?.status ?? 'unknown'} on the pushed branch`);

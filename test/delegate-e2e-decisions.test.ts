@@ -510,7 +510,7 @@ describe('pure checks fed plain data', () => {
   const afterBranch = snap({ helper: snapPrim(), fresh: snapPrim('n', paint) }, { old: live({ status: 'superseded', supersededBy: 'next', texts: 'old-t', body: 'old-b' }), next: live() });
   const RED = '\u001b[31m';
   const REDLY = REFUSED.map((attempt) => ({ ...attempt, stderr: `${RED}no such item\n` }));
-  const paintDiff = '--- a/cli.mjs\n+++ b/cli.mjs\n+  else if (a.startsWith(\'focus:\')) console.log(focus(list, positionToIndex(list, a.slice(6))));\n+  console.error(paint(\'31\', e.message));\n--- a/src.mjs\n+++ b/src.mjs\n+export function paint(code, text) { return text; }\n';
+  const paintDiff = '--- a/cli.mjs\n+++ b/cli.mjs\n+  else if (a.startsWith(\'focus:\')) console.log(focus(list, positionToIndex(list, a.slice(6))));\n+  console.error(paint(\'31\', e.message));\n--- a/src.mjs\n+++ b/src.mjs\n+export function paint(code, text) { return text; }\n+export function focus(list, i) { return paint(\'1\', list[i].text); }\n';
   const update = { helper, diff: paintDiff, probe: { status: 0, stdout: `1. [x] ${GREEN}one\n${BOLD}two\n`, stderr: '', bad: REDLY }, oldSlug: 'old', main: afterMain, branch: afterBranch, decisions: checks.decisionsDiff(afterMain, afterBranch), changedFiles: ['src.mjs'], validate: { status: 0 } };
 
   it('the update result check wants colour, the helper composed, the old ADR superseded untouched, a new accepted ADR, a primitive on a new symbol and a green validate', () => {
@@ -582,12 +582,15 @@ describe('pure checks fed plain data', () => {
       expect(res.reason).toContain('expanded without a change to the definition it cites: render');
     });
 
-    it('wants the added entry on a symbol the diff both defines and uses in two source files', () => {
+    it('wants the added entry on a symbol the diff defines and calls at least twice, wherever the calls are', () => {
       expect(only({ helper: snapPrim(), fresh: snapPrim('n', paint) }).ok).toBe(true);
-      const oneFile = '--- a/src.mjs\n+++ b/src.mjs\n+export function paint(code, text) { return text; }\n+export function focus(list, i) { return paint(\'1\', list[i].text); }\n+  else if (a.startsWith(\'focus:\')) console.log(focus(list, positionToIndex(list, a.slice(6))));\n';
-      expect(only({ helper: snapPrim(), fresh: snapPrim('n', paint) }, oneFile).reason).toContain('uses in two source files');
+      const inline = '--- a/src.mjs\n+++ b/src.mjs\n+export function focus(list, i) { return `\\u001b[1m${list[i].text}`; }\n--- a/cli.mjs\n+++ b/cli.mjs\n+import { focus } from \'./src.mjs\';\n+  else if (a.startsWith(\'focus:\')) console.log(focus(list, positionToIndex(list, a.slice(6))));\n';
+      const focused = [{ path: 'src.mjs', symbol: 'focus' }];
+      expect(only({ helper: snapPrim(), fresh: snapPrim('n', focused) }, inline).reason).toContain('calls at least twice');
+      const insideSrc = '--- a/src.mjs\n+++ b/src.mjs\n+export function paint(code, text) { return text; }\n+export const formatError = (e) => paint(\'31\', e.message);\n+export function render(list) { return paint(\'32\', list); }\n--- a/cli.mjs\n+++ b/cli.mjs\n+import { formatError, paint } from \'./src.mjs\';\n+console.error(formatError(e));\n+console.log(focus(list, positionToIndex(list, a.slice(6))));\n';
+      expect(only({ helper: snapPrim(), fresh: snapPrim('n', paint) }, insideSrc).ok).toBe(true);
       expect(checks.sharedSymbols(paintDiff)).toEqual(new Set(['paint']));
-      expect(checks.sharedSymbols(oneFile)).toEqual(new Set());
+      expect(checks.sharedSymbols(inline)).toEqual(new Set());
     });
   });
 
