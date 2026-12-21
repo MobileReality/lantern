@@ -1,7 +1,7 @@
 lantern 1
 # skills/lantern-plan/scripts
 
-skills/lantern-plan/scripts/messages.json . config 087122e6248f
+skills/lantern-plan/scripts/messages.json . config aa5ad2ef7dcc
 #feature planning
 
 skills/lantern-plan/scripts/plan-approval.mjs . pure 8730f23b09af
@@ -56,7 +56,7 @@ skills/lantern-plan/scripts/plan-handoff.mjs . pure a749d2ea7b10
   < skills/lantern-plan/scripts/plan-approval.mjs#isPlanApproved
   < skills/lantern-plan/scripts/plan-messages.mjs#say
 
-skills/lantern-plan/scripts/plan-impact.mjs . pure 946fb63e0018
+skills/lantern-plan/scripts/plan-impact.mjs . pure b395566c8134
 #feature planning
   < skills/lantern-plan/scripts/plan-format.mjs#TARGET_KIND
   < skills/lantern-plan/scripts/plan-map.mjs#describeFile
