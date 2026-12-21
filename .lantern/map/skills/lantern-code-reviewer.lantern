@@ -3,7 +3,7 @@ lantern 1
 
 skills/lantern-code-reviewer/README.md . skill 82d18f828357
 #feature skill-installer
-skills/lantern-code-reviewer/SKILL.md . skill 97d3c7a60e89
+skills/lantern-code-reviewer/SKILL.md . skill 5869c02aa4c0
 #feature skill-installer
   @ skills/lantern-delegate/scripts/required-skills.mjs
   @ skills/lantern-commit/SKILL.md
