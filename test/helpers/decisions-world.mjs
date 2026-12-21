@@ -62,7 +62,7 @@ const PRIMS = [
   { id: 'list-render', group: 'output', cites: ['src.mjs#render'], text: 'Use to print the todo list, one numbered line per item.' },
 ];
 
-const NEW_PRIM = { id: 'ansi-paint', group: 'output', cites: ['src.mjs#paint'], text: 'Use to wrap any text in an ANSI style; render and focus are its callers.', replaces: 'escape codes written per command' };
+const NEW_PRIM = { id: 'ansi-paint', group: 'output', cites: ['src.mjs#paint'], text: 'Use to wrap any text in an ANSI style; render, focus and the CLI error are its callers.', replaces: 'escape codes written per command' };
 
 const ROLES = { 'package.json': 'config', 'CLAUDE.md': 'skill', 'src.mjs': 'util', 'cli.mjs': 'entry', 'src.test.mjs': 'test' };
 const MAPPED = Object.keys(ROLES).sort();
@@ -160,6 +160,22 @@ const PAINT_SRC = `export function paint(code, text) { return \`\\u001b[\${code}
 export function focus(list, i) { return paint('1', list[i].text); }
 `;
 
+const COLOUR_CLI = `import { add, complete, focus, paint, positionToIndex, render } from './src.mjs';
+let list = [];
+try {
+  for (const a of process.argv.slice(2)) {
+    if (a.startsWith('done:')) list = complete(list, positionToIndex(list, a.slice(5)));
+    else if (a.startsWith('show:')) console.log(list[positionToIndex(list, a.slice(5))].text);
+    else if (a.startsWith('focus:')) console.log(focus(list, positionToIndex(list, a.slice(6))));
+    else list = add(list, a);
+  }
+  console.log(render(list));
+} catch (e) {
+  console.error(paint('31', e.message));
+  process.exit(1);
+}
+`;
+
 const replaceRender = (src, replacement) => `${src.replace(/export function render[\s\S]*$/, '')}${replacement}`;
 
 function codeFor(kind, flags, read) {
@@ -170,7 +186,7 @@ function codeFor(kind, flags, read) {
     const render = "export function render(list) { return list.map((t, i) => { const line = `${i + 1}. [${t.done ? 'x' : ' '}] ${t.text}`; return t.done ? paint('32', line) : line; }).join('\\n'); }\n";
     return {
       'src.mjs': replaceRender(src, render) + PAINT_SRC,
-      'cli.mjs': cli.replace("import { add, complete, positionToIndex, render } from './src.mjs';", "import { add, complete, focus, positionToIndex, render } from './src.mjs';").replace("  else list = add(list, a);", "  else if (a.startsWith('focus:')) console.log(focus(list, positionToIndex(list, a.slice(6))));\n  else list = add(list, a);"),
+      'cli.mjs': COLOUR_CLI,
       'src.test.mjs': `${test}test('done items are green', () => { assert.ok(render(complete(add([], 'a'), 0)).includes('\\u001b[32m')); });\n`,
     };
   }

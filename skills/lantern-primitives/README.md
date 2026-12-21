@@ -12,7 +12,7 @@ Keeps a project's primitives as one section of the Lantern map, `.lantern/sectio
 citing a mapped file, with the texts in `lang/<primary>/sections/<id>.json`. Agents find with
 `decisions.mjs --file <path> | --feature <id>`, add, expand and prune entries themselves with no approval
 step per entry, and a person reads them in Lantern. Each `prim` may carry an importance word (`core`, `niche`)
-and a group (`in:<group>`, groups declared with `group <id>`), judged by the skill's own test so a reader sees
+and a group (`in:<group>`, groups declared with `group <id>`, needed from 6 entries on), judged by the skill's own test so a reader sees
 which primitives matter and which job each belongs to. The skill also imports an existing `docs/primitives.md`
 once, then deletes it and points `CLAUDE.md` at the section.
 

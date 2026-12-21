@@ -229,6 +229,7 @@ export function evaluateDecisions({ project, transcripts, evidence }) {
   put(STAGE.DELEGATE_BEFORE, checkDecisionsDelegate(transcripts, project.dir), { read: refsOfRuns(delegateRuns) });
 
   const decisions = main && branch ? decisionsDiff(main.snapshot, branch.snapshot) : null;
+  const touched = decisions ? touchedPrims(branch.snapshot.prims, (rel) => readText(main.clone, rel), (rel) => readText(branch.clone, rel)) : [];
   const diffed = decisions ? diffRefs(decisions) : [];
   const helperCalled = Boolean(branch && callsHelper(branch.diff, spec.helper));
   const used = main?.helperId && helperCalled ? [refOf('prim', main.helperId)] : [];
@@ -237,7 +238,7 @@ export function evaluateDecisions({ project, transcripts, evidence }) {
   else if (spec.kind === DECISION_KIND.USE) {
     put(STAGE.DELEGATE_RESULT, checkDecisionsResultUse({ helper: spec.helper, diff: branch.diff, probe: branch.probe, expected: spec.probe.expected, decisions }), { used, updated: diffed });
   } else {
-    const check = checkDecisionsResultUpdate({ helper: spec.helper, diff: branch.diff, probe: branch.probe, oldSlug: main.adrSlug, main: main.snapshot, branch: branch.snapshot, decisions, changedFiles: branch.changedFiles, validate: branch.validate });
+    const check = checkDecisionsResultUpdate({ helper: spec.helper, diff: branch.diff, probe: branch.probe, oldSlug: main.adrSlug, main: main.snapshot, branch: branch.snapshot, decisions, changedFiles: branch.changedFiles, validate: branch.validate, touchedPrims: touched });
     put(STAGE.DELEGATE_RESULT, check, { used, updated: diffed });
   }
 
@@ -246,7 +247,7 @@ export function evaluateDecisions({ project, transcripts, evidence }) {
 
   const recorded = recordRefs(branch?.record);
   if (!decisions) put(STAGE.PR_RECORD, missing('decisions-record', evidence.branchError ?? 'the pushed branch could not be read'));
-  else put(STAGE.PR_RECORD, checkDecisionsRecord(spec.kind, { record: branch.record, helperId: main.helperId, helperCalled, diff: decisions, touchedPrims: touchedPrims(branch.snapshot.prims, (rel) => readText(main.clone, rel), (rel) => readText(branch.clone, rel)) }), recorded);
+  else put(STAGE.PR_RECORD, checkDecisionsRecord(spec.kind, { record: branch.record, helperId: main.helperId, helperCalled, diff: decisions, touchedPrims: touched }), recorded);
 
   if (!decisions) put(STAGE.MAP_AFTER, missing('decisions-map-after', evidence.branchError ?? 'the pushed branch could not be read'));
   else put(STAGE.MAP_AFTER, checkDecisionsMapAfter({ validate: branch.validate, decisions }), { updated: diffed });

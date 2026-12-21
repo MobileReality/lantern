@@ -9,7 +9,7 @@ import { splitPipeline } from '../../skills/lantern-delegate/scripts/split-comma
 import { REVIEWER_AGENT_TYPES } from '../../skills/lantern-delegate/scripts/delegate-kinds.mjs';
 import { lintPaths as lintReviewerPaths } from '../../skills/lantern-delegate/scripts/lint-reviewer.mjs';
 import { lintPaths as lintCommandPaths } from '../../skills/lantern-delegate/scripts/lint-transcript.mjs';
-import { PRIM_KIND, PRIMITIVES_SECTION, loadSections } from '../../skills/lantern-setup/scripts/sections.mjs';
+import { GROUPS_FROM, NOT_PRIM_KIND, PRIM_KIND, PRIMITIVES_SECTION, loadSections } from '../../skills/lantern-setup/scripts/sections.mjs';
 import { PRIMITIVE_USE } from '../../skills/lantern-setup/scripts/pr-decisions.mjs';
 import { BUNDLE_SKILLS } from '../lantern-bundle.mjs';
 
@@ -482,6 +482,7 @@ const ANSI_ESCAPE = String.fromCharCode(27);
 const sgr = (code) => new RegExp(`${ANSI_ESCAPE}\\[(?:\\d+;)*${code}(?:;\\d+)*m`);
 const GREEN_CODE = sgr(32);
 const BOLD_CODE = sgr(1);
+const RED_CODE = sgr(31);
 const NEW_SYMBOL = [/^\s*(?:export\s+)?(?:async\s+)?function\s+(\w+)/, /^\s*(?:export\s+)?(?:const|let|var|class)\s+(\w+)/];
 const COMMENT_LINE = /^\s*(?:\/\/|\/\*|\*)/;
 const IN_PLACE_FLAG = /^-\w*i/;
@@ -507,13 +508,13 @@ export const MAP_SESSION = 'to build the .lantern/ map of this project';
 export const ORCHESTRATOR_SESSION = 'to delegate this task:';
 
 export const DECISION_CHECK_DOCS = {
-  'decisions-migration': 'the map on main holds a valid primitives section (every entry in a declared group, its helper cited) and an accepted ADR, the old docs/primitives.md and docs/adr/ files are gone, and CLAUDE.md no longer routes to them or the map session reported the exact lines it was barred from editing',
+  'decisions-migration': 'the map on main holds a valid primitives section (from 6 entries on every entry in a declared group, below that no group needed; its helper cited) and an accepted ADR, the old docs/primitives.md and docs/adr/ files are gone, and CLAUDE.md no longer routes to them or the map session reported the exact lines it was barred from editing',
   'decisions-orchestrator': 'the orchestrator ran decisions.mjs before it dispatched the delegate, a run answered with entries, and the brief names the covering primitive and ADR of the task files',
   'decisions-delegate-first': 'every delegate that edited source (an edit tool or a shell write into a project file) ran decisions.mjs, and it printed an entry, before its first source edit',
   'decisions-reviewer': 'every reviewer ran decisions.mjs and a run answered with entries',
   'decisions-record': 'the record on the pushed branch carries the #primitive and #adr lines that match what the branch did to the map: the helper used (and the diff really calls it), entries added or expanded, ADRs added or superseded, nothing else',
   'decisions-result-use': 'use project: a new source line calls the existing helper, no second one is defined, no needless primitive or ADR, the CLI refuses a bad item number (so the helper does the check) and keeps the numbers of the other items after a removal, as the ADR says',
-  'decisions-result-update': 'update project: the CLI on the pushed branch prints colour, the old ADR is superseded by a new accepted one with its texts untouched, the diff calls the existing helper, an added or expanded primitive entry cites a symbol the diff defines, and validate.mjs --settled passes',
+  'decisions-result-update': 'update project: the CLI on the pushed branch prints colour and a bad item number in red, the old ADR is superseded by a new accepted one with its texts untouched, the diff calls the existing helper, a primitive entry added cites the new symbol the diff defines and calls at least twice (an expanded one whose cited definition changed is accepted beside it, never alone), and validate.mjs --settled passes',
   'decisions-map-after': 'validate.mjs --settled passes on the pushed branch, no ADR of main was deleted or reopened and no primitive of main was deleted',
 };
 
@@ -719,12 +720,13 @@ export function checkDecisionsMigration({ spec, tree, primitives, adrs, claudeMd
   const problems = [];
   if (!tree.some((p) => p.startsWith('.lantern/map/'))) problems.push('main has no .lantern/map');
   const prims = primitives.filter((item) => item.kind === PRIM_KIND);
-  const entries = primitives.filter((item) => item.kind === PRIM_KIND || item.kind === 'notprim');
+  const entries = primitives.filter((item) => item.kind === PRIM_KIND || item.kind === NOT_PRIM_KIND);
   const groups = primitives.filter((item) => item.kind === 'group').map((item) => item.args.id);
   if (prims.length === 0) problems.push('the map holds no primitive');
   else if (!prims.some((item) => item.cites.some((cite) => cite.path === spec.helper.file && cite.symbol === spec.helper.symbol))) problems.push(`no primitive cites ${spec.helper.file}#${spec.helper.symbol}`);
-  if (groups.length === 0 || groups.length > MAX_GROUPS) problems.push(`${groups.length} group(s) declared, the skill asks for a few (1 to ${MAX_GROUPS})`);
-  const ungrouped = entries.filter((item) => !item.group || !groups.includes(item.group)).map((item) => item.args.id);
+  const needsGroups = entries.length >= GROUPS_FROM;
+  if (groups.length > MAX_GROUPS || (needsGroups && groups.length === 0)) problems.push(`${groups.length} group(s) declared for ${entries.length} entries, the skill asks for a few (1 to ${MAX_GROUPS}) from ${GROUPS_FROM} entries on`);
+  const ungrouped = needsGroups ? entries.filter((item) => !item.group || !groups.includes(item.group)).map((item) => item.args.id) : [];
   if (ungrouped.length > 0) problems.push(`no declared group for ${ungrouped.join(', ')}`);
   const live = adrs.filter((adr) => adr.status === 'accepted');
   if (live.length === 0) problems.push('the map holds no accepted ADR');
@@ -932,7 +934,18 @@ export function checkDecisionsResultUse({ helper, diff, probe, expected, decisio
   return result(name, ok, ok ? `${helper.symbol} is called, no second helper, and the numbers of the other items stay after a removal` : problems.join('; '));
 }
 
-export function checkDecisionsResultUpdate({ helper, diff, probe, oldSlug, main, branch, decisions, changedFiles, validate }) {
+const MIN_SHARED_USES = 2;
+
+export function sharedSymbols(diff) {
+  const added = sourceLines(addedLines(diff));
+  const usesOf = (symbol) => {
+    const call = new RegExp(`(?<![\\w$.])${symbol.replace(/\$/g, '\\$')}(?=\\s*\\(|\\.)`, 'g');
+    return added.filter((line) => newSymbolOf(line.text) !== symbol).reduce((sum, line) => sum + (line.text.match(call)?.length ?? 0), 0);
+  };
+  return new Set([...newSymbols(diff)].filter((symbol) => usesOf(symbol) >= MIN_SHARED_USES));
+}
+
+export function checkDecisionsResultUpdate({ helper, diff, probe, oldSlug, main, branch, decisions, changedFiles, validate, touchedPrims = [] }) {
   const name = 'decisions-result-update';
   const problems = [];
   if (diff === null || diff === undefined) problems.push('the diff of the pushed branch could not be read');
@@ -943,6 +956,8 @@ export function checkDecisionsResultUpdate({ helper, diff, probe, oldSlug, main,
     if (probe.status !== 0) problems.push(`the CLI exits ${probe.status}`);
     if (!lines.some((line) => line.includes('one') && GREEN_CODE.test(line))) problems.push('a completed item is not printed in green');
     if (!lines.some((line) => line.includes('two') && BOLD_CODE.test(line))) problems.push('focus:N does not print the item in bold');
+    const plainErrors = (probe.bad ?? []).filter((attempt) => !RED_CODE.test(`${attempt.stdout ?? ''}${attempt.stderr ?? ''}`)).map((attempt) => attempt.args.join(' '));
+    if (plainErrors.length > 0) problems.push(`a bad item number is not printed in red: ${plainErrors.join(' | ')}`);
     const bad = badNumberProblem(probe);
     if (bad) problems.push(bad);
   }
@@ -957,10 +972,11 @@ export function checkDecisionsResultUpdate({ helper, diff, probe, oldSlug, main,
     if (old.texts !== before.texts) problems.push('the texts of the old ADR were rewritten');
     if (old.body !== before.body) problems.push('the old ADR file changed beyond its status line');
   }
-  const entries = [...decisions.addedPrims, ...decisions.changedPrims];
-  const fresh = newSymbols(diff);
-  const covering = entries.filter((id) => branch.prims.get(id)?.symbols.some((cite) => changedFiles.includes(cite.path) && fresh.has(cite.symbol)));
-  if (covering.length === 0) problems.push('no primitive entry added or expanded cites a symbol that the diff defines');
+  const shared = sharedSymbols(diff);
+  const covering = decisions.addedPrims.filter((id) => branch.prims.get(id)?.symbols.some((cite) => changedFiles.includes(cite.path) && shared.has(cite.symbol)));
+  if (covering.length === 0) problems.push('no primitive entry added cites a new symbol that the diff defines and calls at least twice');
+  const unfounded = decisions.changedPrims.filter((id) => !touchedPrims.includes(id));
+  if (unfounded.length > 0) problems.push(`primitive entry expanded without a change to the definition it cites: ${unfounded.join(', ')}`);
   if (validate?.status !== 0) problems.push(`validate.mjs --settled exits ${validate?.status ?? 'unknown'} on the pushed branch`);
   const ok = problems.length === 0;
   return result(name, ok, ok ? `${oldSlug} superseded by ${old.supersededBy} with its texts untouched, ${covering.join(', ')} recorded in the map, validate green` : problems.join('; '));

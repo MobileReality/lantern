@@ -43,7 +43,8 @@ The importance word and the group are both optional and come in that order: `pri
 No word means the normal level, and `normal` is never written. A `notprim` has a group and never an importance.
 `in:` names a declared `group`, the order of the `group` lines is the order a reader sees them in, and
 `validate.mjs` fails an undeclared group and names the line and the accepted form. It warns on a `prim` with
-no group in a section that declares groups, and on a group no entry uses.
+no group in a section that declares groups, on a group no entry uses, and on a section of 6 or more entries
+(`prim` plus `notprim`) that declares none. A section with fewer than 6 entries needs no groups.
 
 - **Name for the job, not the mechanism.** An agent searches for what it is trying to do: `claim-once` is
   findable, `run-pipeline-v2` is not. The id is the lookup word.
@@ -130,6 +131,11 @@ declared with `group <id>` and its label before it is used; the order of the `gr
 people read them in, so put the groups most jobs start from first. A group nothing uses is removed, and a
 `notprim` goes in the group of the job it would have been mistaken for.
 
+**When groups are needed:** a section with fewer than 6 entries (`prim` plus `notprim`) needs none, and
+writing none is right: two or three entries are told apart by their names. From 6 entries on it declares groups
+and every `prim` has one; `validate.mjs` warns when such a section declares none. This is one rule for Add,
+Import and Prune alike: an entry that takes a section from 5 to 6 brings the groups with it.
+
 ## Find: before you invent a helper
 
 ```
@@ -156,7 +162,8 @@ Only on evidence, and only past the intentionality test.
    the layer; the shape is not settled and a premature name will calcify the wrong one: each is a reason
    not to add it. "Let's not build it yet" is a valid answer.
 3. **Write** the `prim` line citing the file and symbol, with its importance (by the test above) and its
-   group (declare a new `group` first only when no declared one fits), its text and its `replaces`; `node
+   group where the section has groups (declare a new `group` first only when no declared one fits; with the
+   entry the section reaches 6, declare the groups now), its text and its `replaces`; `node
    $L/scripts/validate.mjs . --settled` must exit 0.
 4. **Expand before you create.** A new option on a capability that already exists keeps the name people
    know; a second near-identical primitive splits it. Two primitives always used together are one
@@ -213,9 +220,10 @@ project already has a `primitives` section. Needs `validate.mjs . --settled` gre
    to cite nothing), with a `#symbol` where the entry names a function. The old prose becomes the text:
    "use for" becomes `prim <id>`, "replaces" or "never write your own X" becomes `prim <id> replaces`, the
    reason in a refusal becomes `notprim <id>`; one line each, written in the primary language.
-   **Set the importance and the group of each entry as you write it** ("Importance and groups"): declare 3 to 8
-   groups by the job a person comes with, then give every entry one. The old file has no importance, so judge
-   each entry by the test and leave normal where the evidence is not there.
+   **Set the importance and the group of each entry as you write it** ("Importance and groups"): with 6 or more
+   entries, declare 3 to 8 groups by the job a person comes with, then give every entry one; with fewer than 6
+   write no groups. The old file has no importance, so judge each entry by the test and leave normal where the
+   evidence is not there.
 4. **Entries that cite no mapped file** (a command, a service, a rule with no file behind it): first look for
    the file that defines it (the `package.json` script, the config, the workflow) and cite that. When
    nothing maps, leave it out of the section, and list it by name in the report: it is not a primitive the

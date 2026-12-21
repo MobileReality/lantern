@@ -391,7 +391,8 @@ the map records no model) and `## Procedure` step 3 first.
     one. Exit 1 (it refused): a refusal your record rules name is fixed as they say, then run `pr` again; for any other refusal (wrong branch, second record) stop and report its message verbatim; the branch is already pushed.
     **What you used:** add `--primitive used|added|expanded:<id>` for each primitive you composed, wrote or
     extended and `--adr added|superseded:<slug>` for each ADR you wrote or replaced (`used:<id>`, `added:<slug>`),
-    naming only what the change really did; `verify` is red on an id or slug the map lacks. Re-runs carry them again.
+    naming only what the change really did; `verify` is red on an id or slug the map lacks. `superseded:<slug>` is
+    the slug of the old ADR you replaced, `added:<slug>` the slug of the new one you wrote. Re-runs carry them again.
     **A brief with `Plan: <slug>, item <id>`** (a Lantern plan): add `--plan <slug> --item <id>` to this command
     (`--item` again for each further item the brief names). That writes the `#plan` line that ticks the item.
     `pr` refuses a plan or item that does not exist (exit 1): stop and report its message verbatim. Never

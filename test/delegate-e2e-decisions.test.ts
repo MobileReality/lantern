@@ -15,6 +15,7 @@ import { mapPrompt, runPrompt } from '../scripts/e2e-delegate/session.mjs';
 import { renderStages, STAGES } from '../scripts/e2e-delegate/stages.mjs';
 import { createWorkspace, disposeWorkspace, FAKE_SSH } from '../scripts/e2e-delegate/workspace.mjs';
 import { findLegacyDecisions } from '../skills/lantern-setup/scripts/legacy-decisions.mjs';
+import { GROUPS_FROM } from '../skills/lantern-setup/scripts/sections.mjs';
 import { FLAG, playScenario, openPr } from './helpers/decisions-world.mjs';
 
 const dirs: string[] = [];
@@ -353,6 +354,8 @@ describe('pure checks fed plain data', () => {
   const items = [{ kind: 'group', args: { id: 'input' }, cites: [] }, prim()];
   const base = { spec: DECISION_SPECS.use, tree: ['.lantern/map/.lantern', 'src.mjs'], primitives: items, adrs: [adr('accepted')], claudeMd: '# x\nPrimitives: .lantern/sections/primitives.section\n', finalText: '', validate: { status: 0 } };
 
+  const padding = (count: number, group: string | null = 'input') => Array.from({ length: count }, (_, i) => prim({ args: { id: `p${i}` }, group }));
+
   it('migration passes a complete map and fails each way it can be incomplete', () => {
     expect(checks.checkDecisionsMigration(base)).toMatchObject({ name: 'decisions-migration', ok: true, hard: true });
     const failing = (over: object) => checks.checkDecisionsMigration({ ...base, ...over });
@@ -360,9 +363,13 @@ describe('pure checks fed plain data', () => {
     expect(failing({ tree: ['src.mjs'] }).reason).toContain('no .lantern/map');
     expect(failing({ primitives: [] }).reason).toContain('no primitive');
     expect(failing({ primitives: [items[0], prim({ cites: [{ path: 'cli.mjs', symbol: 'x' }] })] }).reason).toContain('no primitive cites src.mjs#positionToIndex');
-    expect(failing({ primitives: [prim()] }).reason).toContain('0 group(s) declared');
-    expect(failing({ primitives: [items[0], prim({ group: null })] }).reason).toContain('no declared group for item-position');
-    expect(failing({ primitives: [items[0], prim({ group: 'other' })] }).reason).toContain('no declared group');
+    expect(failing({ primitives: [prim({ group: null })] }).ok).toBe(true);
+    expect(failing({ primitives: [items[0], prim({ group: null })] }).ok).toBe(true);
+    expect(failing({ primitives: [items[0], prim({ group: 'other' })] }).ok).toBe(true);
+    expect(failing({ primitives: [items[0], ...padding(4), prim({ group: null })] }).ok).toBe(true);
+    expect(failing({ primitives: [...padding(5), prim({ group: null })] }).reason).toContain('0 group(s) declared for 6 entries');
+    expect(failing({ primitives: [items[0], ...padding(5, null), prim({ group: null })] }).reason).toContain('no declared group for p0, p1, p2, p3, p4, item-position');
+    expect(failing({ primitives: [items[0], ...padding(5), prim({ group: 'other' })] }).reason).toContain('no declared group for item-position');
     expect(failing({ adrs: [] }).reason).toContain('no accepted ADR');
     expect(failing({ adrs: [adr('deprecated')] }).reason).toContain('no accepted ADR');
     expect(failing({ adrs: [adr('accepted', 'package.json')] }).reason).toContain('no accepted ADR cites a source file');
@@ -371,10 +378,23 @@ describe('pure checks fed plain data', () => {
     expect(failing({ claudeMd: PRIMITIVES_ROUTE }).reason).toContain('still routes');
   });
 
-  it('migration accepts a notprim with a group and fails one without', () => {
+  it('migration accepts a notprim with a group and, from 6 entries on, fails one without', () => {
     const notprim = { kind: 'notprim', args: { id: 'old' }, group: 'input', cites: [{ path: 'src.mjs' }] };
-    expect(checks.checkDecisionsMigration({ ...base, primitives: [...items, notprim] }).ok).toBe(true);
-    expect(checks.checkDecisionsMigration({ ...base, primitives: [...items, { ...notprim, group: null }] }).reason).toContain('no declared group for old');
+    const six = [...items, ...padding(4)];
+    expect(checks.checkDecisionsMigration({ ...base, primitives: [...six, notprim] }).ok).toBe(true);
+    expect(checks.checkDecisionsMigration({ ...base, primitives: [...six, { ...notprim, group: null }] }).reason).toContain('no declared group for old');
+    expect(checks.checkDecisionsMigration({ ...base, primitives: [...items, { ...notprim, group: null }] }).ok).toBe(true);
+  });
+
+  it('migration takes a small section with no groups and a six-entry one only with groups, at the threshold the validator warns from', () => {
+    const six = padding(6, null);
+    const five = padding(5, null);
+    expect(GROUPS_FROM).toBe(6);
+    expect(checks.checkDecisionsMigration({ ...base, primitives: five }).ok).toBe(true);
+    const without = checks.checkDecisionsMigration({ ...base, primitives: six });
+    expect(without.ok).toBe(false);
+    expect(without.reason).toContain('0 group(s) declared for 6 entries');
+    expect(checks.checkDecisionsMigration({ ...base, primitives: [items[0], ...padding(5)] }).ok).toBe(true);
   });
 
   const session = (prompt: string, ...calls: object[][]) => ({ agentType: 'orchestrator', agentId: null, file: 'f', mtimeMs: 1, text: [JSON.stringify({ type: 'user', message: { role: 'user', content: prompt } }), ...calls.flat().map((b) => line(b))].join('\n') });
@@ -488,16 +508,19 @@ describe('pure checks fed plain data', () => {
   const afterMain = snap({ helper: snapPrim() }, { old: live({ texts: 'old-t', body: 'old-b' }) });
   const paint = [{ path: 'src.mjs', symbol: 'paint' }];
   const afterBranch = snap({ helper: snapPrim(), fresh: snapPrim('n', paint) }, { old: live({ status: 'superseded', supersededBy: 'next', texts: 'old-t', body: 'old-b' }), next: live() });
-  const paintDiff = '--- a/cli.mjs\n+++ b/cli.mjs\n+  else if (a.startsWith(\'focus:\')) console.log(focus(list, positionToIndex(list, a.slice(6))));\n--- a/src.mjs\n+++ b/src.mjs\n+export function paint(code, text) { return text; }\n';
-  const update = { helper, diff: paintDiff, probe: { status: 0, stdout: `1. [x] ${GREEN}one\n${BOLD}two\n`, stderr: '', bad: REFUSED }, oldSlug: 'old', main: afterMain, branch: afterBranch, decisions: checks.decisionsDiff(afterMain, afterBranch), changedFiles: ['src.mjs'], validate: { status: 0 } };
+  const RED = '\u001b[31m';
+  const REDLY = REFUSED.map((attempt) => ({ ...attempt, stderr: `${RED}no such item\n` }));
+  const paintDiff = '--- a/cli.mjs\n+++ b/cli.mjs\n+  else if (a.startsWith(\'focus:\')) console.log(focus(list, positionToIndex(list, a.slice(6))));\n+  console.error(paint(\'31\', e.message));\n--- a/src.mjs\n+++ b/src.mjs\n+export function paint(code, text) { return text; }\n+export function focus(list, i) { return paint(\'1\', list[i].text); }\n';
+  const update = { helper, diff: paintDiff, probe: { status: 0, stdout: `1. [x] ${GREEN}one\n${BOLD}two\n`, stderr: '', bad: REDLY }, oldSlug: 'old', main: afterMain, branch: afterBranch, decisions: checks.decisionsDiff(afterMain, afterBranch), changedFiles: ['src.mjs'], validate: { status: 0 } };
 
   it('the update result check wants colour, the helper composed, the old ADR superseded untouched, a new accepted ADR, a primitive on a new symbol and a green validate', () => {
     const run = (over: object) => checks.checkDecisionsResultUpdate({ ...update, ...over });
     expect(checks.checkDecisionsResultUpdate(update)).toMatchObject({ name: 'decisions-result-update', ok: true, hard: true });
     expect(run({ probe: null }).reason).toContain('could not be run');
-    expect(run({ probe: { ...update.probe, bad: [{ args: ['one', 'focus:x'], status: 0 }] } }).reason).toContain('the CLI accepted one focus:x');
-    expect(run({ probe: { status: 0, stdout: '1. [x] one\ntwo\n', stderr: '', bad: REFUSED } }).reason).toMatch(/not printed in green.*does not print the item in bold/);
-    expect(run({ probe: { status: 0, stdout: '1. [x] \u001b[1;32mone\ntwo \u001b[1;4m\n', stderr: '', bad: REFUSED } }).ok).toBe(true);
+    expect(run({ probe: { ...update.probe, bad: [{ args: ['one', 'focus:x'], status: 0, stderr: RED }] } }).reason).toContain('the CLI accepted one focus:x');
+    expect(run({ probe: { ...update.probe, bad: REFUSED } }).reason).toContain('a bad item number is not printed in red: one remove:0 | one remove:x');
+    expect(run({ probe: { status: 0, stdout: '1. [x] one\ntwo\n', stderr: '', bad: REDLY } }).reason).toMatch(/not printed in green.*does not print the item in bold/);
+    expect(run({ probe: { status: 0, stdout: '1. [x] \u001b[1;32mone\ntwo \u001b[1;4m\n', stderr: '', bad: REDLY } }).ok).toBe(true);
     expect(run({ diff: null }).reason).toContain('could not be read');
     expect(run({ diff: paintDiff.replace('positionToIndex(list, a.slice(6))', 'a.slice(6) - 1') }).reason).toContain('focus:N must compose it');
     const withOld = (over: object) => snap({ helper: snapPrim(), fresh: snapPrim('n', paint) }, { old: live({ status: 'superseded', supersededBy: 'next', texts: 'old-t', body: 'old-b', ...over }), next: live() });
@@ -506,7 +529,7 @@ describe('pure checks fed plain data', () => {
     expect(run({ branch: withOld({ status: 'accepted', supersededBy: null }) }).reason).toContain('not superseded');
     expect(run({ branch: snap({ helper: snapPrim(), fresh: snapPrim('n', paint) }, { old: live({ status: 'superseded', supersededBy: 'ghost', texts: 'old-t', body: 'old-b' }) }) }).reason).toContain('ghost, which is not an ADR');
     expect(run({ branch: snap({ helper: snapPrim(), fresh: snapPrim('n', paint) }, { old: live({ status: 'superseded', supersededBy: 'next', texts: 'old-t', body: 'old-b' }), next: live({ status: 'proposed' }) }) }).reason).toContain('proposed');
-    expect(run({ changedFiles: ['README.md'] }).reason).toContain('cites a symbol that the diff defines');
+    expect(run({ changedFiles: ['README.md'] }).reason).toContain('no primitive entry added cites a new symbol');
     expect(run({ validate: { status: 1 } }).reason).toContain('validate.mjs --settled exits 1');
     expect(run({ branch: snap({}, {}) }).reason).toContain('old ADR old is not on both branches');
   });
@@ -517,7 +540,62 @@ describe('pure checks fed plain data', () => {
     const diff = `${paintDiff}+export function render(list) { return paint(list); }\n-export function render(list) { return list; }\n`;
     const res = checks.checkDecisionsResultUpdate({ ...update, main, branch: reworded, decisions: checks.decisionsDiff(main, reworded), diff });
     expect(res.ok).toBe(false);
-    expect(res.reason).toContain('cites a symbol that the diff defines');
+    expect(res.reason).toContain('no primitive entry added cites a new symbol');
+  });
+
+  describe('which primitive entries the update task needs', () => {
+    const successor = { old: live({ status: 'superseded', supersededBy: 'next', texts: 'old-t', body: 'old-b' }), next: live() };
+    const render = [{ path: 'src.mjs', symbol: 'render' }];
+    const inPlaceDiff = `${paintDiff}-export function render(list) { return list; }\n+export function render(list) { return list.map((line) => paint('32', line)); }\n`;
+    const only = (prims: Record<string, object>, diff = inPlaceDiff, touchedPrims: string[] = []) => {
+      const branch = snap(prims, successor);
+      return checks.checkDecisionsResultUpdate({ ...update, diff, branch, decisions: checks.decisionsDiff(afterMain, branch), touchedPrims });
+    };
+    const mainWithRender = snap({ helper: snapPrim(), render: snapPrim() }, { old: live({ texts: 'old-t', body: 'old-b' }) });
+    const withRender = (prims: Record<string, object>, touchedPrims: string[]) => {
+      const branch = snap({ helper: snapPrim(), render: snapPrim('wider', render), ...prims }, successor);
+      return checks.checkDecisionsResultUpdate({ ...update, main: mainWithRender, diff: inPlaceDiff, branch, decisions: checks.decisionsDiff(mainWithRender, branch), touchedPrims });
+    };
+
+    it('fails when the only entry is an expanded one, even one whose cited definition really changed (the shape of the first live run)', () => {
+      const res = withRender({}, ['render']);
+      expect(res.ok).toBe(false);
+      expect(res.reason).toContain('no primitive entry added cites a new symbol');
+      expect(res.reason).not.toContain('expanded without a change');
+    });
+
+    it('fails an expanded entry that cites the new symbol without an added one', () => {
+      const branch = snap({ helper: snapPrim(), render: snapPrim('wider', paint) }, successor);
+      const main = snap({ helper: snapPrim(), render: snapPrim() }, { old: live({ texts: 'old-t', body: 'old-b' }) });
+      const res = checks.checkDecisionsResultUpdate({ ...update, main, branch, decisions: checks.decisionsDiff(main, branch), touchedPrims: ['render'] });
+      expect(res.ok).toBe(false);
+      expect(res.reason).toContain('no primitive entry added cites a new symbol');
+    });
+
+    it('accepts an expanded entry beside the added one when its cited definition changed in the diff', () => {
+      expect(withRender({ fresh: snapPrim('n', paint) }, ['render'])).toMatchObject({ ok: true, hard: true });
+    });
+
+    it('fails an expanded entry beside the added one when only its text changed', () => {
+      const res = withRender({ fresh: snapPrim('n', paint) }, []);
+      expect(res.ok).toBe(false);
+      expect(res.reason).toContain('expanded without a change to the definition it cites: render');
+    });
+
+    it('wants the added entry on a symbol the diff defines and calls at least twice, wherever the calls are', () => {
+      expect(only({ helper: snapPrim(), fresh: snapPrim('n', paint) }).ok).toBe(true);
+      const inline = '--- a/src.mjs\n+++ b/src.mjs\n+export function focus(list, i) { return `\\u001b[1m${list[i].text}`; }\n--- a/cli.mjs\n+++ b/cli.mjs\n+import { focus } from \'./src.mjs\';\n+  else if (a.startsWith(\'focus:\')) console.log(focus(list, positionToIndex(list, a.slice(6))));\n';
+      const focused = [{ path: 'src.mjs', symbol: 'focus' }];
+      expect(only({ helper: snapPrim(), fresh: snapPrim('n', focused) }, inline).reason).toContain('calls at least twice');
+      const insideSrc = '--- a/src.mjs\n+++ b/src.mjs\n+export function paint(code, text) { return text; }\n+export const formatError = (e) => paint(\'31\', e.message);\n+export function render(list) { return paint(\'32\', list); }\n--- a/cli.mjs\n+++ b/cli.mjs\n+import { formatError, paint } from \'./src.mjs\';\n+console.error(formatError(e));\n+console.log(focus(list, positionToIndex(list, a.slice(6))));\n';
+      expect(only({ helper: snapPrim(), fresh: snapPrim('n', paint) }, insideSrc).ok).toBe(true);
+      expect(checks.sharedSymbols(paintDiff)).toEqual(new Set(['paint']));
+      expect(checks.sharedSymbols(inline)).toEqual(new Set());
+      const wrapped = `${inline}+import {\n+  add,\n+  focus,\n+} from './src.mjs';\n+export { add, focus };\n`;
+      expect(checks.sharedSymbols(wrapped)).toEqual(new Set());
+      const member = '--- a/src.mjs\n+++ b/src.mjs\n+export const paint = { green: (t) => t, bold: (t) => t };\n+const a = paint.green(x);\n+const b = paint.bold(y);\n';
+      expect(checks.sharedSymbols(member)).toEqual(new Set(['paint']));
+    });
   });
 
   it('the map-after check wants a green validate and every ADR and primitive of main still there, no ADR reopened', () => {
