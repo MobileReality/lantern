@@ -195,10 +195,11 @@ test/comments-tools.test.ts . test e52e7fc6b79d
   = src/renderer/lib/comments/tools.ts
   < src/renderer/lib/fixrequests/intent.ts#CopyChoice
 
-test/delegate-e2e-decisions.test.ts . test 0e609350aa0c
+test/delegate-e2e-decisions.test.ts . test 735a0c7d9b3e
 #feature skill-checks
   < test/helpers/decisions-world.mjs#playScenario
   < skills/lantern-setup/scripts/legacy-decisions.mjs#findLegacyDecisions
+  < skills/lantern-setup/scripts/sections.mjs#GROUPS_FROM
   = scripts/e2e-delegate/checks.mjs
   = scripts/e2e-delegate/decisions-fixtures.mjs
   = scripts/e2e-delegate/decisions-verify.mjs
@@ -1630,7 +1631,7 @@ test/lantern-primary-lang.test.ts . test 8a343bc2177c
 #feature map-setup
   = src/main/lantern.ts
 
-test/lantern-primitive-levels.test.ts . test 111e762e9486
+test/lantern-primitive-levels.test.ts . test 3375cfa55103
 #feature lantern-sections
   = skills/lantern-setup/scripts/decisions.mjs
   < skills/lantern-setup/scripts/sections.mjs

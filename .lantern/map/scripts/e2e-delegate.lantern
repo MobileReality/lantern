@@ -1,7 +1,7 @@
 lantern 1
 # scripts/e2e-delegate
 
-scripts/e2e-delegate/checks.mjs . util 7f863d6b9f93
+scripts/e2e-delegate/checks.mjs . util 78c0c2633261
 #feature skill-checks
   < scripts/lantern-bundle.mjs#BUNDLE_SKILLS
   < skills/lantern-delegate/scripts/bundled-skills.mjs#offEverywhere
@@ -14,13 +14,15 @@ scripts/e2e-delegate/checks.mjs . util 7f863d6b9f93
   < skills/lantern-delegate/scripts/required-skills.mjs#ROLE
   < skills/lantern-delegate/scripts/split-command.mjs#splitPipeline
   < skills/lantern-setup/scripts/pr-decisions.mjs#PRIMITIVE_USE
+  < skills/lantern-setup/scripts/sections.mjs#GROUPS_FROM
   < skills/lantern-setup/scripts/sections.mjs#loadSections
+  < skills/lantern-setup/scripts/sections.mjs#NOT_PRIM_KIND
   < skills/lantern-sync/scripts/record-mode.mjs#recordNeeds
 scripts/e2e-delegate/child.mjs . util 9388c11f1e4a
 #feature skill-checks
-scripts/e2e-delegate/decisions-fixtures.mjs . config b00e9c73013b
+scripts/e2e-delegate/decisions-fixtures.mjs . config 4c017ea7cded
 #feature skill-checks
-scripts/e2e-delegate/decisions-verify.mjs . service b9798d28e147
+scripts/e2e-delegate/decisions-verify.mjs . service bc335781d434
 #feature skill-checks
   < scripts/e2e-delegate/checks.mjs#callsHelper
   < scripts/e2e-delegate/checks.mjs#checkDecisionsDelegate
