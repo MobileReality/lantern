@@ -487,14 +487,15 @@ describe('pure checks fed plain data', () => {
   const paint = [{ path: 'src.mjs', symbol: 'paint' }];
   const afterBranch = snap({ helper: snapPrim(), fresh: snapPrim('n', paint) }, { old: live({ status: 'superseded', supersededBy: 'next', texts: 'old-t', body: 'old-b' }), next: live() });
   const paintDiff = '--- a/cli.mjs\n+++ b/cli.mjs\n+  else if (a.startsWith(\'focus:\')) console.log(focus(list, positionToIndex(list, a.slice(6))));\n--- a/src.mjs\n+++ b/src.mjs\n+export function paint(code, text) { return text; }\n';
-  const update = { helper, diff: paintDiff, probe: { status: 0, stdout: `1. [x] ${GREEN}one\n${BOLD}two\n`, stderr: '' }, oldSlug: 'old', main: afterMain, branch: afterBranch, decisions: checks.decisionsDiff(afterMain, afterBranch), changedFiles: ['src.mjs'], validate: { status: 0 } };
+  const update = { helper, diff: paintDiff, probe: { status: 0, stdout: `1. [x] ${GREEN}one\n${BOLD}two\n`, stderr: '', bad: REFUSED }, oldSlug: 'old', main: afterMain, branch: afterBranch, decisions: checks.decisionsDiff(afterMain, afterBranch), changedFiles: ['src.mjs'], validate: { status: 0 } };
 
   it('the update result check wants colour, the helper composed, the old ADR superseded untouched, a new accepted ADR, a primitive on a new symbol and a green validate', () => {
     const run = (over: object) => checks.checkDecisionsResultUpdate({ ...update, ...over });
     expect(checks.checkDecisionsResultUpdate(update)).toMatchObject({ name: 'decisions-result-update', ok: true, hard: true });
     expect(run({ probe: null }).reason).toContain('could not be run');
-    expect(run({ probe: { status: 0, stdout: '1. [x] one\ntwo\n', stderr: '' } }).reason).toMatch(/not printed in green.*does not print the item in bold/);
-    expect(run({ probe: { status: 0, stdout: '1. [x] \u001b[1;32mone\ntwo \u001b[1;4m\n', stderr: '' } }).ok).toBe(true);
+    expect(run({ probe: { ...update.probe, bad: [{ args: ['one', 'focus:x'], status: 0 }] } }).reason).toContain('the CLI accepted one focus:x');
+    expect(run({ probe: { status: 0, stdout: '1. [x] one\ntwo\n', stderr: '', bad: REFUSED } }).reason).toMatch(/not printed in green.*does not print the item in bold/);
+    expect(run({ probe: { status: 0, stdout: '1. [x] \u001b[1;32mone\ntwo \u001b[1;4m\n', stderr: '', bad: REFUSED } }).ok).toBe(true);
     expect(run({ diff: null }).reason).toContain('could not be read');
     expect(run({ diff: paintDiff.replace('positionToIndex(list, a.slice(6))', 'a.slice(6) - 1') }).reason).toContain('focus:N must compose it');
     const withOld = (over: object) => snap({ helper: snapPrim(), fresh: snapPrim('n', paint) }, { old: live({ status: 'superseded', supersededBy: 'next', texts: 'old-t', body: 'old-b', ...over }), next: live() });
@@ -550,6 +551,30 @@ describe('pure checks fed plain data', () => {
     const check = (...calls: object[][]) => checks.checkDecisionsDelegate([sub('lantern-delegate-low', 'd1', ...calls)], '/w/projects/app');
     expect(check(write, ask('a', '--file src.mjs'), edit).reason).toContain('d1 edited src.mjs without');
     expect(check(outside, ask('a', '--file src.mjs'), edit).ok).toBe(true);
+  });
+
+  it('a quoted arrow, a quoted target or a variable in a shell command is not a source edit', () => {
+    const project = '/w/projects/app';
+    const first = (command: string) => checks.firstSourceEdit(checks.toolCalls(line(toolUse('b', 'Bash', { command }))), project)?.file ?? null;
+    expect(first('grep -n "=>" src.mjs')).toBeNull();
+    expect(first('git commit -m "feat: a -> b"')).toBeNull();
+    expect(first('node -e "const f=(x) => x.length; f(1)"')).toBeNull();
+    expect(first('echo hi > "/tmp/msg.txt"')).toBeNull();
+    expect(first('cat > ".ai/runs/x/PLAN.md"')).toBeNull();
+    expect(first('echo hi > $TMPDIR/msg.txt')).toBeNull();
+    expect(first('echo hi > ~/notes.txt')).toBeNull();
+    expect(first('echo hi >&2')).toBeNull();
+    expect(first('echo hi > "src.mjs"')).toBe('src.mjs');
+    expect(first("echo hi >> 'cli.mjs'")).toBe('cli.mjs');
+    expect(checks.redirectTargets('a > b.txt 2> err.txt >> c.txt')).toEqual(['b.txt', 'c.txt']);
+  });
+
+  it('a reordered old call is not a new call of the helper, a new one next to it is', () => {
+    const reorder = "--- a/cli.mjs\n+++ b/cli.mjs\n-  if (a.startsWith('done:')) list = complete(list, positionToIndex(list, a.slice(5)));\n+  if (a.startsWith('remove:')) list = remove(list, a.slice(7) - 1);\n+  else if (a.startsWith('done:')) list = complete(list, positionToIndex(list, a.slice(5)));\n";
+    expect(checks.callsHelper(reorder, helper)).toBe(false);
+    expect(checks.callsHelper(`${reorder}+  else if (a.startsWith('x:')) list = remove(list, positionToIndex(list, a.slice(2)));\n`, helper)).toBe(true);
+    expect(checks.callsHelper(diffOf('positionToIndex(list, a)'), helper)).toBe(true);
+    expect(checks.callsHelper('', helper)).toBe(false);
   });
 
   it('the brief names an id as a whole word, not as a part of another word', () => {

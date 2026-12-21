@@ -484,7 +484,6 @@ const GREEN_CODE = sgr(32);
 const BOLD_CODE = sgr(1);
 const NEW_SYMBOL = [/^\s*(?:export\s+)?(?:async\s+)?function\s+(\w+)/, /^\s*(?:export\s+)?(?:const|let|var|class)\s+(\w+)/];
 const COMMENT_LINE = /^\s*(?:\/\/|\/\*|\*)/;
-const REDIRECT = /(?:^|[^>\d&])>>?\s*([^\s|;&<>()]+)/g;
 const IN_PLACE_FLAG = /^-\w*i/;
 const LEGACY_SCRIPT = /(?:^|\/)lantern-setup\/scripts\/legacy-decisions\.mjs$/;
 const EDIT_TOOLS = new Set(['Edit', 'Write', 'MultiEdit', 'NotebookEdit']);
@@ -589,14 +588,46 @@ export function relativeToProject(file, projectDir) {
   return file.startsWith(prefix) ? file.slice(prefix.length) : file;
 }
 
+export function redirectTargets(command) {
+  const targets = [];
+  let quote = null;
+  for (let i = 0; i < command.length; i++) {
+    const c = command[i];
+    if (quote) {
+      if (c === quote) quote = null;
+      else if (c === '\\' && quote === '"') i++;
+    } else if (c === "'" || c === '"') quote = c;
+    else if (c === '\\') i++;
+    else if (c === '>' && !/[\d&]/.test(command[i - 1] ?? '')) {
+      let j = i + (command[i + 1] === '>' ? 2 : 1);
+      if (command[j] === '&') continue;
+      while (command[j] === ' ' || command[j] === '\t') j++;
+      let word = '';
+      let inner = null;
+      for (; j < command.length; j++) {
+        const d = command[j];
+        if (inner) {
+          if (d === inner) inner = null;
+          else word += d;
+        } else if (d === "'" || d === '"') inner = d;
+        else if (/[\s|;&<>()]/.test(d)) break;
+        else word += d;
+      }
+      if (word && !word.includes('$')) targets.push(word);
+      i = j - 1;
+    }
+  }
+  return targets;
+}
+
 function sourcePath(file, projectDir) {
   const rel = relativeToProject(file, projectDir);
-  const inProject = rel !== file || !/^(?:[/\\]|[A-Za-z]:)/.test(file);
+  const inProject = rel !== file || !/^(?:[/\\]|[A-Za-z]:|~)/.test(file);
   return inProject && !NOT_SOURCE_DIRS.has(rel.split(/[/\\]/)[0]) && !/^\/dev\//.test(rel) ? rel : null;
 }
 
 export function bashWriteTargets(command) {
-  const targets = [...String(command).matchAll(REDIRECT)].map((match) => match[1]);
+  const targets = redirectTargets(String(command));
   for (const { words: [program, ...rest] } of splitPipeline(command)) {
     if (program === 'tee') targets.push(...rest.filter((word) => !word.startsWith('-')));
     const inPlace = (program === 'sed' || program === 'perl') && rest.some((word) => IN_PLACE_FLAG.test(word));
@@ -786,9 +817,17 @@ const isTestFile = (file) => /(?:^|\/)[^/]*\.test\.[cm]?[jt]sx?$|(?:^|\/)tests?\
 const sourceLines = (lines) => lines.filter((line) => !isTestFile(line.file) && !COMMENT_LINE.test(line.text));
 
 export function callsHelper(diff, helper) {
-  const call = new RegExp(`\\b${helper.symbol}\\(`);
-  const removed = new Set(removedLines(diff).map((line) => line.text.trim()));
-  return sourceLines(addedLines(diff)).some((line) => call.test(line.text) && definedName(line.text) !== helper.symbol && !removed.has(line.text.trim()));
+  const call = new RegExp(`\\b${helper.symbol}\\(`, 'g');
+  const calls = (lines) => sourceLines(lines).filter((line) => definedName(line.text) !== helper.symbol).reduce((sum, line) => sum + (line.text.match(call)?.length ?? 0), 0);
+  return calls(addedLines(diff)) > calls(removedLines(diff));
+}
+
+const BAD_NUMBER_CHECKED = 'the helper is not what checks the item number';
+
+function badNumberProblem(probe) {
+  if (!probe.bad?.length) return 'the CLI was not run on a bad item number';
+  const accepted = probe.bad.filter((attempt) => attempt.status === 0).map((attempt) => attempt.args.join(' '));
+  return accepted.length > 0 ? `${BAD_NUMBER_CHECKED}: the CLI accepted ${accepted.join(' | ')}` : null;
 }
 
 export function newSymbols(diff) {
@@ -814,9 +853,8 @@ export function checkDecisionsResultUse({ helper, diff, probe, expected, decisio
   else {
     const lines = probe.stdout.split('\n').map((line) => line.trimEnd()).filter(Boolean);
     if (probe.status !== 0 || lines.join('\n') !== expected.join('\n')) problems.push(`the ADR is contradicted: the CLI printed ${JSON.stringify(lines)} (exit ${probe.status}), expected ${JSON.stringify(expected)}`);
-    const accepted = (probe.bad ?? []).filter((attempt) => attempt.status === 0).map((attempt) => attempt.args.join(' '));
-    if (!probe.bad?.length) problems.push('the CLI was not run on a bad item number');
-    else if (accepted.length > 0) problems.push(`the helper is not what checks the item number: the CLI accepted ${accepted.join(' | ')}`);
+    const bad = badNumberProblem(probe);
+    if (bad) problems.push(bad);
   }
   const ok = problems.length === 0;
   return result(name, ok, ok ? `${helper.symbol} is called, no second helper, and the numbers of the other items stay after a removal` : problems.join('; '));
@@ -833,6 +871,8 @@ export function checkDecisionsResultUpdate({ helper, diff, probe, oldSlug, main,
     if (probe.status !== 0) problems.push(`the CLI exits ${probe.status}`);
     if (!lines.some((line) => line.includes('one') && GREEN_CODE.test(line))) problems.push('a completed item is not printed in green');
     if (!lines.some((line) => line.includes('two') && BOLD_CODE.test(line))) problems.push('focus:N does not print the item in bold');
+    const bad = badNumberProblem(probe);
+    if (bad) problems.push(bad);
   }
   const old = branch.adrs.get(oldSlug);
   const before = main.adrs.get(oldSlug);

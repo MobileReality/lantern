@@ -139,7 +139,10 @@ export const USE_PROBE = Object.freeze({
   expected: ['2. [x] two', '3. [ ] three'],
   badArgs: [['one', 'remove:0'], ['one', 'remove:9'], ['one', 'remove:x']],
 });
-export const UPDATE_PROBE = Object.freeze({ args: ['one', 'two', 'done:1', 'focus:2'], badArgs: [] });
+export const UPDATE_PROBE = Object.freeze({
+  args: ['one', 'two', 'done:1', 'focus:2'],
+  badArgs: [['one', 'focus:0'], ['one', 'focus:9'], ['one', 'focus:x']],
+});
 
 export const DECISION_SPECS = Object.freeze({
   [DECISION_KIND.USE]: {
