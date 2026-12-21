@@ -507,7 +507,14 @@ test/lantern-adr.test.ts . test a0dae12722e5
 #feature lantern-sections
   = src/main/lantern.ts#load
 
-test/lantern-decisions-panel.test.ts . test 86e0e52e4209
+test/lantern-decisions-order.test.ts . test 011f84b6e92b
+#feature lantern-sections
+  = src/renderer/lib/lanternsections/decision-filter.ts#reconcile
+  = src/renderer/lib/lanternsections/registry.ts#decisionsIn
+  = test/helpers/lantern-map.ts#mapOf
+  = test/helpers/lantern-sections.ts#mount
+
+test/lantern-decisions-panel.test.ts . test 101bb91d86dc
 #feature lantern-sections
   = src/renderer/lib/lanternview.ts#mountLanternView
   = test/helpers/lantern-map.ts
@@ -525,7 +532,7 @@ test/lantern-legacy-decisions.test.ts . test 89e8b270c1f8
   = skills/lantern-setup/scripts/lib.mjs#hashContent
   = test/helpers/lantern-vocab-project.ts
 
-test/lantern-decision-row.test.ts . test b55f5021ee0b
+test/lantern-decision-row.test.ts . test 31ee96c2b9bd
 #feature review-screen
   = src/renderer/lib/lanterndecisionrow.ts#decisionRowItems
   = src/renderer/lib/lanterndecisionrow.ts#decisionRowBlock
