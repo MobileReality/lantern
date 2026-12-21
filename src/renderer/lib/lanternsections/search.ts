@@ -1,23 +1,15 @@
-import type { LanternCite, LanternMap } from '@main/lantern';
+import type { LanternMap, PrimitiveGroup } from '@main/lantern';
 import { msg } from '@shared/lang/messages';
-import { ADR_KIND, PRIMITIVE_KIND, PRIMITIVES_SECTION } from '@shared/lantern-kinds';
+import { PRIMITIVES_SECTION } from '@shared/lantern-kinds';
 import type { DecisionKind } from '@shared/lantern-kinds';
 import { esc } from '../lanternctx';
 import { adrEntries } from './adr';
 import type { CiteCtx } from './common';
+import { bandHtml, bandsOf } from './decision-bands';
+import type { DecisionEntry } from './decision-entry';
+import { CLEAR, IMPORTANCE_ANY, IMPORTANCE_LABEL, KIND_ALL, KIND_LABEL, WITHOUT_IMPORTANCE, countsOf, emptyFor, kindsIn, levelsIn, matchesQuery, passes, reconcile } from './decision-filter';
+import type { DecisionFilter, ImportanceFilter, KindFilter } from './decision-filter';
 import { primitiveEntries } from './primitives';
-
-interface DecisionEntry {
-  key: string;
-  kind: DecisionKind;
-  id: string;
-  path: string;
-  features: string[];
-  cites: LanternCite[];
-  line: string;
-  text: string;
-  html: string;
-}
 
 interface DecisionPanel {
   id: 'decisions';
@@ -30,6 +22,8 @@ interface DecisionPanel {
 
 const DECISIONS_PANEL: DecisionPanel = { id: 'decisions', type: 'decisions', file: '', platform: null, title: null, intro: null };
 
+const CLEAR_LABEL = { [CLEAR.kind]: () => msg('decisions.clearKind'), [CLEAR.importance]: () => msg('decisions.clearImportance') };
+
 function decisionEntries(data: LanternMap, platform: string, ctx: CiteCtx): DecisionEntry[] {
   return [...primitiveEntries(data, platform, ctx), ...adrEntries(data, ctx)];
 }
@@ -38,69 +32,79 @@ function hasDecisions(data: LanternMap, platform: string) {
   return data.adrs.length > 0 || data.sections.some((s) => s.type === PRIMITIVES_SECTION && (!platform || !s.platform || s.platform === platform));
 }
 
-function haystackOf(entry: DecisionEntry) {
-  return [entry.id, entry.path, entry.text, ...entry.features, ...entry.cites.map((c) => `${c.path}${c.symbol ? `#${c.symbol}` : ''}`)].join('\n').toLocaleLowerCase();
-}
-
-function matchesQuery(entry: DecisionEntry, query: string) {
-  const terms = query.toLocaleLowerCase().split(/\s+/).filter(Boolean);
-  if (!terms.length) return true;
-  const haystack = haystackOf(entry);
-  return terms.every((term) => haystack.includes(term));
-}
-
 function copyText(entry: DecisionEntry) {
   return `${entry.path}\n${entry.id}\n\n${entry.text}`;
 }
 
-const KIND_ALL = 'all';
-
-type KindFilter = DecisionKind | typeof KIND_ALL;
-
-const KIND_ORDER: DecisionKind[] = [ADR_KIND, PRIMITIVE_KIND.prim, PRIMITIVE_KIND.notprim];
-
-const KIND_LABEL: Record<KindFilter, () => string> = {
-  [KIND_ALL]: () => msg('decisions.kindAll'),
-  [ADR_KIND]: () => msg('decisions.kindAdr'),
-  [PRIMITIVE_KIND.prim]: () => msg('decisions.kindPrim'),
-  [PRIMITIVE_KIND.notprim]: () => msg('decisions.kindNotprim'),
-};
-
-function kindChip(kind: KindFilter, count: number) {
-  const checked = kind === KIND_ALL ? ' checked' : '';
-  return `<label class="dx-kind"><input type="radio" name="kind" value="${kind}" data-dec-kind-input${checked}><span>${KIND_LABEL[kind]()}</span> <em data-dec-count="${kind}">${count}</em></label>`;
+function chipHtml(name: string, value: string, label: string, count: number, attrs: { input: string; count: string }, tip = '') {
+  const checked = value === KIND_ALL || value === IMPORTANCE_ANY ? ' checked' : '';
+  const hint = tip ? ` data-tip="${esc(tip)}"` : '';
+  return `<label class="dx-kind"${hint}><input type="radio" name="${name}" value="${value}" ${attrs.input}${checked}><span>${esc(label)}</span> <em ${attrs.count}="${value}">${count}</em></label>`;
 }
 
-function groupHtml(kind: DecisionKind, entries: DecisionEntry[]) {
-  const items = entries.map((entry) => `<li data-dec-key="${esc(entry.key)}">${entry.html}</li>`).join('');
-  return `<section class="dx-group" data-dec-group="${kind}"><header class="dx-group-head"><h3>${KIND_LABEL[kind]()}</h3><span class="dx-group-count">${entries.length}</span></header><ul class="dx-list">${items}</ul></section>`;
+function kindsHtml(entries: DecisionEntry[]) {
+  const kinds = kindsIn(entries);
+  if (kinds.length < 2) return '';
+  const chips = ([KIND_ALL, ...kinds] as KindFilter[]).map((kind) => chipHtml('kind', kind, KIND_LABEL[kind](), kind === KIND_ALL ? entries.length : entries.filter((e) => e.kind === kind).length, { input: 'data-dec-kind-input', count: 'data-dec-count' }));
+  return `<fieldset class="dx-kinds"><legend>${msg('decisions.kindsLabel')}</legend>${chips.join('')}</fieldset>`;
 }
 
-function decisionsBody(entries: DecisionEntry[]) {
-  const kinds = KIND_ORDER.filter((kind) => entries.some((e) => e.kind === kind));
-  const chips = kinds.length > 1 ? `<fieldset class="dx-kinds"><legend>${msg('decisions.kindsLabel')}</legend>${([KIND_ALL, ...kinds] as KindFilter[]).map((kind) => kindChip(kind, kind === KIND_ALL ? entries.length : entries.filter((e) => e.kind === kind).length)).join('')}</fieldset>` : '';
+function importanceHtml(entries: DecisionEntry[]) {
+  const levels = levelsIn(entries);
+  if (!levels.length) return '';
+  const primitives = entries.filter((e) => e.importance);
+  const chips = ([IMPORTANCE_ANY, ...levels] as ImportanceFilter[]).map((level) =>
+    chipHtml('importance', level, IMPORTANCE_LABEL[level](), level === IMPORTANCE_ANY ? entries.length : primitives.filter((e) => e.importance === level).length, { input: 'data-dec-importance-input', count: 'data-dec-importance-count' }),
+  );
+  return `<fieldset class="dx-importance" data-tip="${esc(msg('decisions.importanceTip'))}"><legend>${msg('decisions.importanceLabel')}</legend><span class="dx-filter-label" aria-hidden="true">${msg('decisions.importanceLabel')}</span>${chips.join('')}</fieldset>`;
+}
+
+function decisionsBody(entries: DecisionEntry[], groups: PrimitiveGroup[]) {
   const search = `<label class="dx-search">${msg('decisions.searchLabel')}<input type="search" name="query" data-dec-filter autocomplete="off" placeholder="${msg('decisions.searchPlaceholder')}"></label>`;
+  const pickers = kindsHtml(entries) + importanceHtml(entries);
   return (
-    `<form class="dx-filter" data-dec-form>${search}${chips}</form>` +
-    kinds.map((kind) => groupHtml(kind, entries.filter((e) => e.kind === kind))).join('') +
-    `<div class="dx-empty" hidden><p class="dx-empty-title"></p><p class="dx-empty-hint">${msg('decisions.emptyHint')}</p></div>`
+    `<div class="dx-root"><form class="dx-filter" data-dec-form>${search}${pickers ? `<div class="dx-pickers">${pickers}</div>` : ''}</form>` +
+    bandsOf(entries, groups).map(bandHtml).join('') +
+    `<div class="dx-empty" hidden><p class="dx-empty-title"></p><p class="dx-empty-hint"></p><div class="dx-empty-actions"></div></div></div>`
   );
 }
 
-function applyDecisionFilter(root: ParentNode, entries: DecisionEntry[], query: string, kind: KindFilter = KIND_ALL) {
+function syncInputs(root: ParentNode, selector: string, chosen: string, disabled: (value: string) => boolean, counts: Map<string, number>, countAttr: string) {
+  for (const input of root.querySelectorAll<HTMLInputElement>(selector)) {
+    input.checked = input.value === chosen;
+    input.disabled = disabled(input.value);
+    const chip = input.closest('label')?.querySelector<HTMLElement>(`[${countAttr}]`);
+    if (chip) chip.textContent = String(counts.get(input.value) ?? 0);
+  }
+}
+
+function showEmpty(root: ParentNode, filter: DecisionFilter, shown: number, matchingQuery: number) {
+  const empty = root.querySelector<HTMLElement>('.dx-empty');
+  if (!empty) return;
+  empty.hidden = shown > 0;
+  if (shown > 0) return;
+  const text = emptyFor(filter, matchingQuery);
+  const set = (selector: string, value: string) => {
+    const el = empty.querySelector(selector);
+    if (el) el.textContent = value;
+  };
+  set('.dx-empty-title', text.title);
+  set('.dx-empty-hint', text.hint);
+  const actions = empty.querySelector<HTMLElement>('.dx-empty-actions');
+  const targets = text.clear.join(',');
+  if (actions && actions.dataset.targets !== targets) {
+    actions.dataset.targets = targets;
+    actions.innerHTML = text.clear.map((target) => `<button type="button" class="dx-clear" data-dec-clear="${target}">${esc(CLEAR_LABEL[target]())}</button>`).join('');
+  }
+}
+
+function applyDecisionFilter(root: ParentNode, entries: DecisionEntry[], requested: DecisionFilter): DecisionFilter {
+  const filter = reconcile(requested, entries);
   const byKey = new Map(entries.map((e) => [e.key, e]));
-  const matching = new Map<KindFilter, number>([[KIND_ALL, 0]]);
-  let shown = 0;
+  const counts = countsOf(entries, filter);
   for (const item of root.querySelectorAll<HTMLElement>('[data-dec-key]')) {
     const entry = byKey.get(item.dataset.decKey ?? '');
-    const matches = !!entry && matchesQuery(entry, query);
-    if (entry && matches) {
-      matching.set(KIND_ALL, (matching.get(KIND_ALL) ?? 0) + 1);
-      matching.set(entry.kind, (matching.get(entry.kind) ?? 0) + 1);
-    }
-    const visible = matches && (kind === KIND_ALL || entry?.kind === kind);
-    item.hidden = !visible;
-    if (visible) shown += 1;
+    item.hidden = !entry || !passes(entry, filter);
   }
   for (const group of root.querySelectorAll<HTMLElement>('[data-dec-group]')) {
     const count = group.querySelectorAll('[data-dec-key]:not([hidden])').length;
@@ -108,13 +112,11 @@ function applyDecisionFilter(root: ParentNode, entries: DecisionEntry[], query: 
     const label = group.querySelector('.dx-group-count');
     if (label) label.textContent = String(count);
   }
-  for (const chip of root.querySelectorAll<HTMLElement>('[data-dec-count]')) chip.textContent = String(matching.get(chip.dataset.decCount as KindFilter) ?? 0);
-  const empty = root.querySelector<HTMLElement>('.dx-empty');
-  if (!empty) return;
-  empty.hidden = shown > 0;
-  const title = empty.querySelector('.dx-empty-title');
-  if (title) title.textContent = msg('decisions.empty', { query: query.trim() });
+  syncInputs(root, '[data-dec-kind-input]', filter.kind, (value) => WITHOUT_IMPORTANCE.includes(value as KindFilter) && filter.importance !== IMPORTANCE_ANY, counts.kinds, 'data-dec-count');
+  syncInputs(root, '[data-dec-importance-input]', filter.importance, (value) => value !== IMPORTANCE_ANY && WITHOUT_IMPORTANCE.includes(filter.kind), counts.levels, 'data-dec-importance-count');
+  showEmpty(root, filter, counts.shown, counts.matchingQuery);
+  return filter;
 }
 
-export { DECISIONS_PANEL, KIND_ALL, applyDecisionFilter, copyText, decisionEntries, decisionsBody, hasDecisions, matchesQuery };
-export type { DecisionEntry, DecisionKind, DecisionPanel, KindFilter };
+export { DECISIONS_PANEL, IMPORTANCE_ANY, KIND_ALL, applyDecisionFilter, copyText, decisionEntries, decisionsBody, hasDecisions, matchesQuery };
+export type { DecisionEntry, DecisionFilter, DecisionKind, DecisionPanel, ImportanceFilter, KindFilter };

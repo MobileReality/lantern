@@ -2,9 +2,11 @@ import type { LanternMap } from '@main/lantern';
 import { msg } from '@shared/lang/messages';
 import { applyDbFilters, clearDbFilters, readDbFilters, writeDbFilters } from './db';
 import type { DbFilterState } from './db';
+import { cleared } from './decision-filter';
+import type { ClearTarget } from './decision-filter';
 import { barHtml, decisionsIn, overlayHtml, sectionsIn } from './registry';
-import { KIND_ALL, applyDecisionFilter, copyText } from './search';
-import type { KindFilter } from './search';
+import { IMPORTANCE_ANY, KIND_ALL, applyDecisionFilter, copyText } from './search';
+import type { DecisionFilter, ImportanceFilter, KindFilter } from './search';
 
 const COPIED_MS = 1200;
 
@@ -33,8 +35,8 @@ function mountSections(host: SectionsHost, remembered: string): SectionsControll
   let shown: string | null = null;
   let listening = false;
   const dbFilters = new Map<string, DbFilterState>();
-  let decisionQuery = '';
-  let decisionKind: KindFilter = KIND_ALL;
+  let decisionFilter: DecisionFilter = { query: '', kind: KIND_ALL, importance: IMPORTANCE_ANY };
+  let stickyWatcher: ResizeObserver | null = null;
 
   function dbFilterKey(section: string) {
     return `${platform}\n${section}`;
@@ -89,6 +91,7 @@ function mountSections(host: SectionsHost, remembered: string): SectionsControll
     side.hidden = !!sec;
     main.toggleAttribute('inert', !!sec);
     if (!sec) {
+      stickyWatcher?.disconnect();
       overlay.textContent = '';
       shown = null;
       detachKeys();
@@ -96,7 +99,10 @@ function mountSections(host: SectionsHost, remembered: string): SectionsControll
       return;
     }
     overlay.innerHTML = overlayHtml(data, platform, sec, new Set(data.nodes.map((n) => n.path)), !!host.onOpenCode);
-    if (sec.type === 'decisions') filterDecisions(decisionQuery, decisionKind, true);
+    if (sec.type === 'decisions') {
+      filterDecisions(decisionFilter, true);
+      trackFilterHeight();
+    }
     if (sec.type === 'db') {
       const state = dbFilters.get(dbFilterKey(sec.id));
       if (state) writeDbFilters(overlay, state);
@@ -115,18 +121,28 @@ function mountSections(host: SectionsHost, remembered: string): SectionsControll
     return data ? decisionsIn(data, platform, new Set(data.nodes.map((n) => n.path)), !!host.onOpenCode) : [];
   }
 
-  function filterDecisions(query: string, kind: KindFilter = decisionKind, restore = false) {
+  function filterDecisions(next: DecisionFilter, restore = false) {
     const input = overlay.querySelector<HTMLInputElement>('[data-dec-filter]');
     if (!input) return;
-    const chips = [...overlay.querySelectorAll<HTMLInputElement>('[data-dec-kind-input]')];
-    const effective = chips.some((c) => c.value === kind) ? kind : KIND_ALL;
-    if (restore) {
-      input.value = query;
-      for (const chip of chips) chip.checked = chip.value === effective;
-    }
-    decisionQuery = query;
-    decisionKind = effective;
-    applyDecisionFilter(overlay, decisionEntriesNow(), query, effective);
+    if (restore) input.value = next.query;
+    decisionFilter = applyDecisionFilter(overlay, decisionEntriesNow(), next);
+  }
+
+  function clearDecisionFilter(target: ClearTarget) {
+    filterDecisions(cleared(decisionFilter, target));
+    overlay.querySelector<HTMLInputElement>('[data-dec-filter]')?.focus({ preventScroll: true });
+  }
+
+  function trackFilterHeight() {
+    stickyWatcher?.disconnect();
+    const form = overlay.querySelector<HTMLElement>('[data-dec-form]');
+    const body = overlay.querySelector<HTMLElement>('.sx-body');
+    if (!form || !body) return;
+    const sync = () => body.style.setProperty('--dx-filter-h', `${form.getBoundingClientRect().height}px`);
+    sync();
+    if (typeof ResizeObserver === 'undefined') return;
+    stickyWatcher = new ResizeObserver(sync);
+    stickyWatcher.observe(form);
   }
 
   function copyDecision(button: HTMLElement) {
@@ -178,6 +194,7 @@ function mountSections(host: SectionsHost, remembered: string): SectionsControll
     if (btn.hasAttribute('data-close')) setOpen(null);
     else if (btn.hasAttribute('data-code')) host.onOpenCode?.(btn.getAttribute('data-code') ?? '', btn.getAttribute('data-symbol') ?? '');
     else if (btn.hasAttribute('data-copy')) copyDecision(btn);
+    else if (btn.hasAttribute('data-dec-clear')) clearDecisionFilter(btn.getAttribute('data-dec-clear') as ClearTarget);
     else if (btn.hasAttribute('data-entity')) jumpToEntity(btn.getAttribute('data-entity') ?? '');
     else if (btn.hasAttribute('data-cite')) {
       const path = btn.getAttribute('data-cite') ?? '';
@@ -188,8 +205,11 @@ function mountSections(host: SectionsHost, remembered: string): SectionsControll
 
   function updateFilters(ev: Event) {
     const target = ev.target as Element;
-    if (target.matches('[data-dec-filter]')) filterDecisions((target as HTMLInputElement).value);
-    else if (target.matches('[data-dec-kind-input]')) filterDecisions(decisionQuery, (target as HTMLInputElement).value as KindFilter);
+    if (target.matches('[data-dec-filter]')) {
+      if (ev.type !== 'change') filterDecisions({ ...decisionFilter, query: (target as HTMLInputElement).value });
+    }
+    else if (target.matches('[data-dec-kind-input]')) filterDecisions({ ...decisionFilter, kind: (target as HTMLInputElement).value as KindFilter });
+    else if (target.matches('[data-dec-importance-input]')) filterDecisions({ ...decisionFilter, importance: (target as HTMLInputElement).value as ImportanceFilter });
     else updateDbFilters(ev);
   }
 
