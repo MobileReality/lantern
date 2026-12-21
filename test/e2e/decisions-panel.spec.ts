@@ -110,14 +110,17 @@ test('this repo\'s real map declares what the checks below rely on', () => {
   expect(declaredGroups(map).size).toBeGreaterThan(1);
 });
 
-test('the core band comes first and each group lists its niche entries last', async () => {
+test('the decisions band comes first, the core band right after it, and each group lists its niche entries last', async () => {
   const page = harness.page;
   const all = locatedOf(map);
   const core = keysOf(withImportance(all, PRIMITIVE_IMPORTANCE.core));
   const shown = await shownKeys(page);
-  expect(shown.slice(0, core.length)).toEqual(core);
+  const adrKeys = map.adrs.map((a: LanternAdr) => `adr:${a.slug}`);
+  expect(await keysIn(page, ADR_KIND)).toHaveLength(adrKeys.length);
+  expect(shown.slice(adrKeys.length, adrKeys.length + core.length)).toEqual(core);
   expect(await keysIn(page, 'core')).toEqual(core);
-  await expect(page.locator('.dx-group').first()).toHaveAttribute('data-dec-group', 'core');
+  await expect(page.locator('.dx-group').nth(0)).toHaveAttribute('data-dec-group', ADR_KIND);
+  await expect(page.locator('.dx-group').nth(1)).toHaveAttribute('data-dec-group', 'core');
 
   for (const [id] of declaredGroups(map)) {
     const members = all.filter((l) => l.entry.group === id && l.entry.importance !== PRIMITIVE_IMPORTANCE.core);

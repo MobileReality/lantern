@@ -92,11 +92,12 @@ describe('decisions panel order', () => {
   });
 
   describe('a map with core primitives and groups', () => {
-    it('puts the core band first, then the groups in declared order, then Other, decisions and not primitives', () => {
+    it('puts the decisions band first, then core, the groups in declared order, Other and not primitives', () => {
       const root = mountMap({ sections: [STRUCTURED], adrs: ADRS });
-      expect(bandIds(root)).toEqual(['core', 'g:tests', 'g:app', 'other', 'adr', 'notprim']);
-      expect(headings(root)).toEqual(['Core', 'Tests', 'App UI', 'Other', 'Decisions', 'Not primitives']);
-      expect(shown(root).slice(0, 3)).toEqual(['a-core', 'z-core', 'loose-core']);
+      expect(bandIds(root)).toEqual(['adr', 'core', 'g:tests', 'g:app', 'other', 'notprim']);
+      expect(headings(root)).toEqual(['Decisions', 'Core', 'Tests', 'App UI', 'Other', 'Not primitives']);
+      expect(shown(root).slice(0, 3)).toEqual(['new-proposal', 'newest-accepted', 'first-accepted']);
+      expect(shown(root).slice(3, 6)).toEqual(['a-core', 'z-core', 'loose-core']);
     });
 
     it('shows each entry once: a core entry is not repeated in its group', () => {
@@ -118,7 +119,7 @@ describe('decisions panel order', () => {
     it('counts each group and labels it', () => {
       const root = mountMap({ sections: [STRUCTURED], adrs: ADRS });
       const counts = [...overlay(root).querySelectorAll('.dx-group')].map((g) => [g.getAttribute('data-dec-group'), q(g as HTMLElement, '.dx-group-count').textContent]);
-      expect(counts).toEqual([['core', '3'], ['g:tests', '2'], ['g:app', '3'], ['other', '2'], ['adr', '3'], ['notprim', '2']]);
+      expect(counts).toEqual([['adr', '3'], ['core', '3'], ['g:tests', '2'], ['g:app', '3'], ['other', '2'], ['notprim', '2']]);
     });
 
     it('names the group quietly on a core row and a not-primitive row, and nowhere else in a row', () => {
