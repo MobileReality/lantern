@@ -1,0 +1,41 @@
+lantern-pr 1
+# 229
+#title ci: run the Decisions panel and PR review e2e suites
+#url https://github.com/MobileReality/lantern/pull/229
+#branch chore/ci-decisions-pr-review-e2e
+#base feat/primitives-and-adr
+#opened 2026-12-21
+#head 4c3a92514f0ce68b3c43bcda15887d9e1b2cb0f7
+#describe what The CI e2e job also runs the Decisions panel and the pull request review Playwright suites, so a PR that breaks either screen goes red.
+#describe before Both suites passed locally but nobody ran them on a pull request.
+#describe after Two new e2e steps run under xvfb on every pull request; the workflow test pins them.
+#describe verified typecheck, lint, the workflow tests and both e2e suites locally; the Linux proof is this PR's own e2e run.
+#primitive used pr-review-e2e
+~ .github/workflows/ci.yml
+~ CONTRIBUTING.md
+~ README.md
+~ test/ci-workflow.test.ts
+#order .github/workflows/ci.yml
+#order test/ci-workflow.test.ts
+#order CONTRIBUTING.md
+#order README.md
+#story A broken screen fails the pull request
+#step actor A contributor
+#step action opens a pull request
+#step subject the e2e check
+#file .github/workflows/ci.yml
+#file test/ci-workflow.test.ts
+#below interaction The Decisions panel and review screen are tested on every PR
+#below consequence Only run by hand => Red check when either screen breaks
+#guide CI now runs the Decisions panel and pull request review e2e suites.
+#risk low Only CI and docs change; the specs and app code are untouched, so the risk is a red check on Linux.
+#gstep careful The e2e job runs both suites
+#gwhy This is the change: two steps written like their siblings so a broken screen turns the PR red.
+#ghunk .github/workflows/ci.yml
+#gstep skim The workflow test pins them
+#gwhy The test fails if either script is dropped or reordered.
+#ghunk test/ci-workflow.test.ts
+#gstep skim Docs name the suites
+#gwhy The docs that list what CI runs stay true.
+#ghunk CONTRIBUTING.md
+#ghunk README.md
