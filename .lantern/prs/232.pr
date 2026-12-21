@@ -1,0 +1,204 @@
+lantern-pr 1
+# 232
+#title feat: list a pull request's decisions and primitives in the ledger and the left panel
+#url https://github.com/MobileReality/lantern/pull/232
+#branch feat/decisions-list-in-ledger
+#base feat/primitives-and-adr
+#opened 2026-12-21
+#head 25892952882d356b9044dc945e41d626fb4a0455
+#describe what The primitives and decisions a pull request records are one tidy list: in the Ledger right under the purpose, and in the left panel under the title card for the guide, file list and flow views.
+#describe what The list is there as soon as the pull request opens, no file to pick; the old row above the code, which overlapped, is gone.
+#describe what Clicking an entry opens it in the Decisions panel, expanded and clear of the sticky heading; closing the panel keeps the Ledger where it was.
+#describe before A row above the code showed only after a file was picked; on #226 four entries overlapped, and a decision-only pull request (#220) showed nothing.
+#describe after Decisions first, then core, normal and niche primitives; name strongest, what the pull request did quiet, changes marked; five entries with Show all for more (#212 has 38); columns in the Ledger, one column when narrow.
+#describe verified pnpm typecheck, test:graph:typecheck and lint pass; test:pr-review:e2e and test:decisions:e2e pass; one full pnpm test passes.
+#describe verified The e2e spec opens real records #226, #220 and #212 and fails on the base.
+#primitive used message-catalogue
+#primitive used decision-kind-constants
+#primitive used tooltips-popovers
+#primitive used pr-review-e2e
++ docs/screenshots/pr-decisions/after-adr-only-files.png
++ docs/screenshots/pr-decisions/after-many-guide-all.png
++ docs/screenshots/pr-decisions/after-many-guide-collapsed.png
++ docs/screenshots/pr-decisions/after-many-ledger-all.png
++ docs/screenshots/pr-decisions/after-many-ledger-narrow.png
++ docs/screenshots/pr-decisions/after-many-ledger.png
++ docs/screenshots/pr-decisions/after-narrow-panel.png
++ docs/screenshots/pr-decisions/after-several-guide.png
++ docs/screenshots/pr-decisions/after-several-ledger-narrow.png
++ docs/screenshots/pr-decisions/after-several-ledger-open.png
++ docs/screenshots/pr-decisions/after-several-ledger.png
++ docs/screenshots/pr-decisions/before-adr-only-guide.png
++ docs/screenshots/pr-decisions/before-many-guide.png
++ docs/screenshots/pr-decisions/before-many-ledger-narrow.png
++ docs/screenshots/pr-decisions/before-many-ledger.png
++ docs/screenshots/pr-decisions/before-narrow-panel.png
++ docs/screenshots/pr-decisions/before-several-guide.png
++ docs/screenshots/pr-decisions/before-several-ledger-narrow.png
++ docs/screenshots/pr-decisions/before-several-ledger.png
++ src/renderer/lib/lanterndecisionlist.ts
++ test/lantern-decision-list-view.test.ts
++ test/lantern-decision-list.test.ts
+~ src/renderer/lantern-guide.css
+~ src/renderer/lantern-ledger.css
+~ src/renderer/lantern-sections.css
+~ src/renderer/lib/lanternledgerhost.ts
+~ src/renderer/lib/lanternledgerview.ts
+~ src/renderer/lib/lanternprpanel.ts
+~ src/renderer/lib/lanternreview.ts
+~ src/renderer/lib/lanternsections/controller.ts
+~ src/renderer/lib/lanternview.ts
+~ src/shared/lang/en/messages.json
+~ test/e2e/app/renderer.ts
+~ test/e2e/pr-review-decisions.spec.ts
+~ test/e2e/support/graph-harness.ts
+~ test/e2e/support/real-map-entry.ts
+~ test/e2e/support/real-map.ts
+- src/renderer/lib/lanterndecisionrow.ts
+- test/lantern-decision-row.test.ts
+#order src/renderer/lib/lanterndecisionlist.ts
+#order src/shared/lang/en/messages.json
+#order src/renderer/lib/lanternsections/controller.ts
+#order src/renderer/lib/lanternview.ts
+#order src/renderer/lib/lanternprpanel.ts
+#order src/renderer/lib/lanternledgerview.ts
+#order src/renderer/lib/lanternledgerhost.ts
+#order src/renderer/lib/lanternreview.ts
+#order src/renderer/lib/lanterndecisionrow.ts
+#order src/renderer/lantern-guide.css
+#order src/renderer/lantern-ledger.css
+#order src/renderer/lantern-sections.css
+#order test/lantern-decision-list.test.ts
+#order test/lantern-decision-list-view.test.ts
+#order test/lantern-decision-row.test.ts
+#order test/e2e/pr-review-decisions.spec.ts
+#order test/e2e/support/real-map-entry.ts
+#order test/e2e/support/real-map.ts
+#order test/e2e/support/graph-harness.ts
+#order test/e2e/app/renderer.ts
+#order docs/screenshots/pr-decisions/before-several-ledger.png
+#order docs/screenshots/pr-decisions/after-several-ledger.png
+#order docs/screenshots/pr-decisions/before-many-ledger.png
+#order docs/screenshots/pr-decisions/after-many-ledger.png
+#order docs/screenshots/pr-decisions/after-many-ledger-all.png
+#order docs/screenshots/pr-decisions/before-several-ledger-narrow.png
+#order docs/screenshots/pr-decisions/after-several-ledger-narrow.png
+#order docs/screenshots/pr-decisions/before-many-ledger-narrow.png
+#order docs/screenshots/pr-decisions/after-many-ledger-narrow.png
+#order docs/screenshots/pr-decisions/after-several-ledger-open.png
+#order docs/screenshots/pr-decisions/before-several-guide.png
+#order docs/screenshots/pr-decisions/after-several-guide.png
+#order docs/screenshots/pr-decisions/before-adr-only-guide.png
+#order docs/screenshots/pr-decisions/after-adr-only-files.png
+#order docs/screenshots/pr-decisions/before-many-guide.png
+#order docs/screenshots/pr-decisions/after-many-guide-collapsed.png
+#order docs/screenshots/pr-decisions/after-many-guide-all.png
+#order docs/screenshots/pr-decisions/before-narrow-panel.png
+#order docs/screenshots/pr-decisions/after-narrow-panel.png
+#reason docs/screenshots/pr-decisions/after-adr-only-files.png Lockfile, asset or generated file; nothing to reason about beyond its source.
+#reason docs/screenshots/pr-decisions/after-many-guide-all.png Lockfile, asset or generated file; nothing to reason about beyond its source.
+#reason docs/screenshots/pr-decisions/after-many-guide-collapsed.png Lockfile, asset or generated file; nothing to reason about beyond its source.
+#reason docs/screenshots/pr-decisions/after-many-ledger-all.png Lockfile, asset or generated file; nothing to reason about beyond its source.
+#reason docs/screenshots/pr-decisions/after-many-ledger-narrow.png Lockfile, asset or generated file; nothing to reason about beyond its source.
+#reason docs/screenshots/pr-decisions/after-many-ledger.png Lockfile, asset or generated file; nothing to reason about beyond its source.
+#reason docs/screenshots/pr-decisions/after-narrow-panel.png Lockfile, asset or generated file; nothing to reason about beyond its source.
+#reason docs/screenshots/pr-decisions/after-several-guide.png Lockfile, asset or generated file; nothing to reason about beyond its source.
+#reason docs/screenshots/pr-decisions/after-several-ledger-narrow.png Lockfile, asset or generated file; nothing to reason about beyond its source.
+#reason docs/screenshots/pr-decisions/after-several-ledger-open.png Lockfile, asset or generated file; nothing to reason about beyond its source.
+#reason docs/screenshots/pr-decisions/after-several-ledger.png Lockfile, asset or generated file; nothing to reason about beyond its source.
+#reason docs/screenshots/pr-decisions/before-adr-only-guide.png Lockfile, asset or generated file; nothing to reason about beyond its source.
+#reason docs/screenshots/pr-decisions/before-many-guide.png Lockfile, asset or generated file; nothing to reason about beyond its source.
+#reason docs/screenshots/pr-decisions/before-many-ledger-narrow.png Lockfile, asset or generated file; nothing to reason about beyond its source.
+#reason docs/screenshots/pr-decisions/before-many-ledger.png Lockfile, asset or generated file; nothing to reason about beyond its source.
+#reason docs/screenshots/pr-decisions/before-narrow-panel.png Lockfile, asset or generated file; nothing to reason about beyond its source.
+#reason docs/screenshots/pr-decisions/before-several-guide.png Lockfile, asset or generated file; nothing to reason about beyond its source.
+#reason docs/screenshots/pr-decisions/before-several-ledger-narrow.png Lockfile, asset or generated file; nothing to reason about beyond its source.
+#reason docs/screenshots/pr-decisions/before-several-ledger.png Lockfile, asset or generated file; nothing to reason about beyond its source.
+#story A reviewer opens a pull request in the Ledger
+#step actor A reviewer
+#step action opens the Ledger of
+#file src/renderer/lib/lanternledgerview.ts
+#file src/renderer/lib/lanternledgerhost.ts
+#step subject a pull request that used primitives or added a decision
+#file src/renderer/lib/lanterndecisionlist.ts
+#file test/e2e/pr-review-decisions.spec.ts
+#below actor The reviewer
+#below interaction sees every decision and primitive right under the purpose, no file picked
+#file src/renderer/lantern-ledger.css
+#below consequence a row above the code, only after picking a file, entries overlapping => one tidy list at the top of the Ledger, in columns when there is room
+#story A reviewer reads the guide or the file list
+#step actor A reviewer
+#step action opens in the left panel
+#file src/renderer/lib/lanternview.ts
+#file src/renderer/lib/lanternprpanel.ts
+#step subject a pull request with or without files
+#file src/renderer/lantern-guide.css
+#below actor The reviewer
+#below interaction sees the list under the title card, five entries and a Show all toggle
+#file src/renderer/lib/lanterndecisionlist.ts
+#below consequence a decision-only pull request showed nothing => its decision is listed even with no file to pick
+#story A reviewer opens one entry
+#step actor A reviewer
+#step action clicks an entry of
+#file src/renderer/lib/lanternsections/controller.ts
+#step subject the list of decisions and primitives
+#file test/lantern-decision-list-view.test.ts
+#below actor The reviewer
+#below interaction reads it expanded in the Decisions panel, clear of the sticky heading
+#file src/renderer/lantern-sections.css
+#below consequence details only in a hover tip => the full entry one click away, and Escape returns to the same place
+#guide The primitives and decisions of a pull request become one tidy list, in the Ledger and under the left panel's title card, openable in the Decisions panel.
+#risk low Renderer-only presentation of data the loader already provides; Copy text and the record format are untouched.
+#gstep careful One list built from the record
+#gwhy Every place shows the same list, so order, level and what the pull request did are decided once here. The old row is deleted with it.
+#ghunk src/renderer/lib/lanterndecisionlist.ts
+#ghunk src/renderer/lib/lanterndecisionrow.ts
+#ghunk src/shared/lang/en/messages.json
+#gstep careful A click opens the entry in the Decisions panel
+#gwhy The panel expands the entry, clears a filter that hides it and scrolls it clear of the sticky heading.
+#ghunk src/renderer/lib/lanternsections/controller.ts
+#ghunk src/renderer/lantern-sections.css
+#gstep careful Placed in the Ledger and under the title card
+#gwhy The Ledger takes the list after its purpose, the left panel under the header card; the review pane no longer carries a row.
+#ghunk src/renderer/lib/lanternview.ts
+#ghunk src/renderer/lib/lanternprpanel.ts
+#ghunk src/renderer/lib/lanternledgerview.ts
+#ghunk src/renderer/lib/lanternledgerhost.ts
+#ghunk src/renderer/lib/lanternreview.ts
+#gstep skim How the list looks
+#gwhy Name strongest, quiet detail, a bar on core, columns in the Ledger and a stacked detail when narrow.
+#ghunk src/renderer/lantern-guide.css
+#ghunk src/renderer/lantern-ledger.css
+#gstep skim The harness can open real records with their facts
+#gwhy The demo pull request had two short entries and hid the overlap; the real fixture now also reads each record's facts and takes a fixed clock.
+#ghunk test/e2e/support/real-map-entry.ts
+#ghunk test/e2e/support/real-map.ts
+#ghunk test/e2e/support/graph-harness.ts
+#ghunk test/e2e/app/renderer.ts
+#gstep skim Tests on the demo and on #226, #220 and #212
+#gwhy They fail on the base: nothing shows before a file is picked, and a decision-only pull request shows nothing.
+#ghunk test/e2e/pr-review-decisions.spec.ts
+#ghunk test/lantern-decision-list.test.ts
+#ghunk test/lantern-decision-list-view.test.ts
+#ghunk test/lantern-decision-row.test.ts
+#gstep skim Before and after screenshots
+#gwhy Taken from the same real records on the base and on this change, wide and narrow.
+#ghunk docs/screenshots/pr-decisions/before-several-guide.png
+#ghunk docs/screenshots/pr-decisions/before-adr-only-guide.png
+#ghunk docs/screenshots/pr-decisions/before-many-guide.png
+#ghunk docs/screenshots/pr-decisions/before-narrow-panel.png
+#ghunk docs/screenshots/pr-decisions/before-several-ledger.png
+#ghunk docs/screenshots/pr-decisions/before-many-ledger.png
+#ghunk docs/screenshots/pr-decisions/before-several-ledger-narrow.png
+#ghunk docs/screenshots/pr-decisions/before-many-ledger-narrow.png
+#ghunk docs/screenshots/pr-decisions/after-several-guide.png
+#ghunk docs/screenshots/pr-decisions/after-adr-only-files.png
+#ghunk docs/screenshots/pr-decisions/after-many-guide-collapsed.png
+#ghunk docs/screenshots/pr-decisions/after-many-guide-all.png
+#ghunk docs/screenshots/pr-decisions/after-narrow-panel.png
+#ghunk docs/screenshots/pr-decisions/after-several-ledger.png
+#ghunk docs/screenshots/pr-decisions/after-many-ledger.png
+#ghunk docs/screenshots/pr-decisions/after-many-ledger-all.png
+#ghunk docs/screenshots/pr-decisions/after-several-ledger-narrow.png
+#ghunk docs/screenshots/pr-decisions/after-many-ledger-narrow.png
+#ghunk docs/screenshots/pr-decisions/after-several-ledger-open.png
