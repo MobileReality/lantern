@@ -20,6 +20,7 @@ export const PRIM_KIND = 'prim';
 export const NOT_PRIM_KIND = 'notprim';
 export const GROUP_KIND = 'group';
 export const GROUP_PREFIX = 'in:';
+export const GROUPS_FROM = 6;
 export const IMPORTANCE = Object.freeze({ CORE: 'core', NORMAL: 'normal', NICHE: 'niche' });
 export const IMPORTANCE_WORDS = Object.freeze([IMPORTANCE.CORE, IMPORTANCE.NICHE]);
 export const IMPORTANCE_RANK = Object.freeze({ [IMPORTANCE.CORE]: 0, [IMPORTANCE.NORMAL]: 1, [IMPORTANCE.NICHE]: 2 });
@@ -270,7 +271,11 @@ function checkGroups(section, errors, warnings) {
         if (declared.includes(item.group)) used.add(item.group);
         else errors.push(`${item.where}: group "${item.group}" is not declared; ${GROUP_PREFIX}<group> must name a declared group (${declared.join(', ') || 'none declared'}), declare it with "${GROUP_KIND} ${item.group}" and a label`);
     }
-    if (!declared.length) return;
+    if (!declared.length) {
+        const entries = section.items.filter((i) => i.kind === PRIM_KIND || i.kind === NOT_PRIM_KIND).length;
+        if (entries >= GROUPS_FROM) warnings.push(`${section.file}: ${entries} entries and no group declared; from ${GROUPS_FROM} entries on add "${GROUP_KIND} <id>" lines (3 to 8, each with a label) and ${GROUP_PREFIX}<group> on every ${PRIM_KIND}`);
+        return;
+    }
     for (const item of section.items) {
         if (item.kind === PRIM_KIND && item.group === null) warnings.push(`${item.where}: primitive "${item.args.id}" has no group; add ${GROUP_PREFIX}<group> (${declared.join(', ')})`);
     }

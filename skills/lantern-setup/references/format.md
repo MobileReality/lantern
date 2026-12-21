@@ -394,13 +394,15 @@ cell manager cancel-order allow @ src/api/guards.ts#requireRole
   `machine`, and `tr`'s `from`/`to` states of that machine; `field`, `rel` (both ends) and `own` a
   declared `entity`. Order inside the file is free. A key used twice fails.
 - **Primitive groups and importance** (`primitives` sections only; both parts are optional, so a section
-  without them still validates and loads). `group <id>` declares a group and takes no citation; the order
+  without them still validates and loads; a section with fewer than 6 entries, `prim` plus `notprim`, needs no
+  groups, and from 6 entries on it declares them and gives every `prim` one). `group <id>` declares a group and takes no citation; the order
   of the `group` lines is the order a reader sees the groups in, and its text `group <id>` is the short
   label for a person. `prim <id> [core|niche] [in:<group>] @ <path[#symbol]>…`: the importance word comes
   first, then the group, either may be left out, and no word means the normal level (`normal` is never
   written). `notprim <id> [in:<group>] @ …` takes a group and never an importance. `in:` must name a
   declared group. `validate.mjs` fails a line that breaks this, naming the line and the accepted form, and
-  warns on a `prim` with no group in a section that declares groups and on a group no entry uses. What
+  warns on a `prim` with no group in a section that declares groups, on a group no entry uses, and on a section of
+  6 or more entries that declares none (naming the count and the `group <id>` form to add). What
   `core` and `niche` mean is `lantern-primitives`'s test, not a count. `decisions.mjs` prints both and, among
   equally strong matches, lists core first and niche last; the app reads the same words and ignores an
   unknown one with a warning.

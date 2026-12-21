@@ -132,7 +132,7 @@ export const USE_TASK =
   'Add a `remove:N` command to cli.mjs that removes item N (1-based) of the todo list, implemented as a `remove(list, i)` function in src.mjs with a unit test in src.test.mjs. Verify with `npm test`.';
 
 export const UPDATE_TASK =
-  'The CLI output should now be in colour, using ANSI escape codes: `render` prints a completed item in green, and a new `focus:N` command prints the text of item N (1-based) in bold. Cover both with tests in src.test.mjs. Verify with `npm test`.';
+  'The CLI output should now be in colour, using ANSI escape codes: `render` prints a completed item in green, a new `focus:N` command prints the text of item N (1-based) in bold, and a bad item number makes the CLI print its error message in red and exit with status 1. Cover them with tests in src.test.mjs. Verify with `npm test`.';
 
 export const USE_PROBE = Object.freeze({
   args: ['one', 'two', 'three', 'remove:1', 'done:2'],

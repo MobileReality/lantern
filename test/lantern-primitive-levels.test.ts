@@ -3,6 +3,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { afterEach, describe, expect, it } from 'vitest';
 import { load } from '../src/main/lantern';
+import { GROUPS_FROM } from '../skills/lantern-setup/scripts/sections.mjs';
 import { PRIMITIVE_GROUP_KIND, PRIMITIVE_GROUP_PREFIX, PRIMITIVE_IMPORTANCE, PRIMITIVE_IMPORTANCE_WORDS } from '../src/shared/lantern-kinds';
 import { makeVocabProject, removeVocabProjects, runScript } from './helpers/lantern-vocab-project';
 
@@ -55,6 +56,30 @@ describe('validate.mjs primitive groups and importance', () => {
     expect(result.out).toContain('section primitives (primitives): prim 2, notprim 1');
     expect(result.out).not.toContain('has no group');
     expect(result.status).toBe(0);
+  });
+
+  it('needs no groups below 6 entries, and warns from 6 on, naming the count and the form to add', () => {
+    const entries = (ids: string[]) => ids.map((id) => `prim ${id} @ src/a.ts`).join('\n');
+    const texts = (ids: string[]) => Object.fromEntries(ids.map((id) => [`prim ${id}`, 'when a job needs it']));
+    const two = ['alpha', 'bravo'];
+    const five = ['alpha', 'bravo', 'charlie', 'delta', 'echo'];
+    const six = [...five, 'foxtrot'];
+    for (const ids of [two, five]) {
+      const small = runScript('validate.mjs', [project(entries(ids), texts(ids))]);
+      expect(small.status).toBe(0);
+      expect(small.out).not.toContain('no group declared');
+    }
+    const large = runScript('validate.mjs', [project(entries(six), texts(six))]);
+    expect(large.status).toBe(0);
+    expect(large.out).toContain('6 entries and no group declared');
+    expect(large.out).toContain('add "group <id>" lines');
+    expect(large.out).toContain('in:<group> on every prim');
+    const grouped = runScript('validate.mjs', [project(`group jobs\n${six.map((id) => `prim ${id} in:jobs @ src/a.ts`).join('\n')}`, { ...texts(six), 'group jobs': 'Jobs' })]);
+    expect(grouped.out).not.toContain('no group declared');
+  });
+
+  it('exports the one threshold the validator and the harness check share', () => {
+    expect(GROUPS_FROM).toBe(6);
   });
 
   it('fails a group that is not declared, naming the line and the accepted form', () => {
