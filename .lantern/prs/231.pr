@@ -1,0 +1,85 @@
+lantern-pr 1
+# 231
+#title fix: one groups rule and an added primitive for the decisions e2e
+#url https://github.com/MobileReality/lantern/pull/231
+#branch fix/decisions-e2e-causes
+#base feat/primitives-and-adr
+#opened 2026-12-21
+#head 0a7a5ac34bb3a27e5bce59a0553ff054cda2b5f3
+#describe what Groups in a primitives section follow one rule: under 6 entries none are needed, from 6 on they are declared and every prim has one, with a validator warning otherwise.
+#describe what The decisions e2e update task now forces an added primitive on a new shared capability; an expanded primitive counts only when its cited definition really changed.
+#describe before A two-entry section without groups failed the harness, and a correct result that expanded render in place was rejected.
+#describe after The small section passes and a 6-entry one without groups warns; the update result needs an added primitive and accepts an expanded one beside it.
+#describe verified pnpm typecheck, pnpm lint, the decisions dry run, validate --settled and the full pnpm test, all green; nothing run live.
+~ scripts/e2e-delegate/README.md
+~ scripts/e2e-delegate/checks.mjs
+~ scripts/e2e-delegate/decisions-fixtures.mjs
+~ scripts/e2e-delegate/decisions-verify.mjs
+~ skills/lantern-delegate/protocol.md
+~ skills/lantern-primitives/README.md
+~ skills/lantern-primitives/SKILL.md
+~ skills/lantern-setup/references/format.md
+~ skills/lantern-setup/scripts/sections.mjs
+~ test/delegate-e2e-decisions.test.ts
+~ test/helpers/decisions-world.mjs
+~ test/lantern-primitive-levels.test.ts
+#order skills/lantern-setup/scripts/sections.mjs
+#order skills/lantern-setup/references/format.md
+#order skills/lantern-primitives/SKILL.md
+#order skills/lantern-primitives/README.md
+#order scripts/e2e-delegate/checks.mjs
+#order scripts/e2e-delegate/decisions-verify.mjs
+#order scripts/e2e-delegate/decisions-fixtures.mjs
+#order skills/lantern-delegate/protocol.md
+#order test/lantern-primitive-levels.test.ts
+#order test/delegate-e2e-decisions.test.ts
+#order test/helpers/decisions-world.mjs
+#order scripts/e2e-delegate/README.md
+#story A small primitives section needs no groups
+#step actor A map author
+#file skills/lantern-setup/scripts/sections.mjs
+#step action writes a primitives section
+#file skills/lantern-primitives/SKILL.md
+#step subject its groups
+#file test/lantern-primitive-levels.test.ts
+#below interaction Skips groups under 6 entries and is warned from 6
+#below consequence groups optional in practice => one rule from 6 entries on
+#story The decisions run demands an added primitive
+#step actor A maintainer
+#file scripts/e2e-delegate/decisions-fixtures.mjs
+#step action runs the decisions check
+#file scripts/e2e-delegate/decisions-verify.mjs
+#step subject the update project
+#file scripts/e2e-delegate/checks.mjs
+#file test/delegate-e2e-decisions.test.ts
+#below interaction Passes only when a new shared capability is recorded
+#below consequence a correct result was rejected => an added primitive is required
+#guide Groups follow one rule from 6 entries on, and the decisions update check needs an added primitive on a new shared capability.
+#risk low Only a validator warning and the offline-tested e2e checks change; nothing runs live.
+#gstep careful One groups rule
+#gwhy The threshold lives in one constant that validator and harness share, so the two cannot disagree again.
+#ghunk skills/lantern-setup/scripts/sections.mjs
+#ghunk scripts/e2e-delegate/checks.mjs +12
+#ghunk scripts/e2e-delegate/checks.mjs +511
+#ghunk scripts/e2e-delegate/checks.mjs +723-729
+#gstep careful The update result needs an added primitive
+#gwhy A correct in-place change was rejected before; now the check wants a new symbol called twice and judges an expanded entry by its real definition change.
+#ghunk scripts/e2e-delegate/checks.mjs +485
+#ghunk scripts/e2e-delegate/checks.mjs +517
+#ghunk scripts/e2e-delegate/checks.mjs +937-980
+#ghunk scripts/e2e-delegate/decisions-verify.mjs
+#ghunk scripts/e2e-delegate/decisions-fixtures.mjs
+#gstep skim The rule in the skills and docs
+#gwhy The agents and readers are told the same rule the code enforces, including the ADR slug wording.
+#ghunk skills/lantern-primitives/SKILL.md
+#ghunk skills/lantern-primitives/README.md
+#ghunk skills/lantern-setup/references/format.md
+#ghunk skills/lantern-delegate/protocol.md
+#ghunk scripts/e2e-delegate/README.md +140-145
+#ghunk scripts/e2e-delegate/README.md +157-163
+#ghunk scripts/e2e-delegate/README.md +191-194
+#gstep skim Offline proof
+#gwhy Tests for small and 6-entry sections, expanded with and without a real change, and the fake agent that plays the new scenario.
+#ghunk test/lantern-primitive-levels.test.ts
+#ghunk test/delegate-e2e-decisions.test.ts
+#ghunk test/helpers/decisions-world.mjs
