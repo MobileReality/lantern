@@ -1,7 +1,7 @@
 lantern 1
 # .github/workflows
 
-.github/workflows/ci.yml . infra f68ffb3dd7fb
+.github/workflows/ci.yml . infra f3825773c490
   > scripts/ci-shard-summary.mjs
   > scripts/check-linux-package.sh
 

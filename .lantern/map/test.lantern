@@ -53,7 +53,7 @@ test/bundled-skills-standalone.test.ts . test 112ded6f6ec4
 #feature skill-installer
   < scripts/lantern-bundle.mjs#BUNDLE_SKILLS
 
-test/ci-workflow.test.ts . test c2413001d3cc
+test/ci-workflow.test.ts . test 6c90f061ef0a
   < .github/workflows/ci.yml
   < package.json
 
