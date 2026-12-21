@@ -477,7 +477,7 @@ export function checkRecordShape(mode, { record, factsFiles, factsCheck }) {
   return result('record-shape', ok, ok ? `${mode}: the record carries ${carried.join(', ')}` : `${mode}: ${problems.join('; ')}`);
 }
 
-const DECISIONS_SCRIPT = /(?:^|\/)scripts\/decisions\.mjs$/;
+const DECISIONS_SCRIPT = /(?:^|\/)decisions\.mjs$/;
 const ANSI_ESCAPE = String.fromCharCode(27);
 const sgr = (code) => new RegExp(`${ANSI_ESCAPE}\\[(?:\\d+;)*${code}(?:;\\d+)*m`);
 const GREEN_CODE = sgr(32);
@@ -570,8 +570,8 @@ function flagValues(words, flag) {
 
 const SHELL_PREFIX = /^(?:\w+=\S*|do|then|else)$/;
 
-function scriptSegment(command, script) {
-  return splitPipeline(command).find(({ words }) => {
+function scriptSegments(command, script) {
+  return splitPipeline(withoutHeredocs(command)).filter(({ words }) => {
     const start = words.findIndex((word) => !SHELL_PREFIX.test(word));
     const [program, ...rest] = start === -1 ? [] : words.slice(start);
     return path.basename(program ?? '') === 'node' && rest.some((word) => script.test(word));
@@ -598,11 +598,11 @@ export function decisionsRuns(calls) {
   const runs = [];
   for (const call of calls) {
     if (call.name !== 'Bash' || typeof call.input?.command !== 'string') continue;
-    const segment = scriptSegment(call.input.command, DECISIONS_SCRIPT);
-    if (!segment) continue;
-    const files = flagValues(segment.words, '--file');
-    const features = flagValues(segment.words, '--feature');
-    if (files.length + features.length === 0) continue;
+    const asked = scriptSegments(call.input.command, DECISIONS_SCRIPT)
+      .map(({ words }) => ({ files: flagValues(words, '--file'), features: flagValues(words, '--feature') }))
+      .find((segment) => segment.files.length + segment.features.length > 0);
+    if (!asked) continue;
+    const { files, features } = asked;
     runs.push({ index: call.index, files, features, output: call.output, isError: call.isError, refs: call.isError ? [] : entryRefs(call.output) });
   }
   return runs;
@@ -611,7 +611,7 @@ export function decisionsRuns(calls) {
 export const answeringRuns = (runs) => runs.filter((run) => !run.isError && run.refs.length > 0);
 
 export function legacyRuns(calls) {
-  return calls.filter((call) => call.name === 'Bash' && typeof call.input?.command === 'string' && scriptSegment(call.input.command, LEGACY_SCRIPT));
+  return calls.filter((call) => call.name === 'Bash' && typeof call.input?.command === 'string' && scriptSegments(call.input.command, LEGACY_SCRIPT).length > 0);
 }
 
 export function relativeToProject(file, projectDir) {
@@ -631,6 +631,7 @@ export function redirectTargets(command) {
       else if (c === '\\' && quote === '"') i++;
     } else if (c === "'" || c === '"') quote = c;
     else if (c === '\\') i++;
+    else if (c === '#' && /\s/.test(command[i - 1] ?? ' ')) i = command.indexOf('\n', i) === -1 ? command.length : command.indexOf('\n', i);
     else if (c === '>' && !/[\d&]/.test(command[i - 1] ?? '')) {
       let j = i + (command[i + 1] === '>' ? 2 : 1);
       if (command[j] === '&') continue;
@@ -849,9 +850,13 @@ const definedName = (text) => DEFINITION.map((pattern) => pattern.exec(text)?.[1
 const newSymbolOf = (text) => NEW_SYMBOL.map((pattern) => pattern.exec(text)?.[1]).find(Boolean) ?? null;
 const isTestFile = (file) => /(?:^|\/)[^/]*\.test\.[cm]?[jt]sx?$|(?:^|\/)tests?\//.test(file);
 const CODE_FILE = /\.[cm]?[jt]sx?$/;
-const STRING_LITERAL = /'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|`(?:[^`\\]|\\.)*`/g;
+const TEMPLATE_LITERAL = /`(?:[^`\\]|\\.)*`/g;
+const TEMPLATE_EXPRESSION = /\$\{([^}]*)\}/g;
+const STRING_LITERAL = /'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"/g;
 
-export const codeOf = (text) => text.replace(STRING_LITERAL, "''").replace(/\/\/.*$/, '').trimEnd();
+const templateCode = (template) => ` ${[...template.matchAll(TEMPLATE_EXPRESSION)].map((match) => match[1]).join(' ; ')} `;
+
+export const codeOf = (text) => text.replace(TEMPLATE_LITERAL, templateCode).replace(STRING_LITERAL, "''").replace(/\/\/.*$/, '').trimEnd();
 
 const sourceLines = (lines) =>
   lines

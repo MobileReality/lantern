@@ -589,6 +589,24 @@ describe('pure checks fed plain data', () => {
     expect(checks.codeOf("const s = 'a // b'; // note")).toBe("const s = '';");
   });
 
+  it('a helper call inside a template literal still counts, its text does not', () => {
+    const bold = "--- a/cli.mjs\n+++ b/cli.mjs\n+else if (a.startsWith('focus:')) console.log(`${ANSI.bold}${list[positionToIndex(list, a.slice(6))].text}${ANSI.reset}`);\n";
+    expect(checks.callsHelper(bold, helper)).toBe(true);
+    expect(checks.callsHelper("--- a/cli.mjs\n+++ b/cli.mjs\n+console.log(`see positionToIndex(list, text) here`);\n", helper)).toBe(false);
+    expect(checks.codeOf('x = `a ${b(1)} c ${d}`;')).toBe('x =  b(1) ; d ;');
+  });
+
+  it('a heredoc or a comment with an apostrophe hides neither a decisions.mjs run nor a source write', () => {
+    const command = "cat > .ai/runs/x/PLAN.md <<'EOF'\nIt's a plan\nEOF\nnode /p/.claude/skills/lantern-setup/scripts/decisions.mjs --file src.mjs";
+    const runs = checks.decisionsRuns(checks.toolCalls([line(toolUse('d', 'Bash', { command })), line(toolResult('d', 'primitive item-position \u2014 x\n'))].join('\n')));
+    expect(checks.answeringRuns(runs)).toHaveLength(1);
+    const help = checks.decisionsRuns(checks.toolCalls([line(toolUse('h', 'Bash', { command: 'node /p/scripts/decisions.mjs --help; node /p/scripts/decisions.mjs --file src.mjs' })), line(toolResult('h', 'primitive a \u2014 x'))].join('\n')));
+    expect(help).toHaveLength(1);
+    expect(checks.decisionsRuns(checks.toolCalls(line(toolUse('v', 'Bash', { command: 'S=/p/lantern-setup/scripts; node $S/decisions.mjs --file a' })))).length).toBe(1);
+    const first = (command: string) => checks.firstSourceEdit(checks.toolCalls(line(toolUse('b', 'Bash', { command }))), '/w/projects/app')?.file ?? null;
+    expect(first("# let's add it\ncat > src.mjs <<'EOF'\nx\nEOF")).toBe('src.mjs');
+  });
+
   it('a decisions.mjs run counts behind an env assignment, in a loop or with --json output', () => {
     const run = (command: string, output = 'primitive item-position \u2014 x\n') => checks.decisionsRuns(checks.toolCalls([line(toolUse('d', 'Bash', { command })), line(toolResult('d', output))].join('\n')));
     expect(run('FOO=1 node /p/scripts/decisions.mjs --file a')).toHaveLength(1);
