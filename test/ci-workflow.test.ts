@@ -17,7 +17,7 @@ const JOBS = new Map(
 );
 const runStepsOf = (job: string) => [...(JOBS.get(job) ?? '').matchAll(/^\s*-?\s*run:\s*(.+?)\s*$/gm)].map((match) => match[1]);
 const USES_ALLOWED = /^(actions\/checkout|pnpm\/action-setup|actions\/setup-node|actions\/upload-artifact)@/;
-const E2E_SCRIPTS = ['test:integrations:e2e', 'test:tray:e2e', 'test:pr-host:e2e', 'test:skills:e2e'];
+const E2E_SCRIPTS = ['test:integrations:e2e', 'test:tray:e2e', 'test:pr-host:e2e', 'test:skills:e2e', 'test:decisions:e2e', 'test:pr-review:e2e'];
 const E2E_XVFB = 'xvfb-run -a --server-args="-screen 0 1920x1080x24"';
 const E2E_ALLOWED_RUN = [/^pnpm install --frozen-lockfile$/, /^sudo apt-get (update|install -y --no-install-recommends [\w .+-]+)$/, /^sudo sysctl -w kernel\.apparmor_restrict_unprivileged_userns=0$/];
 
