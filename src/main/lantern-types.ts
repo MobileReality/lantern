@@ -1,5 +1,5 @@
 import type { LanternBrokenPlan } from '../shared/lantern-plan-fix';
-import type { AdrAction, LanternAdrStatus, PRIMITIVES_SECTION, PrimitiveUse } from '@shared/lantern-kinds';
+import type { AdrAction, LanternAdrStatus, PRIMITIVES_SECTION, PrimitiveImportance, PrimitiveUse } from '@shared/lantern-kinds';
 import type { LanternPlanView } from './lantern-plan-view-types';
 
 type Arrow = '>' | '<' | '=' | '@';
@@ -164,21 +164,30 @@ interface FactsSection extends SectionBase {
   items: FactItem[];
 }
 
+interface PrimitiveGroup {
+  id: string;
+  label: string;
+}
+
 interface PrimitiveEntry {
   id: string;
   text: string;
   replaces: string;
+  importance: PrimitiveImportance;
+  group: string | null;
   cites: LanternCite[];
 }
 
 interface NotPrimitiveEntry {
   id: string;
   text: string;
+  group: string | null;
   cites: LanternCite[];
 }
 
 interface PrimitivesSection extends SectionBase {
   type: typeof PRIMITIVES_SECTION;
+  groups: PrimitiveGroup[];
   primitives: PrimitiveEntry[];
   notPrimitives: NotPrimitiveEntry[];
 }
@@ -401,6 +410,7 @@ export type {
   NotPrimitiveEntry,
   PlatformKind,
   PrimitiveEntry,
+  PrimitiveGroup,
   PrimitivesSection,
   RbacCell,
   RbacEntry,
