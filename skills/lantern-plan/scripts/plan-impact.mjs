@@ -122,7 +122,7 @@ const systemLine = (system) => say(LINE.IMPACT_SYSTEM, system);
 
 const decisionLine = (entry) => {
     const tags = [entry.importance === IMPORTANCE.NORMAL ? null : entry.importance, entry.groupLabel].filter(Boolean).join(', ');
-    return say(LINE.IMPACT_DECISION, { ...entry, tags: tags ? ` [${tags}]` : '' });
+    return say(LINE.IMPACT_DECISION, { ...entry, tags: tags ? say(LINE.IMPACT_DECISION_TAGS, { tags }) : '' });
 };
 
 export function formatImpact(result) {

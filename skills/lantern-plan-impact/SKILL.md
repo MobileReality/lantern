@@ -45,7 +45,7 @@ Read those entries before you write stages:
 - A stage that would break an **accepted** ADR either supersedes it (a new ADR as an item of the plan, written
   with `lantern-adr`) or is not done.
 - A stage **reuses** a listed primitive instead of planning a new one. A `notprimitive` entry says what not to build on.
-  A stage that goes around a `core` primitive needs a stated reason in the plan or is not done; a `niche` one is
+  A stage that goes around a `core` primitive needs a reason that holds, written in the plan ("simpler" is none), or is not done; a `niche` one is
   used only when its text names this situation.
 
 ## Write the section
