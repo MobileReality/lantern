@@ -23,7 +23,7 @@ interface ImpactReport {
   features: { id: string; area: string | null; seeds: number; dependents: number; dependencies: number }[];
   areas: { id: string; seeds: number; dependents: number; dependencies: number }[];
   systems: { id: string; files: number }[];
-  decisions: { entries: { kind: string; id: string; where: string; text: string }[]; omitted: number };
+  decisions: { entries: { kind: string; id: string; where: string; text: string; importance?: string; groupLabel?: string | null }[]; omitted: number };
 }
 
 let root: string;
@@ -68,6 +68,16 @@ describe('plan.mjs impact', () => {
       expect(out).toContain('primitive parse-pr (.lantern/sections/primitives.section): when a job reads a PR record');
       expect(out).toContain('adr keep-records (.lantern/adr/keep-records.adr): Keep records as files');
       expect(out).not.toContain('old-way');
+    });
+
+    it('prints a primitive importance and group, and carries both in the json', () => {
+      write(root, '.lantern/sections/primitives.section', 'lantern-section 1\n# primitives\ngroup prs\nprim parse-pr core in:prs @ src/main/lantern-prs.ts\n');
+      write(root, '.lantern/lang/en/sections/primitives.json', `${JSON.stringify({ text: { 'group prs': 'Pull requests', 'prim parse-pr': 'when a job reads a PR record' } })}\n`);
+      const out = runPlan(root, 'impact', '--file', 'src/main/lantern-prs.ts').stdout;
+      expect(out).toContain('primitive parse-pr [core, Pull requests] (.lantern/sections/primitives.section)');
+      const entry = impact('--file', 'src/main/lantern-prs.ts').decisions.entries[0];
+      expect(entry.importance).toBe('core');
+      expect(entry.groupLabel).toBe('Pull requests');
     });
 
     it('prints nothing and does not fail when the project has neither', () => {

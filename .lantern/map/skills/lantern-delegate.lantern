@@ -33,7 +33,7 @@ skills/lantern-delegate/SKILL.md . skill 54aad22d514f
   @ skills/lantern-sync/SKILL.md
   @ skills/lantern-sync/scripts/sync.mjs
 
-skills/lantern-delegate/protocol.md . skill ccc632fb39d7
+skills/lantern-delegate/protocol.md . skill bd00cfed8bed
 #feature delegate-runs
   @ skills/lantern-delegate-complex/agents/reviewer-complex.md
   @ skills/lantern-delegate/agents/reviewer.md

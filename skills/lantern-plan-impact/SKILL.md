@@ -37,13 +37,16 @@ node $P/scripts/plan.mjs impact --file skills/lantern-sync/scripts/sync.mjs --fi
 - **by feature**, **by area**: the same files rolled up with counts. Start the section from these.
 - **outside systems** the seeds talk to.
 - **primitives and decisions** that cite a seed or its feature: kind, id, where, one line of text. A deprecated
-  or superseded ADR never appears. None in the project: nothing is printed.
+  or superseded ADR never appears. None in the project: nothing is printed. A primitive also shows its
+  importance (`core` or `niche`; none means normal) and its group.
 
 Read those entries before you write stages:
 
 - A stage that would break an **accepted** ADR either supersedes it (a new ADR as an item of the plan, written
   with `lantern-adr`) or is not done.
 - A stage **reuses** a listed primitive instead of planning a new one. A `notprimitive` entry says what not to build on.
+  A stage that goes around a `core` primitive needs a reason that holds, written in the plan ("simpler" or "not needed" is none), or is not done; a `niche` one is
+  used only when its text names this situation.
 
 ## Write the section
 
