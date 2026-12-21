@@ -63,7 +63,7 @@ src/renderer/lantern-relation.css . style 22c56f6957c8
 src/renderer/lantern-review.css . style 680042e93693
 #feature review-screen
 
-src/renderer/lantern-sections.css . style 5a9a56a86009
+src/renderer/lantern-sections.css . style 643d5bc8165b
 #feature lantern-sections
 
 src/renderer/lantern-select.css . style 9680913c49d9

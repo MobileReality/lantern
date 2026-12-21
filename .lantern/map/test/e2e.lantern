@@ -1,9 +1,10 @@
 lantern 1
 # test/e2e
 
-test/e2e/decisions-panel.spec.ts . test 1bd49c4f0818
+test/e2e/decisions-panel.spec.ts . test 741efe7d949a
 #feature lantern-sections
   < src/shared/lantern-kinds.ts#ADR_STATUS
+  < src/shared/lantern-kinds.ts#PRIMITIVE_IMPORTANCE
   < test/e2e/support/graph-harness.ts#launchGraphHarness
   < test/e2e/support/real-map.ts#writeRealMap
 

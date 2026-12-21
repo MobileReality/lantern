@@ -14,6 +14,7 @@ import { rbacRenderer } from './rbac';
 import { statesRenderer } from './states';
 import { fieldText } from './common';
 import type { Renderer, SectionCtx } from './common';
+import { primitiveGroups } from './primitives';
 import { DECISIONS_PANEL, decisionEntries, decisionsBody, hasDecisions } from './search';
 import type { DecisionPanel } from './search';
 
@@ -79,7 +80,7 @@ function headHtml(kind: string, title: string, scope: string, count: string) {
 function overlayHtml(data: LanternMap, platform: string, sec: Panel, mapped: Set<string>, canOpenCode = false) {
   if (sec.type === 'decisions') {
     const entries = decisionsIn(data, platform, mapped, canOpenCode);
-    return `${headHtml(DECISIONS_LABEL, esc('Primitives and decisions'), '', `${entries.length} entries`)}<div class="sx-body">${decisionsBody(entries)}</div>`;
+    return `${headHtml(DECISIONS_LABEL, esc('Primitives and decisions'), '', `${entries.length} entries`)}<div class="sx-body">${decisionsBody(entries, primitiveGroups(data, platform))}</div>`;
   }
   const r = rendererOf(sec);
   const ctx: SectionCtx = { data, sec, mapped, canOpenCode };

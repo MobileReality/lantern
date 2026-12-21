@@ -11,11 +11,12 @@ const PRIMITIVES: PrimitivesSection = {
   platform: null,
   title: null,
   intro: null,
+  groups: [],
   primitives: [
-    { id: 'checkAccess', text: 'Use for every permission check', replaces: 'ad hoc role comparisons', cites: [cite('src/auth.ts', 'isAdmin')] },
-    { id: 'orderState', text: 'Use to move an order between states', replaces: '', cites: [cite('src/order.ts')] },
+    { id: 'checkAccess', text: 'Use for every permission check', replaces: 'ad hoc role comparisons', importance: 'normal', group: null, cites: [cite('src/auth.ts', 'isAdmin')] },
+    { id: 'orderState', text: 'Use to move an order between states', replaces: '', importance: 'normal', group: null, cites: [cite('src/order.ts')] },
   ],
-  notPrimitives: [{ id: 'legacyGuard', text: 'Half-finished migration, nobody calls it', cites: [cite('src/old.ts', null, false)] }],
+  notPrimitives: [{ id: 'legacyGuard', text: 'Half-finished migration, nobody calls it', group: null, cites: [cite('src/old.ts', null, false)] }],
 };
 
 const ADRS: LanternAdr[] = [

@@ -59,12 +59,18 @@ interface EntryShell {
   meta: string;
   detail: string;
   kind: string;
+  importance?: string | null;
+  where?: string;
+  quiet?: boolean;
 }
 
 function entryHtml(e: EntryShell) {
   const meta = e.meta ? `<span class="dx-meta">${esc(e.meta)}</span>` : '';
+  const where = e.where ? `<span class="dx-where">${esc(e.where)}</span>` : '';
+  const level = e.importance ? ` data-dec-importance="${esc(e.importance)}"` : '';
+  const quiet = e.quiet ? ' data-dec-quiet' : '';
   return (
-    `<article class="dx-entry" data-dec-kind="${esc(e.kind)}"><details class="dx-fold"><summary data-tip="${esc(e.tip)}"><span class="dx-chev" aria-hidden="true"></span><span class="sx-id">${esc(e.id)}</span><span class="dx-line">${e.line}</span><span class="dx-aside">${e.badges}${meta}</span></summary>` +
+    `<article class="dx-entry" data-dec-kind="${esc(e.kind)}"${level}${quiet}><details class="dx-fold"><summary data-tip="${esc(e.tip)}"><span class="dx-chev" aria-hidden="true"></span><span class="sx-id">${esc(e.id)}</span><span class="dx-line">${e.line}</span><span class="dx-aside">${where}${e.badges}${meta}</span></summary>` +
     `<div class="dx-detail">${e.detail}</div></details><button type="button" class="dx-copy" data-copy="${esc(e.key)}" aria-label="${esc(msg('decisions.copyAria', { id: e.id }))}" data-tip="${msg('decisions.copyTip')}">${msg('decisions.copy')}</button></article>`
   );
 }

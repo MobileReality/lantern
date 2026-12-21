@@ -41,7 +41,8 @@ const demoPrimitives: PrimitivesSection = {
   platform: null,
   title: null,
   intro: null,
-  primitives: [{ id: 'calculateOrderTotal', text: 'Use for any order total, never add prices by hand', replaces: 'inline reduce over item prices', cites: [{ path: 'src/pricing/calculate-order-total.ts', symbol: 'calculateOrderTotal', mapped: true }] }],
+  groups: [],
+  primitives: [{ id: 'calculateOrderTotal', text: 'Use for any order total, never add prices by hand', replaces: 'inline reduce over item prices', importance: 'normal', group: null, cites: [{ path: 'src/pricing/calculate-order-total.ts', symbol: 'calculateOrderTotal', mapped: true }] }],
   notPrimitives: [],
 };
 const demoAdr: LanternAdr = {
