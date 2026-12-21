@@ -15,8 +15,9 @@ const PRIMITIVES: PrimitivesSection = {
   platform: null,
   title: null,
   intro: null,
-  primitives: [{ id: 'checkAccess', text: 'Use for every permission check', replaces: 'ad hoc role comparisons', cites: [cite('src/auth.ts', 'isAdmin')] }],
-  notPrimitives: [{ id: 'legacyGuard', text: 'Half-finished migration', cites: [cite('src/old.ts', null, false)] }],
+  groups: [],
+  primitives: [{ id: 'checkAccess', text: 'Use for every permission check', replaces: 'ad hoc role comparisons', importance: 'normal', group: null, cites: [cite('src/auth.ts', 'isAdmin')] }],
+  notPrimitives: [{ id: 'legacyGuard', text: 'Half-finished migration', group: null, cites: [cite('src/old.ts', null, false)] }],
 };
 
 const ADR: LanternAdr = {
