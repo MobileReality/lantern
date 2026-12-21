@@ -1,41 +1,48 @@
 lantern-section 1
 # primitives
 
-prim pnpm-test @ vitest.config.ts package.json#vitest
-prim process-guard @ test/support/process-guard.ts#installProcessGuard test/setup-process-guard.ts
-prim event-loop-yield @ test/setup-yield.ts vitest.config.ts#maxWorkers
-prim popover-shim @ test/support/popover-shim.ts#showPopover test/setup-popover.ts
-prim test-worlds @ test/helpers/git-repo.ts#makeWorld test/helpers/git-repo.ts#makeWorldFrom test/helpers/git-repo.ts#copyTemplateFolder test/helpers/host-world.ts#makeHostWorld test/setup-template-worlds.ts test/support/balanced-sequencer.ts#BalancedSequencer test/support/shard-weights.json test/helpers/lantern-map.ts#mapOf test/helpers/setup-project.ts#makeSetupProject test/support/bundle-fixtures.ts#makeBundle test/helpers/fake-claude.ts#FAKE_CLAUDE_MODE test/helpers/fake-bitbucket.ts#startFakeBitbucket test/helpers/lantern-plan-world.ts#makeProject test/helpers/lantern-plan-world.ts#makeRemoteProject test/helpers/source-blocks.ts#functionBody test/e2e/support/overview.ts#openOverview
-prim graph-e2e @ package.json#test:graph:e2e test/e2e/toolbar-overview.spec.ts
-prim graph-macro-e2e @ package.json#test:graph:macro:e2e test/e2e/graph-macroview.spec.ts
-prim pr-review-e2e @ package.json#test:pr-review:e2e test/e2e/pr-review-demo.spec.ts test/e2e/app/main.cjs#LANTERN_GRAPH_GUIDE
-prim text-select-e2e @ package.json#test:text-select:e2e test/e2e/text-select.spec.ts
-prim lsp-e2e @ package.json#test:lsp:e2e test/e2e/lsp-semantic.spec.ts
-prim lsp-tests @ package.json#test:lsp
-prim skill-test @ package.json#skill-test scripts/skill-test/run.mjs test/lantern-delegate-delivery-flow.test.ts scripts/e2e-delegate/fake-lantern.mjs
-prim e2e-delegate @ package.json#e2e:delegate scripts/e2e-delegate/run.mjs
-prim provider-table @ src/shared/providers.ts#PROVIDERS test/bare-literals.test.ts
-prim pr-host-state @ src/main/lantern-host-status.ts#createHostStatus src/main/lantern-host-drivers.ts#DRIVERS src/main/lantern-host-github.ts#fetchGithubState src/main/lantern-host-account.ts#accountLookup test/lantern-host-status.test.ts test/lantern-host-github.test.ts
-prim kind-constants @ src/shared/auth-kinds.ts#AUTH_ERROR
-prim decision-kind-constants @ src/shared/lantern-kinds.ts#PRIMITIVE_KIND skills/lantern-setup/scripts/pr-decisions.mjs test/lantern-pr-parity.test.ts
-prim message-catalogue @ src/shared/lang/messages.ts#createMessages
-prim skill-message-catalogue @ skills/lantern-delegate/scripts/messages.json skills/lantern-delegate/scripts/messages.mjs#message test/lantern-delegate-messages.test.ts
-prim host-skill-call @ skills/lantern-delegate/scripts/host-skill.mjs#HOST_SKILL skills/lantern-delegate/scripts/preflight.mjs skills/lantern-delegate/scripts/pr-create.mjs test/lantern-delegate-host-skills.test.ts
-prim commit-identity @ skills/lantern-delegate/scripts/lantern-account.mjs#profileEmail skills/lantern-delegate/scripts/github/identity.mjs#resolveProfile test/lantern-delegate-commit-identity.test.ts
-prim pr-delivery-choice @ skills/lantern-delegate/scripts/preferences.mjs#DELIVERY
-prim integration-skills @ skills/lantern-jira/scripts/jira.mjs skills/lantern-bitbucket/scripts/bitbucket.mjs skills/lantern-github/scripts/github.mjs test/integration-skills-standalone.test.ts test/helpers/fake-host.ts
-prim credential-server @ src/main/auth/credential-server.ts#createCredentialServer src/main/auth/credential-socket.ts test/helpers/credential-world.ts test/credential-server.test.ts
-prim graph-toolbar @ src/renderer/lib/lanterntoolbar.ts#viewSwitchHtml test/e2e/toolbar-overview.spec.ts
-prim icons @ src/renderer/lib/provider-logo.ts#providerLogo test/icons.test.ts test/provider-logos.test.ts
-prim tooltips-popovers @ src/renderer/tooltip/index.ts#installTooltips src/renderer/popover/index.ts#mountPopover src/renderer/floating.css test/no-native-titles.test.ts
-prim dates @ src/renderer/lib/util.ts#formatDay
-prim path-aliases @ tsconfig.json#paths scripts/aliases.cjs test/path-aliases.test.ts
-prim bare-literal-guard @ test/bare-literals.test.ts#LOGIC_FILES
-prim extensions-config @ skills/lantern-delegate/scripts/extensions.mjs#readExtensions skills/lantern-delegate/scripts/required-skills.mjs#requiredSkills skills/lantern-delegate/scripts/bundled-skills.mjs src/main/extensions.ts#loadExtensionsPanel src/shared/extension-slots.ts test/extensions-config.test.ts test/lantern-delegate-required-skills.test.ts
-prim record-mode-setting @ src/main/extensions.ts#loadExtensionsPanel src/main/extensions-ipc.ts src/renderer/features/record-panel.ts test/extensions-record-mode.test.ts test/settings-record-panel.test.ts
-prim record-mode-reader @ skills/lantern-sync/scripts/record-mode.mjs#readRecordMode skills/lantern-sync/scripts/sync.mjs test/lantern-sync-record-mode.test.ts test/setup-record-mode.ts
-prim record-rules @ skills/lantern-sync/scripts/record-rules.mjs#recordRulesFile skills/lantern-sync/record/flow.md skills/lantern-sync/record/ledger.md skills/lantern-sync/record/both.md test/lantern-record-rules.test.ts
-prim plans-in-app @ src/main/lantern-plan.ts#parsePlanFile src/main/lantern-plans.ts#loadPlans src/main/lantern-plan-view.ts#planView src/renderer/lib/lanternplanimpact.ts#planImpactFiles src/renderer/lib/lanternplanfocus.ts#planFocus src/renderer/lib/lanternpronly.ts#planOnlySet src/renderer/lib/lanternplanfiles.ts#withPlanFiles src/shared/lantern-plan-messages.ts test/lantern-plan-view.test.ts test/lantern-plan-panel.test.ts test/lantern-plan-files.test.ts test/lantern-planning-view.test.ts
-prim delegate-permissions @ skills/lantern-delegate/scripts/permissions.mjs#REQUIRED_ALLOW
-prim edit-targets @ skills/lantern-delegate/scripts/permissions.mjs#EDIT_TARGETS test/delegate-edit-permissions.test.ts
-prim headless-runs @ src/main/agent.ts#allowedToolsFor src/main/lantern-run-gate.ts skills/lantern-setup/scripts/areas-required.mjs test/lantern-headless-permissions.test.ts test/lantern-run-flow.test.ts
+group tests
+group conventions
+group app-ui
+group delegates
+group accounts
+group e2e
+
+prim pnpm-test core in:tests @ vitest.config.ts package.json#vitest
+prim process-guard core in:tests @ test/support/process-guard.ts#installProcessGuard test/setup-process-guard.ts
+prim event-loop-yield core in:tests @ test/setup-yield.ts vitest.config.ts#maxWorkers
+prim popover-shim niche in:tests @ test/support/popover-shim.ts#showPopover test/setup-popover.ts
+prim test-worlds core in:tests @ test/helpers/git-repo.ts#makeWorld test/helpers/git-repo.ts#makeWorldFrom test/helpers/git-repo.ts#copyTemplateFolder test/helpers/host-world.ts#makeHostWorld test/setup-template-worlds.ts test/support/balanced-sequencer.ts#BalancedSequencer test/support/shard-weights.json test/helpers/lantern-map.ts#mapOf test/helpers/setup-project.ts#makeSetupProject test/support/bundle-fixtures.ts#makeBundle test/helpers/fake-claude.ts#FAKE_CLAUDE_MODE test/helpers/fake-bitbucket.ts#startFakeBitbucket test/helpers/lantern-plan-world.ts#makeProject test/helpers/lantern-plan-world.ts#makeRemoteProject test/helpers/source-blocks.ts#functionBody test/e2e/support/overview.ts#openOverview
+prim graph-e2e in:e2e @ package.json#test:graph:e2e test/e2e/toolbar-overview.spec.ts
+prim graph-macro-e2e niche in:e2e @ package.json#test:graph:macro:e2e test/e2e/graph-macroview.spec.ts
+prim pr-review-e2e niche in:e2e @ package.json#test:pr-review:e2e test/e2e/pr-review-demo.spec.ts test/e2e/app/main.cjs#LANTERN_GRAPH_GUIDE
+prim text-select-e2e niche in:e2e @ package.json#test:text-select:e2e test/e2e/text-select.spec.ts
+prim lsp-e2e niche in:e2e @ package.json#test:lsp:e2e test/e2e/lsp-semantic.spec.ts
+prim lsp-tests niche in:e2e @ package.json#test:lsp
+prim skill-test in:e2e @ package.json#skill-test scripts/skill-test/run.mjs test/lantern-delegate-delivery-flow.test.ts scripts/e2e-delegate/fake-lantern.mjs
+prim e2e-delegate niche in:e2e @ package.json#e2e:delegate scripts/e2e-delegate/run.mjs
+prim provider-table in:accounts @ src/shared/providers.ts#PROVIDERS test/bare-literals.test.ts
+prim pr-host-state in:accounts @ src/main/lantern-host-status.ts#createHostStatus src/main/lantern-host-drivers.ts#DRIVERS src/main/lantern-host-github.ts#fetchGithubState src/main/lantern-host-account.ts#accountLookup test/lantern-host-status.test.ts test/lantern-host-github.test.ts
+prim kind-constants in:conventions @ src/shared/auth-kinds.ts#AUTH_ERROR
+prim decision-kind-constants in:conventions @ src/shared/lantern-kinds.ts#PRIMITIVE_KIND skills/lantern-setup/scripts/pr-decisions.mjs test/lantern-pr-parity.test.ts
+prim message-catalogue in:app-ui @ src/shared/lang/messages.ts#createMessages
+prim skill-message-catalogue in:delegates @ skills/lantern-delegate/scripts/messages.json skills/lantern-delegate/scripts/messages.mjs#message test/lantern-delegate-messages.test.ts
+prim host-skill-call in:accounts @ skills/lantern-delegate/scripts/host-skill.mjs#HOST_SKILL skills/lantern-delegate/scripts/preflight.mjs skills/lantern-delegate/scripts/pr-create.mjs test/lantern-delegate-host-skills.test.ts
+prim commit-identity in:accounts @ skills/lantern-delegate/scripts/lantern-account.mjs#profileEmail skills/lantern-delegate/scripts/github/identity.mjs#resolveProfile test/lantern-delegate-commit-identity.test.ts
+prim pr-delivery-choice in:delegates @ skills/lantern-delegate/scripts/preferences.mjs#DELIVERY
+prim integration-skills in:accounts @ skills/lantern-jira/scripts/jira.mjs skills/lantern-bitbucket/scripts/bitbucket.mjs skills/lantern-github/scripts/github.mjs test/integration-skills-standalone.test.ts test/helpers/fake-host.ts
+prim credential-server niche in:accounts @ src/main/auth/credential-server.ts#createCredentialServer src/main/auth/credential-socket.ts test/helpers/credential-world.ts test/credential-server.test.ts
+prim graph-toolbar niche in:app-ui @ src/renderer/lib/lanterntoolbar.ts#viewSwitchHtml test/e2e/toolbar-overview.spec.ts
+prim icons in:app-ui @ src/renderer/lib/provider-logo.ts#providerLogo test/icons.test.ts test/provider-logos.test.ts
+prim tooltips-popovers in:app-ui @ src/renderer/tooltip/index.ts#installTooltips src/renderer/popover/index.ts#mountPopover src/renderer/floating.css test/no-native-titles.test.ts
+prim dates in:app-ui @ src/renderer/lib/util.ts#formatDay
+prim path-aliases in:conventions @ tsconfig.json#paths scripts/aliases.cjs test/path-aliases.test.ts
+prim bare-literal-guard niche in:conventions @ test/bare-literals.test.ts#LOGIC_FILES
+prim extensions-config in:delegates @ skills/lantern-delegate/scripts/extensions.mjs#readExtensions skills/lantern-delegate/scripts/required-skills.mjs#requiredSkills skills/lantern-delegate/scripts/bundled-skills.mjs src/main/extensions.ts#loadExtensionsPanel src/shared/extension-slots.ts test/extensions-config.test.ts test/lantern-delegate-required-skills.test.ts
+prim record-mode-setting in:delegates @ src/main/extensions.ts#loadExtensionsPanel src/main/extensions-ipc.ts src/renderer/features/record-panel.ts test/extensions-record-mode.test.ts test/settings-record-panel.test.ts
+prim record-mode-reader in:delegates @ skills/lantern-sync/scripts/record-mode.mjs#readRecordMode skills/lantern-sync/scripts/sync.mjs test/lantern-sync-record-mode.test.ts test/setup-record-mode.ts
+prim record-rules in:delegates @ skills/lantern-sync/scripts/record-rules.mjs#recordRulesFile skills/lantern-sync/record/flow.md skills/lantern-sync/record/ledger.md skills/lantern-sync/record/both.md test/lantern-record-rules.test.ts
+prim plans-in-app in:app-ui @ src/main/lantern-plan.ts#parsePlanFile src/main/lantern-plans.ts#loadPlans src/main/lantern-plan-view.ts#planView src/renderer/lib/lanternplanimpact.ts#planImpactFiles src/renderer/lib/lanternplanfocus.ts#planFocus src/renderer/lib/lanternpronly.ts#planOnlySet src/renderer/lib/lanternplanfiles.ts#withPlanFiles src/shared/lantern-plan-messages.ts test/lantern-plan-view.test.ts test/lantern-plan-panel.test.ts test/lantern-plan-files.test.ts test/lantern-planning-view.test.ts
+prim delegate-permissions in:delegates @ skills/lantern-delegate/scripts/permissions.mjs#REQUIRED_ALLOW
+prim edit-targets in:delegates @ skills/lantern-delegate/scripts/permissions.mjs#EDIT_TARGETS test/delegate-edit-permissions.test.ts
+prim headless-runs niche in:delegates @ src/main/agent.ts#allowedToolsFor src/main/lantern-run-gate.ts skills/lantern-setup/scripts/areas-required.mjs test/lantern-headless-permissions.test.ts test/lantern-run-flow.test.ts

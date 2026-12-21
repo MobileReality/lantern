@@ -1,5 +1,11 @@
 {
   "text": {
+    "group tests": "Tests",
+    "group conventions": "Shared code rules",
+    "group app-ui": "App UI",
+    "group delegates": "Delegates and skills",
+    "group accounts": "Accounts and code hosts",
+    "group e2e": "End-to-end checks",
     "prim pnpm-test": "The regression set every change keeps green with pnpm run typecheck: use for any change to src/, scripts/ or a skill's scripts; add the failing test next to the module's own, a new module gets test/<module>.test.ts. Node environment by default; a DOM test opts in with // @vitest-environment jsdom at the top of the file.",
     "prim pnpm-test replaces": "ad-hoc checks and tests placed away from the module they cover",
     "prim process-guard": "Installed for every test: throws when a test signals pid 0, 1 or -1. Never fake a child's pid as 1 and never disable it; a mocked pid-1 child once ran kill(-1, SIGKILL) and closed every app on the machine.",
