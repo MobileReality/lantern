@@ -873,9 +873,25 @@ export function callsHelper(diff, helper) {
   return calls(addedLines(diff)) > calls(removedLines(diff));
 }
 
-export function touchedPrims(diff, prims) {
-  const changed = [...sourceLines(addedLines(diff)), ...sourceLines(removedLines(diff))].map((line) => line.text);
-  return [...prims].filter(([, prim]) => prim.symbols.some((cite) => changed.some((text) => new RegExp(`\\b${cite.symbol}\\b`).test(text)))).map(([id]) => id);
+export function symbolBlock(source, symbol) {
+  const lines = String(source ?? '').split('\n');
+  const first = lines.findIndex((line) => newSymbolOf(line) === symbol);
+  if (first === -1) return null;
+  let depth = 0;
+  const block = [];
+  for (const line of lines.slice(first)) {
+    const code = codeOf(line);
+    depth += (code.match(/[{(\[]/g)?.length ?? 0) - (code.match(/[})\]]/g)?.length ?? 0);
+    block.push(line);
+    if (depth <= 0) break;
+  }
+  return block.join('\n');
+}
+
+export function touchedPrims(prims, readMain, readBranch) {
+  return [...prims]
+    .filter(([, prim]) => prim.symbols.some((cite) => symbolBlock(readMain(cite.path), cite.symbol) !== symbolBlock(readBranch(cite.path), cite.symbol)))
+    .map(([id]) => id);
 }
 
 const BAD_NUMBER_CHECKED = 'the helper is not what checks the item number';

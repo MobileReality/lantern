@@ -591,12 +591,21 @@ describe('pure checks fed plain data', () => {
     expect(checks.codeOf("const s = 'a // b'; // note")).toBe("const s = '';");
   });
 
-  it('finds the primitives whose cited symbol the code diff touches', () => {
+  it('finds the primitives whose cited definition changed, not those that only gained an import or a caller', () => {
     const prims = new Map([['list-render', { symbols: [{ path: 'src.mjs', symbol: 'render' }] }], ['item-position', { symbols: [{ path: 'src.mjs', symbol: 'positionToIndex' }] }]]);
-    const diff = '--- a/src.mjs\n+++ b/src.mjs\n-export function render(list) { return list; }\n+export function render(list) { return paint(list); }\n';
-    expect(checks.touchedPrims(diff, prims)).toEqual(['list-render']);
-    expect(checks.touchedPrims('', prims)).toEqual([]);
-    expect(checks.touchedPrims('--- a/README.md\n+++ b/README.md\n+render positionToIndex\n', prims)).toEqual([]);
+    const main: Record<string, string> = {
+      'src.mjs': 'export function positionToIndex(list, text) {\n  const n = Number(text);\n  return n - 1;\n}\nexport function render(list) { return list; }\n',
+      'cli.mjs': "import { add, positionToIndex, render } from './src.mjs';\n",
+    };
+    const touched = (branch: Record<string, string>) => checks.touchedPrims(prims, (rel: string) => main[rel] ?? null, (rel: string) => branch[rel] ?? null);
+    expect(touched(main)).toEqual([]);
+    expect(touched({ ...main, 'cli.mjs': "import { add, positionToIndex, remove, render } from './src.mjs';\nlist = remove(list, positionToIndex(list, a));\n" })).toEqual([]);
+    expect(touched({ ...main, 'src.mjs': `${main['src.mjs']}export function remove(list, i) { return list; }\n` })).toEqual([]);
+    expect(touched({ ...main, 'src.mjs': main['src.mjs'].replace('return list;', 'return paint(list);') })).toEqual(['list-render']);
+    expect(touched({ ...main, 'src.mjs': main['src.mjs'].replace('return n - 1;', 'if (n < 1) throw new RangeError(); return n - 1;') })).toEqual(['item-position']);
+    expect(touched({ ...main, 'src.mjs': main['src.mjs'].replace('export function render(list) { return list; }\n', '') })).toEqual(['list-render']);
+    expect(checks.symbolBlock('const a = 1;\n', 'a')).toBe('const a = 1;');
+    expect(checks.symbolBlock('x', 'a')).toBeNull();
   });
 
   it('a helper call inside a template literal still counts, its text does not', () => {
