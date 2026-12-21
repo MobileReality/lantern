@@ -591,6 +591,10 @@ describe('pure checks fed plain data', () => {
       expect(only({ helper: snapPrim(), fresh: snapPrim('n', paint) }, insideSrc).ok).toBe(true);
       expect(checks.sharedSymbols(paintDiff)).toEqual(new Set(['paint']));
       expect(checks.sharedSymbols(inline)).toEqual(new Set());
+      const wrapped = `${inline}+import {\n+  add,\n+  focus,\n+} from './src.mjs';\n+export { add, focus };\n`;
+      expect(checks.sharedSymbols(wrapped)).toEqual(new Set());
+      const member = '--- a/src.mjs\n+++ b/src.mjs\n+export const paint = { green: (t) => t, bold: (t) => t };\n+const a = paint.green(x);\n+const b = paint.bold(y);\n';
+      expect(checks.sharedSymbols(member)).toEqual(new Set(['paint']));
     });
   });
 

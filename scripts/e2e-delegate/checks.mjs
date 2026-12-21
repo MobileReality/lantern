@@ -935,11 +935,13 @@ export function checkDecisionsResultUse({ helper, diff, probe, expected, decisio
 }
 
 const MIN_SHARED_USES = 2;
-const IMPORT_LINE = /^\s*import\b/;
 
 export function sharedSymbols(diff) {
   const added = sourceLines(addedLines(diff));
-  const usesOf = (symbol) => added.filter((line) => !IMPORT_LINE.test(line.text) && newSymbolOf(line.text) !== symbol).reduce((sum, line) => sum + (line.text.match(new RegExp(`(?<![\\w$])${symbol.replace(/\$/g, '\\$')}(?![\\w$])`, 'g'))?.length ?? 0), 0);
+  const usesOf = (symbol) => {
+    const call = new RegExp(`(?<![\\w$.])${symbol.replace(/\$/g, '\\$')}(?=\\s*\\(|\\.)`, 'g');
+    return added.filter((line) => newSymbolOf(line.text) !== symbol).reduce((sum, line) => sum + (line.text.match(call)?.length ?? 0), 0);
+  };
   return new Set([...newSymbols(diff)].filter((symbol) => usesOf(symbol) >= MIN_SHARED_USES));
 }
 
