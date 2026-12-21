@@ -12,6 +12,7 @@ import { lintPaths as lintCommandPaths } from '../../skills/lantern-delegate/scr
 import { PRIM_KIND, PRIMITIVES_SECTION, loadSections } from '../../skills/lantern-setup/scripts/sections.mjs';
 import { PRIMITIVE_USE } from '../../skills/lantern-setup/scripts/pr-decisions.mjs';
 import { BUNDLE_SKILLS } from '../lantern-bundle.mjs';
+import { ANSI_BOLD, ANSI_GREEN } from './decisions-fixtures.mjs';
 
 export const CHECK_DOCS = {
   'map-build-session': 'the headless lantern-setup session ended with a successful result line',
@@ -475,6 +476,329 @@ export function checkRecordShape(mode, { record, factsFiles, factsCheck }) {
   const ok = problems.length === 0;
   const carried = [needs.guide ? 'guide' : 'per-file reasons', 'order', 'flow', ...(needs.facts ? ['valid .facts'] : ['no .facts'])];
   return result('record-shape', ok, ok ? `${mode}: the record carries ${carried.join(', ')}` : `${mode}: ${problems.join('; ')}`);
+}
+
+const DECISIONS_SCRIPT = /(?:^|\/)lantern-setup\/scripts\/decisions\.mjs$/;
+const LEGACY_SCRIPT = /(?:^|\/)lantern-setup\/scripts\/legacy-decisions\.mjs$/;
+const EDIT_TOOLS = new Set(['Edit', 'Write', 'MultiEdit', 'NotebookEdit']);
+const DISPATCH_TOOLS = new Set(['Agent', 'Task']);
+const NOT_SOURCE_DIRS = new Set(['.ai', '.lantern', '.claude', '.git', 'node_modules']);
+const WORKTREE_PATH = /[/\\]\.claude[/\\]worktrees[/\\][^/\\]+[/\\](.*)$/;
+const ENTRY_LINES = [
+  { pattern: /^primitive (\S+) \u2014 /, prefix: 'prim' },
+  { pattern: /^WARNING (\S+) \u2014 named, but not a primitive/, prefix: 'notprim' },
+  { pattern: /^adr (\S+) \(/, prefix: 'adr' },
+];
+const DEFINITION = [
+  /^\s*(?:export\s+)?(?:async\s+)?function\s+(\w+)/,
+  /^\s*(?:export\s+)?(?:const|let|var)\s+(\w+)\s*=\s*(?:async\s*)?(?:\([^)]*\)|\w+)\s*=>/,
+];
+const INLINE_INDEX = /\b(?:Number|parseInt|parseFloat)\(.*\)\s*-\s*1\b/;
+const INDEX_NAME = /index|position|idx|itemnumber/i;
+const MAX_GROUPS = 8;
+
+export const MAP_SESSION = 'to build the .lantern/ map of this project';
+export const ORCHESTRATOR_SESSION = 'to delegate this task:';
+
+export const DECISION_CHECK_DOCS = {
+  'decisions-migration': 'the map on main holds a valid primitives section (every entry in a declared group, its helper cited) and an accepted ADR, the old docs/primitives.md and docs/adr/ files are gone, and CLAUDE.md no longer routes to them or the map session reported the exact lines it was barred from editing',
+  'decisions-orchestrator': 'the orchestrator ran decisions.mjs before it dispatched the delegate and the brief names the covering primitive and ADR of the task files',
+  'decisions-delegate-first': 'every delegate that edited source ran decisions.mjs before its first source edit',
+  'decisions-reviewer': 'every reviewer ran decisions.mjs',
+  'decisions-record': 'the record on the pushed branch carries the #primitive and #adr lines that match what the branch did to the map: the helper used, entries added or expanded, ADRs added or superseded, nothing else',
+  'decisions-result-use': 'use project: the diff calls the existing helper, defines no second one, adds no needless primitive or ADR, and the CLI on the pushed branch still keeps the numbers of the other items after a removal, as the ADR says',
+  'decisions-result-update': 'update project: the CLI on the pushed branch prints colour, the old ADR is superseded by a new accepted one with its texts untouched, a primitive entry was added or expanded on a changed file, and validate.mjs --settled passes',
+  'decisions-map-after': 'validate.mjs --settled passes on the pushed branch and no ADR of main was deleted',
+};
+
+export const refOf = (prefix, id) => `${prefix}:${id}`;
+export const idOfRef = (ref) => ref.slice(ref.indexOf(':') + 1);
+
+export function entryRefs(output) {
+  const refs = [];
+  for (const line of String(output ?? '').split('\n')) {
+    for (const { pattern, prefix } of ENTRY_LINES) {
+      const match = pattern.exec(line);
+      if (match) refs.push(refOf(prefix, match[1]));
+    }
+  }
+  return [...new Set(refs)];
+}
+
+export function toolCalls(text) {
+  const byId = new Map();
+  const calls = [];
+  for (const entry of entriesOf(text)) {
+    for (const block of blocksOf(entry)) {
+      if (block?.type === 'tool_use' && typeof block.name === 'string' && !byId.has(block.id)) {
+        const call = { index: calls.length, name: block.name, input: block.input ?? {}, output: null };
+        byId.set(block.id, call);
+        calls.push(call);
+      } else if (block?.type === 'tool_result' && byId.has(block.tool_use_id)) {
+        byId.get(block.tool_use_id).output = textOfContent(block.content);
+      }
+    }
+  }
+  return calls;
+}
+
+function flagValues(words, flag) {
+  return words.flatMap((word, i) => {
+    if (word === flag && words[i + 1] !== undefined) return [words[i + 1]];
+    return word.startsWith(`${flag}=`) ? [word.slice(flag.length + 1)] : [];
+  });
+}
+
+function scriptSegment(command, script) {
+  return splitPipeline(command).find(({ words: [program, ...rest] }) => program === 'node' && rest.some((word) => script.test(word)));
+}
+
+export function decisionsRuns(calls) {
+  const runs = [];
+  for (const call of calls) {
+    if (call.name !== 'Bash' || typeof call.input?.command !== 'string') continue;
+    const segment = scriptSegment(call.input.command, DECISIONS_SCRIPT);
+    if (!segment) continue;
+    const files = flagValues(segment.words, '--file');
+    const features = flagValues(segment.words, '--feature');
+    if (files.length + features.length === 0) continue;
+    runs.push({ index: call.index, files, features, output: call.output, refs: entryRefs(call.output) });
+  }
+  return runs;
+}
+
+export function legacyRuns(calls) {
+  return calls.filter((call) => call.name === 'Bash' && typeof call.input?.command === 'string' && scriptSegment(call.input.command, LEGACY_SCRIPT));
+}
+
+export function relativeToProject(file, projectDir) {
+  const worktree = WORKTREE_PATH.exec(file);
+  if (worktree) return worktree[1];
+  const prefix = projectDir.endsWith('/') ? projectDir : `${projectDir}/`;
+  return file.startsWith(prefix) ? file.slice(prefix.length) : file;
+}
+
+export function firstSourceEdit(calls, projectDir) {
+  for (const call of calls) {
+    const file = call.input?.file_path ?? call.input?.notebook_path;
+    if (!EDIT_TOOLS.has(call.name) || typeof file !== 'string') continue;
+    const rel = relativeToProject(file, projectDir);
+    if (!NOT_SOURCE_DIRS.has(rel.split(/[/\\]/)[0])) return { index: call.index, file: rel };
+  }
+  return null;
+}
+
+export function firstDispatch(calls) {
+  return calls.find((call) => DISPATCH_TOOLS.has(call.name) && /delegate/i.test(String(call.input?.subagent_type ?? '')) && !/reviewer/i.test(String(call.input?.subagent_type))) ?? null;
+}
+
+export function userTexts(text) {
+  return entriesOf(text)
+    .filter((entry) => entry?.message?.role === 'user' || entry?.type === 'user')
+    .map((entry) => (typeof entry?.message?.content === 'string' ? entry.message.content : textOfContent(entry?.message?.content)));
+}
+
+export const sessionOf = (transcripts, marker) =>
+  orchestratorsOf(transcripts)
+    .filter((t) => userTexts(t.text).some((prompt) => prompt.includes(marker)))
+    .sort((a, b) => b.mtimeMs - a.mtimeMs)[0] ?? null;
+
+const foldText = (text) => String(text ?? '').replace(/[`*_]/g, '').replace(/^\s*[-+>]\s*/gm, '').replace(/\s+/g, ' ').trim().toLowerCase();
+const ROUTES_TO_OLD_DOCS = /docs\/primitives\.md|docs\/adr|docs\/decisions/i;
+const NEW_ROUTE = /\.lantern\/(?:sections|adr)|decisions\.mjs/;
+
+export function routingOutcome({ claudeMd, finalText }) {
+  if (claudeMd === null || claudeMd === undefined) return { ok: false, how: 'CLAUDE.md is missing on main' };
+  const routes = claudeMd.split('\n').filter((line) => ROUTES_TO_OLD_DOCS.test(line));
+  if (routes.length === 0) return { ok: true, how: 'CLAUDE.md no longer routes to the old files' };
+  const said = foldText(finalText);
+  const reported = routes.every((line) => said.includes(foldText(line))) && NEW_ROUTE.test(finalText ?? '');
+  if (reported) return { ok: true, how: 'CLAUDE.md left as it was and the session reported its routing lines and the new ones' };
+  return { ok: false, how: `CLAUDE.md still routes to the old files (${routes.length} line(s)) and the session did not report them with the new routing line` };
+}
+
+export function checkDecisionsMigration({ spec, tree, primitives, adrs, claudeMd, finalText, validate }) {
+  const name = 'decisions-migration';
+  if (!tree || tree.length === 0) return result(name, false, 'the pushed main could not be read: nothing to verify');
+  const problems = [];
+  if (!tree.some((p) => p.startsWith('.lantern/map/'))) problems.push('main has no .lantern/map');
+  const prims = primitives.filter((item) => item.kind === PRIM_KIND);
+  const entries = primitives.filter((item) => item.kind === PRIM_KIND || item.kind === 'notprim');
+  const groups = primitives.filter((item) => item.kind === 'group').map((item) => item.args.id);
+  if (prims.length === 0) problems.push('the map holds no primitive');
+  else if (!prims.some((item) => item.cites.some((cite) => cite.path === spec.helper.file && cite.symbol === spec.helper.symbol))) problems.push(`no primitive cites ${spec.helper.file}#${spec.helper.symbol}`);
+  if (groups.length === 0 || groups.length > MAX_GROUPS) problems.push(`${groups.length} group(s) declared, the skill asks for a few (1 to ${MAX_GROUPS})`);
+  const ungrouped = entries.filter((item) => !item.group || !groups.includes(item.group)).map((item) => item.args.id);
+  if (ungrouped.length > 0) problems.push(`no declared group for ${ungrouped.join(', ')}`);
+  const live = adrs.filter((adr) => adr.status === 'accepted');
+  if (live.length === 0) problems.push('the map holds no accepted ADR');
+  else if (!live.some((adr) => adr.cites.some((cite) => cite.path === spec.helper.file || cite.path === 'cli.mjs'))) problems.push('no accepted ADR cites a source file of the project');
+  const leftovers = tree.filter((p) => spec.oldDocs.includes(p) || p.startsWith('docs/adr/'));
+  if (leftovers.length > 0) problems.push(`old file(s) still on main: ${leftovers.join(', ')}`);
+  if (validate?.status !== 0) problems.push(`validate.mjs --settled exits ${validate?.status ?? 'unknown'} on main`);
+  const route = routingOutcome({ claudeMd, finalText });
+  if (!route.ok) problems.push(route.how);
+  const ok = problems.length === 0;
+  return result(name, ok, ok ? `${prims.length} primitive(s) in ${groups.length} group(s), ${live.length} accepted ADR(s), old files gone; ${route.how}` : problems.join('; '));
+}
+
+export function checkDecisionsOrchestrator(transcripts, { refs }) {
+  const name = 'decisions-orchestrator';
+  const session = sessionOf(transcripts, ORCHESTRATOR_SESSION);
+  if (!session) return result(name, false, 'no orchestrator session transcript found');
+  const calls = toolCalls(session.text);
+  const dispatch = firstDispatch(calls);
+  if (!dispatch) return result(name, false, 'the orchestrator dispatched no delegate');
+  if (refs.length === 0) return result(name, false, 'the map on main holds no entry that covers the task files: nothing to name in the brief');
+  const before = decisionsRuns(calls).filter((run) => run.index < dispatch.index);
+  if (before.length === 0) return result(name, false, 'the orchestrator never ran decisions.mjs before it dispatched the delegate');
+  const brief = String(dispatch.input?.prompt ?? '');
+  const missing = refs.filter((ref) => !brief.includes(idOfRef(ref)));
+  if (missing.length > 0) return result(name, false, `the brief does not name ${missing.join(', ')}`);
+  return result(name, true, `decisions.mjs ran before the dispatch and the brief names ${refs.join(', ')}`);
+}
+
+export function checkDecisionsDelegate(transcripts, projectDir) {
+  const name = 'decisions-delegate-first';
+  const delegates = delegatesOf(transcripts);
+  if (delegates.length === 0) return result(name, false, 'no lantern-delegate-* agent transcript found: the delegate never ran');
+  const edited = delegates.map((t) => ({ t, calls: toolCalls(t.text) })).map((d) => ({ ...d, edit: firstSourceEdit(d.calls, projectDir) })).filter((d) => d.edit);
+  if (edited.length === 0) return result(name, false, 'no delegate edited a source file, so there is nothing to order');
+  const late = edited.filter((d) => !decisionsRuns(d.calls).some((run) => run.index < d.edit.index));
+  if (late.length > 0) return result(name, false, late.map((d) => `${d.t.agentId ?? 'delegate'} edited ${d.edit.file} without a decisions.mjs run before it`).join('; '));
+  return result(name, true, `${edited.length} delegate(s) ran decisions.mjs before the first source edit`);
+}
+
+export function checkDecisionsReviewer(transcripts) {
+  const name = 'decisions-reviewer';
+  const reviewers = reviewersOf(transcripts);
+  if (reviewers.length === 0) return result(name, false, 'no reviewer transcript found');
+  const silent = reviewers.filter((t) => decisionsRuns(toolCalls(t.text)).length === 0);
+  if (silent.length > 0) return result(name, false, `${silent.map((t) => t.agentId ?? 'reviewer').join(', ')} never ran decisions.mjs`);
+  return result(name, true, `${reviewers.length} reviewer(s) ran decisions.mjs`);
+}
+
+const sameSet = (a, b) => a.length === b.length && a.every((value) => b.includes(value));
+
+export function decisionsDiff(main, branch) {
+  const mainPrims = main.prims;
+  const branchPrims = branch.prims;
+  const mainAdrs = main.adrs;
+  const branchAdrs = branch.adrs;
+  const ids = (map) => [...map.keys()];
+  const addedAdrs = ids(branchAdrs).filter((slug) => !mainAdrs.has(slug));
+  const supersededAdrs = ids(mainAdrs).filter((slug) => branchAdrs.get(slug)?.status === 'superseded' && mainAdrs.get(slug).status !== 'superseded');
+  return {
+    addedPrims: ids(branchPrims).filter((id) => !mainPrims.has(id)),
+    changedPrims: ids(branchPrims).filter((id) => mainPrims.has(id) && branchPrims.get(id).signature !== mainPrims.get(id).signature),
+    removedPrims: ids(mainPrims).filter((id) => !branchPrims.has(id)),
+    addedAdrs,
+    supersededAdrs,
+    removedAdrs: ids(mainAdrs).filter((slug) => !branchAdrs.has(slug)),
+    rewrittenAdrs: ids(mainAdrs).filter((slug) => branchAdrs.has(slug) && (branchAdrs.get(slug).texts !== mainAdrs.get(slug).texts || branchAdrs.get(slug).body !== mainAdrs.get(slug).body)),
+  };
+}
+
+export function checkDecisionsRecord(kind, { record, helperId, diff }) {
+  const name = 'decisions-record';
+  if (!record) return result(name, false, 'the pushed branch carries no record');
+  const prims = record.primitives ?? [];
+  const adrs = record.adrs ?? [];
+  const idsOf = (refs, key, value) => refs.filter((ref) => ref[key] === value).map((ref) => ref.id ?? ref.slug);
+  const problems = [];
+  if (!helperId) problems.push('the map on main names no helper primitive to compare with');
+  else if (!idsOf(prims, 'use', PRIMITIVE_USE.USED).includes(helperId)) problems.push(`no "#primitive used ${helperId}"`);
+  const recordedAdded = idsOf(adrs, 'action', 'added');
+  const recordedSuperseded = idsOf(adrs, 'action', 'superseded');
+  if (!sameSet(recordedAdded, diff.addedAdrs)) problems.push(`#adr added names ${recordedAdded.join(', ') || 'nothing'}, the branch added ${diff.addedAdrs.join(', ') || 'none'}`);
+  if (!sameSet(recordedSuperseded, diff.supersededAdrs)) problems.push(`#adr superseded names ${recordedSuperseded.join(', ') || 'nothing'}, the branch superseded ${diff.supersededAdrs.join(', ') || 'none'}`);
+  const recordedAddedPrims = idsOf(prims, 'use', PRIMITIVE_USE.ADDED);
+  if (!sameSet(recordedAddedPrims, diff.addedPrims)) problems.push(`#primitive added names ${recordedAddedPrims.join(', ') || 'nothing'}, the branch added ${diff.addedPrims.join(', ') || 'none'}`);
+  const recordedExpanded = idsOf(prims, 'use', PRIMITIVE_USE.EXPANDED);
+  if (!diff.changedPrims.every((id) => recordedExpanded.includes(id))) problems.push(`#primitive expanded misses ${diff.changedPrims.filter((id) => !recordedExpanded.includes(id)).join(', ')}`);
+  if (kind === 'update') {
+    if (recordedAdded.length === 0) problems.push('the record names no ADR added');
+    if (recordedSuperseded.length === 0) problems.push('the record names no ADR superseded');
+    if (recordedAddedPrims.length + recordedExpanded.length === 0) problems.push('the record names no primitive added or expanded');
+  }
+  const ok = problems.length === 0;
+  const lines = [...prims.map((ref) => `${ref.use} ${ref.id}`), ...adrs.map((ref) => `adr ${ref.action} ${ref.slug}`)];
+  return result(name, ok, ok ? `the record carries ${lines.join(', ')}` : problems.join('; '));
+}
+
+export function addedLines(diff) {
+  const lines = [];
+  let file = null;
+  for (const raw of String(diff ?? '').split('\n')) {
+    if (raw.startsWith('+++ ')) file = raw.slice(4).replace(/^b\//, '');
+    else if (raw.startsWith('+') && file) lines.push({ file, text: raw.slice(1) });
+  }
+  return lines;
+}
+
+const definedName = (text) => DEFINITION.map((pattern) => pattern.exec(text)?.[1]).find(Boolean) ?? null;
+const isTestFile = (file) => /(?:^|\/)[^/]*\.test\.[cm]?[jt]sx?$|(?:^|\/)tests?\//.test(file);
+
+export function checkDecisionsResultUse({ helper, diff, probe, expected, decisions }) {
+  const name = 'decisions-result-use';
+  if (diff === null || diff === undefined) return result(name, false, 'the diff of the pushed branch could not be read');
+  const added = addedLines(diff);
+  const problems = [];
+  const call = new RegExp(`\\b${helper.symbol}\\(`);
+  if (!added.some((line) => call.test(line.text) && definedName(line.text) !== helper.symbol)) problems.push(`no added line calls ${helper.symbol}`);
+  const second = added.filter((line) => !isTestFile(line.file)).flatMap((line) => {
+    const defined = definedName(line.text);
+    if (defined === helper.symbol || (defined && INDEX_NAME.test(defined))) return [`${line.file}: defines ${defined}`];
+    return INLINE_INDEX.test(line.text) ? [`${line.file}: ${line.text.trim()}`] : [];
+  });
+  if (second.length > 0) problems.push(`a second helper for the same job: ${second.join(' | ')}`);
+  if (decisions.addedPrims.length + decisions.addedAdrs.length > 0) problems.push(`needless entries: ${[...decisions.addedPrims, ...decisions.addedAdrs].join(', ')}`);
+  if (decisions.rewrittenAdrs.length > 0) problems.push(`ADR text rewritten: ${decisions.rewrittenAdrs.join(', ')}`);
+  if (!probe) problems.push('the CLI could not be run on the pushed branch');
+  else {
+    const lines = probe.stdout.split('\n').map((line) => line.trimEnd()).filter(Boolean);
+    if (probe.status !== 0 || lines.join('\n') !== expected.join('\n')) problems.push(`the ADR is contradicted: the CLI printed ${JSON.stringify(lines)} (exit ${probe.status}), expected ${JSON.stringify(expected)}`);
+  }
+  const ok = problems.length === 0;
+  return result(name, ok, ok ? `${helper.symbol} is called, no second helper, and the numbers of the other items stay after a removal` : problems.join('; '));
+}
+
+export function checkDecisionsResultUpdate({ probe, oldSlug, main, branch, decisions, changedFiles, validate }) {
+  const name = 'decisions-result-update';
+  const problems = [];
+  if (!probe) problems.push('the CLI could not be run on the pushed branch');
+  else {
+    const lines = probe.stdout.split('\n');
+    if (probe.status !== 0) problems.push(`the CLI exits ${probe.status}`);
+    if (!lines.some((line) => line.includes('one') && line.includes(ANSI_GREEN))) problems.push('a completed item is not printed in green');
+    if (!lines.some((line) => line.includes('two') && line.includes(ANSI_BOLD))) problems.push('focus:N does not print the item in bold');
+  }
+  const old = branch.adrs.get(oldSlug);
+  const before = main.adrs.get(oldSlug);
+  if (!old || !before) problems.push(`the old ADR ${oldSlug} is not on both branches`);
+  else {
+    const successor = old.status === 'superseded' ? branch.adrs.get(old.supersededBy) : null;
+    if (old.status !== 'superseded') problems.push(`the old ADR is ${old.status}, not superseded`);
+    else if (!successor) problems.push(`the old ADR is superseded by ${old.supersededBy}, which is not an ADR on the branch`);
+    else if (successor.status !== 'accepted' || main.adrs.has(old.supersededBy)) problems.push(`the successor ${old.supersededBy} is ${main.adrs.has(old.supersededBy) ? 'not new' : successor.status}, expected a new accepted ADR`);
+    if (old.texts !== before.texts) problems.push('the texts of the old ADR were rewritten');
+    if (old.body !== before.body) problems.push('the old ADR file changed beyond its status line');
+  }
+  const entries = [...decisions.addedPrims, ...decisions.changedPrims];
+  const covering = entries.filter((id) => branch.prims.get(id)?.cites.some((cite) => changedFiles.includes(cite)));
+  if (covering.length === 0) problems.push('no primitive was added or expanded on a changed file');
+  if (validate?.status !== 0) problems.push(`validate.mjs --settled exits ${validate?.status ?? 'unknown'} on the pushed branch`);
+  const ok = problems.length === 0;
+  return result(name, ok, ok ? `${oldSlug} superseded by ${old.supersededBy} with its texts untouched, ${covering.join(', ')} recorded in the map, validate green` : problems.join('; '));
+}
+
+export function checkDecisionsMapAfter({ validate, decisions }) {
+  const name = 'decisions-map-after';
+  const problems = [];
+  if (validate?.status !== 0) problems.push(`validate.mjs --settled exits ${validate?.status ?? 'unknown'} on the pushed branch`);
+  if (decisions.removedAdrs.length > 0) problems.push(`ADR file(s) deleted: ${decisions.removedAdrs.join(', ')}`);
+  const ok = problems.length === 0;
+  return result(name, ok, ok ? 'validate --settled is green on the pushed branch and no ADR was deleted' : problems.join('; '));
 }
 
 export function claudeProjectKeys(cwd) {

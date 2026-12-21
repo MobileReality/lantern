@@ -45,13 +45,13 @@ import { fetchMockPrs, REPO_ROOT } from './workspace.mjs';
 const SYNC = path.join(REPO_ROOT, 'skills', 'lantern-sync', 'scripts', 'sync.mjs');
 const VALIDATE = path.join(REPO_ROOT, 'skills', 'lantern-setup', 'scripts', 'validate.mjs');
 
-function git(cwd, args) {
+export function git(cwd, args) {
   const res = spawnSync('git', args, { cwd, encoding: 'utf8' });
   if (res.status !== 0) throw new Error(`git ${args.join(' ')} failed: ${res.stderr}`);
   return res.stdout;
 }
 
-function cloneBranch(ws, project, branch) {
+export function cloneBranch(ws, project, branch) {
   const clone = path.join(ws.root, 'checks', project.name);
   git(ws.root, ['clone', '-q', '--branch', branch, project.bare, clone]);
   git(clone, ['branch', '-q', MAIN_BRANCH, `origin/${MAIN_BRANCH}`]);

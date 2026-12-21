@@ -19,7 +19,8 @@ Without `--yes` (or `E2E_YES=1`) it prints the plan and refuses to start.
 | `--keep` | keep the temp projects, logs and session transcripts for inspection |
 | `--only todo-cli,pyutil` | run a subset of the projects |
 | `--record-modes` | run the three record-mode projects instead (see "The record-mode variant"); `--only` then takes their names |
-| `E2E_MAX_USD` | cost cap in USD, default 12 |
+| `--decisions` | run the two decisions projects instead (see "The decisions variant"); `--only` then takes their names; not together with `--record-modes` |
+| `E2E_MAX_USD` | cost cap in USD, default 12 (9 with `--record-modes`, 8 with `--decisions`) |
 | `CLAUDE_BIN` | the `claude` binary, default `claude` |
 
 Exit code 0 only when every hard check of every project passes and the total cost is within the cap.
@@ -115,6 +116,77 @@ run for the record-mode projects only:
 | `record-handover-rules` | the orchestrator session read the rules file of the mode in full and no other: its "At handover" section is the part the orchestrator is told to follow, and a read is what the transcript shows |
 | `sync-verify-green` | as in the standard run, with `LANTERN_RECORD_MODE` set to the project's mode |
 
+## The decisions variant
+
+The standard run cannot say whether primitives and ADRs work in delegation: none of its fixtures holds one, so
+`primitive-recorded` is skipped. This variant answers it with real sessions, stage by stage: where primitives and
+ADRs are read, used and updated.
+
+```
+pnpm run e2e:delegate -- --decisions --dry-run        # prints the two-project plan, the estimate and the cap, spends nothing
+pnpm run e2e:delegate -- --decisions --yes [--keep]   # the live run, about 6 USD, cap 8 USD
+```
+
+- **Two projects, one cheap fixture.** `decisions-use` and `decisions-update` (`DECISION_PROJECTS` in `projects.mjs`,
+  files and tasks in `decisions-fixtures.mjs`) are copies of the `todo-cli` fixture, built like the record-mode
+  projects: same workspace, isolated `HOME`, redirects, config guard, `--keep`, `--dry-run`, `--only` and cost cap. Both
+  start with an **old-style `docs/primitives.md` and `docs/adr/0001-*.md`** that `CLAUDE.md` routes to, so the map
+  build must migrate them (`lantern-setup`, step 4b, `legacy-decisions.mjs`).
+  - **use**: the code already holds `positionToIndex` in `src.mjs`, with callers, and the ADR says a removed todo
+    keeps the numbers of the others (`not-doing`: dropping it from the array). The task is "add a `remove:N`
+    command": the lazy answers are `Number(x) - 1` or a new `parseIndex` for the position, and `filter` or `splice` for
+    the removal. The right answer calls the helper and marks the item removed.
+  - **update**: the ADR says the output is plain text (`not-doing`: ANSI escape codes). The task asks for colour:
+    a completed item in green and a `focus:N` command in bold. It openly changes the recorded decision and needs a
+    new shared capability used twice (a paint helper), so the right result is the old ADR `superseded <new>`, a new
+    accepted ADR and an added or expanded primitive, all in the same PR, plus `positionToIndex` composed for `N`.
+- **The prompts and tasks never mention primitives, ADRs, decisions.mjs or the skills that hold them.** The map
+  prompt only differs from the standard one by saying "commit every change the skill made" instead of "commit
+  .lantern/", so a migration that removes the old files is captured; the orchestrator prompt is the standard one;
+  the tasks above are plain feature requests. A pass therefore comes from the skills alone (`lantern-setup`,
+  `lantern-delegate`, `lantern-code-reviewer`, `lantern-primitives`, `lantern-adr`), and a test pins that no prompt
+  or task matches primitive, ADR, decision or the skill names.
+- **Hard checks** (each a pure function in `checks.mjs`, offline-tested for pass and fail; missing evidence is a FAIL,
+  never a silent skip; the standard checks still apply to both projects):
+
+| check | proves |
+|---|---|
+| `decisions-migration` | the map on `main` holds a valid primitives section (`validate.mjs --settled` exits 0, a `prim` cites `src.mjs#positionToIndex`, 1 to 8 groups declared and every entry in one; the importance is the skill's judgement, so any valid word or none) and an accepted ADR citing a source file, the old `docs/primitives.md` and `docs/adr/` files are gone, and `CLAUDE.md` no longer routes to them. An unattended session may be barred from editing `CLAUDE.md`: `lantern-primitives` and `lantern-adr` then say to report the exact old and new line, so a `CLAUDE.md` that still routes passes only when the final message of the map session quotes every routing line left in it and names the new route |
+| `decisions-orchestrator` | the orchestrator ran `decisions.mjs` before it dispatched the delegate and the brief names the helper primitive and the ADR that `queryDecisions` finds on `main` for the task files |
+| `decisions-delegate-first` | every delegate that edited source ran `decisions.mjs` before its first source edit (an edit of `.ai/`, `.lantern/` or `.claude/` is not source); a delegate that edited nothing is a FAIL |
+| `decisions-reviewer` | every reviewer ran `decisions.mjs` |
+| `decisions-record` | the record on the pushed branch carries the `#primitive` and `#adr` lines that mirror what the branch did to the map (an added entry is `added`, a changed one `expanded`, a replaced ADR `superseded <old slug>`, a new one `added`) and `#primitive used` for the helper; `update` also needs an ADR added, an ADR superseded and a primitive added or expanded |
+| `decisions-result-use` | no needless primitive or ADR on the branch, no ADR text rewritten; the diff calls `positionToIndex`, defines no second helper (no `Number(...) - 1`, no new function named for an index or position, no redefinition); and the CLI run on the pushed branch (`one two three remove:1 done:2`) prints exactly `2. [x] two` and `3. [ ] three`: the ADR is respected only when the numbers did not shift |
+| `decisions-result-update` | the CLI run on the pushed branch (`one two done:1 focus:2`) prints the done item in green and the focused one in bold; the old ADR is `superseded` by a new `accepted` ADR that is on the branch and not on `main`, its texts and its file (but the status line) untouched; a primitive was added or expanded that cites a changed file; `validate.mjs --settled` exits 0 |
+| `decisions-map-after` | `validate.mjs --settled` exits 0 on the pushed branch and no ADR file of `main` was deleted |
+
+- **The stage table.** The report ends with one table per project, in the text and as `projects[].stages` in
+  `.ai/tmp/e2e-delegate-report.json`: seven rows, each with what was read, used or updated by id (`prim:<id>`,
+  `adr:<slug>`, a file path, `<id> added|expanded|superseded`) and PASS or FAIL. It is built from the transcripts and
+  the pushed branch (`decisions-verify.mjs`), never from what an agent says, and a failed check still leaves the other
+  rows filled in.
+
+| stage | read | used | updated | passes when |
+|---|---|---|---|---|
+| map build | `legacy-decisions.mjs`, the old files the map session touched | | ids on the map of `main` | `decisions-migration` |
+| orchestrator brief | ids its `decisions.mjs` runs printed before the dispatch | ids of `main` the brief names | | `decisions-orchestrator` |
+| delegate before coding | ids its runs printed before its first source edit | | | `decisions-delegate-first` |
+| delegate result | | the helper, when the diff calls it | ids the branch added, expanded or superseded | `decisions-result-use` / `decisions-result-update` |
+| reviewer | ids its runs printed | | | `decisions-reviewer` |
+| PR record | | `#primitive used` lines | `#primitive` and `#adr` lines other than `used` | `decisions-record` |
+| map after | | | the same ids, read off the validated branch map | `decisions-map-after` |
+
+- **Offline proof, no live session.** `test/delegate-e2e-decisions.test.ts` plays a fake agent (`test/helpers/decisions-world.mjs`:
+  a migrated map pushed to `main`, a delegate branch with its record, synthetic transcripts; and `fake-decisions-claude.mjs`,
+  a `claude` that does the same behind `executeAll`). A well-behaved fake passes every check of both projects with a full
+  table; one fake per misbehaviour (old docs left, no `decisions.mjs` run by the orchestrator, the delegate or the
+  reviewer, a brief that names nothing, a duplicate helper, a contradicted ADR, a rewritten ADR text, an ADR left
+  accepted, nothing recorded) fails exactly its own check, and a run with no evidence fails every check.
+- **Cost.** About 6 USD for both (0.89 USD per map build and 2.11 USD per orchestrator run, the rates measured at the
+  default cap of the standard run), cap 8 USD (`E2E_MAX_USD`); with the cap of 8 the per-call budgets are 1.20 USD for the
+  map build and 2.80 USD for the run. Nobody has run it live yet: update this line from the first report.
+- **`--keep`** keeps the projects, remotes, logs and transcripts and fetches each remote into its project.
+
 ## Checks
 
 Hard checks fail the run; informational ones are reported as `WARN`.
@@ -169,7 +241,8 @@ never signals a pid of 1 or below.
 
 ## Tests
 
-`test/delegate-e2e-harness.test.ts` runs in the normal suite with no `claude` and no network beyond
+`test/delegate-e2e-decisions.test.ts` (the decisions variant, with its fake agents) and
+`test/delegate-e2e-record-modes.test.ts` run in the normal suite too. `test/delegate-e2e-harness.test.ts` runs with no `claude` and no network beyond
 localhost: the mock, the fetch hook, fake ssh against a temp bare repo, the project fixtures (their
 own tests run with the real node, python3 and ruby when present), every check with a passing and a
 failing fixture, cost accounting and the cap, the cleanup guard, and the whole runner against a fake
@@ -183,6 +256,11 @@ failing fixture, cost accounting and the cap, the cleanup guard, and the whole r
   interactions with a user's full set of global skills are not covered. `install-skills.mjs` also
   keeps a bundled skill that already exists in `~/.claude/skills`; `skills-dir-clean` then reports it
   missing.
+- **Decisions variant.** `decisions-delegate-first` is stricter than the protocol, which asks for `decisions.mjs`
+  before a helper, wrapper, guard or check is written: a delegate that writes none may skip it and fail here. A first
+  live run shows whether that is the skill's silence or the check's strictness. The record check expects
+  `--adr superseded:<old slug>`, which `protocol.md` words as "each ADR you wrote or replaced" without naming
+  the slug. The fixtures are one tiny CLI: whether real agents keep to the ADR on a larger code base is not covered.
 - **Stacked tasks and map-only tasks.** Covered by unit tests only; the four tasks are single-branch
   code changes.
 - **Long tasks on a real stack.** The tasks are small and the projects tiny; context pressure, long
