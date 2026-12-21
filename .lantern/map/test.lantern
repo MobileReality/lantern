@@ -1606,7 +1606,16 @@ test/lantern-primary-lang.test.ts . test 8a343bc2177c
 #feature map-setup
   = src/main/lantern.ts
 
-test/lantern-primitives-import.test.ts . test 896e6d3dedd2
+test/lantern-primitive-levels.test.ts . test 111e762e9486
+#feature lantern-sections
+  = skills/lantern-setup/scripts/decisions.mjs
+  < skills/lantern-setup/scripts/sections.mjs
+  = skills/lantern-setup/scripts/validate.mjs
+  = src/main/lantern.ts
+  < src/shared/lantern-kinds.ts
+  = test/helpers/lantern-vocab-project.ts
+
+test/lantern-primitives-import.test.ts . test 5c91baddec04
 #feature map-setup
   < skills/lantern-primitives/SKILL.md
   = skills/lantern-setup/scripts/decisions.mjs
@@ -1733,7 +1742,7 @@ test/lantern-sections-scope.test.ts . test 40c986ac3add
   = test/helpers/lantern-map.ts
   = test/helpers/lantern-sections.ts
 
-test/lantern-sections.test.ts . test cc1811fe1652
+test/lantern-sections.test.ts . test 7d96079739b3
 #feature lantern-sections
   = src/main/lantern.ts
   = test/helpers/lantern-map.ts
