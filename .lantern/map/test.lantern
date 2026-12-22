@@ -195,7 +195,7 @@ test/comments-tools.test.ts . test e52e7fc6b79d
   = src/renderer/lib/comments/tools.ts
   < src/renderer/lib/fixrequests/intent.ts#CopyChoice
 
-test/delegate-e2e-decisions.test.ts . test cc64999583f7
+test/delegate-e2e-decisions.test.ts . test 655d230d35b1
 #feature skill-checks
   < test/helpers/decisions-world.mjs#playScenario
   < skills/lantern-setup/scripts/legacy-decisions.mjs#findLegacyDecisions
