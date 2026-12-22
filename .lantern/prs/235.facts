@@ -4,7 +4,7 @@ lantern-facts 1
 #url https://github.com/MobileReality/lantern/pull/235
 #branch fix/decisions-check-causes
 #base 9ec45344ed150329cf3701b152ceb3865957494c
-#head 0293488e34985d72bcb3e4384346f8379da89a3f
+#head 658926362e4765c87d0ff7c36768d402c20c4fa1
 #purpose The live decisions trial stops failing correct agent work, and a background agent looks existing capabilities up even when its brief lists them.
 
 fact ~ delegate.lookup-always rules decision ticket skills partial
