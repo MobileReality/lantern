@@ -201,8 +201,8 @@ Loop until both hold at the same time:
    Lantern). Never fall back to `general-purpose` and never review the diff yourself in its place.
    Tell it to read every `SKILL.md` with the Read tool, one call per file: `cat` or any Bash output does not count and the review is thrown away.
    *(Lantern)* The review runs before the entries are written, so name the shared symbols you will register as
-   primitives, or your reason not to. Where the map has a primitives section or ADRs, tell it to check what you
-   recorded against them.
+   primitives, or your reason not to. Where the map has a primitives section or ADRs, tell it to check the change
+   against them.
 3. Green? Stop. Otherwise fix every blocking finding and every failing Verify, and go back to 1.
 
 If Verify fails on a commit made **after** the verdict, revert that commit — don't chase it with

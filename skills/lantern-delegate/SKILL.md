@@ -548,7 +548,7 @@ the log**: only what is still open in `.ai/postmortems/` for this area, one line
 A brief over ~40 lines is a symptom: the overflow is almost always reconnaissance you pasted.
 **In a project with a map**, run `node $L/scripts/decisions.mjs --file <path>... --feature <id>...` for the
 files and features the task touches (a plan item's impact, or the task) and name in `Context` every primitive
-and ADR it printed, by id, not only one that conflicts, nothing more: the script caps it. It is a hint: the delegate runs the lookup
+and ADR it printed, by id, not only one that conflicts (the script caps the list; add nothing more). It is a hint: the delegate runs the lookup
 itself for the files it changes, so never tell it the list is complete. Agents manage primitives and ADRs themselves through `lantern-primitives`
 and `lantern-adr`; the delegate's `protocol.md` says how it records what it used.
 

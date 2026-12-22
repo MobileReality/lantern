@@ -167,7 +167,7 @@ example plain data plumbing no later change would reach for), written in the Rep
    the capability that the next job will need. A gap you imagined is a feature request.
 2. **Intentionality.** Needed once; the composition it would replace is already short and clear; nobody owns
    the layer; the shape is not settled and a premature name will calcify the wrong one; plain data plumbing no
-   later change would reach for: each is a reason not to add it. "Let's not build it yet" is a valid answer for
+   later change would reach for, or an implementation detail no job leans on: each is a reason not to add it. "Let's not build it yet" is a valid answer for
    a thing not yet written; for one your change wrote and two or more source files use, state the reason.
 3. **Write** the `prim` line citing the file and symbol, with its importance (by the test above) and its
    group where the section has groups (declare a new `group` first only when no declared one fits; with the
@@ -180,7 +180,8 @@ example plain data plumbing no later change would reach for), written in the Rep
 **When an agent may write an entry.** The agent that makes a change to the project writes the entry
 itself, with no approval step; a person reviews the section read-only in Lantern and may copy an entry into
 a chat to have it revised. A delegate writes entries only from evidence in its own change (it added the
-capability, or found its own earlier helper duplicated a second time). A reviewer checks the entry like any other change: it cites a real file and symbol, the text says
+capability, or found its own earlier helper duplicated a second time).
+A reviewer checks the entry like any other change: it cites a real file and symbol, the text says
 when to use it, and the capability has callers.
 
 ## Refuse
