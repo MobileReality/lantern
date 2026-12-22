@@ -1,0 +1,601 @@
+lantern-pr 1
+# 237
+#title feat: primitives and ADRs in the Lantern map
+#url https://github.com/MobileReality/lantern/pull/237
+#branch feat/primitives-and-adr
+#base main
+#opened 2026-12-22
+#head dae63652a7a66e8ba4ebac62e4cdf4badb06468b
+#describe what Lantern keeps a project's primitives (the named capabilities to compose instead of rewriting) and architecture decision records (ADRs) in the .lantern map.
+#describe what Two new bundled skills write them; setup, sync, plan, delegate and the code reviewer read them. A delegate looks them up before its first edit and registers a new shared capability.
+#describe what A read-only Decisions panel with search, filters and copy; the Ledger and the left panel of a pull request list what it used, added or replaced.
+#describe what lantern-setup finds an existing docs/primitives.md and ADR folder and imports them; a run that may only run node scripts reports them instead of deleting.
+#describe what CI runs the Decisions panel and pull request review browser suites and annotates failing tests.
+#describe before Primitives lived in a prose file or nowhere, ADRs were not shown to agents, and a pull request record said nothing about either.
+#describe after An agent gets the entries that cover the files it touches, a change against an accepted ADR is blocked in review, and a person sees the entries in the app.
+#describe verified typecheck, lint, pnpm test and the e2e, Windows, macOS and CodeQL jobs passed on #236, whose files are the same as this branch.
+#describe verified The live trial with real agents passed on 2026-12-22: one run on two small projects, after three failing runs. The planning step was not tried live.
+#primitive added pnpm-test
+#primitive added process-guard
+#primitive added event-loop-yield
+#primitive added popover-shim
+#primitive added test-worlds
+#primitive added graph-e2e
+#primitive added graph-macro-e2e
+#primitive added pr-review-e2e
+#primitive added text-select-e2e
+#primitive added lsp-e2e
+#primitive added lsp-tests
+#primitive added skill-test
+#primitive added e2e-delegate
+#primitive added provider-table
+#primitive added pr-host-state
+#primitive added kind-constants
+#primitive added decision-kind-constants
+#primitive added message-catalogue
+#primitive added skill-message-catalogue
+#primitive added host-skill-call
+#primitive added commit-identity
+#primitive added pr-delivery-choice
+#primitive added integration-skills
+#primitive added credential-server
+#primitive added graph-toolbar
+#primitive added icons
+#primitive added tooltips-popovers
+#primitive added dates
+#primitive added path-aliases
+#primitive added bare-literal-guard
+#primitive added extensions-config
+#primitive added record-mode-setting
+#primitive added record-mode-reader
+#primitive added record-rules
+#primitive added plans-in-app
+#primitive added delegate-permissions
+#primitive added edit-targets
+#primitive added headless-runs
+#adr added primitives-live-in-the-map
++ docs/screenshots/decisions/after-core-filter.png
++ docs/screenshots/decisions/after-group-niche.png
++ docs/screenshots/decisions/after-narrow.png
++ docs/screenshots/decisions/after-primitive-open.png
++ docs/screenshots/decisions/after-top.png
++ docs/screenshots/decisions/before-group-niche.png
++ docs/screenshots/decisions/before-narrow.png
++ docs/screenshots/decisions/before-primitive-open.png
++ docs/screenshots/decisions/before-top.png
++ docs/screenshots/pr-decisions/after-adr-only-files.png
++ docs/screenshots/pr-decisions/after-many-guide-all.png
++ docs/screenshots/pr-decisions/after-many-guide-collapsed.png
++ docs/screenshots/pr-decisions/after-many-ledger-all.png
++ docs/screenshots/pr-decisions/after-many-ledger-narrow.png
++ docs/screenshots/pr-decisions/after-many-ledger.png
++ docs/screenshots/pr-decisions/after-narrow-panel.png
++ docs/screenshots/pr-decisions/after-several-guide.png
++ docs/screenshots/pr-decisions/after-several-ledger-narrow.png
++ docs/screenshots/pr-decisions/after-several-ledger-open.png
++ docs/screenshots/pr-decisions/after-several-ledger.png
++ docs/screenshots/pr-decisions/before-adr-only-guide.png
++ docs/screenshots/pr-decisions/before-many-guide.png
++ docs/screenshots/pr-decisions/before-many-ledger-narrow.png
++ docs/screenshots/pr-decisions/before-many-ledger.png
++ docs/screenshots/pr-decisions/before-narrow-panel.png
++ docs/screenshots/pr-decisions/before-several-guide.png
++ docs/screenshots/pr-decisions/before-several-ledger-narrow.png
++ docs/screenshots/pr-decisions/before-several-ledger.png
++ scripts/e2e-delegate/decisions-fixtures.mjs
++ scripts/e2e-delegate/decisions-verify.mjs
++ scripts/e2e-delegate/stages.mjs
++ skills/lantern-adr/README.md
++ skills/lantern-adr/SKILL.md
++ skills/lantern-primitives/README.md
++ skills/lantern-primitives/SKILL.md
++ skills/lantern-setup/references/adr-format.md
++ skills/lantern-setup/scripts/adr.mjs
++ skills/lantern-setup/scripts/decisions.mjs
++ skills/lantern-setup/scripts/legacy-decisions.mjs
++ skills/lantern-setup/scripts/pr-decisions.mjs
++ src/main/lantern-adr.ts
++ src/renderer/assets/icons/panel-decisions.svg
++ src/renderer/lib/lanterndecisionlist.ts
++ src/renderer/lib/lanternsections/adr.ts
++ src/renderer/lib/lanternsections/decision-bands.ts
++ src/renderer/lib/lanternsections/decision-entry.ts
++ src/renderer/lib/lanternsections/decision-filter.ts
++ src/renderer/lib/lanternsections/primitives.ts
++ src/renderer/lib/lanternsections/search.ts
++ src/shared/lantern-kinds.ts
++ test/delegate-e2e-decisions.test.ts
++ test/e2e/decisions-panel.spec.ts
++ test/e2e/pr-review-decisions.spec.ts
++ test/e2e/support/real-map-entry.ts
++ test/e2e/support/real-map.ts
++ test/helpers/decisions-world.mjs
++ test/helpers/fake-decisions-claude.mjs
++ test/lantern-adr-skill.test.ts
++ test/lantern-adr-validate.test.ts
++ test/lantern-adr.test.ts
++ test/lantern-decision-list-view.test.ts
++ test/lantern-decision-list.test.ts
++ test/lantern-decisions-order.test.ts
++ test/lantern-decisions-panel.test.ts
++ test/lantern-decisions-query.test.ts
++ test/lantern-legacy-decisions.test.ts
++ test/lantern-primitive-duty.test.ts
++ test/lantern-primitive-levels.test.ts
++ test/lantern-primitives-import.test.ts
++ test/lantern-setup-primitives-section.test.ts
++ test/lantern-sync-decisions.test.ts
+~ .github/workflows/ci.yml
+~ CLAUDE.md
+~ CONTRIBUTING.md
+~ README.md
+~ docs/architecture.md
+~ docs/getting-started.md
+~ package.json
+~ playwright.config.ts
+~ scripts/e2e-delegate/README.md
+~ scripts/e2e-delegate/checks.mjs
+~ scripts/e2e-delegate/execute.mjs
+~ scripts/e2e-delegate/plan.mjs
+~ scripts/e2e-delegate/projects.mjs
+~ scripts/e2e-delegate/report.mjs
+~ scripts/e2e-delegate/run.mjs
+~ scripts/e2e-delegate/session.mjs
+~ scripts/e2e-delegate/verify.mjs
+~ scripts/e2e-delegate/workspace.mjs
+~ scripts/lantern-bundle.mjs
+~ scripts/skill-test/fake-agent.mjs
+~ scripts/skill-test/run.mjs
+~ skills/lantern-code-reviewer/SKILL.md
+~ skills/lantern-delegate-complex/SKILL.md
+~ skills/lantern-delegate-complex/agents/reviewer-complex.md
+~ skills/lantern-delegate/SKILL.md
+~ skills/lantern-delegate/agents/reviewer.md
+~ skills/lantern-delegate/protocol.md
+~ skills/lantern-delegate/scripts/bundled-skills.mjs
+~ skills/lantern-delegate/scripts/permissions.mjs
+~ skills/lantern-plan-impact/SKILL.md
+~ skills/lantern-plan/README.md
+~ skills/lantern-plan/scripts/messages.json
+~ skills/lantern-plan/scripts/plan-impact.mjs
+~ skills/lantern-plan/scripts/plan.mjs
+~ skills/lantern-setup/README.md
+~ skills/lantern-setup/SKILL.md
+~ skills/lantern-setup/references/format.md
+~ skills/lantern-setup/scripts/prs.mjs
+~ skills/lantern-setup/scripts/sections.mjs
+~ skills/lantern-setup/scripts/texts.mjs
+~ skills/lantern-setup/scripts/validate.mjs
+~ skills/lantern-sync/SKILL.md
+~ skills/lantern-sync/scripts/sync.mjs
+~ src/main/lantern-local.ts
+~ src/main/lantern-pr-parse.ts
+~ src/main/lantern-prs.ts
+~ src/main/lantern-sections.ts
+~ src/main/lantern-types.ts
+~ src/main/lantern.ts
+~ src/renderer/features/lantern.ts
+~ src/renderer/lantern-guide.css
+~ src/renderer/lantern-ledger.css
+~ src/renderer/lantern-sections.css
+~ src/renderer/lib/lanternledgerhost.ts
+~ src/renderer/lib/lanternledgerview.ts
+~ src/renderer/lib/lanternprpanel.ts
+~ src/renderer/lib/lanternsections/common.ts
+~ src/renderer/lib/lanternsections/controller.ts
+~ src/renderer/lib/lanternsections/db.ts
+~ src/renderer/lib/lanternsections/facts.ts
+~ src/renderer/lib/lanternsections/rbac.ts
+~ src/renderer/lib/lanternsections/registry.ts
+~ src/renderer/lib/lanternsections/states.ts
+~ src/renderer/lib/lanternview.ts
+~ src/shared/lang/en/messages.json
+~ test/bundled-skills-standalone.test.ts
+~ test/ci-workflow.test.ts
+~ test/e2e/app/renderer.ts
+~ test/e2e/support/graph-harness.ts
+~ test/helpers/lantern-map.ts
+~ test/lantern-bundle.test.ts
+~ test/lantern-code-reviewer.test.ts
+~ test/lantern-delegate-delivery-flow.test.ts
+~ test/lantern-plan-commands.test.ts
+~ test/lantern-plan-preflight.test.ts
+~ test/lantern-pr-parity.test.ts
+~ test/lantern-sections.test.ts
+~ test/support/shard-weights.json
+- docs/primitives.md
+#order src/shared/lantern-kinds.ts
+#order skills/lantern-setup/references/format.md
+#order skills/lantern-setup/references/adr-format.md
+#order skills/lantern-setup/scripts/sections.mjs
+#order skills/lantern-setup/scripts/adr.mjs
+#order skills/lantern-setup/scripts/texts.mjs
+#order skills/lantern-setup/scripts/validate.mjs
+#order skills/lantern-setup/scripts/decisions.mjs
+#order skills/lantern-setup/scripts/pr-decisions.mjs
+#order skills/lantern-setup/scripts/prs.mjs
+#order skills/lantern-sync/scripts/sync.mjs
+#order skills/lantern-sync/SKILL.md
+#order skills/lantern-plan/scripts/plan-impact.mjs
+#order skills/lantern-plan/scripts/plan.mjs
+#order skills/lantern-plan/scripts/messages.json
+#order skills/lantern-plan-impact/SKILL.md
+#order skills/lantern-plan/README.md
+#order skills/lantern-primitives/SKILL.md
+#order skills/lantern-primitives/README.md
+#order skills/lantern-adr/SKILL.md
+#order skills/lantern-adr/README.md
+#order skills/lantern-delegate/protocol.md
+#order skills/lantern-delegate/SKILL.md
+#order skills/lantern-delegate-complex/SKILL.md
+#order skills/lantern-code-reviewer/SKILL.md
+#order skills/lantern-delegate/agents/reviewer.md
+#order skills/lantern-delegate-complex/agents/reviewer-complex.md
+#order skills/lantern-delegate/scripts/permissions.mjs
+#order skills/lantern-delegate/scripts/bundled-skills.mjs
+#order scripts/lantern-bundle.mjs
+#order skills/lantern-setup/scripts/legacy-decisions.mjs
+#order skills/lantern-setup/SKILL.md
+#order skills/lantern-setup/README.md
+#order CLAUDE.md
+#order src/main/lantern-types.ts
+#order src/main/lantern-adr.ts
+#order src/main/lantern-sections.ts
+#order src/main/lantern.ts
+#order src/main/lantern-pr-parse.ts
+#order src/main/lantern-prs.ts
+#order src/main/lantern-local.ts
+#order src/renderer/features/lantern.ts
+#order src/renderer/lib/lanternsections/registry.ts
+#order src/renderer/lib/lanternsections/search.ts
+#order src/renderer/lib/lanternsections/decision-filter.ts
+#order src/renderer/lib/lanternsections/decision-bands.ts
+#order src/renderer/lib/lanternsections/decision-entry.ts
+#order src/renderer/lib/lanternsections/primitives.ts
+#order src/renderer/lib/lanternsections/adr.ts
+#order src/renderer/lib/lanternsections/common.ts
+#order src/renderer/lib/lanternsections/controller.ts
+#order src/renderer/lib/lanternsections/db.ts
+#order src/renderer/lib/lanternsections/facts.ts
+#order src/renderer/lib/lanternsections/rbac.ts
+#order src/renderer/lib/lanternsections/states.ts
+#order src/renderer/lantern-sections.css
+#order src/renderer/assets/icons/panel-decisions.svg
+#order src/shared/lang/en/messages.json
+#order src/renderer/lib/lanterndecisionlist.ts
+#order src/renderer/lib/lanternview.ts
+#order src/renderer/lib/lanternprpanel.ts
+#order src/renderer/lib/lanternledgerhost.ts
+#order src/renderer/lib/lanternledgerview.ts
+#order src/renderer/lantern-guide.css
+#order src/renderer/lantern-ledger.css
+#order scripts/e2e-delegate/checks.mjs
+#order scripts/e2e-delegate/decisions-verify.mjs
+#order scripts/e2e-delegate/decisions-fixtures.mjs
+#order scripts/e2e-delegate/stages.mjs
+#order scripts/e2e-delegate/execute.mjs
+#order scripts/e2e-delegate/plan.mjs
+#order scripts/e2e-delegate/projects.mjs
+#order scripts/e2e-delegate/report.mjs
+#order scripts/e2e-delegate/run.mjs
+#order scripts/e2e-delegate/session.mjs
+#order scripts/e2e-delegate/verify.mjs
+#order scripts/e2e-delegate/workspace.mjs
+#order scripts/e2e-delegate/README.md
+#order scripts/skill-test/fake-agent.mjs
+#order scripts/skill-test/run.mjs
+#order .github/workflows/ci.yml
+#order playwright.config.ts
+#order package.json
+#order test/lantern-setup-primitives-section.test.ts
+#order test/lantern-primitive-levels.test.ts
+#order test/lantern-adr-validate.test.ts
+#order test/lantern-decisions-query.test.ts
+#order test/lantern-sync-decisions.test.ts
+#order test/lantern-plan-commands.test.ts
+#order test/lantern-plan-preflight.test.ts
+#order test/lantern-adr-skill.test.ts
+#order test/lantern-primitive-duty.test.ts
+#order test/lantern-code-reviewer.test.ts
+#order test/lantern-bundle.test.ts
+#order test/bundled-skills-standalone.test.ts
+#order test/lantern-delegate-delivery-flow.test.ts
+#order test/lantern-legacy-decisions.test.ts
+#order test/lantern-primitives-import.test.ts
+#order test/lantern-adr.test.ts
+#order test/lantern-sections.test.ts
+#order test/lantern-pr-parity.test.ts
+#order test/helpers/lantern-map.ts
+#order test/lantern-decisions-panel.test.ts
+#order test/lantern-decisions-order.test.ts
+#order test/lantern-decision-list.test.ts
+#order test/lantern-decision-list-view.test.ts
+#order test/delegate-e2e-decisions.test.ts
+#order test/helpers/decisions-world.mjs
+#order test/helpers/fake-decisions-claude.mjs
+#order test/ci-workflow.test.ts
+#order test/support/shard-weights.json
+#order test/e2e/decisions-panel.spec.ts
+#order test/e2e/pr-review-decisions.spec.ts
+#order test/e2e/app/renderer.ts
+#order test/e2e/support/graph-harness.ts
+#order test/e2e/support/real-map.ts
+#order test/e2e/support/real-map-entry.ts
+#order docs/primitives.md
+#order docs/architecture.md
+#order docs/getting-started.md
+#order CONTRIBUTING.md
+#order README.md
+#order docs/screenshots/decisions/after-core-filter.png
+#order docs/screenshots/decisions/after-group-niche.png
+#order docs/screenshots/decisions/after-narrow.png
+#order docs/screenshots/decisions/after-primitive-open.png
+#order docs/screenshots/decisions/after-top.png
+#order docs/screenshots/decisions/before-group-niche.png
+#order docs/screenshots/decisions/before-narrow.png
+#order docs/screenshots/decisions/before-primitive-open.png
+#order docs/screenshots/decisions/before-top.png
+#order docs/screenshots/pr-decisions/after-adr-only-files.png
+#order docs/screenshots/pr-decisions/after-many-guide-all.png
+#order docs/screenshots/pr-decisions/after-many-guide-collapsed.png
+#order docs/screenshots/pr-decisions/after-many-ledger-all.png
+#order docs/screenshots/pr-decisions/after-many-ledger-narrow.png
+#order docs/screenshots/pr-decisions/after-many-ledger.png
+#order docs/screenshots/pr-decisions/after-narrow-panel.png
+#order docs/screenshots/pr-decisions/after-several-guide.png
+#order docs/screenshots/pr-decisions/after-several-ledger-narrow.png
+#order docs/screenshots/pr-decisions/after-several-ledger-open.png
+#order docs/screenshots/pr-decisions/after-several-ledger.png
+#order docs/screenshots/pr-decisions/before-adr-only-guide.png
+#order docs/screenshots/pr-decisions/before-many-guide.png
+#order docs/screenshots/pr-decisions/before-many-ledger-narrow.png
+#order docs/screenshots/pr-decisions/before-many-ledger.png
+#order docs/screenshots/pr-decisions/before-narrow-panel.png
+#order docs/screenshots/pr-decisions/before-several-guide.png
+#order docs/screenshots/pr-decisions/before-several-ledger-narrow.png
+#order docs/screenshots/pr-decisions/before-several-ledger.png
+#reason docs/screenshots/decisions/after-core-filter.png Lockfile, asset or generated file; nothing to reason about beyond its source.
+#reason docs/screenshots/decisions/after-group-niche.png Lockfile, asset or generated file; nothing to reason about beyond its source.
+#reason docs/screenshots/decisions/after-narrow.png Lockfile, asset or generated file; nothing to reason about beyond its source.
+#reason docs/screenshots/decisions/after-primitive-open.png Lockfile, asset or generated file; nothing to reason about beyond its source.
+#reason docs/screenshots/decisions/after-top.png Lockfile, asset or generated file; nothing to reason about beyond its source.
+#reason docs/screenshots/decisions/before-group-niche.png Lockfile, asset or generated file; nothing to reason about beyond its source.
+#reason docs/screenshots/decisions/before-narrow.png Lockfile, asset or generated file; nothing to reason about beyond its source.
+#reason docs/screenshots/decisions/before-primitive-open.png Lockfile, asset or generated file; nothing to reason about beyond its source.
+#reason docs/screenshots/decisions/before-top.png Lockfile, asset or generated file; nothing to reason about beyond its source.
+#reason docs/screenshots/pr-decisions/after-adr-only-files.png Lockfile, asset or generated file; nothing to reason about beyond its source.
+#reason docs/screenshots/pr-decisions/after-many-guide-all.png Lockfile, asset or generated file; nothing to reason about beyond its source.
+#reason docs/screenshots/pr-decisions/after-many-guide-collapsed.png Lockfile, asset or generated file; nothing to reason about beyond its source.
+#reason docs/screenshots/pr-decisions/after-many-ledger-all.png Lockfile, asset or generated file; nothing to reason about beyond its source.
+#reason docs/screenshots/pr-decisions/after-many-ledger-narrow.png Lockfile, asset or generated file; nothing to reason about beyond its source.
+#reason docs/screenshots/pr-decisions/after-many-ledger.png Lockfile, asset or generated file; nothing to reason about beyond its source.
+#reason docs/screenshots/pr-decisions/after-narrow-panel.png Lockfile, asset or generated file; nothing to reason about beyond its source.
+#reason docs/screenshots/pr-decisions/after-several-guide.png Lockfile, asset or generated file; nothing to reason about beyond its source.
+#reason docs/screenshots/pr-decisions/after-several-ledger-narrow.png Lockfile, asset or generated file; nothing to reason about beyond its source.
+#reason docs/screenshots/pr-decisions/after-several-ledger-open.png Lockfile, asset or generated file; nothing to reason about beyond its source.
+#reason docs/screenshots/pr-decisions/after-several-ledger.png Lockfile, asset or generated file; nothing to reason about beyond its source.
+#reason docs/screenshots/pr-decisions/before-adr-only-guide.png Lockfile, asset or generated file; nothing to reason about beyond its source.
+#reason docs/screenshots/pr-decisions/before-many-guide.png Lockfile, asset or generated file; nothing to reason about beyond its source.
+#reason docs/screenshots/pr-decisions/before-many-ledger-narrow.png Lockfile, asset or generated file; nothing to reason about beyond its source.
+#reason docs/screenshots/pr-decisions/before-many-ledger.png Lockfile, asset or generated file; nothing to reason about beyond its source.
+#reason docs/screenshots/pr-decisions/before-narrow-panel.png Lockfile, asset or generated file; nothing to reason about beyond its source.
+#reason docs/screenshots/pr-decisions/before-several-guide.png Lockfile, asset or generated file; nothing to reason about beyond its source.
+#reason docs/screenshots/pr-decisions/before-several-ledger-narrow.png Lockfile, asset or generated file; nothing to reason about beyond its source.
+#reason docs/screenshots/pr-decisions/before-several-ledger.png Lockfile, asset or generated file; nothing to reason about beyond its source.
+#reason src/renderer/assets/icons/panel-decisions.svg Lockfile, asset or generated file; nothing to reason about beyond its source.
+#story An agent works with what the project already decided
+#step actor A background agent
+#file skills/lantern-delegate/protocol.md
+#step action looks up what covers the files it will change
+#file skills/lantern-setup/scripts/decisions.mjs
+#file skills/lantern-delegate/protocol.md
+#step subject primitives and decisions kept in the map
+#file skills/lantern-setup/scripts/sections.mjs
+#file skills/lantern-setup/scripts/adr.mjs
+#below interaction The reviewer blocks a change that breaks an accepted decision
+#file skills/lantern-code-reviewer/SKILL.md
+#below consequence Agents rewrote helpers the project already had => They reuse them, and register new shared ones
+#file skills/lantern-delegate/protocol.md
+#file skills/lantern-primitives/SKILL.md
+#below consequence A record did not say what a change built on => It names what was used, added or replaced
+#file skills/lantern-sync/scripts/sync.mjs
+#file skills/lantern-setup/scripts/prs.mjs
+#story A person reviews the entries in Lantern
+#step actor A person
+#file src/renderer/lib/lanternsections/registry.ts
+#step action searches, filters and copies entries
+#file src/renderer/lib/lanternsections/search.ts
+#file src/renderer/lib/lanternsections/decision-filter.ts
+#file src/renderer/lib/lanternsections/controller.ts
+#step subject in the Decisions panel
+#file src/renderer/lib/lanternsections/registry.ts
+#file src/renderer/lib/lanternsections/decision-bands.ts
+#below interaction Open an entry from a pull request list
+#file src/renderer/lib/lanterndecisionlist.ts
+#file src/renderer/lib/lanternview.ts
+#file src/renderer/lib/lanternsections/controller.ts
+#below consequence Primitives were a long prose file => A read-only list, core ones first, with status shown
+#file src/renderer/lib/lanternsections/primitives.ts
+#file src/renderer/lib/lanternsections/adr.ts
+#file docs/primitives.md
+#story A project moves its old documents into the map
+#step actor An agent setting up or refreshing the map
+#file skills/lantern-setup/SKILL.md
+#step action imports the old documents and removes them
+#file skills/lantern-setup/scripts/legacy-decisions.mjs
+#file skills/lantern-primitives/SKILL.md
+#file skills/lantern-adr/SKILL.md
+#step subject the primitives document and the ADR folder
+#file skills/lantern-setup/scripts/legacy-decisions.mjs
+#below consequence Two places could disagree => The map is the only source
+#file CLAUDE.md
+#file docs/primitives.md
+#guide Primitives and ADRs become part of the .lantern map: agents write and follow them, and people review them read-only in the app.
+#risk medium Changes agent instructions, adds one agent edit permission and a migration that deletes old documents.
+#crucial skills/lantern-setup/scripts/decisions.mjs Primitives and ADRs meet here: every agent, reviewer and plan asks this one lookup what covers a file.
+#gstep careful The map can hold primitives and decisions
+#gwhy Everything else reads these two formats. Check what fails validation and that older sections stay valid.
+#ghunk skills/lantern-setup/references/format.md
+#ghunk skills/lantern-setup/references/adr-format.md
+#ghunk skills/lantern-setup/scripts/sections.mjs
+#ghunk skills/lantern-setup/scripts/adr.mjs
+#ghunk skills/lantern-setup/scripts/texts.mjs
+#ghunk skills/lantern-setup/scripts/validate.mjs
+#ghunk src/shared/lantern-kinds.ts
+#ghunk test/lantern-setup-primitives-section.test.ts
+#ghunk test/lantern-primitive-levels.test.ts
+#ghunk test/lantern-adr-validate.test.ts
+#gstep careful Lookup by file, and records of what a change used
+#gwhy This is how only the relevant entries reach an agent or a planner, and how a record cannot name something the map lacks.
+#ghunk skills/lantern-setup/scripts/decisions.mjs
+#ghunk skills/lantern-setup/scripts/pr-decisions.mjs
+#ghunk skills/lantern-setup/scripts/prs.mjs
+#ghunk skills/lantern-sync/scripts/sync.mjs
+#ghunk skills/lantern-sync/SKILL.md
+#ghunk skills/lantern-plan/scripts/plan-impact.mjs
+#ghunk skills/lantern-plan/scripts/plan.mjs
+#ghunk skills/lantern-plan/scripts/messages.json
+#ghunk skills/lantern-plan-impact/SKILL.md
+#ghunk skills/lantern-plan/README.md
+#ghunk test/lantern-decisions-query.test.ts
+#ghunk test/lantern-sync-decisions.test.ts
+#ghunk test/lantern-plan-commands.test.ts
+#ghunk test/lantern-plan-preflight.test.ts
+#gstep careful Agents write, follow and review the entries
+#gwhy Agent instructions and one edit permission change here, so delegate and review runs behave differently after the merge.
+#ghunk skills/lantern-primitives/SKILL.md
+#ghunk skills/lantern-primitives/README.md
+#ghunk skills/lantern-adr/SKILL.md
+#ghunk skills/lantern-adr/README.md
+#ghunk skills/lantern-delegate/protocol.md
+#ghunk skills/lantern-delegate/SKILL.md
+#ghunk skills/lantern-delegate-complex/SKILL.md
+#ghunk skills/lantern-code-reviewer/SKILL.md
+#ghunk skills/lantern-delegate/agents/reviewer.md
+#ghunk skills/lantern-delegate-complex/agents/reviewer-complex.md
+#ghunk skills/lantern-delegate/scripts/permissions.mjs
+#ghunk skills/lantern-delegate/scripts/bundled-skills.mjs
+#ghunk scripts/lantern-bundle.mjs
+#ghunk test/lantern-adr-skill.test.ts
+#ghunk test/lantern-primitive-duty.test.ts
+#ghunk test/lantern-code-reviewer.test.ts
+#ghunk test/lantern-bundle.test.ts
+#ghunk test/bundled-skills-standalone.test.ts
+#ghunk test/lantern-delegate-delivery-flow.test.ts
+#gstep careful Old primitives and ADR documents move into the map
+#gwhy The import deletes the old files, so what is offered for deletion matters. This repository has already gone through it.
+#ghunk skills/lantern-setup/scripts/legacy-decisions.mjs
+#ghunk skills/lantern-setup/SKILL.md
+#ghunk skills/lantern-setup/README.md
+#ghunk CLAUDE.md
+#ghunk docs/primitives.md
+#ghunk docs/architecture.md
+#ghunk docs/getting-started.md
+#ghunk test/lantern-legacy-decisions.test.ts
+#ghunk test/lantern-primitives-import.test.ts
+#gstep careful The app loads the entries
+#gwhy The app has to accept what the skills accept and stay lenient, so one bad line never hides a map or a pull request.
+#ghunk src/main/lantern-types.ts
+#ghunk src/main/lantern-adr.ts
+#ghunk src/main/lantern-sections.ts
+#ghunk src/main/lantern.ts
+#ghunk src/main/lantern-pr-parse.ts
+#ghunk src/main/lantern-prs.ts
+#ghunk src/main/lantern-local.ts
+#ghunk src/renderer/features/lantern.ts
+#ghunk test/lantern-adr.test.ts
+#ghunk test/lantern-sections.test.ts
+#ghunk test/lantern-pr-parity.test.ts
+#ghunk test/helpers/lantern-map.ts
+#gstep careful The read-only Decisions panel
+#gwhy This is where a person reviews what agents recorded: order by status and importance, filters that count truthfully, and copy.
+#ghunk src/renderer/lib/lanternsections/registry.ts
+#ghunk src/renderer/lib/lanternsections/search.ts
+#ghunk src/renderer/lib/lanternsections/decision-filter.ts
+#ghunk src/renderer/lib/lanternsections/decision-bands.ts
+#ghunk src/renderer/lib/lanternsections/decision-entry.ts
+#ghunk src/renderer/lib/lanternsections/primitives.ts
+#ghunk src/renderer/lib/lanternsections/adr.ts
+#ghunk src/renderer/lib/lanternsections/common.ts
+#ghunk src/renderer/lib/lanternsections/controller.ts
+#ghunk src/renderer/lib/lanternsections/db.ts
+#ghunk src/renderer/lib/lanternsections/facts.ts
+#ghunk src/renderer/lib/lanternsections/rbac.ts
+#ghunk src/renderer/lib/lanternsections/states.ts
+#ghunk src/renderer/lantern-sections.css
+#ghunk src/renderer/assets/icons/panel-decisions.svg
+#ghunk src/shared/lang/en/messages.json
+#ghunk test/lantern-decisions-panel.test.ts
+#ghunk test/lantern-decisions-order.test.ts
+#gstep careful A pull request lists its decisions and primitives
+#gwhy A reviewer sees what the change leaned on before opening any file, in the Ledger and in the left panel.
+#ghunk src/renderer/lib/lanterndecisionlist.ts
+#ghunk src/renderer/lib/lanternview.ts
+#ghunk src/renderer/lib/lanternprpanel.ts
+#ghunk src/renderer/lib/lanternledgerhost.ts
+#ghunk src/renderer/lib/lanternledgerview.ts
+#ghunk src/renderer/lantern-guide.css
+#ghunk src/renderer/lantern-ledger.css
+#ghunk test/lantern-decision-list.test.ts
+#ghunk test/lantern-decision-list-view.test.ts
+#gstep skim The live trial, browser suites and CI
+#gwhy Proof rather than product: a trial with real agents, two browser suites that now run in CI, and screenshots.
+#ghunk scripts/e2e-delegate/checks.mjs
+#ghunk scripts/e2e-delegate/decisions-verify.mjs
+#ghunk scripts/e2e-delegate/decisions-fixtures.mjs
+#ghunk scripts/e2e-delegate/stages.mjs
+#ghunk scripts/e2e-delegate/execute.mjs
+#ghunk scripts/e2e-delegate/plan.mjs
+#ghunk scripts/e2e-delegate/projects.mjs
+#ghunk scripts/e2e-delegate/report.mjs
+#ghunk scripts/e2e-delegate/run.mjs
+#ghunk scripts/e2e-delegate/session.mjs
+#ghunk scripts/e2e-delegate/verify.mjs
+#ghunk scripts/e2e-delegate/workspace.mjs
+#ghunk scripts/e2e-delegate/README.md
+#ghunk scripts/skill-test/fake-agent.mjs
+#ghunk scripts/skill-test/run.mjs
+#ghunk .github/workflows/ci.yml
+#ghunk playwright.config.ts
+#ghunk package.json
+#ghunk CONTRIBUTING.md
+#ghunk README.md
+#ghunk test/delegate-e2e-decisions.test.ts
+#ghunk test/helpers/decisions-world.mjs
+#ghunk test/helpers/fake-decisions-claude.mjs
+#ghunk test/ci-workflow.test.ts
+#ghunk test/support/shard-weights.json
+#ghunk test/e2e/decisions-panel.spec.ts
+#ghunk test/e2e/pr-review-decisions.spec.ts
+#ghunk test/e2e/app/renderer.ts
+#ghunk test/e2e/support/graph-harness.ts
+#ghunk test/e2e/support/real-map.ts
+#ghunk test/e2e/support/real-map-entry.ts
+#ghunk docs/screenshots/decisions/after-core-filter.png
+#ghunk docs/screenshots/decisions/after-group-niche.png
+#ghunk docs/screenshots/decisions/after-narrow.png
+#ghunk docs/screenshots/decisions/after-primitive-open.png
+#ghunk docs/screenshots/decisions/after-top.png
+#ghunk docs/screenshots/decisions/before-group-niche.png
+#ghunk docs/screenshots/decisions/before-narrow.png
+#ghunk docs/screenshots/decisions/before-primitive-open.png
+#ghunk docs/screenshots/decisions/before-top.png
+#ghunk docs/screenshots/pr-decisions/after-adr-only-files.png
+#ghunk docs/screenshots/pr-decisions/after-many-guide-all.png
+#ghunk docs/screenshots/pr-decisions/after-many-guide-collapsed.png
+#ghunk docs/screenshots/pr-decisions/after-many-ledger-all.png
+#ghunk docs/screenshots/pr-decisions/after-many-ledger-narrow.png
+#ghunk docs/screenshots/pr-decisions/after-many-ledger.png
+#ghunk docs/screenshots/pr-decisions/after-narrow-panel.png
+#ghunk docs/screenshots/pr-decisions/after-several-guide.png
+#ghunk docs/screenshots/pr-decisions/after-several-ledger-narrow.png
+#ghunk docs/screenshots/pr-decisions/after-several-ledger-open.png
+#ghunk docs/screenshots/pr-decisions/after-several-ledger.png
+#ghunk docs/screenshots/pr-decisions/before-adr-only-guide.png
+#ghunk docs/screenshots/pr-decisions/before-many-guide.png
+#ghunk docs/screenshots/pr-decisions/before-many-ledger-narrow.png
+#ghunk docs/screenshots/pr-decisions/before-many-ledger.png
+#ghunk docs/screenshots/pr-decisions/before-narrow-panel.png
+#ghunk docs/screenshots/pr-decisions/before-several-guide.png
+#ghunk docs/screenshots/pr-decisions/before-several-ledger-narrow.png
+#ghunk docs/screenshots/pr-decisions/before-several-ledger.png

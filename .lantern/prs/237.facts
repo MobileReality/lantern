@@ -1,0 +1,504 @@
+lantern-facts 1
+# 237
+#title feat: primitives and ADRs in the Lantern map
+#url https://github.com/MobileReality/lantern/pull/237
+#branch feat/primitives-and-adr
+#base df337f1a887476773dd2f1674b0c2a46af6dbdaa
+#head dae63652a7a66e8ba4ebac62e4cdf4badb06468b
+#purpose A project keeps its primitives and decisions in the Lantern map: agents get the ones covering their files, and people review them in the app.
+
+fact + primitives.section contract domain ticket skills
+#say The map accepts a primitives section: capabilities to compose and things named as not primitives, each with a text and a cited file.
+#why Agents write this section and Lantern lists it, so the map format has to accept it first.
+@ skills/lantern-setup/scripts/sections.mjs#PRIMITIVES_SECTION
+@doc skills/lantern-setup/references/format.md
+@test test/lantern-setup-primitives-section.test.ts
+
+fact + primitives.evidence errors domain ticket skills
+#say A primitive with no cited file, no when-to-use text, or a symbol its file does not hold fails validation.
+#why Evidence that cannot be pointed at is a guess.
+@ skills/lantern-setup/scripts/sections.mjs#notprim
+@test test/lantern-setup-primitives-section.test.ts
+
+fact + primitives.levels contract domain ticket skills
+#say A primitive can be marked core or niche and put in a declared group; a line with neither is normal and ungrouped.
+#why A reader needs to know which capabilities matter most without breaking sections that say nothing about it.
+@ skills/lantern-setup/scripts/sections.mjs#IMPORTANCE_WORDS
+@ src/shared/lantern-kinds.ts#PRIMITIVE_IMPORTANCE
+@test test/lantern-primitive-levels.test.ts
+
+fact + primitives.group-checks errors domain ticket skills
+#say A wrong word or an undeclared group fails validation with the line and the accepted form; a section of 6 or more entries with no groups, an ungrouped primitive and an unused group only warn.
+#why An author needs the line and the shape, and one threshold removes the guess about when to group.
+@ skills/lantern-setup/scripts/sections.mjs#parseTail
+@ skills/lantern-setup/scripts/sections.mjs#checkGroups
+@test test/lantern-primitive-levels.test.ts
+
+fact + adr.validated errors domain ticket skills
+#say Each decision file needs a status, a date, a title, what is done and why; the map check fails an incomplete one, an unknown feature or an unmapped cited file.
+#why The decisions stay true only if the gate every change passes reads them.
+@ skills/lantern-setup/scripts/adr.mjs#checkAdrs
+@ skills/lantern-setup/scripts/validate.mjs#checkAdrs
+@doc skills/lantern-setup/references/adr-format.md
+@test test/lantern-adr-validate.test.ts
+
+fact + adr.superseded rules domain ticket skills
+#say A decision marked superseded must name another decision that exists.
+#why A superseded decision that points nowhere leaves a reader with no current answer.
+@ skills/lantern-setup/scripts/adr.mjs#checkLinks
+@test test/lantern-adr-validate.test.ts
+
+fact ~ adr.text-folder data compat agent skills
+#say Decision texts live in their own adr text folder, and the map texts of a source folder named adr are still read.
+#was Every file in a text folder named adr was read as map texts.
+#why A source folder called adr maps to files in the same place, so the loader tells them apart by name.
+@ skills/lantern-setup/scripts/texts.mjs#isAdrLangFile
+@test test/lantern-adr-validate.test.ts
+
+fact + lookup.covers contract domain ticket skills
+#say Asking for files or features lists the primitives and decisions that cite them, link to their feature or cite another file of it, with where each lives and why it matched.
+#why An agent should get the few entries that matter, not the whole list.
+@ skills/lantern-setup/scripts/decisions.mjs#matchReasons
+@test test/lantern-decisions-query.test.ts
+
+fact + lookup.live-and-capped rules domain ticket skills
+#say Deprecated and superseded decisions are never listed, at most 12 entries are printed unless a limit is given, and the output says how many were left out.
+#why An agent must not follow a dropped decision, and a brief has to stay short without hiding that it was cut.
+@ skills/lantern-setup/scripts/decisions.mjs#LIVE_STATUSES
+@ skills/lantern-setup/scripts/decisions.mjs#queryDecisions
+@test test/lantern-decisions-query.test.ts
+
+fact + lookup.importance rules domain ticket skills
+#say Among equally strong matches core primitives come first and niche ones last, and each prints its importance and group.
+#why The cap is where an agent would lose the primitive that matters most.
+@ skills/lantern-setup/scripts/decisions.mjs#queryDecisions
+@ skills/lantern-setup/scripts/decisions.mjs#renderEntry
+@test test/lantern-primitive-levels.test.ts
+
+fact + lookup.refusals effects domain ticket skills
+#say A module the project refused as a primitive is printed as a warning that says it is named but not a primitive.
+#why Silence about a plausible module reads as an omission.
+@ skills/lantern-setup/scripts/decisions.mjs#renderEntry
+@test test/lantern-decisions-query.test.ts
+
+fact + lookup.bad-calls errors domain agent skills
+#say A lookup with no file or feature, an unknown feature or a bad limit exits 2 with a message.
+#why A silent empty answer would look like there is nothing to know.
+@ skills/lantern-setup/scripts/decisions.mjs#main
+@test test/lantern-decisions-query.test.ts
+
+fact + impact.lists-entries contract domain ticket skills
+#say Plan impact also lists the primitives and live decisions covering the starting files, with importance and group; a project with none prints nothing extra.
+#why The planner must see what a stage would break or could reuse before writing stages.
+@ skills/lantern-plan/scripts/plan-impact.mjs#decisionsOf
+@ skills/lantern-plan/scripts/plan-impact.mjs#decisionLine
+@ skills/lantern-plan/scripts/plan.mjs#cmdImpact
+@ skills/lantern-plan/scripts/messages.json#IMPACT_DECISION
+@doc skills/lantern-plan/README.md
+@test test/lantern-plan-commands.test.ts
+@test test/lantern-plan-preflight.test.ts
+
+fact + impact.planner-acts rules decision ticket skills partial
+#say A planned stage that would break an accepted decision supersedes it or is dropped, and a stage reuses a listed primitive.
+#why Showing the entries only helps if planning acts on them.
+#gap A skill instruction; no test checks that a planner follows it.
+@ skills/lantern-plan-impact/SKILL.md
+
+fact + record.lines contract domain ticket skills
+#say A pull request record can name the primitives it used, added or expanded and the decisions it added or superseded.
+#why A reviewer can see which building blocks a change leaned on, and use can be read off the records.
+@ skills/lantern-setup/scripts/pr-decisions.mjs#parsePrimitiveRef
+@ skills/lantern-setup/scripts/prs.mjs#parseRefEntries
+@ src/shared/lantern-kinds.ts#PRIMITIVE_USE
+@test test/lantern-pr-parity.test.ts
+
+fact + record.flags contract domain ticket skills
+#say The record command takes repeatable primitive and decision flags, refuses a bad one and keeps what was recorded on a re-run.
+#why A delegate's later runs must not drop what it recorded.
+@ skills/lantern-sync/scripts/sync.mjs#collectRefs
+@doc skills/lantern-sync/SKILL.md
+@test test/lantern-sync-decisions.test.ts
+
+fact + record.verified errors safety ticket skills
+#say Verify fails when a record names a primitive or decision the map lacks, or calls added one that the base already had.
+#why A record naming something that is not there would make the usage data untrustworthy.
+@ skills/lantern-sync/scripts/sync.mjs#decisionProblems
+@test test/lantern-sync-decisions.test.ts
+
+fact + skills.primitives contract domain ticket skills partial
+#say An agent can find, add, expand, prune and import primitives, judges their level from evidence, and writes entries without asking for approval each time.
+#why Agents keep the list; people read it in Lantern.
+#gap Skill text; the test performs the import by hand, no test drives an agent.
+@ skills/lantern-primitives/SKILL.md
+@doc skills/lantern-primitives/README.md
+@test test/lantern-primitives-import.test.ts
+
+fact + skills.adr rules decision ticket skills partial
+#say An agent records a decision only when it is hard to reverse, surprising and a real trade-off; a changed one is superseded by a new record, never rewritten.
+#why The old record is the history of why the project changed course, and minor decisions would bury it.
+#gap Skill text; no test runs an agent through the three-part test.
+@ skills/lantern-adr/SKILL.md
+@doc skills/lantern-adr/README.md
+@test test/lantern-adr-skill.test.ts
+
+fact + skills.bundled effects domain ticket skills
+#say Installing the Lantern bundle also puts the primitives and decision skills into a project.
+#why Every project needs them for agents to keep entries.
+@ scripts/lantern-bundle.mjs#BUNDLE_SKILLS
+@ skills/lantern-delegate/scripts/bundled-skills.mjs#BUNDLED_SKILLS
+@test test/lantern-bundle.test.ts
+@test test/bundled-skills-standalone.test.ts
+
+fact ~ delegate.may-write-adr contract domain ticket tooling
+#say A delegate is allowed to write and edit decision files unattended.
+#was A delegate had no permission to write decision files.
+#why A delegate whose change made a decision must be able to record it.
+@ skills/lantern-delegate/scripts/permissions.mjs#EDIT_TARGETS
+
+fact ~ delegate.lookup rules decision ticket skills partial
+#say A delegate looks up the entries for its files before its first source edit, even when its brief lists some, composes listed primitives and never contradicts an accepted decision without superseding it.
+#was A delegate only composed what a primitives map named and was told never to write to it.
+#why A low effort agent skipped the lookup in a live trial when the brief already listed entries.
+#gap An instruction to an agent; no test proves an agent follows it.
+@ skills/lantern-delegate/protocol.md#decisions.mjs
+@ skills/lantern-delegate-complex/SKILL.md#Primitives and ADRs
+
+fact ~ delegate.brief contract domain ticket skills
+#say A delegate brief names by id every primitive and decision the lookup printed for the task, as a hint.
+#was A brief kept the primitives map and decision record off limits and did not list entries.
+#why A delegate should hear of each covering entry, not only one that conflicts.
+@ skills/lantern-delegate/SKILL.md#decisions.mjs
+@test test/lantern-primitive-duty.test.ts
+
+fact + delegate.register rules decision ticket skills partial
+#say A new capability used from two or more source files gets a primitive entry in the same change, or a stated reason that holds.
+#why A live run skipped the entry to save budget, and agents are meant to manage primitives themselves.
+#gap Only the text is tested; one live trial does not prove it in general.
+@ skills/lantern-delegate/protocol.md#Registering a shared capability is a duty
+@ skills/lantern-primitives/SKILL.md
+@test test/lantern-primitive-duty.test.ts
+
+fact + delegate.records-use contract domain ticket skills
+#say A delegate's pull request record and report name what it used, added, expanded or superseded.
+#why The person reviewing can then see what the change built on.
+@ skills/lantern-delegate/protocol.md#What you used
+@test test/lantern-delegate-delivery-flow.test.ts
+
+fact ~ review.blocks rules decision ticket skills
+#say A reviewer blocks a change that breaks an accepted decision, duplicates a primitive, composes a refused module or goes around a core primitive without a reason, citing the entry.
+#was A change could contradict a decision or duplicate a capability and still pass review.
+#why Recorded decisions must be enforced at review, not only read by the author.
+@ skills/lantern-code-reviewer/SKILL.md#Read what the project decided
+@test test/lantern-code-reviewer.test.ts
+
+fact + review.entries rules decision ticket skills partial
+#say A review judges new or changed entries, and notes a shared capability with neither an entry nor a reason without forcing another round.
+#why Entries written by the change would otherwise grow unchecked, and the review runs before they are written.
+#gap Tests pin the wording, not how a reviewer applies it.
+@ skills/lantern-code-reviewer/SKILL.md
+@ skills/lantern-delegate/protocol.md
+@test test/lantern-primitive-duty.test.ts
+
+fact + review.read-tool rules performance ticket skills partial
+#say A reviewer is told to read each skill with the Read tool, one call per file.
+#why A rejected first review was paid for twice in two live runs.
+#gap The skill-use check still counts a plain cat, so the text is stricter than the check.
+@ skills/lantern-delegate/agents/reviewer.md
+@ skills/lantern-delegate-complex/agents/reviewer-complex.md
+@test test/lantern-code-reviewer.test.ts
+
+fact + migrate.detect effects domain ticket skills
+#say Setup can list a primitives document and ADR folder kept outside the map, under their real names, with the instruction lines inside the project that route to them.
+#why Projects that already keep them must not end up with two sources.
+@ skills/lantern-setup/scripts/legacy-decisions.mjs#findLegacyDecisions
+@ skills/lantern-setup/scripts/legacy-decisions.mjs#onDiskName
+@test test/lantern-legacy-decisions.test.ts
+
+fact + migrate.safe-offer rules safety ticket skills
+#say A skill file, an ADR, or a docs file not named for primitives is never offered as the primitives document.
+#why The import deletes what it is pointed at.
+@ skills/lantern-setup/scripts/legacy-decisions.mjs#isDocument
+@test test/lantern-legacy-decisions.test.ts
+
+fact + migrate.through-skills rules decision ticket skills partial
+#say After mapping, setup imports the old documents through the two skills; a run that may only run node scripts writes nothing and reports what it found.
+#why A run that cannot delete files must not start an import.
+#gap No test drives an agent through this setup step.
+@ skills/lantern-setup/SKILL.md#Existing decisions
+@doc skills/lantern-setup/README.md
+
+fact + migrate.compare rules safety ticket skills partial
+#say Each import compares the old file with what was written before deleting it, and an unattended one reports the instruction line it may not edit.
+#why A first import of this repository's own list silently dropped warnings and details.
+#gap Skill text only; no test checks that an import loses nothing.
+@ skills/lantern-primitives/SKILL.md#Compare, then delete
+@ skills/lantern-adr/SKILL.md#Compare, then delete
+
+fact ~ migrate.this-repo contract decision ticket docs
+#say Agents in this repository are sent to the primitives section of the map and the lookup, and the old prose file is gone.
+#was Agents were told to read a prose file of primitives.
+#why One source of truth, found by script.
+@ CLAUDE.md#primitives.section
+@ docs/architecture.md#primitives.section
+@ docs/primitives.md
+@doc docs/getting-started.md
+
+fact + app.adrs contract domain ticket app
+#say Every decision of the project reaches the app with its status, replacement, links and texts.
+#why The panel and the pull request list are built on it.
+@ src/main/lantern-adr.ts#loadAdrs
+@ src/main/lantern-types.ts#LanternAdr
+@ src/main/lantern.ts#loadAdrs
+@ src/renderer/features/lantern.ts
+@test test/lantern-adr.test.ts
+@test test/helpers/lantern-map.ts
+
+fact + app.adr-problems errors safety ticket app
+#say A bad decision file or an unreadable decision folder gives a warning and the rest of the map still loads.
+#why A bad file must never stop the map.
+@ src/main/lantern-adr.ts#parseAdr
+@test test/lantern-adr.test.ts
+
+fact ~ app.primitives contract domain ticket app
+#say A primitives section loads with its entries, groups, importance and cited files; an unknown word or group only warns.
+#was A primitives section was dropped as an unknown section type.
+#why The app stays lenient so a typo never hides every primitive.
+@ src/main/lantern-sections.ts#buildPrimitives
+@ src/main/lantern-sections.ts#parseTail
+@ src/main/lantern-types.ts#PrimitivesSection
+@test test/lantern-sections.test.ts
+@test test/lantern-primitive-levels.test.ts
+
+fact + app.record-lines data compat ticket app
+#say The app reads the primitive and decision lines of a pull request or local branch, and drops a malformed line while keeping the record.
+#why The skill is the strict gate; the app must never lose a whole pull request over one line.
+@ src/main/lantern-pr-parse.ts#PRIMITIVE_LINE
+@ src/main/lantern-pr-parse.ts#ADR_LINE
+@ src/main/lantern-prs.ts#primitives
+@ src/main/lantern-local.ts#primitives
+@test test/lantern-pr-parity.test.ts
+
+fact + panel.tab effects domain ticket app
+#say A Decisions tab appears when the map has primitives or decisions and opens one read-only list of one-line entries.
+#why A project with nothing to list shows no empty tab.
+@ src/renderer/lib/lanternsections/registry.ts#sectionsIn
+@ src/renderer/lib/lanternsections/search.ts#hasDecisions
+@ src/renderer/assets/icons/panel-decisions.svg
+@test test/lantern-decisions-panel.test.ts
+
+fact + panel.bands rules domain ticket app
+#say Decisions come first, then core primitives, the declared groups, the rest and not-primitives, each with a count; a map with no groups or levels shows just three kinds.
+#why A person should see at once what matters most.
+@ src/renderer/lib/lanternsections/decision-bands.ts#bandsOf
+@ src/renderer/lib/lanternsections/primitives.ts#mergeGroups
+@ src/renderer/lib/lanternsections/decision-entry.ts#DecisionEntry
+@test test/lantern-decisions-order.test.ts
+@test test/e2e/decisions-panel.spec.ts
+
+fact + panel.adr-order rules domain ticket app
+#say Decisions are ordered by status and then newest first, show their status as a coloured chip, and name what replaced a superseded one.
+#why Old decisions stay visible but clearly settled.
+@ src/renderer/lib/lanternsections/adr.ts#byStatusThenNewest
+@ src/renderer/lib/lanternsections/adr.ts#statusChip
+@test test/lantern-decisions-order.test.ts
+@test test/lantern-decisions-panel.test.ts
+
+fact + panel.expand effects domain ticket app
+#say Opening a row shows its full text, what it replaces, the files it covers as links into the graph and, for a decision, its doing and why.
+#why One sentence per row, details on demand.
+@ src/renderer/lib/lanternsections/common.ts#entryHtml
+@ src/renderer/lib/lanternsections/common.ts#coversHtml
+@ src/renderer/lib/lanternsections/db.ts
+@ src/renderer/lib/lanternsections/facts.ts
+@ src/renderer/lib/lanternsections/rbac.ts
+@ src/renderer/lib/lanternsections/states.ts
+@test test/e2e/decisions-panel.spec.ts
+
+fact + panel.search rules domain ticket app
+#say Search keeps entries whose id, text, group, files or features hold every word, kind chips narrow further, and both survive closing the panel.
+#why People look things up by a file or a feature as often as by name.
+@ src/renderer/lib/lanternsections/decision-filter.ts#matchesQuery
+@ src/renderer/lib/lanternsections/search.ts#applyDecisionFilter
+@ src/renderer/lib/lanternsections/controller.ts#filterDecisions
+@test test/lantern-decisions-panel.test.ts
+
+fact + panel.importance-filter rules domain agent app
+#say When the map has levels, an importance filter combines with kind and search, disables kinds that cannot have a level, and every count is what choosing it would show.
+#why Impossible combinations cannot be reached and the counts stay truthful.
+@ src/renderer/lib/lanternsections/decision-filter.ts#reconcile
+@ src/renderer/lib/lanternsections/decision-filter.ts#countsOf
+@ src/renderer/lib/lanternsections/search.ts#importanceHtml
+@test test/lantern-decisions-order.test.ts
+
+fact + panel.empty errors domain ticket app
+#say When nothing shows, the text names whether the search or a filter hides the matches and offers to clear each filter.
+#why Blaming the search when a filter hides matches is untrue.
+@ src/renderer/lib/lanternsections/decision-filter.ts#emptyFor
+@ src/renderer/lib/lanternsections/search.ts#showEmpty
+@ src/renderer/lib/lanternsections/controller.ts#clearDecisionFilter
+@test test/lantern-decisions-order.test.ts
+
+fact + panel.copy effects domain ticket app partial
+#say Copy on an entry puts its file path, id and full text on the clipboard, ready to paste into an agent chat.
+#why The panel is read-only, so handing an entry to an agent is the way to act on it.
+#gap The clipboard write is mocked; no test reaches the real clipboard.
+@ src/renderer/lib/lanternsections/search.ts#copyText
+@ src/renderer/lib/lanternsections/controller.ts#copyDecision
+@ src/renderer/lib/lanternsections/adr.ts#copyBody
+@ src/renderer/lib/lanternsections/primitives.ts#copyBody
+@test test/lantern-decisions-panel.test.ts
+
+fact + panel.layout effects domain ticket app
+#say Group headings stay in view while rows scroll, niche entries are quieter but readable, and nothing overlaps at about 480 px.
+#why Long lists and narrow windows have to stay usable.
+@ src/renderer/lib/lanternsections/controller.ts#trackFilterHeight
+@ src/renderer/lantern-sections.css
+@ src/shared/lang/en/messages.json#importanceTip
+@test test/e2e/decisions-panel.spec.ts
+
+fact + list.shown effects domain ticket app
+#say Every pull request with recorded entries lists them in the Ledger and under the left panel's title card, also with no file picked or no files at all.
+#why The entries are about the whole pull request, and a decision-only one has no file to pick.
+@ src/renderer/lib/lanterndecisionlist.ts#decisionListBlock
+@ src/renderer/lib/lanternview.ts#drawDecisions
+@ src/renderer/lib/lanternprpanel.ts#prHeadHtml
+@ src/renderer/lib/lanternledgerview.ts#decisionsEl
+@ src/renderer/lib/lanternledgerhost.ts#createLedgerHost
+@ src/renderer/lantern-ledger.css
+@test test/e2e/pr-review-decisions.spec.ts
+
+fact + list.order rules domain ticket app
+#say Decisions come first, then core, normal and niche primitives, each line saying what the pull request did with it, with added, expanded and superseded standing out.
+#why A reviewer must check changes to entries before plain use.
+@ src/renderer/lib/lanterndecisionlist.ts#decisionListItems
+@ src/renderer/lib/lanterndecisionlist.ts#itemEl
+@ src/renderer/lantern-guide.css
+@test test/lantern-decision-list.test.ts
+
+fact + list.show-all effects domain ticket app
+#say A list longer than five shows five and a Show all toggle, remembered for that pull request.
+#why A pull request with dozens of entries would bury everything else.
+@ src/renderer/lib/lanterndecisionlist.ts#FIRST_SHOWN
+@test test/lantern-decision-list.test.ts
+
+fact + list.open effects domain ticket app
+#say Clicking an entry opens it expanded in the Decisions panel whatever platform is selected, and closing puts focus and scroll back on it.
+#why The line carries no description, and a keyboard user continues from where they were.
+@ src/renderer/lib/lanternsections/controller.ts#revealDecision
+@ src/renderer/lib/lanternsections/controller.ts#platformHolding
+@ src/renderer/lib/lanternview.ts#openDecision
+@ src/renderer/lib/lanterndecisionlist.ts#decisionReturn
+@test test/lantern-decision-list-view.test.ts
+
+fact + list.unknown errors compat ticket app
+#say An id the map no longer holds still shows, marked not in the map, with nothing to open or copy.
+#why A record can outlive a map entry.
+@ src/renderer/lib/lanterndecisionlist.ts#itemOf
+@test test/lantern-decision-list.test.ts
+
+fact + trial.stages contract domain ticket tooling
+#say The delegate trial has a decisions variant that reports, stage by stage, what agents read, used and updated and whether each passed, with its own cost estimate and cap.
+#why The question was at which stage primitives and decisions are actually read, used and updated.
+@ scripts/e2e-delegate/stages.mjs#renderStages
+@ scripts/e2e-delegate/decisions-verify.mjs#evaluateDecisions
+@ scripts/e2e-delegate/plan.mjs#renderPlan
+@ scripts/e2e-delegate/report.mjs#decisionsEstimate
+@ scripts/e2e-delegate/execute.mjs#decisionsFor
+@ scripts/e2e-delegate/run.mjs#main
+@ scripts/e2e-delegate/projects.mjs#DECISION_PROJECTS
+@ scripts/e2e-delegate/workspace.mjs#keptSummary
+@ scripts/e2e-delegate/verify.mjs#cloneBranch
+@doc scripts/e2e-delegate/README.md
+@test test/delegate-e2e-decisions.test.ts
+@test test/support/shard-weights.json
+
+fact + trial.fixtures data domain ticket tooling
+#say Each trial project starts with old-style documents, the tasks never mention primitives or decisions, and the map build must have migrated them.
+#why Only unprompted behaviour answers the question.
+@ scripts/e2e-delegate/decisions-fixtures.mjs#DECISION_SPECS
+@ scripts/e2e-delegate/session.mjs#mapPrompt
+@ scripts/e2e-delegate/checks.mjs#checkDecisionsMigration
+@test test/delegate-e2e-decisions.test.ts
+@test test/helpers/decisions-world.mjs
+
+fact + trial.judged rules decision ticket tooling
+#say A trial passes only on evidence: lookups that answered before dispatch, edit and review, a result that calls the existing helper or registers a new shared one, and record lines that match the branch.
+#why Missing evidence is a failure, never a skip.
+@ scripts/e2e-delegate/checks.mjs#checkDecisionsDelegate
+@ scripts/e2e-delegate/checks.mjs#checkDecisionsResultUse
+@ scripts/e2e-delegate/checks.mjs#checkDecisionsResultUpdate
+@ scripts/e2e-delegate/checks.mjs#checkDecisionsRecord
+@ scripts/e2e-delegate/decisions-verify.mjs#gatherDecisionEvidence
+@test test/delegate-e2e-decisions.test.ts
+@test test/helpers/fake-decisions-claude.mjs
+
+fact + trial.fair rules domain ticket tooling
+#say A lookup run through a shell variable counts, an entry is demanded only for a capability shared by several files, and old documents count as read with either path separator.
+#why Earlier live and Windows runs failed correct agent work.
+@ scripts/e2e-delegate/checks.mjs#decisionsRuns
+@ scripts/e2e-delegate/checks.mjs#sharedSymbols
+@ scripts/e2e-delegate/checks.mjs#touchedDocs
+@test test/delegate-e2e-decisions.test.ts
+
+fact + trial.standard-records errors safety agent tooling
+#say The ordinary delegate trial and its offline fake fail when a map holds a primitive and the record names none, or names one that does not exist.
+#why A delegate could otherwise skip recording what it used and stay green.
+@ scripts/e2e-delegate/checks.mjs#checkPrimitiveRecorded
+@ scripts/e2e-delegate/verify.mjs#primitiveChecks
+@ scripts/skill-test/fake-agent.mjs#writePrimitive
+@ scripts/skill-test/run.mjs#UNKNOWN_PRIMITIVE
+@test test/lantern-delegate-delivery-flow.test.ts
+
+fact + ci.suites config domain ticket ci
+#say CI fails a pull request that breaks the Decisions panel or the pull request review screen, using the full git history.
+#why Both suites passed only when run by hand, and a shallow checkout made merged pull requests look declined.
+@ .github/workflows/ci.yml#fetch-depth
+@ .github/workflows/ci.yml#test:decisions:e2e
+@ package.json#test:decisions:e2e
+@test test/ci-workflow.test.ts
+@test test/e2e/pr-review-decisions.spec.ts
+@test test/e2e/support/graph-harness.ts
+@test test/e2e/support/real-map.ts
+@test test/e2e/support/real-map-entry.ts
+@test test/e2e/app/renderer.ts
+@doc CONTRIBUTING.md
+@doc README.md
+
+fact + ci.annotations config decision ticket ci partial
+#say Failing unit tests on the CI shards and failing browser tests are annotated with their name and message.
+#why Job logs need admin rights, while annotations are public.
+#gap No test reaches the browser reporter setting.
+@ .github/workflows/ci.yml#--reporter=github-actions
+@ playwright.config.ts#reporter
+@test test/ci-workflow.test.ts
+
+ceremony screenshots
+#say Before and after screenshots of the Decisions panel and the pull request list.
+@doc docs/screenshots/decisions/after-core-filter.png
+@doc docs/screenshots/decisions/after-group-niche.png
+@doc docs/screenshots/decisions/after-narrow.png
+@doc docs/screenshots/decisions/after-primitive-open.png
+@doc docs/screenshots/decisions/after-top.png
+@doc docs/screenshots/decisions/before-group-niche.png
+@doc docs/screenshots/decisions/before-narrow.png
+@doc docs/screenshots/decisions/before-primitive-open.png
+@doc docs/screenshots/decisions/before-top.png
+@doc docs/screenshots/pr-decisions/after-adr-only-files.png
+@doc docs/screenshots/pr-decisions/after-many-guide-all.png
+@doc docs/screenshots/pr-decisions/after-many-guide-collapsed.png
+@doc docs/screenshots/pr-decisions/after-many-ledger-all.png
+@doc docs/screenshots/pr-decisions/after-many-ledger-narrow.png
+@doc docs/screenshots/pr-decisions/after-many-ledger.png
+@doc docs/screenshots/pr-decisions/after-narrow-panel.png
+@doc docs/screenshots/pr-decisions/after-several-guide.png
+@doc docs/screenshots/pr-decisions/after-several-ledger-narrow.png
+@doc docs/screenshots/pr-decisions/after-several-ledger-open.png
+@doc docs/screenshots/pr-decisions/after-several-ledger.png
+@doc docs/screenshots/pr-decisions/before-adr-only-guide.png
+@doc docs/screenshots/pr-decisions/before-many-guide.png
+@doc docs/screenshots/pr-decisions/before-many-ledger-narrow.png
+@doc docs/screenshots/pr-decisions/before-many-ledger.png
+@doc docs/screenshots/pr-decisions/before-narrow-panel.png
+@doc docs/screenshots/pr-decisions/before-several-guide.png
+@doc docs/screenshots/pr-decisions/before-several-ledger-narrow.png
+@doc docs/screenshots/pr-decisions/before-several-ledger.png
