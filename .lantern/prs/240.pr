@@ -1,0 +1,61 @@
+lantern-pr 1
+# 240
+#title fix: clear the semver and parse5 advisories
+#url https://github.com/MobileReality/lantern/pull/240
+#branch fix/dependency-advisories
+#base main
+#opened 2026-12-22
+#head 21d69a82c9e2cf8852332a47020a29c0ed589915
+#describe what Clears the semver advisory in the app and the parse5 advisory in the docs website.
+#describe what plist is unchanged: its patched releases have no default export, which the Electron signing and packaging tools import. The root audit still reports it.
+#describe before pnpm audit: plist and semver in the root, parse5 in the website.
+#describe after pnpm audit: only plist in the root, nothing in the website.
+#describe verified Frozen installs, typecheck, lint, language server tests, website build and the full test suite. Nothing was signed.
+#primitive used pnpm-test
+~ THIRD_PARTY_NOTICES.md
+~ package.json
+~ pnpm-lock.yaml
+~ test/licences.test.ts
+~ website/pnpm-lock.yaml
+#order package.json
+#order pnpm-lock.yaml
+#order website/pnpm-lock.yaml
+#order THIRD_PARTY_NOTICES.md
+#order test/licences.test.ts
+#reason pnpm-lock.yaml Lockfile, asset or generated file; nothing to reason about beyond its source.
+#reason website/pnpm-lock.yaml Lockfile, asset or generated file; nothing to reason about beyond its source.
+#story The app ships a patched version parser
+#step actor A Lantern user
+#file package.json
+#step action gets the code editor's language server with a patched library
+#file package.json
+#file pnpm-lock.yaml
+#step subject the bundled language server runtime
+#file THIRD_PARTY_NOTICES.md
+#below consequence a crafted version range could stall the parser => that advisory no longer applies
+#file pnpm-lock.yaml
+#below interaction sees the licence list without the two dropped packages
+#file THIRD_PARTY_NOTICES.md
+#file test/licences.test.ts
+#story The docs website ships a patched HTML parser
+#step actor A docs reader
+#file website/pnpm-lock.yaml
+#step action reads pages rendered by a patched HTML parser
+#file website/pnpm-lock.yaml
+#step subject the documentation website
+#file website/pnpm-lock.yaml
+#below consequence the HTML parser had a denial of service advisory => it is on the fixed release
+#file website/pnpm-lock.yaml
+#guide semver and parse5 move to patched releases; plist stays because its patched releases cannot be imported by the signing tools.
+#risk low The language server gets a newer minor of its version library; signing tools keep the same plist.
+#gstep careful Hold semver at the patched floor
+#gwhy One parent pins the vulnerable version exactly and has no newer release, so only an override can move it.
+#ghunk package.json
+#ghunk pnpm-lock.yaml
+#gstep skim The website takes a parser release within range
+#gwhy The parent already allows a release that requires the fixed parser, so no override is needed.
+#ghunk website/pnpm-lock.yaml
+#gstep skim The shipped licence list follows
+#gwhy The newer version library needs two packages fewer, and the notices must name exactly what ships.
+#ghunk THIRD_PARTY_NOTICES.md
+#ghunk test/licences.test.ts
