@@ -15,7 +15,7 @@ package.json . config 7b9ed77e57e2
   > scripts/pr-review-demo.mjs
   > scripts/run-cost/run.mjs
   > scripts/skill-test/run.mjs
-playwright.config.ts . config 1071e180a38b
+playwright.config.ts . config 27c8c77c6e63
 pnpm-workspace.yaml . config 25cdcd3824ff
 tsconfig.json . config a6792af1bbd4
 vitest.config.ts . config 4717df6effa5
