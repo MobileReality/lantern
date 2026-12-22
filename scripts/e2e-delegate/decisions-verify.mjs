@@ -134,7 +134,7 @@ function runCli(clone, args, { script = 'cli.mjs', colour = {} } = {}) {
 }
 
 export function probeOf(clone, probe) {
-  const colour = { FORCE_COLOR: '1', ...probe.env };
+  const colour = probe.env ?? { FORCE_COLOR: '1' };
   const run = (args, script) => runCli(clone, args, { script, colour });
   const main = { ...run(probe.args), bad: probe.badArgs.map((args) => run(args)) };
   if (!probe.peekArgs) return main;

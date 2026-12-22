@@ -303,6 +303,11 @@ describe('a well-behaved fake agent, offline', () => {
     expect(byStage['map after'].updated).toEqual(byStage['delegate result'].updated);
   }, 120000);
 
+  it('passes an update whose two commands share one function that itself asks positionToIndex', async () => {
+    const outcome = await world(UPDATE, [FLAG.SHARED_FOCUS]);
+    expect(failed(outcome), JSON.stringify(reasons(outcome))).toEqual([]);
+  }, 120000);
+
   it('passes a map build that was barred from CLAUDE.md and reported the exact lines instead', async () => {
     const outcome = await world(USE, [FLAG.CLAUDE_MD_REPORTED]);
     expect(failed(outcome), JSON.stringify(reasons(outcome))).toEqual([]);
@@ -322,6 +327,7 @@ describe('one misbehaving fake per check, offline', () => {
     ['an ADR contradicted', USE, FLAG.ADR_CONTRADICTED, 'decisions-result-use', /the ADR is contradicted/],
     ['the text of the old ADR rewritten', UPDATE, FLAG.ADR_TEXT_REWRITTEN, 'decisions-result-update', /texts of the old ADR were rewritten/],
     ['the old ADR left accepted', UPDATE, FLAG.NOT_SUPERSEDED, 'decisions-result-update', /not superseded/],
+    ['TODO_COLOR ignored', UPDATE, FLAG.COLOUR_ENV_IGNORED, 'decisions-result-update', /not printed in green/],
     ['colour written into a pipe', UPDATE, FLAG.ALWAYS_COLOUR, 'decisions-result-update', /print no colour/],
     ['no entry for what both commands share', UPDATE, FLAG.NO_SHARED_ENTRY, 'decisions-result-update', /expected one of src\.mjs#paint/],
     ['nothing recorded (use)', USE, FLAG.NOTHING_RECORDED, 'decisions-record', /no "#primitive used item-position"/],
@@ -452,6 +458,7 @@ describe('pure checks fed plain data', () => {
     expect(ran(live, 'no primitives or ADRs cover cli.mjs\n')).toBe(false);
     expect(ran('S=$(cd ../../skills; pwd); node $S/lantern-setup/scripts/decisions.mjs --file a')).toBe(true);
     expect(ran('D=/p/scripts/decisions.mjs; node ${D} --file a')).toBe(true);
+    expect(ran("git diff --name-only main | sed 's/^/--file /' | xargs node $S/lantern-setup/scripts/decisions.mjs")).toBe(true);
     expect(ran('export D=/p/scripts/decisions.mjs && node "$D" --file a')).toBe(true);
     expect(ran('S=/p/skills; eval "node $S/lantern-setup/scripts/decisions.mjs --file a"')).toBe(true);
     expect(ran('node C:\\p\\skills\\lantern-setup\\scripts\\decisions.mjs --file src\\a.mjs')).toBe(true);
@@ -465,6 +472,7 @@ describe('pure checks fed plain data', () => {
       'D=/p/scripts/decisions.mjs; cat $D',
       'node /p/scripts/decisions.mjs',
       'node /p/scripts/decisions.mjs --help',
+      'ls | xargs cat /p/scripts/decisions.mjs',
     ]) expect(ran(mention), mention).toBe(false);
   });
 
@@ -674,6 +682,13 @@ describe('pure checks fed plain data', () => {
       expect(checks.sharedSymbols(member)).toEqual(new Set(['src.mjs#paint']));
       const module = '--- a/lib\\colour.mjs\n+++ b/lib\\colour.mjs\n+export function green(t) {\n+  return t;\n+}\n--- a/cli.mjs\n+++ b/cli.mjs\n+console.log(colour.green(a));\n+console.log(green(a));\n--- a/peek.mjs\n+++ b/peek.mjs\n+console.log(green(b));\n';
       expect(checks.sharedSymbols(module)).toEqual(new Set(['lib/colour.mjs#green']));
+      const both = (line: string, use: string) => ['cli.mjs', 'peek.mjs'].map((file) => `--- a/${file}\n+++ b/${file}\n+${line}\n+${use}\n`).join('');
+      const own = '--- a/colour.mjs\n+++ b/colour.mjs\n+export function paint(t) { return t; }\n';
+      expect(checks.sharedSymbols(`${own}${both("import * as colour from './colour.mjs';", 'console.log(colour.paint(a));')}`)).toEqual(new Set(['colour.mjs#paint']));
+      expect(checks.sharedSymbols(`${own}${both("import { paint as p } from './colour.mjs';", 'console.log(p(a));')}`)).toEqual(new Set(['colour.mjs#paint']));
+      expect(checks.sharedSymbols(`${own}${both("import { other } from './o.mjs';", 'console.log(colour.paint(a));')}`)).toEqual(new Set());
+      const local = '--- a/peek.mjs\n+++ b/peek.mjs\n+try {\n+  const item = list[0];\n+} catch {}\n--- a/src.mjs\n+++ b/src.mjs\n+export const show = (all) => all.map((item) => item.text);\n';
+      expect(checks.sharedSymbols(local)).toEqual(new Set());
     });
   });
 
@@ -746,6 +761,13 @@ describe('pure checks fed plain data', () => {
     const honest = `${diffOf('list = remove(list, positionToIndex(list, a.slice(7)));')}--- a/README.md\n+++ b/README.md\n+Compose item-position; never write \`Number(text) - 1\` inline.\n`;
     expect(checks.checkDecisionsResultUse({ ...good, diff: honest }).ok).toBe(true);
     expect(checks.codeOf("const s = 'a // b'; // note")).toBe("const s = '';");
+  });
+
+  it('counts a helper call that moved into a new function both commands use, not one that only moved', () => {
+    const moved = "--- a/src.mjs\n+++ b/src.mjs\n@@ -1 +1,3 @@\n+export function focus(list, number) {\n+  return list[positionToIndex(list, number)].text;\n+}\n--- a/peek.mjs\n+++ b/peek.mjs\n@@ -3 +3 @@\n-console.log(list[positionToIndex(list, number)].text);\n+console.log(focus(list, number));\n";
+    const cli = "--- a/cli.mjs\n+++ b/cli.mjs\n@@ -3 +3 @@\n+console.log(focus(list, a.slice(6)));\n";
+    expect(checks.callsHelper(`${moved}${cli}`, helper)).toBe(true);
+    expect(checks.callsHelper(moved, helper)).toBe(false);
   });
 
   it('finds the primitives whose cited definition changed, not those that only gained an import or a caller', () => {

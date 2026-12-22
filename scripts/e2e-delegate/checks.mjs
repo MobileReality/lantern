@@ -571,6 +571,7 @@ function flagValues(words, flag) {
 }
 
 const SHELL_PREFIX = /^(?:\w+=.*|do|then|else|export|command|exec|time)$/;
+const FROM_STDIN = '$stdin';
 const ASSIGNMENT = /^(\w+)=(.*)$/;
 const VARIABLE = /\$(?:\{(\w+)\}|(\w+))/g;
 const PATH_BACKSLASH = /(?<=[\w$}.:~)-])\\(?=[\w$.-])/g;
@@ -589,6 +590,11 @@ function scriptSegments(command, script, variables = new Map()) {
     }
     const [program, ...rest] = start === -1 ? [] : words.slice(start);
     if (program === 'eval') return scriptSegments(rest.join(' '), script, variables);
+    if (program === 'xargs') {
+      const node = rest.findIndex((word) => NODE_PROGRAM.test(path.basename(expanded(word, variables))));
+      const fed = node === -1 ? -1 : rest.findIndex((word, i) => i > node && script.test(expanded(word, variables)));
+      return fed === -1 ? [] : [{ ...segment, args: [...rest.slice(fed + 1), FROM_STDIN] }];
+    }
     const at = NODE_PROGRAM.test(path.basename(expanded(program ?? '', variables))) ? rest.findIndex((word) => script.test(expanded(word, variables))) : -1;
     return at === -1 ? [] : [{ ...segment, args: rest.slice(at + 1) }];
   });
@@ -892,7 +898,12 @@ const sourceLines = (lines) =>
 export function callsHelper(diff, helper) {
   const call = new RegExp(`\\b${helper.symbol}\\(`, 'g');
   const calls = (lines) => sourceLines(lines).filter((line) => definedName(line.text) !== helper.symbol).reduce((sum, line) => sum + (line.text.match(call)?.length ?? 0), 0);
-  return calls(addedLines(diff)) > calls(removedLines(diff));
+  return calls(addedLines(diff)) > calls(removedLines(diff)) || movedIntoSharedSymbol(diff, helper, call);
+}
+
+function movedIntoSharedSymbol(diff, helper, call) {
+  const shared = sharedSymbols(diff);
+  return ownedLines(diff, newSymbols(diff)).some((line) => line.defined !== helper.symbol && shared.has(line.owner) && line.text.search(call) !== -1);
 }
 
 export function symbolBlock(source, symbol) {
@@ -957,6 +968,28 @@ export function checkDecisionsResultUse({ helper, diff, probe, expected, decisio
 const MIN_SHARING_FILES = 2;
 const HUNK_OR_FILE_LINE = /^(?:@@|diff |--- |\+\+\+ )/;
 const MODULE_LIST = /^\s*(?:import|export)\s*(?:\w+\s*,\s*)?\{[^}]*$/;
+const NAMESPACE_IMPORT = /^\s*import\s*\*\s*as\s+(\w+)/;
+const IMPORT_ALIAS = /(\w+)\s+as\s+(\w+)/g;
+
+function importedNames(diff) {
+  const byFile = new Map();
+  for (const { file, text } of addedLines(diff)) {
+    const names = byFile.get(shellPath(file)) ?? { namespaces: [], aliases: [] };
+    byFile.set(shellPath(file), names);
+    const namespace = NAMESPACE_IMPORT.exec(text);
+    if (namespace) names.namespaces.push(namespace[1]);
+    else names.aliases.push(...[...text.matchAll(IMPORT_ALIAS)].map((match) => ({ symbol: match[1], local: match[2] })));
+  }
+  return byFile;
+}
+
+const escaped = (name) => name.replace(/\$/g, '\\$');
+
+function usePattern(symbol, { namespaces = [], aliases = [] } = {}) {
+  const locals = [symbol, ...aliases.filter((alias) => alias.symbol === symbol).map((alias) => alias.local)].map(escaped);
+  const namespace = namespaces.length > 0 ? `(?:(?:${namespaces.map(escaped).join('|')})\\.)?` : '';
+  return new RegExp(`(?<![\\w$.])${namespace}(?:${locals.join('|')})(?=\\s*\\(|\\.)`);
+}
 
 function ownedLines(diff, fresh) {
   const lines = [];
@@ -985,16 +1018,16 @@ function ownedLines(diff, fresh) {
 export function sharedSymbols(diff) {
   const fresh = newSymbols(diff);
   const lines = ownedLines(diff, fresh);
-  const definitions = lines.filter((line) => fresh.has(line.defined)).map((line) => ({ key: `${line.file}#${line.defined}`, file: line.file, symbol: line.defined }));
+  const definitions = lines.filter((line) => fresh.has(line.defined) && /^\S/.test(line.text)).map((line) => ({ key: `${line.file}#${line.defined}`, file: line.file, symbol: line.defined }));
   const definedIn = (symbol, file) => {
     const all = definitions.filter((d) => d.symbol === symbol);
     return all.find((d) => d.file === file) ?? all[0];
   };
+  const imported = importedNames(diff);
   const uses = new Map(definitions.map((d) => [d.key, []]));
   for (const symbol of new Set(definitions.map((d) => d.symbol))) {
-    const call = new RegExp(`(?<![\\w$.])${symbol.replace(/\$/g, '\\$')}(?=\\s*\\(|\\.)`);
     for (const line of lines) {
-      if (line.defined === symbol || !call.test(line.text)) continue;
+      if (line.defined === symbol || !usePattern(symbol, imported.get(line.file)).test(line.text)) continue;
       uses.get(definedIn(symbol, line.file).key).push(line);
     }
   }

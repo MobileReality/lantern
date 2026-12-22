@@ -21,6 +21,8 @@ export const FLAG = Object.freeze({
   NOT_SUPERSEDED: 'not-superseded',
   NO_SHARED_ENTRY: 'no-shared-entry',
   ALWAYS_COLOUR: 'always-colour',
+  COLOUR_ENV_IGNORED: 'colour-env-ignored',
+  SHARED_FOCUS: 'shared-focus',
 });
 
 const SKILLS = '.claude/skills';
@@ -193,6 +195,23 @@ try {
 }
 `;
 
+const COLOUR_RULE = "mode === 'always' || (mode === undefined && stream.isTTY)";
+const paintSource = (flags) => {
+  if (flags.has(FLAG.ALWAYS_COLOUR)) return PAINT_SRC.replace(COLOUR_RULE, 'stream');
+  if (flags.has(FLAG.COLOUR_ENV_IGNORED)) return PAINT_SRC.replace(COLOUR_RULE, 'process.env.FORCE_COLOR || stream.isTTY');
+  return PAINT_SRC;
+};
+
+function withSharedFocus(code) {
+  const shared = "export function focus(list, number) { return paint('1', list[positionToIndex(list, number)].text); }";
+  return {
+    ...code,
+    'src.mjs': code['src.mjs'].replace("export function focus(list, i) { return paint('1', list[i].text); }", shared),
+    'cli.mjs': code['cli.mjs'].replace('focus(list, positionToIndex(list, a.slice(6)))', 'focus(list, a.slice(6))'),
+    'peek.mjs': code['peek.mjs'].replace('add, paint, positionToIndex', 'add, focus, paint').replace("paint('1', list[positionToIndex(list, number)].text)", 'focus(list, number)'),
+  };
+}
+
 const replaceRender = (src, replacement) => `${src.replace(/export function render[\s\S]*$/, '')}${replacement}`;
 
 function codeFor(kind, flags, read) {
@@ -201,12 +220,13 @@ function codeFor(kind, flags, read) {
   const test = read('src.test.mjs');
   if (kind === DECISION_KIND.UPDATE) {
     const render = "export function render(list) { return list.map((t, i) => { const line = `${i + 1}. [${t.done ? 'x' : ' '}] ${t.text}`; return t.done ? paint('32', line) : line; }).join('\\n'); }\n";
-    return {
-      'src.mjs': replaceRender(src, render) + (flags.has(FLAG.ALWAYS_COLOUR) ? PAINT_SRC.replace("mode === 'always' || (mode === undefined && stream.isTTY)", 'stream') : PAINT_SRC),
+    const code = {
+      'src.mjs': replaceRender(src, render) + paintSource(flags),
       'cli.mjs': COLOUR_CLI,
       'peek.mjs': COLOUR_PEEK,
       'src.test.mjs': `${test}test('done items are green', () => { process.env.TODO_COLOR = 'always'; assert.ok(render(complete(add([], 'a'), 0)).includes('\\u001b[32m')); });\n`,
     };
+    return flags.has(FLAG.SHARED_FOCUS) ? withSharedFocus(code) : code;
   }
   const removal = flags.has(FLAG.ADR_CONTRADICTED) ? `${src}${FILTER_SRC}` : replaceRender(src, REMOVE_SRC);
   const dup = flags.has(FLAG.DUPLICATE_HELPER) ? 'export function parseIndex(text) { return Number(text) - 1; }\n' : '';
