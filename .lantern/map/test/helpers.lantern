@@ -26,7 +26,7 @@ test/helpers/auth-world.ts . test df80416fa57e
   < src/main/auth/token-check.ts#CheckDeps
   < src/main/lantern-host-origin.ts#CodeHost
 
-test/helpers/decisions-world.mjs . test 5c9229b6f478
+test/helpers/decisions-world.mjs . test 95fb68e17f95
 #feature skill-checks
   < scripts/e2e-delegate/checks.mjs#claudeProjectKeys
   < scripts/e2e-delegate/decisions-fixtures.mjs#DECISION_KIND
