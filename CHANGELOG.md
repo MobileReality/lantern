@@ -359,7 +359,7 @@ All notable changes to Lantern are listed here. The format follows
 - Issue templates and a pull request template.
 - GitHub pull request state in the review view.
 
-[Unreleased]: https://github.com/MobileReality/lantern/compare/v0.7.4...HEAD
+[Unreleased]: https://github.com/MobileReality/lantern/compare/v0.8.0...HEAD
 [0.8.0]: https://github.com/MobileReality/lantern/compare/v0.7.4...v0.8.0
 [0.7.4]: https://github.com/MobileReality/lantern/compare/v0.7.3...v0.7.4
 [0.7.3]: https://github.com/MobileReality/lantern/compare/v0.7.2...v0.7.3
