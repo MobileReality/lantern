@@ -20,7 +20,7 @@ src/renderer/lib/lanternsections/common.ts . component c9a152bf85a8
   < src/renderer/lib/lanternctx.ts#codeButton
   < src/shared/lang/messages.ts#msg
   < src/shared/lang/messages.ts#msgCount
-src/renderer/lib/lanternsections/controller.ts . hook 402ee75826bd
+src/renderer/lib/lanternsections/controller.ts . hook d9c063b432cc
 #feature lantern-sections
   < src/main/lantern-types.ts#LanternMap
   < src/renderer/lib/lanternsections/db.ts#applyDbFilters

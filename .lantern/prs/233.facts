@@ -1,0 +1,34 @@
+lantern-facts 1
+# 233
+#title fix: open any listed decision and return focus to it
+#url https://github.com/MobileReality/lantern/pull/233
+#branch fix/decision-list-open-focus
+#base 3a05b02d2cc3785c265c10b9416f0b042b2375a9
+#head b6f37b8db266181fa28db0182fd238f9b0b7730d
+#purpose Any listed decision opens in the panel, and closing the panel returns to the entry it was opened from.
+
+fact ~ decisions.any-platform rules domain ticket app
+#say A click on a listed decision or primitive opens it in the Decisions panel, expanded, whatever platform is selected.
+#was An entry of a platform other than the selected one did not open.
+#why The list resolves entries across all platforms, so every one of them has to be reachable.
+@ src/renderer/lib/lanternsections/controller.ts#platformHolding
+@ src/renderer/lib/lanternsections/controller.ts#openDecision
+@test test/lantern-decision-list-view.test.ts#'opens expanded and leaves the selected platform as it was'
+
+fact + decisions.lent-platform state decision agent app
+#say An entry of another platform is shown under its own platform for that one opening; the selected platform does not change.
+#why Changing the person's platform choice for the whole view would be surprising.
+@ src/renderer/lib/lanternsections/controller.ts#decisionsPlatform
+@test test/lantern-decision-list-view.test.ts#'is lent to that opening only: the toolbar opens the selected platform again'
+
+fact ~ decisions.focus-return effects domain ticket app
+#say Closing a panel opened from the list with Escape or the close button puts focus and scroll back on the clicked entry, or on the toolbar button if it is gone.
+#was Focus went to the toolbar button.
+#why A keyboard user continues from where they were.
+@ src/renderer/lib/lanternsections/controller.ts#dismiss
+@ src/renderer/lib/lanterndecisionlist.ts#decisionReturn
+@ src/renderer/lib/lanternview.ts#openDecision
+@ src/renderer/lib/lanternledgerview.ts#decisionsEl
+@ src/renderer/lib/lanternledgerhost.ts#viewFor
+@test test/lantern-decision-list-view.test.ts#'puts focus back on the entry after Escape, and keeps the scroll position'
+@test test/lantern-decision-list.test.ts

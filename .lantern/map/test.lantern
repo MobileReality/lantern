@@ -525,13 +525,13 @@ test/lantern-adr.test.ts . test a0dae12722e5
 #feature lantern-sections
   = src/main/lantern.ts#load
 
-test/lantern-decision-list-view.test.ts . test de93d840d20c
+test/lantern-decision-list-view.test.ts . test c1e09ccdcc29
 #feature review-screen
   = src/renderer/lib/lanternview.ts#mountLanternView
   = test/helpers/lantern-map.ts
   = test/helpers/lantern-sections.ts
 
-test/lantern-decision-list.test.ts . test 1b81b380989f
+test/lantern-decision-list.test.ts . test 61e8910314a3
 #feature review-screen
   = src/renderer/lib/lanterndecisionlist.ts#decisionListBlock
   = src/renderer/lib/lanterndecisionlist.ts#decisionListItems

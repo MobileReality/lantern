@@ -124,7 +124,7 @@ describe('the decision list', () => {
     const block = decisionListBlock(items, { pr: '1', place: 'ledger', open: picked }) as HTMLElement;
     block.querySelector<HTMLElement>('[data-dec-id="checkAccess"] .lt-decision-open')?.click();
     block.querySelector<HTMLElement>('[data-dec-id="ghost"] .lt-decision-open')?.click();
-    expect(picked.mock.calls).toEqual([[entries.find((e) => e.id === 'checkAccess')?.key]]);
+    expect(picked.mock.calls).toEqual([[entries.find((e) => e.id === 'checkAccess')?.key, block.querySelector('[data-dec-id="checkAccess"] .lt-decision-open')]]);
     const ghost = block.querySelector<HTMLElement>('[data-dec-id="ghost"]') as HTMLElement;
     expect(ghost.dataset.unknown).toBe('true');
     expect(ghost.querySelector('.lt-decision-note')?.textContent).toBe('not in the map');

@@ -22,7 +22,7 @@ interface DecisionListItem {
 interface DecisionListOptions {
   pr: string;
   place: 'side' | 'ledger';
-  open(key: string): void;
+  open(key: string, from: HTMLElement): void;
 }
 
 const FIRST_SHOWN = 5;
@@ -77,7 +77,7 @@ function detailOf(item: DecisionListItem) {
   return detail;
 }
 
-function itemEl(item: DecisionListItem, open: (key: string) => void) {
+function itemEl(item: DecisionListItem, open: DecisionListOptions['open']) {
   const row = el('li', 'lt-decision');
   row.dataset.decKind = item.kind;
   row.dataset.decId = item.id;
@@ -92,7 +92,7 @@ function itemEl(item: DecisionListItem, open: (key: string) => void) {
   main.append(el('span', 'lt-decision-name', item.id), detailOf(item));
   if (item.key === null) main.append(el('span', 'lt-decision-note', msg('decisions.unknownLine')));
   const key = item.key;
-  if (key) main.addEventListener('click', () => open(key));
+  if (key) main.addEventListener('click', () => open(key, main));
   else main.setAttribute('aria-disabled', 'true');
   row.append(main);
   if (item.copy !== null) row.append(copyButton(item, item.copy));
@@ -103,6 +103,7 @@ function decisionListBlock(items: DecisionListItem[] | undefined, opts: Decision
   if (!items?.length) return null;
   const root = el('section', 'lt-decisions');
   root.dataset.place = opts.place;
+  root.dataset.pr = opts.pr;
   root.setAttribute('aria-label', msg('decisions.listLabel'));
   const head = el('h2', 'lt-decisions-head');
   head.append(el('span', 'lt-decisions-title', msg('decisions.listHeading')), el('em', 'lt-decisions-count', String(items.length)));
@@ -131,5 +132,27 @@ function decisionListBlock(items: DecisionListItem[] | undefined, opts: Decision
   return root;
 }
 
-export { decisionListBlock, decisionListItems };
+function identityOf(button: Element) {
+  const list = button.closest<HTMLElement>('.lt-decisions')?.dataset;
+  const row = button.closest<HTMLElement>('.lt-decision')?.dataset;
+  return JSON.stringify([list?.pr, list?.place, row?.decKind, row?.decVerb, row?.decId]);
+}
+
+function scrollsAbove(from: HTMLElement) {
+  const scrolls: [Element, number][] = [];
+  for (let node = from.parentElement; node; node = node.parentElement) if (node.scrollTop) scrolls.push([node, node.scrollTop]);
+  return scrolls;
+}
+
+function decisionReturn(root: HTMLElement, from: HTMLElement) {
+  const identity = identityOf(from);
+  const scrolls = scrollsAbove(from);
+  return () => {
+    const entry = from.isConnected ? from : [...root.querySelectorAll<HTMLElement>('.lt-decision-open')].find((one) => identityOf(one) === identity);
+    for (const [node, top] of scrolls) node.scrollTop = top;
+    entry?.focus({ preventScroll: true });
+  };
+}
+
+export { decisionListBlock, decisionListItems, decisionReturn };
 export type { DecisionListItem };

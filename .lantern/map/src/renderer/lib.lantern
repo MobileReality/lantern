@@ -106,7 +106,7 @@ src/renderer/lib/lanternctx.ts . component 878d66715247
   < src/renderer/lib/lanternrelview.ts#DenseColumn
   < src/renderer/lib/lanternscope.ts#Scope
 
-src/renderer/lib/lanterndecisionlist.ts . component 8341f1d44bc5
+src/renderer/lib/lanterndecisionlist.ts . component 07cb0b54fc4f
 #feature review-screen
   < src/main/lantern.ts
   = src/renderer/lib/lanternsections/search.ts#copyText
@@ -204,7 +204,7 @@ src/renderer/lib/lanternledgerflow.ts . util 8ebd09dacf7a
   = src/renderer/lib/lanternflow.ts#stepKey
   < src/shared/lantern-facts.ts#LedgerFact
 
-src/renderer/lib/lanternledgerhost.ts . state 734e683d27a6
+src/renderer/lib/lanternledgerhost.ts . state ec2b69966ce2
 #feature review-screen
   < src/main/lantern.ts
   < src/renderer/lib/fixrequests/store.ts#FixStores
@@ -236,7 +236,7 @@ src/renderer/lib/lanternledgerspans.ts . pure f95688e80b38
 src/renderer/lib/lanternledgerstore.ts . util 05224c68e0b8
 #feature review-screen
 
-src/renderer/lib/lanternledgerview.ts . component 7aea036031be
+src/renderer/lib/lanternledgerview.ts . component 4b328a72d205
 #feature review-screen
   = src/renderer/lib/comments/ledger.ts#createLedgerComments
   < src/renderer/lib/fixrequests/model.ts#FixItem
@@ -636,11 +636,12 @@ src/renderer/lib/lanterntoolbar.ts . component d6519615b722
 #feature file-graph
   = src/renderer/lib/lanternctx.ts#esc
 
-src/renderer/lib/lanternview.ts . component 2d25f6165b16
+src/renderer/lib/lanternview.ts . component fb7d30a1a563
 #feature file-graph
   < src/main/lantern.ts
   = src/renderer/lib/lanterndecisionlist.ts#decisionListBlock
   = src/renderer/lib/lanterndecisionlist.ts#decisionListItems
+  = src/renderer/lib/lanterndecisionlist.ts#decisionReturn
   = src/renderer/lib/lanternsections/registry.ts#decisionsIn
   = src/renderer/lib/fixrequests/store.ts#createFixStores
   = src/renderer/lib/lanternledgerhost.ts#createLedgerHost
