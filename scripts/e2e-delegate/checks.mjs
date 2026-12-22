@@ -906,11 +906,15 @@ function movedIntoSharedSymbol(diff, helper, call) {
   const shared = sharedSymbols(diff);
   const lines = ownedLines(diff, newSymbols(diff));
   const imported = importedNames(diff);
-  const parsesItself = lines.some((line) => INLINE_INDEX.test(line.text));
+  const removed = sourceLines(removedLines(diff));
+  const callsIn = (list) => list.reduce((sum, line) => sum + (line.text.match(call)?.length ?? 0), 0);
   const reusedInItsFile = (owner) => {
     const [file, symbol] = owner.split('#');
-    const uses = lines.filter((line) => line.file === file && line.defined !== symbol && usePattern(symbol, imported.get(file)).test(line.text));
-    return !parsesItself && uses.length >= MIN_REUSES;
+    const own = lines.filter((line) => line.file === file);
+    if (own.some((line) => PARSES_NUMBER.test(line.text))) return false;
+    const uses = own.filter((line) => line.defined !== symbol && usePattern(symbol, imported.get(file)).test(line.text));
+    const rerouted = callsIn(removed.filter((line) => shellPath(line.file) === file)) - callsIn(own.filter((line) => line.owner !== owner));
+    return uses.length >= MIN_REUSES && uses.length > rerouted;
   };
   return lines.some((line) => line.defined !== helper.symbol && line.owner && line.text.search(call) !== -1 && (shared.has(line.owner) || reusedInItsFile(line.owner)));
 }
@@ -976,6 +980,7 @@ export function checkDecisionsResultUse({ helper, diff, probe, expected, decisio
 
 const MIN_SHARING_FILES = 2;
 const MIN_REUSES = 2;
+const PARSES_NUMBER = /\b(?:Number|parseInt|parseFloat)\s*\(|(?<=[\w$)\]]\s*)-\s*1\b/;
 const HUNK_OR_FILE_LINE = /^(?:@@|diff |--- |\+\+\+ )/;
 const MODULE_LIST = /^\s*(?:import|export)\s*(?:\w+\s*,\s*)?\{[^}]*$/;
 const NAMESPACE_IMPORT = /^\s*import\s*\*\s*as\s+([\w$]+)/;

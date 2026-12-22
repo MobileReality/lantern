@@ -850,6 +850,22 @@ describe('pure checks fed plain data', () => {
     expect(checks.callsHelper(cliDiff(SHOW_BEFORE, PICK, show, focus, "+  else if (a.startsWith('peek:')) console.log(list[Number(a.slice(5)) - 1].text);"), helper)).toBe(false);
   });
 
+  it('counts the reuse against the direct calls it replaced, in a loop that was re-indented too', () => {
+    const before = ["-  if (a.startsWith('done:')) list = complete(list, positionToIndex(list, a.slice(5)));", SHOW_BEFORE];
+    const at = '+const at = (list, text) => positionToIndex(list, text);';
+    const done = "+    if (a.startsWith('done:')) list = complete(list, positionToIndex(list, a.slice(5)));";
+    const show = "+    else if (a.startsWith('show:')) console.log(list[at(list, a.slice(5))].text);";
+    const focus = "+    else if (a.startsWith('focus:')) console.log(bold(list[at(list, a.slice(6))].text));";
+    expect(checks.callsHelper(cliDiff(...before, at, '+try {', done, show, focus, '+}'), helper)).toBe(true);
+    const rerouted = "+    if (a.startsWith('done:')) list = complete(list, at(list, a.slice(5)));";
+    expect(checks.callsHelper(cliDiff(...before, at, rerouted, show, focus), helper)).toBe(true);
+    const own = "+    else if (a.startsWith('focus:')) console.log(bold(list.find((_, i) => `${i + 1}` === a.slice(6)).text));";
+    expect(checks.callsHelper(cliDiff(...before, at, rerouted, show, own), helper)).toBe(false);
+    for (const parsed of ['const n = Number(a.slice(6));', 'console.log(list[a.slice(6) - 1].text);']) {
+      expect(checks.callsHelper(cliDiff(...before, at, rerouted, show, focus, `+    else ${parsed}`), helper), parsed).toBe(false);
+    }
+  });
+
   it('the brief names an id as a whole word, not as a part of another word', () => {
     expect(checks.namesId('use render here', 'render')).toBe(true);
     expect(checks.namesId('rendering and prerender', 'render')).toBe(false);
