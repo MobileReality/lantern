@@ -1,4 +1,6 @@
 import { execFile } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
 
 const GIT_TIMEOUT_MS = 15_000;
 const FETCH_TIMEOUT_MS = 60_000;
@@ -31,11 +33,28 @@ function git(project: string, args: string[], timeout = GIT_TIMEOUT_MS): Promise
   });
 }
 
+const shallowFiles = new Map<string, string>();
+
+async function historyBoundary(project: string): Promise<string> {
+  let file = shallowFiles.get(project);
+  if (!file) {
+    const res = await git(project, ['rev-parse', '--git-path', 'shallow']);
+    if (!res.ok) return '';
+    file = path.resolve(project, res.stdout.trim());
+    shallowFiles.set(project, file);
+  }
+  try {
+    return await fs.promises.readFile(file, 'utf8');
+  } catch {
+    return '';
+  }
+}
+
 async function fetchOrigin(project: string): Promise<{ ok: boolean; error?: string }> {
   const res = await git(project, ['fetch', '--prune', '--quiet', 'origin'], FETCH_TIMEOUT_MS);
   if (res.ok) return { ok: true };
   return { ok: false, error: res.stderr.trim().split('\n')[0] || `git fetch failed (${res.code})` };
 }
 
-export { git, fetchOrigin, GIT_TIMEOUT_MS, FETCH_TIMEOUT_MS, GIT_MAX_BUFFER };
+export { git, fetchOrigin, historyBoundary, GIT_TIMEOUT_MS, FETCH_TIMEOUT_MS, GIT_MAX_BUFFER };
 export type { GitResult };
