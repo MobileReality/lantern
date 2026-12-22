@@ -1,10 +1,13 @@
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { createHostStatus } from '../src/main/lantern-host-status';
 import { readPrFileDiff } from '../src/main/lantern-prdiff';
 import { loadPrs, loadPrsDetailed } from '../src/main/lantern-prs';
-import { branchOff, commitFile, commitRecord, git, makeWorldFrom, mergeNoFf, removeTmp } from './helpers/git-repo';
+import { startFakeBitbucket } from './helpers/fake-bitbucket';
+import { branchOff, commitFile, commitRecord, git, makeWorldFrom, mergeNoFf, removeTmp, setRemoteUrl } from './helpers/git-repo';
 import type { World } from './helpers/git-repo';
+import { BITBUCKET_ORIGIN, ENV } from './helpers/host-world';
 
 vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
 
@@ -90,6 +93,24 @@ describe('pull request states in a shallow clone', () => {
     expect(new Date(merged?.mergedAt as string).toISOString()).toBe(MERGED_AT);
     expect(load.mergeCommits.get('12')).toBe(git(clone, ['log', '-1', '--format=%H', '--grep=#12)', 'origin/main']));
     expect(await states(clone)).toMatchObject({ 13: 'closed', 15: 'closed', 16: 'open' });
+  });
+
+  it('lets the host correct a merge read from the base tree, even one the host would not be asked about from history', async () => {
+    world = history();
+    const clone = shallowClone();
+    setRemoteUrl(clone, BITBUCKET_ORIGIN);
+    const fake = await startFakeBitbucket();
+    try {
+      for (const [id, answer] of [[12, 'MERGED'], [13, 'DECLINED'], [14, 'MERGED'], [15, 'DECLINED'], [16, 'OPEN']] as const) fake.state(id, answer);
+      const host = createHostStatus({ baseUrl: fake.baseUrl, env: ENV, timeoutMs: 1000 });
+      const before = await loadPrsDetailed(clone, new Set(), host);
+      await host.refresh(clone, before.prs);
+      const { prs } = await loadPrsDetailed(clone, new Set(), host);
+
+      expect(Object.fromEntries(prs.map((pr) => [pr.id, pr.state]))).toEqual({ 12: 'merged', 13: 'declined', 14: 'merged', 15: 'declined', 16: 'open' });
+    } finally {
+      await fake.close();
+    }
   });
 
   it('leaves every state of a full clone as the history says', async () => {

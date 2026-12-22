@@ -94,11 +94,7 @@ function originRecords(root, lineTips) {
         if (!listings.has(sha)) listings.set(sha, new Set((git(root, ['ls-tree', '-r', '--name-only', sha, '--', `${PR_DIR}/`]) ?? '').split('\n')));
         return listings.get(sha);
     };
-    return (record) => {
-        const baseSha = resolveCommit(root, `${REMOTE_PREFIX}${record.base}`);
-        const shas = [...(baseSha ? [baseSha] : []), ...lineTips.filter((tip) => tip.ref.startsWith(REMOTE_PREFIX)).map((tip) => tip.sha)];
-        return shas.some((sha) => namesIn(sha).has(`${PR_DIR}/${record.id}.pr`));
-    };
+    return (record, tips) => [...tips, ...lineTips].some((tip) => tip.ref.startsWith(REMOTE_PREFIX) && namesIn(tip.sha).has(`${PR_DIR}/${record.id}.pr`));
 }
 
 export function prStates(root, records) {
@@ -116,7 +112,7 @@ export function prStates(root, records) {
             const tips = tipsFor(root, record.base, lineTips).filter((tip) => tip.ref !== HEAD_REF || current !== record.branch);
             if (isMerged(root, record, tips, tipOf(record), cache)) return [recordKey(record), PR_STATE.MERGED];
             if (exists(record)) return [recordKey(record), PR_STATE.OPEN];
-            return [recordKey(record), shallow && !isBranchRecord(record) && recordedOnOrigin(record) ? PR_STATE.MERGED : PR_STATE.CLOSED];
+            return [recordKey(record), shallow && !isBranchRecord(record) && recordedOnOrigin(record, tips) ? PR_STATE.MERGED : PR_STATE.CLOSED];
         }),
     );
 }

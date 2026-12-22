@@ -25,6 +25,8 @@ const NOTE_KEYS = {
 
 const noteOf = (unavailable: Unavailable, provider: CodeHostId) => msg(NOTE_KEYS[unavailable][DRIVERS[provider].asks('merged') ? 'merged' : 'plain'], { provider: PROVIDERS[provider].name });
 
+const asksAbout = (provider: CodeHostId, pr: LanternPr) => DRIVERS[provider].asks(pr.mergeFromRecord ? 'closed' : pr.state);
+
 interface HostStatusOptions {
   baseUrl?: string;
   timeoutMs?: number;
@@ -78,8 +80,7 @@ function createHostStatus(options: HostStatusOptions = {}) {
   }
 
   function idsToAsk(host: CodeHost, prs: LanternPr[]) {
-    const driver = DRIVERS[host.provider];
-    const asked = prs.filter((p) => driver.asks(p.state) && recordBelongsTo(host.provider, p.url));
+    const asked = prs.filter((p) => asksAbout(host.provider, p) && recordBelongsTo(host.provider, p.url));
     const open = asked.filter((p) => p.state === 'open');
     const settled = asked.filter((p) => p.state !== 'open').slice(0, MAX_SETTLED_LOOKUPS);
     return [...open, ...settled].map((p) => p.id);
@@ -135,9 +136,9 @@ function createHostStatus(options: HostStatusOptions = {}) {
   function apply(root: string, prs: LanternPr[]): Overlaid {
     const status = projects.get(root);
     const provider = status?.provider;
-    if (!status || !provider || !prs.some((p) => DRIVERS[provider].asks(p.state))) return { prs, note: null };
+    if (!status || !provider || !prs.some((p) => asksAbout(provider, p))) return { prs, note: null };
     const next = prs.map((p) => {
-      const entry = DRIVERS[provider].asks(p.state) ? status.entries.get(p.id) : undefined;
+      const entry = asksAbout(provider, p) ? status.entries.get(p.id) : undefined;
       if (!entry) return p;
       const info = entry.info ? { info: { ...p.info, ...entry.info } } : {};
       if (entry.state === 'merged' && p.state === 'merged') return { ...p, ...info };

@@ -300,6 +300,7 @@ async function loadGitPrs(root: string, mapped: Set<string>): Promise<PrLoadDeta
       state,
       ...(tip ? { tip } : {}),
       ...(merged?.at ? { mergedAt: merged.at } : {}),
+      ...(beyondHistory ? { mergeFromRecord: true as const } : {}),
       ...(state === 'closed' && closedAt.has(pr.id) ? { closedAt: closedAt.get(pr.id) } : {}),
       ...(info ? { info } : {}),
       source,

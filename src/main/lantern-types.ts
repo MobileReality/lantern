@@ -323,6 +323,7 @@ interface LanternPr {
   revision?: string;
   hostBase?: string;
   mergedAt?: string;
+  mergeFromRecord?: true;
   closedAt?: string;
   info?: LanternPrInfo;
   source: 'tree' | 'remote' | 'local';
