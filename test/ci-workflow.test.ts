@@ -99,6 +99,10 @@ describe('ci workflow, e2e job', () => {
     expect(job).toMatch(/^ {4}env:\s*\n {6}LANTERN_GRAPH_VISIBLE: "1"\n {6}LANTERN_HARNESS_VISIBLE: "1"\n {4}steps:/m);
   });
 
+  it('checks out the whole history, which tells the real pull requests of the review suite apart as merged', () => {
+    expect(JOBS.get('e2e')).toMatch(/uses: actions\/checkout@[^\n]+\n\s+with:\n\s+fetch-depth: 0\n/);
+  });
+
   it('runs only scripts that exist in package.json', () => {
     for (const script of E2E_SCRIPTS) expect(PACKAGE.scripts[script]).toMatch(/^playwright test /);
   });
