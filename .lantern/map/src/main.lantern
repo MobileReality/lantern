@@ -210,7 +210,7 @@ src/main/lantern-flow-parse.ts . pure dcda799708e6
   = src/main/lantern-parse.ts#decodePath
   < src/main/lantern-types.ts#LanternFlowStory
 
-src/main/lantern-git.ts . gateway 38b1cd7ee2d4
+src/main/lantern-git.ts . gateway e3dd2b9a80a2
 #feature pull-requests
   = ext:git
 
@@ -241,7 +241,7 @@ src/main/lantern-host-request.ts . gateway 1a99851f21b5
   < src/main/lantern-types.ts#LanternPrInfo
   = ext:bitbucket-api
 
-src/main/lantern-host-status.ts . service 66fdd8b85598
+src/main/lantern-host-status.ts . service b4d934950f8e
 #feature pull-requests
   = src/main/lantern-batch.ts
   = src/main/lantern-host-drivers.ts#DRIVERS
@@ -368,10 +368,10 @@ src/main/lantern-platforms.ts . service 303770b687bf
   < src/main/lantern-texts.ts
   < src/main/lantern-types.ts
 
-src/main/lantern-pr-cache.ts . service a9712e7e5e25
+src/main/lantern-pr-cache.ts . service d2cf15f302f8
 #feature pull-requests
   = src/main/lantern-batch.ts#mapInBatches
-  = src/main/lantern-git.ts#git
+  = src/main/lantern-git.ts#historyBoundary
   < src/main/lantern-pr-parse.ts#PR_DIR
 
 src/main/lantern-pr-parse.ts . pure 2bb90cbd6eb8
@@ -392,7 +392,7 @@ src/main/lantern-pr-remembered.ts . service 58155dc59be3
 #feature pull-requests
   < src/main/lantern-pr-parse.ts#ParsedPr
 
-src/main/lantern-pr-remote.ts . service 7715ea0227e3
+src/main/lantern-pr-remote.ts . service 1b2b66e208aa
 #feature pull-requests
   = src/main/lantern-batch.ts
   = src/main/lantern-git.ts
@@ -455,7 +455,7 @@ src/main/lantern-proverlay.ts . service 0442b90dfd9c
   < src/main/lantern-types.ts
   = src/main/lantern-local.ts
 
-src/main/lantern-prs.ts . service 329e4042b480
+src/main/lantern-prs.ts . service 55050535ea57
 #feature pull-requests
   = src/main/lantern-git.ts
   = src/main/lantern-host-status.ts
@@ -489,7 +489,7 @@ src/main/lantern-texts.ts . service 18029fc1c004
   = src/main/lantern-parse.ts
   < src/main/lantern-types.ts
 
-src/main/lantern-types.ts . model 16975ffb8e0b
+src/main/lantern-types.ts . model 45d30a58f232
 #feature file-graph
   < src/main/lantern-plan-view-types.ts#LanternPlanView
   < src/shared/lantern-kinds.ts#AdrAction

@@ -1,0 +1,40 @@
+lantern-facts 1
+# 238
+#title Keep merged pull requests merged in a shallow clone
+#url https://github.com/MobileReality/lantern/pull/238
+#branch fix/shallow-clone-declined
+#base ece22de53222524a4c27de2781d0cb798577a356
+#head 2860a8edb609432582fb635e40fd2f64c4ef3df7
+#purpose A shallow clone no longer shows merged pull requests with deleted branches as declined.
+
+fact ~ shallow.record-proves-merge rules domain ticket app
+#say In a shallow clone, a pull request with a deleted branch and no merge in history is merged when its record is in a base on origin.
+#was It was shown as declined.
+#why The record is committed on the pull request's branch, so it reaches a base only with the merge, and a tip's files are present even at depth 1.
+@ src/main/lantern-prs.ts#originRecords
+@ src/main/lantern-pr-remote.ts#recordBlobs
+@test test/lantern-pr-shallow.test.ts#"reads a merged pull request from the record in the base tree and keeps a declined one declined"
+
+fact ~ shallow.unshallow-next-load state domain ticket app
+#say After the full history is fetched, the next load shows the merge commit and date without restarting.
+#was Answers cached by commit kept reflecting the short history.
+#why Fetching history moves no branch, so the depth of the history has to be part of what is remembered.
+@ src/main/lantern-git.ts#historyBoundary
+@ src/main/lantern-pr-cache.ts#gitRefState
+@test test/lantern-pr-shallow.test.ts#"finds the merge commit and its date on the next load after the history is fetched"
+
+fact ~ shallow.host-still-wins rules safety ticket app
+#say A connected account is still asked about a merge that was only read from a record, and its answer wins.
+#was Such a pull request read as closed and was asked about for that reason.
+#why The reading is an inference, and Bitbucket is otherwise never asked about pull requests already proven merged.
+@ src/main/lantern-host-status.ts#asksAbout
+@ src/main/lantern-types.ts#mergeFromRecord
+@test test/lantern-pr-shallow.test.ts#"lets the host correct a merge read from the base tree, even one the host would not be asked about from history"
+
+fact ~ shallow.plan-status rules domain ticket skills
+#say Plan status counts such a pull request as merged in a shallow clone too.
+#was It read it as closed, so the item looked untouched.
+#why The scripts must derive the same states as the app.
+@ skills/lantern-plan/scripts/plan-git.mjs#originRecords
+@doc skills/lantern-setup/references/format.md
+@test test/lantern-plan-pr-state-parity.test.ts#"a shallow clone, where only the base tree shows that a pull request was merged"

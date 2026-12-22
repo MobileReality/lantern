@@ -1,14 +1,14 @@
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fetchOrigin, git } from './lantern-git';
+import { fetchOrigin, git, historyBoundary } from './lantern-git';
 import { hostStatus } from './lantern-host-status';
 import type { HostStatus } from './lantern-host-status';
 import { createRefCache } from './lantern-pr-cache';
 import { PR_DIR, parsePrRecord } from './lantern-pr-parse';
 import type { ParsedPr } from './lantern-pr-parse';
 import { restoreVanished } from './lantern-pr-remembered';
-import { MAX_BRANCHES, REMOTE_PREFIX, scanRemote } from './lantern-pr-remote';
+import { MAX_BRANCHES, REMOTE_PREFIX, recordBlobs, scanRemote } from './lantern-pr-remote';
 import type { PrRevisions } from './lantern-pr-revisions';
 import type { LanternPr, LanternPrInfo, LanternPrState } from './lantern-types';
 
@@ -87,8 +87,8 @@ interface Tip {
   strict: boolean;
 }
 
-async function mergedIdsOn(root: string, tip: Tip): Promise<Map<string, MergeMention>> {
-  const key = `${root}\0${tip.sha}\0${tip.strict}`;
+async function mergedIdsOn(root: string, tip: Tip, boundary: string): Promise<Map<string, MergeMention>> {
+  const key = `${root}\0${tip.sha}\0${tip.strict}\0${boundary}`;
   const cached = mergedIdsCache.get(key);
   if (cached) return cached;
   const res = await git(root, ['log', tip.ref, '-E', '--grep=pull request #[0-9]+', `--max-count=${MAX_MERGE_LOG}`, '--format=%H%x1f%cI%x1f%P%x1f%B%x1e']);
@@ -166,10 +166,10 @@ function namesBranch(subject: string, branch: string) {
   return false;
 }
 
-async function findMerge(root: string, pr: ParsedPr, tips: Tip[], branchTip?: string): Promise<MergeHit | null> {
+async function findMerge(root: string, pr: ParsedPr, tips: Tip[], boundary: string, branchTip?: string): Promise<MergeHit | null> {
   let hit: MergeMention | null = null;
   for (const tip of tips) {
-    const found = (await mergedIdsOn(root, tip)).get(pr.id);
+    const found = (await mergedIdsOn(root, tip, boundary)).get(pr.id);
     if (found && (!hit || (found.strong && !hit.strong))) hit = found;
   }
   if (hit) {
@@ -184,6 +184,19 @@ async function findMerge(root: string, pr: ParsedPr, tips: Tip[], branchTip?: st
     if ((await git(root, ['merge-base', '--is-ancestor', pr.head, tip.ref])).ok) return { at: await mergedAtAncestor(root, pr, tip) };
   }
   return null;
+}
+
+function originRecords(root: string) {
+  const listings = new Map<string, ReturnType<typeof recordBlobs>>();
+  return async (id: string, tips: Tip[]) => {
+    for (const tip of tips) {
+      if (!tip.ref.startsWith(REMOTE_PREFIX)) continue;
+      const listing = listings.get(tip.sha) ?? recordBlobs(root, tip.sha);
+      listings.set(tip.sha, listing);
+      if ((await listing)?.has(`${id}.pr`)) return true;
+    }
+    return false;
+  };
 }
 
 function byNewest(a: LanternPr, b: LanternPr) {
@@ -239,6 +252,8 @@ async function loadGitPrs(root: string, mapped: Set<string>): Promise<PrLoadDeta
 
   const remoteTips = new Map(scan.branches.map((b) => [b.name, b.sha]));
   const lineTips = await defaultLineTips(root);
+  const boundary = await historyBoundary(root);
+  const recordedOnOrigin = originRecords(root);
   const current = await git(root, ['symbolic-ref', '--quiet', '--short', 'HEAD']);
   const currentBranch = current.ok ? current.stdout.trim() : '';
   for (const { pr } of found) {
@@ -254,11 +269,13 @@ async function loadGitPrs(root: string, mapped: Set<string>): Promise<PrLoadDeta
       root,
       pr,
       (tipsByBase.get(pr.base) ?? []).filter((t) => t.ref !== 'HEAD' || currentBranch !== pr.branch),
+      boundary,
       remoteTips.get(pr.branch),
     );
     if (merged?.commit) mergeCommits.set(pr.id, merged.commit);
     if (merged?.merges) mergeChains.set(pr.id, merged.merges);
-    const state: LanternPrState = merged ? 'merged' : remoteTips.has(pr.branch) ? 'open' : 'closed';
+    const beyondHistory = !merged && boundary !== '' && !remoteTips.has(pr.branch) && (await recordedOnOrigin(pr.id, [...(tipsByBase.get(pr.base) ?? []), ...lineTips]));
+    const state: LanternPrState = merged || beyondHistory ? 'merged' : remoteTips.has(pr.branch) ? 'open' : 'closed';
     const tip = state === 'open' ? remoteTips.get(pr.branch) : undefined;
     const info = await gitInfo(root, pr, tip ?? pr.head);
     prs.push({
@@ -283,6 +300,7 @@ async function loadGitPrs(root: string, mapped: Set<string>): Promise<PrLoadDeta
       state,
       ...(tip ? { tip } : {}),
       ...(merged?.at ? { mergedAt: merged.at } : {}),
+      ...(beyondHistory ? { mergeFromRecord: true as const } : {}),
       ...(state === 'closed' && closedAt.has(pr.id) ? { closedAt: closedAt.get(pr.id) } : {}),
       ...(info ? { info } : {}),
       source,

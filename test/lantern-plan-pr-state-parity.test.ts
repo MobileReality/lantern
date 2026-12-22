@@ -3,7 +3,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { loadPrs } from '../src/main/lantern-prs';
-import { branchOff, commitFile, commitRecord, git, makeWorld } from './helpers/git-repo';
+import { branchOff, commitFile, commitRecord, git, makeWorld, mergeNoFf } from './helpers/git-repo';
 import type { World } from './helpers/git-repo';
 import { SKILLS, importScript } from './helpers/lantern-plan-world';
 
@@ -107,6 +107,26 @@ describe('plan-git.mjs derives the same pull request state as lantern-prs.ts', (
     expect(records.map((record) => record.id).sort()).toEqual([...app.keys()].sort());
     expect(Object.fromEntries(skill)).toEqual(Object.fromEntries(app));
     expect(skill.get('90')).toBe(PR_STATE[expected]);
+  });
+
+  it('a shallow clone, where only the base tree shows that a pull request was merged', async () => {
+    world = makeWorld();
+    const { project } = world;
+    branchOff(project, 'feat/merged');
+    const head = commitFile(project, 'src/merged.ts', 'export {};\n', 'merged work');
+    commitRecord(project, { id: 90, branch: 'feat/merged', head });
+    mergeNoFf(project, 'feat/merged', 90);
+    commitFile(project, 'src/after.ts', 'export {};\n', 'after');
+    git(project, ['push', '-q', 'origin', 'main']);
+    const clone = path.join(world.dir, 'shallow');
+    git(world.dir, ['clone', '-q', '--depth', '1', pathToFileURL(world.origin).href, clone]);
+    commitRecord(clone, { id: 91, branch: 'feat/dropped', head: 'd'.repeat(40) });
+
+    const skill = prStates(clone, listPrs(clone).filter((record) => record.errors.length === 0));
+    const app = new Map((await loadPrs(clone, new Set())).prs.map((pr) => [pr.id, pr.state]));
+
+    expect(Object.fromEntries(skill)).toEqual(Object.fromEntries(app));
+    expect(Object.fromEntries(skill)).toEqual({ 90: PR_STATE.MERGED, 91: PR_STATE.CLOSED });
   });
 
   it('names the states the app names', () => {

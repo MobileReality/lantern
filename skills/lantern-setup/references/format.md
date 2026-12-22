@@ -681,7 +681,11 @@ lantern-pr 1
   `pull request #<id>` is in the history of `<base>`, the default branch or the checked-out HEAD
   (unless HEAD is the PR's own branch), so a base branch that was merged and deleted still counts;
   *open* when the branch exists on `origin` and is not merged; otherwise *declined* (the branch is
-  gone and no merge was found).
+  gone and no merge was found). In a shallow clone the history that would show the merge can be
+  missing, so there a pull request whose branch is gone and whose merge was not found is *merged*
+  (with no merge date) when its `.lantern/prs/<id>.pr` is in the tree of `origin/<base>` or of the
+  default branch on `origin`: the record is committed on the pull request's branch, so it reaches
+  a base only with the merge.
 - **When it is written.** The PR id exists only after the PR is opened, so the record is a
   second commit on the same branch, pushed normally (no force-push), touching only `.lantern/`,
   so no source hash is invalidated.
