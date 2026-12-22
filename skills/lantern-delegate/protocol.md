@@ -163,9 +163,10 @@ the PR, never touch anything else on the remote. Everything outside those two ac
 *(Lantern)* Every push is plain, below: after the PR exists you push the same branch again,
 carrying only `.lantern/` (a step 2a merge may bring the target's commits too).
 
-**Primitives and decisions** *(Lantern)*. Before you write a helper, wrapper, guard or check, run
-`node <Skills>/lantern-setup/scripts/decisions.mjs --file <path>` for each file you change (the brief's
-`Context` may already list what applies). Compose a primitive it lists rather than writing your own (a `core` one always, unless you state a reason that holds ("simpler" or "not needed" is none): tell your reviewer, then put it in the PR body and Report; a `niche` one only where its text names your situation), and
+**Primitives and decisions** *(Lantern)*. Before your first source edit, run
+`node <Skills>/lantern-setup/scripts/decisions.mjs --file <path>` for the files you will change, and again
+for a file you add later. Run it even when the brief's `Context` already lists primitives and ADRs: that
+list is a hint, not a replacement. Compose a primitive it lists rather than writing your own (a `core` one always, unless you state a reason that holds ("simpler" or "not needed" is none): tell your reviewer, then put it in the PR body and Report; a `niche` one only where its text names your situation), and
 never contradict an accepted ADR without superseding it (`lantern-adr`). From evidence in your own change
 only, you may add or expand a `prim` or add an ADR, as `lantern-primitives` and `lantern-adr` say; read the
 one you need when you write an entry, not on every run. Write them after the map `finish` loop: a citation

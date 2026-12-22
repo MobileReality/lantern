@@ -148,7 +148,8 @@ repeat). It prints the primitives, the named non-primitives and the decisions th
 that feature, with where each lives, its importance and group, its text and why it matched; among equally
 strong matches a `core` primitive comes first and a `niche` one last, so `--limit` never drops one for the
 other. Run it **before** writing a helper, a
-wrapper, a guard or a check. A hit: compose it and say so. No hit: a gap; write your own and say so too.
+wrapper, a guard or a check. A delegate runs it before its first source edit, whatever its brief's `Context`
+already lists. A hit: compose it and say so. No hit: a gap; write your own and say so too.
 A gap is a fact for the report, not yet an entry.
 
 ## Add
