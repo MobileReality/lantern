@@ -1,0 +1,20 @@
+lantern-facts 1
+# 239
+#title chore: release 0.8.0
+#url https://github.com/MobileReality/lantern/pull/239
+#branch chore/release-0.8.0
+#base 1008a4843cfbc1be915f36b877e89078cfd90dc9
+#head 44651aa9185051a3c9de892046fd1773fdaa7f16
+#purpose Lantern is versioned 0.8.0 and its release notes carry the changes since 0.7.4.
+
+fact ~ release.version config compat ticket tooling
+#say Lantern reports its version as 0.8.0.
+#was Lantern reported its version as 0.7.4.
+#why The changes since 0.7.4 are ready to ship and the release is tagged from this version.
+@ package.json#"version": "0.8.0"
+
+fact + release.notes contract domain convention docs partial
+#say The changelog has a dated 0.8.0 section covering primitives and decision records, their panel and pull request list, two new skills, the migration and the shallow clone fix, with compare links.
+#why Keep a Changelog: each release gets its own dated section with compare links.
+#gap No test reads the changelog entry text.
+@ CHANGELOG.md#[0.8.0]
