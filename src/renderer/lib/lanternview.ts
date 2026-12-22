@@ -33,7 +33,7 @@ import { browserRegionStore, createRegions } from './lanternregions';
 import { mountRegionTools } from './lanternregiontools';
 import { mountSections } from './lanternsections/controller';
 import { decisionsIn } from './lanternsections/registry';
-import { decisionListBlock, decisionListItems } from './lanterndecisionlist';
+import { decisionListBlock, decisionListItems, decisionReturn } from './lanterndecisionlist';
 import { isSelectable, mountPrStrip } from './lanternprs';
 import { fillDescriptions } from './lanternprdescribe';
 import { prHeadHtml, prMarks, prPanelHtml, reviewSequence } from './lanternprpanel';
@@ -356,8 +356,8 @@ function mountLanternView(root: HTMLElement, initial: LanternMap, opts: ViewOpti
     return pr.primitives?.length || pr.adrs?.length ? decisionListItems(pr, decisionsIn(data, '', new Set(data.nodes.map((n) => n.path)))) : [];
   }
 
-  function openDecision(key: string) {
-    sections.openDecision(key);
+  function openDecision(key: string, from: HTMLElement) {
+    sections.openDecision(key, decisionReturn(root, from));
   }
 
   function drawDecisions(pr: LanternPr) {

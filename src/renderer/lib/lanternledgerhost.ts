@@ -19,7 +19,7 @@ interface LedgerHostOptions {
   language?: () => string;
   order?: (pr: LanternPr) => readonly string[];
   decisions?: (pr: LanternPr) => DecisionListItem[];
-  openDecision?: (key: string) => void;
+  openDecision?: (key: string, from: HTMLElement) => void;
   read?: (pr: string) => Promise<LedgerRead>;
   readDiff?: ReadDiff;
   readFile?: ReadPrFile;
@@ -86,7 +86,7 @@ function createLedgerHost(opts: LedgerHostOptions): LedgerHost {
     const key = `${pr.id}\0${pr.revision ?? pr.head ?? ''}`;
     let view = views.get(key);
     if (!view) {
-      view = createLedgerView({ pr: pr.id, project: opts.project, stores: opts.stores, language: opts.language, order: () => opts.order?.(pr) ?? [], openDecision: (key) => opts.openDecision?.(key), ...readers, onFact: () => opts.onFact?.() });
+      view = createLedgerView({ pr: pr.id, project: opts.project, stores: opts.stores, language: opts.language, order: () => opts.order?.(pr) ?? [], openDecision: (key, from) => opts.openDecision?.(key, from), ...readers, onFact: () => opts.onFact?.() });
       views.set(key, view);
     }
     return view;

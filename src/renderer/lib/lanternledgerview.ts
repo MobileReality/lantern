@@ -32,7 +32,7 @@ interface LedgerViewOptions extends LedgerReaders {
   language?: () => string;
   copy?: (text: string) => Promise<void>;
   order?: () => readonly string[];
-  openDecision?(key: string): void;
+  openDecision?(key: string, from: HTMLElement): void;
   onFact?(fact: LedgerFact | null): void;
 }
 
@@ -214,7 +214,7 @@ function createLedgerView(opts: LedgerViewOptions): LedgerView {
   }
 
   function decisionsEl() {
-    return decisionListBlock(identity?.decisions, { pr: opts.pr, place: 'ledger', open: (key) => opts.openDecision?.(key) });
+    return decisionListBlock(identity?.decisions, { pr: opts.pr, place: 'ledger', open: (key, from) => opts.openDecision?.(key, from) });
   }
 
   function summaryEl(current: LedgerDoc) {

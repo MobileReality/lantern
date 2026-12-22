@@ -27,7 +27,7 @@ interface SectionsHost {
 interface SectionsController {
   sync(data: LanternMap, platform: string): void;
   close(): void;
-  openDecision(key: string): void;
+  openDecision(key: string, back?: () => void): void;
 }
 
 function mountSections(host: SectionsHost, remembered: string): SectionsController {
@@ -36,6 +36,8 @@ function mountSections(host: SectionsHost, remembered: string): SectionsControll
   let platform = '';
   let open: string | null = remembered || null;
   let shown: string | null = null;
+  let lentPlatform: string | null = null;
+  let returnToOpener: (() => void) | null = null;
   let listening = false;
   const dbFilters = new Map<string, DbFilterState>();
   let decisionFilter: DecisionFilter = { query: '', kind: KIND_ALL, importance: IMPORTANCE_ANY };
@@ -48,8 +50,30 @@ function mountSections(host: SectionsHost, remembered: string): SectionsControll
   function setOpen(id: string | null) {
     if (id === open) return;
     open = id;
+    forgetOpening();
     host.onChange(id ?? '');
     render();
+  }
+
+  function forgetOpening() {
+    lentPlatform = null;
+    returnToOpener = null;
+  }
+
+  function dismiss() {
+    const back = returnToOpener;
+    const active = document.activeElement;
+    const leavingPanel = !active || active === document.body || overlay.contains(active);
+    setOpen(null);
+    if (leavingPanel) back?.();
+  }
+
+  function decisionsPlatform() {
+    return lentPlatform ?? platform;
+  }
+
+  function platformHolding(map: LanternMap, key: string) {
+    return [platform, ...map.platforms.map((p) => p.id), ''].find((id) => decisionsIn(map, id, new Set()).some((e) => e.key === key));
   }
 
   function focusBar(id: string | null) {
@@ -82,11 +106,13 @@ function mountSections(host: SectionsHost, remembered: string): SectionsControll
     const previous = shown;
     stickyWatcher?.disconnect();
     const scoped = sectionsIn(data, platform);
-    if (open && !scoped.some((s) => s.id === open)) {
+    const lent = open === DECISIONS_PANEL.id && lentPlatform !== null;
+    if (open && !lent && !scoped.some((s) => s.id === open)) {
       open = null;
+      forgetOpening();
       host.onChange('');
     }
-    const sec = scoped.find((s) => s.id === open);
+    const sec = scoped.find((s) => s.id === open) ?? (lent ? DECISIONS_PANEL : undefined);
     bar.innerHTML = barHtml(data, platform, scoped, open);
     const sameSection = shown === open;
     const keep = overlay.querySelector('.sx-body')?.scrollTop ?? 0;
@@ -102,7 +128,7 @@ function mountSections(host: SectionsHost, remembered: string): SectionsControll
       restoreFocus(before, previous, false);
       return;
     }
-    overlay.innerHTML = overlayHtml(data, platform, sec, new Set(data.nodes.map((n) => n.path)), !!host.onOpenCode);
+    overlay.innerHTML = overlayHtml(data, sec.type === 'decisions' ? decisionsPlatform() : platform, sec, new Set(data.nodes.map((n) => n.path)), !!host.onOpenCode);
     if (sec.type === 'decisions') {
       filterDecisions(decisionFilter, true);
       trackFilterHeight();
@@ -122,7 +148,7 @@ function mountSections(host: SectionsHost, remembered: string): SectionsControll
   }
 
   function decisionEntriesNow() {
-    return data ? decisionsIn(data, platform, new Set(data.nodes.map((n) => n.path)), !!host.onOpenCode) : [];
+    return data ? decisionsIn(data, decisionsPlatform(), new Set(data.nodes.map((n) => n.path)), !!host.onOpenCode) : [];
   }
 
   function filterDecisions(next: DecisionFilter, restore = false) {
@@ -217,7 +243,7 @@ function mountSections(host: SectionsHost, remembered: string): SectionsControll
   overlay.addEventListener('click', (ev) => {
     const btn = (ev.target as Element).closest('button');
     if (!btn) return;
-    if (btn.hasAttribute('data-close')) setOpen(null);
+    if (btn.hasAttribute('data-close')) dismiss();
     else if (btn.hasAttribute('data-code')) host.onOpenCode?.(btn.getAttribute('data-code') ?? '', btn.getAttribute('data-symbol') ?? '');
     else if (btn.hasAttribute('data-copy')) copyDecision(btn);
     else if (btn.hasAttribute('data-dec-clear')) clearDecisionFilter(btn.getAttribute('data-dec-clear') as ClearTarget);
@@ -270,7 +296,7 @@ function mountSections(host: SectionsHost, remembered: string): SectionsControll
       updateFilters(ev);
       return;
     }
-    setOpen(null);
+    dismiss();
   }
 
   function attachKeys() {
@@ -286,13 +312,21 @@ function mountSections(host: SectionsHost, remembered: string): SectionsControll
   return {
     sync(next, nextPlatform) {
       data = next;
+      if (nextPlatform !== platform) lentPlatform = null;
       platform = nextPlatform;
       render();
     },
     close: () => setOpen(null),
-    openDecision(key) {
-      if (!data || !sectionsIn(data, platform).some((s) => s.id === DECISIONS_PANEL.id)) return;
-      setOpen(DECISIONS_PANEL.id);
+    openDecision(key, back) {
+      if (!data) return;
+      const holder = platformHolding(data, key);
+      if (holder === undefined) return;
+      const opens = open !== DECISIONS_PANEL.id;
+      open = DECISIONS_PANEL.id;
+      lentPlatform = holder === platform ? null : holder;
+      returnToOpener = back ?? null;
+      if (opens) host.onChange(open);
+      render();
       revealDecision(key);
     },
   };
