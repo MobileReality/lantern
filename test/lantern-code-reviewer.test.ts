@@ -15,7 +15,7 @@ const FILES = {
 const text = (name: keyof typeof FILES) => fs.readFileSync(FILES[name], 'utf8');
 
 const VERDICT_WORDS = ['approve', 'blocked', 'fix-first', 'merge', 'merge-with-followups', 'no-merge', 'pass', 'reject'];
-const TOOL_WORDS = ['general-purpose', 'limit', 'medium', 'offset', 'reviewer'];
+const TOOL_WORDS = ['cat', 'general-purpose', 'limit', 'medium', 'offset', 'reviewer'];
 const NOT_SKILLS = [...VERDICT_WORDS, ...TOOL_WORDS];
 
 const backticked = (source: string): string[] => [...source.matchAll(/`([a-z][a-z0-9-]*)`/g)].map((match) => match[1]);

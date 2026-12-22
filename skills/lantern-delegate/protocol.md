@@ -167,10 +167,16 @@ carrying only `.lantern/` (a step 2a merge may bring the target's commits too).
 `node <Skills>/lantern-setup/scripts/decisions.mjs --file <path>` for the files you will change, and again
 for a file you add later. Run it even when the brief's `Context` already lists primitives and ADRs: that
 list is a hint, not a replacement. Compose a primitive it lists rather than writing your own (a `core` one always, unless you state a reason that holds ("simpler" or "not needed" is none): tell your reviewer, then put it in the PR body and Report; a `niche` one only where its text names your situation), and
-never contradict an accepted ADR without superseding it (`lantern-adr`). From evidence in your own change
-only, you may add or expand a `prim` or add an ADR, as `lantern-primitives` and `lantern-adr` say; read the
-one you need when you write an entry, not on every run. Write them after the map `finish` loop: a citation
-of a file you just added fails `validate.mjs` until that file is mapped.
+never contradict an accepted ADR without superseding it (`lantern-adr`). Write entries only from evidence in
+your own change, as `lantern-primitives` and `lantern-adr` say (an ADR is yours to add when the change decides
+something); read the one you need when you write an entry, not on every run. Write them after the map `finish`
+loop: a citation of a file you just added fails `validate.mjs` until that file is mapped.
+
+**Registering a shared capability is a duty.** A new function or module of your own change that is used from two or
+more source files (tests not counted) gets a `prim` entry in the same change, or the existing entry it widens is
+expanded. The only way out is a stated reason that holds by the "Intentionality" test of `lantern-primitives` (for
+example plain data plumbing no later change would reach for), written in the Report and the PR body; "to save budget",
+"not asked for" and "small project" are not reasons. A helper private to one file needs neither an entry nor a reason.
 
 ## Green before you report
 
@@ -193,7 +199,10 @@ Loop until both hold at the same time:
    not found, stop: push nothing, open no PR, and report "reviewer agent missing" with the install
    hint (`node scripts/install-skills.mjs <project>` in the Lantern repo, or reopen the project in
    Lantern). Never fall back to `general-purpose` and never review the diff yourself in its place.
-   Where the map has a primitives section or ADRs, tell it to check what you recorded against them.
+   Tell it to read every `SKILL.md` with the Read tool, one call per file: `cat` or any Bash output does not count and the review is thrown away.
+   *(Lantern)* The review runs before the entries are written, so name the shared symbols you will register as
+   primitives, or your reason not to. Where the map has a primitives section or ADRs, tell it to check what you
+   recorded against them.
 3. Green? Stop. Otherwise fix every blocking finding and every failing Verify, and go back to 1.
 
 If Verify fails on a commit made **after** the verdict, revert that commit — don't chase it with
@@ -392,7 +401,9 @@ the map records no model) and `## Procedure` step 3 first.
     one. Exit 1 (it refused): a refusal your record rules name is fixed as they say, then run `pr` again; for any other refusal (wrong branch, second record) stop and report its message verbatim; the branch is already pushed.
     **What you used:** add `--primitive used|added|expanded:<id>` for each primitive you composed, wrote or
     extended and `--adr added|superseded:<slug>` for each ADR you wrote or replaced (`used:<id>`, `added:<slug>`),
-    naming only what the change really did; `verify` is red on an id or slug the map lacks. `superseded:<slug>` is
+    naming only what the change really did; `verify` is red on an id or slug the map lacks. Settle the registering duty
+    ("Primitives and decisions") before this record and the PR body: each symbol it covers is `added` or `expanded`, or
+    has its stated reason. `superseded:<slug>` is
     the slug of the old ADR you replaced, `added:<slug>` the slug of the new one you wrote. Re-runs carry them again.
     **A brief with `Plan: <slug>, item <id>`** (a Lantern plan): add `--plan <slug> --item <id>` to this command
     (`--item` again for each further item the brief names). That writes the `#plan` line that ticks the item.
@@ -496,8 +507,9 @@ Your final message is all anyone sees. Include, every item, compressed but never
   Don't characterise what that definition contains. Report `n/a` only for a figure the notification
   didn't give you, never a guess
 - every decision this brief didn't settle
-- primitives and ADRs: which you composed (`used`), added, expanded or superseded, by id or slug, and any
-  capability that had none that you wrote yourself
+- primitives and ADRs: which you composed (`used`), added, expanded or superseded, by id or slug, any
+  capability that had none that you wrote yourself, and the reason for each symbol under the registering duty that
+  got no entry
 - *(Lantern)* files re-mapped: the count and the paths (from the `finish` work lists); the PR record
   path `.lantern/prs/<id>.pr` (with no host PR, the local record path `.lantern/local/<branch>.branch` and
   that it is not committed); the SHAs of the map commit and the record commit (none for a local record), marked unreviewed;
@@ -515,4 +527,5 @@ Your final message is all anyone sees. Include, every item, compressed but never
 The Report and the PR body name what you used, added, expanded or superseded: in the PR body a clause on
 the one-line footer, not a section. Tell your reviewer the map's primitives section and ADRs are part of the
 rubric, so "wrote its own X where a primitive names one" is an ordinary blocking finding. **A gap is not a
-blocking finding**: where nothing covers what the change needed, write your own and say so in the Report.
+blocking finding**: where nothing covers what the change needed, write your own and say so in the Report; the
+registering duty ("Primitives and decisions") then says whether it gets a `prim`.
