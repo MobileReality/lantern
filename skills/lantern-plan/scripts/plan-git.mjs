@@ -88,6 +88,19 @@ export function localBranches(root) {
 const isBranchRecord = (record) => record.kind === 'branch';
 const recordKey = (record) => record.id ?? record.branch;
 
+function originRecords(root, lineTips) {
+    const listings = new Map();
+    const namesIn = (sha) => {
+        if (!listings.has(sha)) listings.set(sha, new Set((git(root, ['ls-tree', '-r', '--name-only', sha, '--', `${PR_DIR}/`]) ?? '').split('\n')));
+        return listings.get(sha);
+    };
+    return (record) => {
+        const baseSha = resolveCommit(root, `${REMOTE_PREFIX}${record.base}`);
+        const shas = [...(baseSha ? [baseSha] : []), ...lineTips.filter((tip) => tip.ref.startsWith(REMOTE_PREFIX)).map((tip) => tip.sha)];
+        return shas.some((sha) => namesIn(sha).has(`${PR_DIR}/${record.id}.pr`));
+    };
+}
+
 export function prStates(root, records) {
     const lineTips = defaultLineTips(root);
     const cache = new Map();
@@ -96,11 +109,14 @@ export function prStates(root, records) {
     const exists = (record) => branches.has(record.branch) || (isBranchRecord(record) && locals.has(record.branch));
     const tipOf = (record) => branches.get(record.branch) ?? (isBranchRecord(record) ? locals.get(record.branch) : undefined);
     const current = git(root, ['symbolic-ref', '--quiet', '--short', HEAD_REF])?.trim() ?? '';
+    const shallow = git(root, ['rev-parse', '--is-shallow-repository'])?.trim() === 'true';
+    const recordedOnOrigin = originRecords(root, lineTips);
     return new Map(
         records.map((record) => {
             const tips = tipsFor(root, record.base, lineTips).filter((tip) => tip.ref !== HEAD_REF || current !== record.branch);
             if (isMerged(root, record, tips, tipOf(record), cache)) return [recordKey(record), PR_STATE.MERGED];
-            return [recordKey(record), exists(record) ? PR_STATE.OPEN : PR_STATE.CLOSED];
+            if (exists(record)) return [recordKey(record), PR_STATE.OPEN];
+            return [recordKey(record), shallow && !isBranchRecord(record) && recordedOnOrigin(record) ? PR_STATE.MERGED : PR_STATE.CLOSED];
         }),
     );
 }
