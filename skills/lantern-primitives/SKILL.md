@@ -150,18 +150,25 @@ strong matches a `core` primitive comes first and a `niche` one last, so `--limi
 other. Run it **before** writing a helper, a
 wrapper, a guard or a check. A delegate runs it before its first source edit, whatever its brief's `Context`
 already lists. A hit: compose it and say so. No hit: a gap; write your own and say so too.
-A gap is a fact for the report, not yet an entry.
+A gap is a fact for the report; whether what you write for it gets an entry is "Add".
 
 ## Add
 
 Only on evidence, and only past the intentionality test.
 
+**Registering a shared capability is a duty.** A new function or module of your own change that is used from two or
+more source files (tests not counted) gets a `prim` entry in the same change, or the existing entry it widens is
+expanded. The only way out is a stated reason that holds by the "Intentionality" test of `lantern-primitives` (for
+example plain data plumbing no later change would reach for), written in the Report and the PR body; "to save budget",
+"not asked for" and "small project" are not reasons. A helper private to one file needs neither an entry nor a reason.
+
 1. **Evidence.** The same helper written a second time, in a second place, by a second person or agent; a
-   paragraph re-pasted into briefs; or your own change, which just wrote the capability that the next job
-   will need. A gap you imagined is a feature request.
+   paragraph re-pasted into briefs; or your own change, which just wrote what two or more source files use or
+   the capability that the next job will need. A gap you imagined is a feature request.
 2. **Intentionality.** Needed once; the composition it would replace is already short and clear; nobody owns
-   the layer; the shape is not settled and a premature name will calcify the wrong one: each is a reason
-   not to add it. "Let's not build it yet" is a valid answer.
+   the layer; the shape is not settled and a premature name will calcify the wrong one; plain data plumbing no
+   later change would reach for, or an implementation detail no job leans on: each is a reason not to add it. "Let's not build it yet" is a valid answer for
+   a thing not yet written; for one your change wrote and two or more source files use, state the reason.
 3. **Write** the `prim` line citing the file and symbol, with its importance (by the test above) and its
    group where the section has groups (declare a new `group` first only when no declared one fits; with the
    entry the section reaches 6, declare the groups now), its text and its `replaces`; `node
@@ -172,9 +179,9 @@ Only on evidence, and only past the intentionality test.
 
 **When an agent may write an entry.** The agent that makes a change to the project writes the entry
 itself, with no approval step; a person reviews the section read-only in Lantern and may copy an entry into
-a chat to have it revised. A delegate writes one only where its brief or protocol says so, and only from
-evidence in its own change (it added the capability, or found its own earlier helper duplicated a second
-time). A reviewer checks the entry like any other change: it cites a real file and symbol, the text says
+a chat to have it revised. A delegate writes entries only from evidence in its own change (it added the
+capability, or found its own earlier helper duplicated a second time).
+A reviewer checks the entry like any other change: it cites a real file and symbol, the text says
 when to use it, and the capability has callers.
 
 ## Refuse
@@ -245,7 +252,8 @@ The map and the old file are never kept side by side: two sources go stale in di
 ## Report
 
 Say which primitives you composed, which you extended, any gap you wrote your own for, and any entry you
-added, expanded, refused or removed, by id. Name every `core` or `niche` you set or changed with its one line
+added, expanded, refused or removed, by id, and the reason for each symbol under the registering duty ("Add")
+that got no entry. Name every `core` or `niche` you set or changed with its one line
 of evidence, so the reviewer can judge it against the test. After an import, the ids written, the entries left out and why,
 and the exit of `validate.mjs`.
 

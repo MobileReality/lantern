@@ -155,8 +155,12 @@ them in one call (repeat `--file` per path):
 node <skills folder>/lantern-setup/scripts/decisions.mjs --file <changed path> --file <changed path>
 ```
 
-Read the entries it prints. No map, or no entries: nothing changes. With entries:
+Read the entries it prints. No map: nothing changes. With a map, printed entries or not:
 
+- A new function or module of the diff that is used from two or more source files (tests not counted), with no
+  primitive for it in the diff and neither its name nor a reason that holds (the "Intentionality" test of
+  `lantern-primitives`) in the review request, is a non-blocking finding the author settles before writing the
+  record. An entry in the diff is judged as below.
 - **blocking**: the diff contradicts an accepted ADR's doing or not-doing, adds a helper that does what a
   listed prim covers, or composes a notprim. Going around a core prim is blocking, also when the
   diff only skips it and adds no helper, unless the plan, brief, PR body or the review request states a reason that holds ("simpler"

@@ -8,6 +8,6 @@
   "lantern-delegate-medium.md @ skills/lantern-delegate/protocol.md": "the rules it follows",
   "lantern-delegate-xhigh.md": "Sonnet delegate at xhigh effort, worktree-isolated, for a Lantern project",
   "lantern-delegate-xhigh.md @ skills/lantern-delegate/protocol.md": "the rules it follows",
-  "reviewer.md": "read-only Opus reviewer that reads the skills its list prints and returns a verdict with the four machine-readable closing lines"
+  "reviewer.md": "read-only Opus reviewer that reads the skills its list prints with the Read tool and returns a verdict with the four machine-readable closing lines"
  }
 }

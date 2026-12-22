@@ -651,7 +651,7 @@ test/lantern-bundle.test.ts . test 1636d9c40fcc
   < src/main/windows.ts
   = test/support/bundle-fixtures.ts
 
-test/lantern-code-reviewer.test.ts . test d06440d8f04d
+test/lantern-code-reviewer.test.ts . test 3edd11ac58ea
 #feature skill-installer
   < skills/lantern-delegate/agents/reviewer.md
   < skills/lantern-delegate/scripts/bundled-skills.mjs#BUNDLED_SKILLS
@@ -1634,6 +1634,15 @@ test/lantern-prfile.test.ts . test 365d9ec57ae7
 test/lantern-primary-lang.test.ts . test 8a343bc2177c
 #feature map-setup
   = src/main/lantern.ts
+
+test/lantern-primitive-duty.test.ts . test 9696e41d0248
+#feature delegate-runs
+  < skills/lantern-code-reviewer/SKILL.md
+  < skills/lantern-delegate-complex/agents/reviewer-complex.md
+  < skills/lantern-delegate/SKILL.md
+  < skills/lantern-delegate/agents/reviewer.md
+  < skills/lantern-delegate/protocol.md
+  < skills/lantern-primitives/SKILL.md
 
 test/lantern-primitive-levels.test.ts . test 3375cfa55103
 #feature lantern-sections

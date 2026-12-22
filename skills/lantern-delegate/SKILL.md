@@ -451,7 +451,7 @@ being unattended. Anything `protocol.md` says is read, not restated.
 ## Context
 <only what the repo can't tell you: decisions already made, constraints, why this is being done,
  plus any still-open lesson from `.ai/postmortems/` if the project keeps them>
-<in a project with a map: what `decisions.mjs` printed, a hint only (the delegate still runs it itself)>
+<in a project with a map: every primitive and ADR `decisions.mjs` printed for the task's files, by id (a hint; the delegate still runs it)>
 <from a plan: "Plan: <slug>, item <id>" and the item's impacted features and files, nothing more>
 
 ## Verify
@@ -547,8 +547,8 @@ keep the criterion and cut the candidates, don't justify your instructions. **Ca
 the log**: only what is still open in `.ai/postmortems/` for this area, one line of consequence each.
 A brief over ~40 lines is a symptom: the overflow is almost always reconnaissance you pasted.
 **In a project with a map**, run `node $L/scripts/decisions.mjs --file <path>... --feature <id>...` for the
-files and features the task touches (a plan item's impact, or the task) and put what it prints in `Context`,
-nothing more: the script caps it. It is a hint: the delegate runs the lookup
+files and features the task touches (a plan item's impact, or the task) and name in `Context` every primitive
+and ADR it printed, by id, not only one that conflicts (the script caps the list; add nothing more). It is a hint: the delegate runs the lookup
 itself for the files it changes, so never tell it the list is complete. Agents manage primitives and ADRs themselves through `lantern-primitives`
 and `lantern-adr`; the delegate's `protocol.md` says how it records what it used.
 
