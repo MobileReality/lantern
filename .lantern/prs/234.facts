@@ -1,0 +1,35 @@
+lantern-facts 1
+# 234
+#title Make CI green for pull requests into feat/primitives-and-adr
+#url https://github.com/MobileReality/lantern/pull/234
+#branch fix/ci-e2e-windows
+#base 3a05b02d2cc3785c265c10b9416f0b042b2375a9
+#head cc24053df3c0739e18e06128c7753b05b12db122
+#purpose CI is green for pull requests into the integration branch, and failing tests are named in annotations.
+
+fact + ci.windows-test-annotations config decision ticket ci
+#say A failing unit test on a Windows shard is annotated on the CI run with its name and message.
+#why Job logs need admin rights, while check-run annotations are public.
+@ .github/workflows/ci.yml#"--reporter=github-actions"
+@test test/ci-workflow.test.ts#"--reporter=github-actions"
+
+fact + ci.browser-test-annotations config decision ticket ci partial
+#say A failing browser test is annotated on the CI run with its name and message; local runs report as before.
+#why Job logs need admin rights, while check-run annotations are public.
+#gap No test reaches the reporter setting; it was seen working on CI run 51022832925.
+@ playwright.config.ts#reporter
+
+fact ~ ci.e2e-full-history config compat agent ci
+#say The browser test job checks out the whole history, so merged pull requests are told apart as merged.
+#was The browser test job checked out only the latest commit, so merged pull requests looked declined and the review suite failed on Linux.
+#why The review suite works on real pull requests of this repository and reads their state from git history.
+@ .github/workflows/ci.yml#"fetch-depth: 0"
+@test test/ci-workflow.test.ts#"checks out the whole history"
+
+fact ~ e2e-check.docs-read-any-separator rules compat agent tooling
+#say The delegate end-to-end check counts an old document as read whichever path separator the transcript holds.
+#was The delegate end-to-end check reported an old document as not read when the transcript held a backslash path.
+#why Windows transcripts carry backslash paths, and the defect was in the check script rather than the test.
+@ scripts/e2e-delegate/checks.mjs#touchedDocs
+@ scripts/e2e-delegate/decisions-verify.mjs#mapSessionFacts
+@test test/delegate-e2e-decisions.test.ts#"counts an old document as read"
