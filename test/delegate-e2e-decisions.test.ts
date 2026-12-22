@@ -833,6 +833,23 @@ describe('pure checks fed plain data', () => {
     expect(checks.callsHelper('', helper)).toBe(false);
   });
 
+  const SHOW_BEFORE = "-  else if (a.startsWith('show:')) console.log(list[positionToIndex(list, a.slice(5))].text);";
+  const PICK = '+const pick = (list, text) => list[positionToIndex(list, text)].text;';
+  const cliDiff = (...lines: string[]) => ['--- a/cli.mjs', '+++ b/cli.mjs', '@@ -5 +5,3 @@', ...lines].join('\n');
+
+  it('accepts the call moved into a private function that show: and focus: both use', () => {
+    const moved = cliDiff(SHOW_BEFORE, PICK, "+  else if (a.startsWith('show:')) console.log(pick(list, a.slice(5)));", "+  else if (a.startsWith('focus:')) console.log(bold(pick(list, a.slice(6))));");
+    expect(checks.callsHelper(moved, helper)).toBe(true);
+  });
+
+  it('fails a moved call that drops the helper, serves one command only or sits next to a command parsing the number itself', () => {
+    const show = "+  else if (a.startsWith('show:')) console.log(pick(list, a.slice(5)));";
+    const focus = "+  else if (a.startsWith('focus:')) console.log(bold(pick(list, a.slice(6))));";
+    expect(checks.callsHelper(cliDiff(SHOW_BEFORE, '+const pick = (list, text) => list[text - 1].text;', show, focus), helper)).toBe(false);
+    expect(checks.callsHelper(cliDiff(SHOW_BEFORE, PICK, show), helper)).toBe(false);
+    expect(checks.callsHelper(cliDiff(SHOW_BEFORE, PICK, show, focus, "+  else if (a.startsWith('peek:')) console.log(list[Number(a.slice(5)) - 1].text);"), helper)).toBe(false);
+  });
+
   it('the brief names an id as a whole word, not as a part of another word', () => {
     expect(checks.namesId('use render here', 'render')).toBe(true);
     expect(checks.namesId('rendering and prerender', 'render')).toBe(false);

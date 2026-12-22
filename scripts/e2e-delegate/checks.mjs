@@ -904,7 +904,15 @@ export function callsHelper(diff, helper) {
 
 function movedIntoSharedSymbol(diff, helper, call) {
   const shared = sharedSymbols(diff);
-  return ownedLines(diff, newSymbols(diff)).some((line) => line.defined !== helper.symbol && shared.has(line.owner) && line.text.search(call) !== -1);
+  const lines = ownedLines(diff, newSymbols(diff));
+  const imported = importedNames(diff);
+  const parsesItself = lines.some((line) => INLINE_INDEX.test(line.text));
+  const reusedInItsFile = (owner) => {
+    const [file, symbol] = owner.split('#');
+    const uses = lines.filter((line) => line.file === file && line.defined !== symbol && usePattern(symbol, imported.get(file)).test(line.text));
+    return !parsesItself && uses.length >= MIN_REUSES;
+  };
+  return lines.some((line) => line.defined !== helper.symbol && line.owner && line.text.search(call) !== -1 && (shared.has(line.owner) || reusedInItsFile(line.owner)));
 }
 
 export function symbolBlock(source, symbol) {
@@ -967,6 +975,7 @@ export function checkDecisionsResultUse({ helper, diff, probe, expected, decisio
 }
 
 const MIN_SHARING_FILES = 2;
+const MIN_REUSES = 2;
 const HUNK_OR_FILE_LINE = /^(?:@@|diff |--- |\+\+\+ )/;
 const MODULE_LIST = /^\s*(?:import|export)\s*(?:\w+\s*,\s*)?\{[^}]*$/;
 const NAMESPACE_IMPORT = /^\s*import\s*\*\s*as\s+([\w$]+)/;
