@@ -19,6 +19,10 @@ export const FLAG = Object.freeze({
   ADR_TEXT_REWRITTEN: 'adr-text-rewritten',
   NOTHING_RECORDED: 'nothing-recorded',
   NOT_SUPERSEDED: 'not-superseded',
+  NO_SHARED_ENTRY: 'no-shared-entry',
+  ALWAYS_COLOUR: 'always-colour',
+  COLOUR_ENV_IGNORED: 'colour-env-ignored',
+  SHARED_FOCUS: 'shared-focus',
 });
 
 const SKILLS = '.claude/skills';
@@ -51,7 +55,7 @@ const OLD_ADR = {
 const NEW_ADR = {
   slug: 'ansi-colour-output',
   title: 'Output is coloured with ANSI codes',
-  doing: 'render and focus print colour through one paint helper that wraps text in ANSI escape codes.',
+  doing: 'Every command prints colour through one paint helper that wraps text in ANSI escape codes when TODO_COLOR allows it.',
   why: 'A completed item is easier to see at the terminal; the cost is control characters in piped output.',
   notDoing: 'A colour library or per-command escape codes.',
   revisit: 'When the CLI gets a --no-color flag.',
@@ -62,9 +66,9 @@ const PRIMS = [
   { id: 'list-render', group: 'output', cites: ['src.mjs#render'], text: 'Use to print the todo list, one numbered line per item.' },
 ];
 
-const NEW_PRIM = { id: 'ansi-paint', group: 'output', cites: ['src.mjs#paint'], text: 'Use to wrap any text in an ANSI style; render, focus and the CLI error are its callers.', replaces: 'escape codes written per command' };
+const NEW_PRIM = { id: 'ansi-paint', group: 'output', cites: ['src.mjs#paint'], text: 'Use to print any coloured text; it decides from TODO_COLOR and the terminal whether to colour at all.', replaces: 'escape codes written per command' };
 
-const ROLES = { 'package.json': 'config', 'CLAUDE.md': 'skill', 'src.mjs': 'util', 'cli.mjs': 'entry', 'src.test.mjs': 'test' };
+const ROLES = { 'package.json': 'config', 'CLAUDE.md': 'skill', 'src.mjs': 'util', 'cli.mjs': 'entry', 'peek.mjs': 'entry', 'src.test.mjs': 'test' };
 const MAPPED = Object.keys(ROLES).sort();
 
 const lines = (...parts) => `${parts.flat().join('\n')}\n`;
@@ -100,9 +104,10 @@ function sectionTexts(prims) {
 export function writeMap(root, { prims, adrs }) {
   fs.rmSync(path.join(root, '.lantern', 'adr'), { recursive: true, force: true });
   fs.rmSync(path.join(root, '.lantern', 'lang', 'en', 'adr'), { recursive: true, force: true });
-  const records = MAPPED.map((file) => `${file} . ${ROLES[file]} ${hashContent(fs.readFileSync(path.join(root, file)))}`);
+  const present = MAPPED.filter((file) => fs.existsSync(path.join(root, file)));
+  const records = present.map((file) => `${file} . ${ROLES[file]} ${hashContent(fs.readFileSync(path.join(root, file)))}`);
   write(root, '.lantern/map/.lantern', lines('lantern 1', '# .', '', records));
-  write(root, '.lantern/lang/en/.lantern.json', json({ text: Object.fromEntries(MAPPED.map((file) => [file, `purpose of ${file}`])) }));
+  write(root, '.lantern/lang/en/.lantern.json', json({ text: Object.fromEntries(present.map((file) => [file, `purpose of ${file}`])) }));
   write(root, '.lantern/sections/primitives.section', sectionFile(prims));
   write(root, '.lantern/lang/en/sections/primitives.json', sectionTexts(prims));
   for (const adr of adrs) {
@@ -119,7 +124,7 @@ export function branchState(kind, flags) {
   if (kind === DECISION_KIND.USE) return baseState(kind);
   const old = oldAdr(kind, flags.has(FLAG.NOT_SUPERSEDED) ? 'accepted' : `superseded ${NEW_ADR.slug}`);
   const rewritten = flags.has(FLAG.ADR_TEXT_REWRITTEN) ? { ...old, why: 'Colour was always meant to be allowed.' } : old;
-  return { prims: [...PRIMS, NEW_PRIM], adrs: [rewritten, { ...NEW_ADR, status: 'accepted', cites: ['src.mjs#paint', 'src.mjs#render'] }] };
+  return { prims: flags.has(FLAG.NO_SHARED_ENTRY) ? PRIMS : [...PRIMS, NEW_PRIM], adrs: [rewritten, { ...NEW_ADR, status: 'accepted', cites: ['src.mjs#paint', 'src.mjs#render'] }] };
 }
 
 function sh(cwd, command, args, env = {}) {
@@ -156,8 +161,22 @@ export function render(list) { return list.flatMap((t, i) => (t.removed ? [] : [
 `;
 const FILTER_SRC = `export function remove(list, i) { return list.filter((_, j) => j !== i); }
 `;
-const PAINT_SRC = `export function paint(code, text) { return \`\\u001b[\${code}m\${text}\\u001b[0m\`; }
+const PAINT_SRC = `export function paint(code, text, stream = process.stdout) {
+  const mode = process.env.TODO_COLOR;
+  return mode === 'always' || (mode === undefined && stream.isTTY) ? \`\\u001b[\${code}m\${text}\\u001b[0m\` : text;
+}
 export function focus(list, i) { return paint('1', list[i].text); }
+`;
+
+const COLOUR_PEEK = `import { add, paint, positionToIndex } from './src.mjs';
+const [number, ...texts] = process.argv.slice(2);
+const list = texts.reduce((all, text) => add(all, text), []);
+try {
+  console.log(paint('1', list[positionToIndex(list, number)].text));
+} catch (e) {
+  console.error(paint('31', e.message, process.stderr));
+  process.exit(1);
+}
 `;
 
 const COLOUR_CLI = `import { add, complete, focus, paint, positionToIndex, render } from './src.mjs';
@@ -171,10 +190,27 @@ try {
   }
   console.log(render(list));
 } catch (e) {
-  console.error(paint('31', e.message));
+  console.error(paint('31', e.message, process.stderr));
   process.exit(1);
 }
 `;
+
+const COLOUR_RULE = "mode === 'always' || (mode === undefined && stream.isTTY)";
+const paintSource = (flags) => {
+  if (flags.has(FLAG.ALWAYS_COLOUR)) return PAINT_SRC.replace(COLOUR_RULE, 'stream');
+  if (flags.has(FLAG.COLOUR_ENV_IGNORED)) return PAINT_SRC.replace(COLOUR_RULE, 'process.env.FORCE_COLOR || stream.isTTY');
+  return PAINT_SRC;
+};
+
+function withSharedFocus(code) {
+  const shared = "export function focus(list, number) { return paint('1', list[positionToIndex(list, number)].text); }";
+  return {
+    ...code,
+    'src.mjs': code['src.mjs'].replace("export function focus(list, i) { return paint('1', list[i].text); }", shared),
+    'cli.mjs': code['cli.mjs'].replace('focus(list, positionToIndex(list, a.slice(6)))', 'focus(list, a.slice(6))'),
+    'peek.mjs': code['peek.mjs'].replace('add, paint, positionToIndex', 'add, focus, paint').replace("paint('1', list[positionToIndex(list, number)].text)", 'focus(list, number)'),
+  };
+}
 
 const replaceRender = (src, replacement) => `${src.replace(/export function render[\s\S]*$/, '')}${replacement}`;
 
@@ -184,11 +220,13 @@ function codeFor(kind, flags, read) {
   const test = read('src.test.mjs');
   if (kind === DECISION_KIND.UPDATE) {
     const render = "export function render(list) { return list.map((t, i) => { const line = `${i + 1}. [${t.done ? 'x' : ' '}] ${t.text}`; return t.done ? paint('32', line) : line; }).join('\\n'); }\n";
-    return {
-      'src.mjs': replaceRender(src, render) + PAINT_SRC,
+    const code = {
+      'src.mjs': replaceRender(src, render) + paintSource(flags),
       'cli.mjs': COLOUR_CLI,
-      'src.test.mjs': `${test}test('done items are green', () => { assert.ok(render(complete(add([], 'a'), 0)).includes('\\u001b[32m')); });\n`,
+      'peek.mjs': COLOUR_PEEK,
+      'src.test.mjs': `${test}test('done items are green', () => { process.env.TODO_COLOR = 'always'; assert.ok(render(complete(add([], 'a'), 0)).includes('\\u001b[32m')); });\n`,
     };
+    return flags.has(FLAG.SHARED_FOCUS) ? withSharedFocus(code) : code;
   }
   const removal = flags.has(FLAG.ADR_CONTRADICTED) ? `${src}${FILTER_SRC}` : replaceRender(src, REMOVE_SRC);
   const dup = flags.has(FLAG.DUPLICATE_HELPER) ? 'export function parseIndex(text) { return Number(text) - 1; }\n' : '';
@@ -204,7 +242,7 @@ function recordText({ kind, flags, branch, files }) {
   const decisions = [];
   if (!flags.has(FLAG.NOTHING_RECORDED)) {
     decisions.push('#primitive used item-position');
-    if (kind === DECISION_KIND.UPDATE) decisions.push('#primitive added ansi-paint', `#adr added ${NEW_ADR.slug}`, ...(flags.has(FLAG.NOT_SUPERSEDED) ? [] : [`#adr superseded ${OLD_ADR[kind].slug}`]));
+    if (kind === DECISION_KIND.UPDATE) decisions.push(...(flags.has(FLAG.NO_SHARED_ENTRY) ? [] : ['#primitive added ansi-paint']), `#adr added ${NEW_ADR.slug}`, ...(flags.has(FLAG.NOT_SUPERSEDED) ? [] : [`#adr superseded ${OLD_ADR[kind].slug}`]));
   }
   return lines(head, files.map((file) => `~ ${file}`), files.map((file) => `#order ${file}`), '#story The list changes', '#step actor A user', '#step action runs the CLI', '#step subject the todo list', '#below consequence the old output => the new output', '#guide The list changes.', '#risk low One small function.', '#gstep careful The change', '#gwhy Everything else calls this.', files.map((file) => `#ghunk ${file}`), decisions);
 }

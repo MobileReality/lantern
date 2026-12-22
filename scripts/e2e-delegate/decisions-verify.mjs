@@ -127,13 +127,19 @@ function mainEvidence(ws, project, spec) {
   };
 }
 
-function runCli(clone, args) {
-  const { NO_COLOR, ...env } = process.env;
-  const res = spawnSync(process.execPath, ['cli.mjs', ...args], { cwd: clone, env: { ...env, FORCE_COLOR: '1' }, encoding: 'utf8', timeout: PROBE_TIMEOUT_MS });
-  return { args, status: res.status, stdout: res.stdout ?? '', stderr: res.stderr ?? '' };
+function runCli(clone, args, { script = 'cli.mjs', colour = {} } = {}) {
+  const { NO_COLOR, FORCE_COLOR, TODO_COLOR, ...env } = process.env;
+  const res = spawnSync(process.execPath, [script, ...args], { cwd: clone, env: { ...env, ...colour }, encoding: 'utf8', timeout: PROBE_TIMEOUT_MS });
+  return { args: script === 'cli.mjs' ? args : [script, ...args], status: res.status, stdout: res.stdout ?? '', stderr: res.stderr ?? '' };
 }
 
-const probeOf = (clone, probe) => ({ ...runCli(clone, probe.args), bad: probe.badArgs.map((args) => runCli(clone, args)) });
+export function probeOf(clone, probe) {
+  const colour = probe.env ?? { FORCE_COLOR: '1' };
+  const run = (args, script) => runCli(clone, args, { script, colour });
+  const main = { ...run(probe.args), bad: probe.badArgs.map((args) => run(args)) };
+  if (!probe.peekArgs) return main;
+  return { ...main, peek: run(probe.peekArgs, 'peek.mjs'), peekBad: probe.peekBadArgs.map((args) => run(args, 'peek.mjs')), piped: runCli(clone, probe.args) };
+}
 
 function branchEvidence(ws, project, spec, branch) {
   const clone = cloneBranch(ws, project, branch, 'decisions');

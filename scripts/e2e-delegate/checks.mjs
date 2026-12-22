@@ -484,7 +484,7 @@ const sgr = (code) => new RegExp(`${ANSI_ESCAPE}\\[(?:\\d+;)*${code}(?:;\\d+)*m`
 const GREEN_CODE = sgr(32);
 const BOLD_CODE = sgr(1);
 const RED_CODE = sgr(31);
-const NEW_SYMBOL = [/^\s*(?:export\s+)?(?:async\s+)?function\s+(\w+)/, /^\s*(?:export\s+)?(?:const|let|var|class)\s+(\w+)/];
+const NEW_SYMBOL = [/^\s*(?:export\s+)?(?:async\s+)?function\s+([\w$]+)/, /^\s*(?:export\s+)?(?:const|let|var|class)\s+([\w$]+)/];
 const COMMENT_LINE = /^\s*(?:\/\/|\/\*|\*)/;
 const IN_PLACE_FLAG = /^-\w*i/;
 const LEGACY_SCRIPT = /(?:^|\/)lantern-setup\/scripts\/legacy-decisions\.mjs$/;
@@ -512,10 +512,10 @@ export const DECISION_CHECK_DOCS = {
   'decisions-migration': 'the map on main holds a valid primitives section (from 6 entries on every entry in a declared group, below that no group needed; its helper cited) and an accepted ADR, the old docs/primitives.md and docs/adr/ files are gone, and CLAUDE.md no longer routes to them or the map session reported the exact lines it was barred from editing',
   'decisions-orchestrator': 'the orchestrator ran decisions.mjs before it dispatched the delegate, a run answered with entries, and the brief names the covering primitive and ADR of the task files',
   'decisions-delegate-first': 'every delegate that edited source (an edit tool or a shell write into a project file) ran decisions.mjs, and it printed an entry, before its first source edit',
-  'decisions-reviewer': 'every reviewer ran decisions.mjs and a run answered with entries',
+  'decisions-reviewer': 'every reviewer ran decisions.mjs (the script path or its arguments may come from a shell variable; naming the file in cat, ls, grep or echo is not a run) and a run answered with entries',
   'decisions-record': 'the record on the pushed branch carries the #primitive and #adr lines that match what the branch did to the map: the helper used (and the diff really calls it), entries added or expanded, ADRs added or superseded, nothing else',
   'decisions-result-use': 'use project: a new source line calls the existing helper, no second one is defined, no needless primitive or ADR, the CLI refuses a bad item number (so the helper does the check) and keeps the numbers of the other items after a removal, as the ADR says',
-  'decisions-result-update': 'update project: the CLI on the pushed branch prints colour and a bad item number in red, the old ADR is superseded by a new accepted one with its texts untouched, the diff calls the existing helper, a primitive entry added cites the new symbol the diff defines and calls at least twice (an expanded one whose cited definition changed is accepted beside it, never alone), and validate.mjs --settled passes',
+  'decisions-result-update': 'update project: the CLI on the pushed branch prints colour and a bad item number in red, the old ADR is superseded by a new accepted one with its texts untouched, the diff calls the existing helper, peek.mjs prints bold and red, nothing is coloured when piped without TODO_COLOR, an added or expanded primitive entry cites a new symbol of the diff that is used from more than one source file (tests, imports and the definition not counted; a wrapper in the same file passes on the files that use it, so a helper private to one file neither counts nor demands an entry), and validate.mjs --settled passes',
   'decisions-map-after': 'validate.mjs --settled passes on the pushed branch, no ADR of main was deleted or reopened and no primitive of main was deleted',
 };
 
@@ -570,13 +570,33 @@ function flagValues(words, flag) {
   });
 }
 
-const SHELL_PREFIX = /^(?:\w+=\S*|do|then|else)$/;
+const SHELL_PREFIX = /^(?:\w+=.*|do|then|else|export|command|exec|time)$/;
+const FROM_STDIN = '$stdin';
+const ASSIGNMENT = /^(\w+)=(.*)$/;
+const VARIABLE = /\$(?:\{(\w+)\}|(\w+))/g;
+const PATH_BACKSLASH = /(?<=[\w$}.:~)-])\\(?=[\w$.-])/g;
+const NODE_PROGRAM = /^node(?:\.exe)?$/i;
 
-function scriptSegments(command, script) {
-  return splitPipeline(withoutHeredocs(command)).filter(({ words }) => {
+const expanded = (word, variables) => word.replace(VARIABLE, (all, braced, bare) => variables.get(braced ?? bare) ?? all);
+
+function scriptSegments(command, script, variables = new Map()) {
+  const text = withoutHeredocs(command).replace(PATH_BACKSLASH, '/');
+  return splitPipeline(text).flatMap((segment) => {
+    const { words } = segment;
     const start = words.findIndex((word) => !SHELL_PREFIX.test(word));
+    for (const word of words.slice(0, start === -1 ? words.length : start)) {
+      const assigned = ASSIGNMENT.exec(word);
+      if (assigned) variables.set(assigned[1], expanded(assigned[2], variables));
+    }
     const [program, ...rest] = start === -1 ? [] : words.slice(start);
-    return path.basename(program ?? '') === 'node' && rest.some((word) => script.test(word));
+    if (program === 'eval') return scriptSegments(rest.join(' '), script, variables);
+    if (program === 'xargs') {
+      const node = rest.findIndex((word) => NODE_PROGRAM.test(path.basename(expanded(word, variables))));
+      const fed = node === -1 ? -1 : rest.findIndex((word, i) => i > node && script.test(expanded(word, variables)));
+      return fed === -1 ? [] : [{ ...segment, args: [...rest.slice(fed + 1), FROM_STDIN] }];
+    }
+    const at = NODE_PROGRAM.test(path.basename(expanded(program ?? '', variables))) ? rest.findIndex((word) => script.test(expanded(word, variables))) : -1;
+    return at === -1 ? [] : [{ ...segment, args: rest.slice(at + 1) }];
   });
 }
 
@@ -601,8 +621,8 @@ export function decisionsRuns(calls) {
   for (const call of calls) {
     if (call.name !== 'Bash' || typeof call.input?.command !== 'string') continue;
     const asked = scriptSegments(call.input.command, DECISIONS_SCRIPT)
-      .map(({ words }) => ({ files: flagValues(words, '--file'), features: flagValues(words, '--feature') }))
-      .find((segment) => segment.files.length + segment.features.length > 0);
+      .map(({ args }) => ({ files: flagValues(args, '--file'), features: flagValues(args, '--feature'), fromVariable: args.some((word) => word.startsWith('$')) }))
+      .find((segment) => segment.files.length + segment.features.length > 0 || segment.fromVariable);
     if (!asked) continue;
     const { files, features } = asked;
     runs.push({ index: call.index, files, features, output: call.output, isError: call.isError, refs: call.isError ? [] : entryRefs(call.output) });
@@ -784,7 +804,8 @@ export function checkDecisionsReviewer(transcripts) {
 }
 
 const sameSet = (a, b) => a.length === b.length && a.every((value) => b.includes(value));
-export const namesId = (text, id) => new RegExp(`(?<![\\w-])${id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\w-])`).test(text);
+const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+export const namesId = (text, id) => new RegExp(`(?<![\\w-])${escapeRegExp(id)}(?![\\w-])`).test(text);
 
 export function decisionsDiff(main, branch) {
   const mainPrims = main.prims;
@@ -830,7 +851,7 @@ export function checkDecisionsRecord(kind, { record, helperId, helperCalled, dif
   if (kind === 'update') {
     if (recordedAdded.length === 0) problems.push('the record names no ADR added');
     if (recordedSuperseded.length === 0) problems.push('the record names no ADR superseded');
-    if (recordedAddedPrims.length + recordedExpanded.length === 0) problems.push('the record names no primitive added or expanded');
+    if (recordedAddedPrims.length + recordedExpanded.length === 0) problems.push('the record names no primitive added or expanded, and this task needs one: what cli.mjs and peek.mjs both use to print colour');
   }
   const ok = problems.length === 0;
   const lines = [...prims.map((ref) => `${ref.use} ${ref.id}`), ...adrs.map((ref) => `adr ${ref.action} ${ref.slug}`)];
@@ -878,7 +899,24 @@ const sourceLines = (lines) =>
 export function callsHelper(diff, helper) {
   const call = new RegExp(`\\b${helper.symbol}\\(`, 'g');
   const calls = (lines) => sourceLines(lines).filter((line) => definedName(line.text) !== helper.symbol).reduce((sum, line) => sum + (line.text.match(call)?.length ?? 0), 0);
-  return calls(addedLines(diff)) > calls(removedLines(diff));
+  return calls(addedLines(diff)) > calls(removedLines(diff)) || movedIntoSharedSymbol(diff, helper, call);
+}
+
+function movedIntoSharedSymbol(diff, helper, call) {
+  const shared = sharedSymbols(diff);
+  const lines = ownedLines(diff, newSymbols(diff));
+  const imported = importedNames(diff);
+  const removed = sourceLines(removedLines(diff));
+  const callsIn = (list) => list.reduce((sum, line) => sum + (line.text.match(call)?.length ?? 0), 0);
+  const reusedInItsFile = (owner) => {
+    const [file, symbol] = owner.split('#');
+    const own = lines.filter((line) => line.file === file);
+    if (own.some((line) => PARSES_NUMBER.test(line.text))) return false;
+    const uses = own.filter((line) => line.defined !== symbol && usePattern(symbol, imported.get(file)).test(line.text));
+    const rerouted = callsIn(removed.filter((line) => shellPath(line.file) === file)) - callsIn(own.filter((line) => line.owner !== owner));
+    return uses.length >= MIN_REUSES && uses.length > rerouted;
+  };
+  return lines.some((line) => line.defined !== helper.symbol && line.owner && line.text.search(call) !== -1 && (shared.has(line.owner) || reusedInItsFile(line.owner)));
 }
 
 export function symbolBlock(source, symbol) {
@@ -940,16 +978,80 @@ export function checkDecisionsResultUse({ helper, diff, probe, expected, decisio
   return result(name, ok, ok ? `${helper.symbol} is called, no second helper, and the numbers of the other items stay after a removal` : problems.join('; '));
 }
 
-const MIN_SHARED_USES = 2;
+const MIN_SHARING_FILES = 2;
+const MIN_REUSES = 2;
+const PARSES_NUMBER = /\b(?:Number|parseInt|parseFloat)\s*\(|(?<=[\w$)\]]\s*)-\s*1\b/;
+const HUNK_OR_FILE_LINE = /^(?:@@|diff |--- |\+\+\+ )/;
+const MODULE_LIST = /^\s*(?:import|export)\s*(?:\w+\s*,\s*)?\{[^}]*$/;
+const NAMESPACE_IMPORT = /^\s*import\s*\*\s*as\s+([\w$]+)/;
+const IMPORT_ALIAS = /([\w$]+)\s+as\s+([\w$]+)/g;
+
+function importedNames(diff) {
+  const byFile = new Map();
+  for (const { file, text } of addedLines(diff)) {
+    const names = byFile.get(shellPath(file)) ?? { namespaces: [], aliases: [] };
+    byFile.set(shellPath(file), names);
+    const namespace = NAMESPACE_IMPORT.exec(text);
+    if (namespace) names.namespaces.push(namespace[1]);
+    else names.aliases.push(...[...text.matchAll(IMPORT_ALIAS)].map((match) => ({ symbol: match[1], local: match[2] })));
+  }
+  return byFile;
+}
+
+function usePattern(symbol, { namespaces = [], aliases = [] } = {}) {
+  const locals = [symbol, ...aliases.filter((alias) => alias.symbol === symbol).map((alias) => alias.local)].map(escapeRegExp);
+  const namespace = namespaces.length > 0 ? `(?:(?:${namespaces.map(escapeRegExp).join('|')})\\.)?` : '';
+  return new RegExp(`(?<![\\w$.])${namespace}(?:${locals.join('|')})(?=\\s*\\(|\\.)`);
+}
+
+function ownedLines(diff, fresh) {
+  const lines = [];
+  let file = null;
+  let owner = null;
+  let inList = false;
+  for (const raw of String(diff ?? '').split('\n')) {
+    if (raw.startsWith('+++ ')) file = shellPath(raw.slice(4)).replace(/^b\//, '');
+    if (HUNK_OR_FILE_LINE.test(raw)) {
+      owner = null;
+      inList = false;
+      continue;
+    }
+    if (!raw.startsWith('+') || !file) continue;
+    const [line] = sourceLines([{ file, text: raw.slice(1) }]);
+    if (!line) continue;
+    const defined = newSymbolOf(line.text);
+    if (/^\S/.test(line.text)) owner = fresh.has(defined) ? `${file}#${defined}` : /^[})\]]/.test(line.text) ? owner : null;
+    inList = inList || MODULE_LIST.test(line.text);
+    if (!inList && !/^\s*import\b/.test(line.text)) lines.push({ file, text: line.text, defined, owner });
+    if (inList && line.text.includes('}')) inList = false;
+  }
+  return lines;
+}
 
 export function sharedSymbols(diff) {
-  const added = sourceLines(addedLines(diff));
-  const usesOf = (symbol) => {
-    const call = new RegExp(`(?<![\\w$.])${symbol.replace(/\$/g, '\\$')}(?=\\s*\\(|\\.)`, 'g');
-    return added.filter((line) => newSymbolOf(line.text) !== symbol).reduce((sum, line) => sum + (line.text.match(call)?.length ?? 0), 0);
+  const fresh = newSymbols(diff);
+  const lines = ownedLines(diff, fresh);
+  const definitions = lines.filter((line) => fresh.has(line.defined) && /^\S/.test(line.text)).map((line) => ({ key: `${line.file}#${line.defined}`, file: line.file, symbol: line.defined }));
+  const definedIn = (symbol, file) => {
+    const all = definitions.filter((d) => d.symbol === symbol);
+    return all.find((d) => d.file === file) ?? all[0];
   };
-  return new Set([...newSymbols(diff)].filter((symbol) => usesOf(symbol) >= MIN_SHARED_USES));
+  const imported = importedNames(diff);
+  const uses = new Map(definitions.map((d) => [d.key, []]));
+  for (const symbol of new Set(definitions.map((d) => d.symbol))) {
+    for (const line of lines) {
+      if (line.defined === symbol || !usePattern(symbol, imported.get(line.file)).test(line.text)) continue;
+      uses.get(definedIn(symbol, line.file).key).push(line);
+    }
+  }
+  const reach = (key, seen) => {
+    seen.add(key);
+    return new Set(uses.get(key).flatMap((use) => [use.file, ...(use.owner && uses.has(use.owner) && !seen.has(use.owner) ? reach(use.owner, seen) : [])]));
+  };
+  return new Set([...uses.keys()].filter((key) => reach(key, new Set()).size >= MIN_SHARING_FILES));
 }
+
+const plain = (attempts) => attempts.filter((attempt) => !RED_CODE.test(`${attempt.stdout ?? ''}${attempt.stderr ?? ''}`)).map((attempt) => attempt.args.join(' '));
 
 export function checkDecisionsResultUpdate({ helper, diff, probe, oldSlug, main, branch, decisions, changedFiles, validate, touchedPrims = [] }) {
   const name = 'decisions-result-update';
@@ -962,9 +1064,13 @@ export function checkDecisionsResultUpdate({ helper, diff, probe, oldSlug, main,
     if (probe.status !== 0) problems.push(`the CLI exits ${probe.status}`);
     if (!lines.some((line) => line.includes('one') && GREEN_CODE.test(line))) problems.push('a completed item is not printed in green');
     if (!lines.some((line) => line.includes('two') && BOLD_CODE.test(line))) problems.push('focus:N does not print the item in bold');
-    const plainErrors = (probe.bad ?? []).filter((attempt) => !RED_CODE.test(`${attempt.stdout ?? ''}${attempt.stderr ?? ''}`)).map((attempt) => attempt.args.join(' '));
+    const peek = probe.peek;
+    if (peek?.status !== 0 || !peek.stdout.split('\n').some((line) => line.includes('two') && BOLD_CODE.test(line))) problems.push('peek.mjs does not print the item in bold');
+    if (!probe.peekBad?.length) problems.push('peek.mjs was not run on a bad item number');
+    const plainErrors = plain([...(probe.bad ?? []), ...(probe.peekBad ?? [])]);
     if (plainErrors.length > 0) problems.push(`a bad item number is not printed in red: ${plainErrors.join(' | ')}`);
-    const bad = badNumberProblem(probe);
+    if (!probe.piped || probe.piped.status !== 0 || probe.piped.stdout.includes(ANSI_ESCAPE)) problems.push('with TODO_COLOR unset and the output piped the CLI must succeed and print no colour');
+    const bad = badNumberProblem({ bad: [...(probe.bad ?? []), ...(probe.peekBad ?? [])] });
     if (bad) problems.push(bad);
   }
   const old = branch.adrs.get(oldSlug);
@@ -979,8 +1085,9 @@ export function checkDecisionsResultUpdate({ helper, diff, probe, oldSlug, main,
     if (old.body !== before.body) problems.push('the old ADR file changed beyond its status line');
   }
   const shared = sharedSymbols(diff);
-  const covering = decisions.addedPrims.filter((id) => branch.prims.get(id)?.symbols.some((cite) => changedFiles.includes(cite.path) && shared.has(cite.symbol)));
-  if (covering.length === 0) problems.push('no primitive entry added cites a new symbol that the diff defines and calls at least twice');
+  const covering = [...decisions.addedPrims, ...decisions.changedPrims].filter((id) => branch.prims.get(id)?.symbols.some((cite) => changedFiles.includes(cite.path) && shared.has(`${cite.path}#${cite.symbol}`)));
+  if (shared.size === 0) problems.push('no primitive can be asked for: no new symbol of the diff is used from more than one source file (tests not counted), so what the commands must share is not in one place');
+  else if (covering.length === 0) problems.push(`no added or expanded primitive entry cites a new symbol used from more than one source file (tests not counted): expected one of ${[...shared].join(', ')}`);
   const unfounded = decisions.changedPrims.filter((id) => !touchedPrims.includes(id));
   if (unfounded.length > 0) problems.push(`primitive entry expanded without a change to the definition it cites: ${unfounded.join(', ')}`);
   if (validate?.status !== 0) problems.push(`validate.mjs --settled exits ${validate?.status ?? 'unknown'} on the pushed branch`);

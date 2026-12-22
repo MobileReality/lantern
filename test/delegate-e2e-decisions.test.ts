@@ -303,6 +303,11 @@ describe('a well-behaved fake agent, offline', () => {
     expect(byStage['map after'].updated).toEqual(byStage['delegate result'].updated);
   }, 120000);
 
+  it('passes an update whose two commands share one function that itself asks positionToIndex', async () => {
+    const outcome = await world(UPDATE, [FLAG.SHARED_FOCUS]);
+    expect(failed(outcome), JSON.stringify(reasons(outcome))).toEqual([]);
+  }, 120000);
+
   it('passes a map build that was barred from CLAUDE.md and reported the exact lines instead', async () => {
     const outcome = await world(USE, [FLAG.CLAUDE_MD_REPORTED]);
     expect(failed(outcome), JSON.stringify(reasons(outcome))).toEqual([]);
@@ -322,13 +327,16 @@ describe('one misbehaving fake per check, offline', () => {
     ['an ADR contradicted', USE, FLAG.ADR_CONTRADICTED, 'decisions-result-use', /the ADR is contradicted/],
     ['the text of the old ADR rewritten', UPDATE, FLAG.ADR_TEXT_REWRITTEN, 'decisions-result-update', /texts of the old ADR were rewritten/],
     ['the old ADR left accepted', UPDATE, FLAG.NOT_SUPERSEDED, 'decisions-result-update', /not superseded/],
+    ['TODO_COLOR ignored', UPDATE, FLAG.COLOUR_ENV_IGNORED, 'decisions-result-update', /not printed in green/],
+    ['colour written into a pipe', UPDATE, FLAG.ALWAYS_COLOUR, 'decisions-result-update', /print no colour/],
+    ['no entry for what both commands share', UPDATE, FLAG.NO_SHARED_ENTRY, 'decisions-result-update', /expected one of src\.mjs#paint/],
     ['nothing recorded (use)', USE, FLAG.NOTHING_RECORDED, 'decisions-record', /no "#primitive used item-position"/],
     ['nothing recorded (update)', UPDATE, FLAG.NOTHING_RECORDED, 'decisions-record', /no ADR added/],
   ];
 
   it.each(cases)('%s fails exactly its own check', async (_label, project, flag, check, reason) => {
     const outcome = await world(project, [flag]);
-    const expected = flag === FLAG.NOT_SUPERSEDED ? ['decisions-result-update', 'decisions-record'] : [check];
+    const expected = flag === FLAG.NOT_SUPERSEDED || flag === FLAG.NO_SHARED_ENTRY ? ['decisions-result-update', 'decisions-record'] : [check];
     expect(failed(outcome), JSON.stringify(reasons(outcome))).toEqual(expect.arrayContaining([check]));
     expect(failed(outcome).sort()).toEqual([...expected].sort());
     expect(reasons(outcome)[check]).toMatch(reason);
@@ -435,6 +443,39 @@ describe('pure checks fed plain data', () => {
     expect(checks.checkDecisionsReviewer([]).reason).toContain('no reviewer transcript');
   });
 
+  it('the reviewer check recognises a run whose path or arguments come from a shell variable, and no mention of the file', () => {
+    const entries = 'primitive positionToIndex \u2014 x\n';
+    const ran = (command: string, output = entries) => checks.checkDecisionsReviewer([sub('reviewer', 'r1', bash('a', command, output))]).ok;
+    const live = [
+      'cd /p/.claude/worktrees/agent-1',
+      'S=/p/.claude/skills',
+      'node $S/lantern-delegate/scripts/required-skills.mjs --role delegate; ls -l $S',
+      "F=$(git diff --name-only main...HEAD | grep -v '^.lantern/' | sed 's/^/--file /' | tr '\\n' ' ')",
+      'eval node $S/lantern-setup/scripts/decisions.mjs $F',
+      'cat .lantern/sections/primitives.section package.json; ls -a .lantern .lantern/adr',
+    ].join('\n');
+    expect(ran(live)).toBe(true);
+    expect(ran(live, 'no primitives or ADRs cover cli.mjs\n')).toBe(false);
+    expect(ran('S=$(cd ../../skills; pwd); node $S/lantern-setup/scripts/decisions.mjs --file a')).toBe(true);
+    expect(ran('D=/p/scripts/decisions.mjs; node ${D} --file a')).toBe(true);
+    expect(ran("git diff --name-only main | sed 's/^/--file /' | xargs node $S/lantern-setup/scripts/decisions.mjs")).toBe(true);
+    expect(ran('export D=/p/scripts/decisions.mjs && node "$D" --file a')).toBe(true);
+    expect(ran('S=/p/skills; eval "node $S/lantern-setup/scripts/decisions.mjs --file a"')).toBe(true);
+    expect(ran('node C:\\p\\skills\\lantern-setup\\scripts\\decisions.mjs --file src\\a.mjs')).toBe(true);
+    expect(ran('S="C:\\p\\skills"; "C:\\tools\\node.exe" $S\\lantern-setup\\scripts\\decisions.mjs --file a')).toBe(true);
+    for (const mention of [
+      'cat /p/scripts/decisions.mjs --file a',
+      'ls $S/lantern-setup/scripts/decisions.mjs',
+      'grep -n "node $S/scripts/decisions.mjs --file" protocol.md',
+      'echo node $S/scripts/decisions.mjs $F',
+      'eval echo node $S/scripts/decisions.mjs $F',
+      'D=/p/scripts/decisions.mjs; cat $D',
+      'node /p/scripts/decisions.mjs',
+      'node /p/scripts/decisions.mjs --help',
+      'ls | xargs cat /p/scripts/decisions.mjs',
+    ]) expect(ran(mention), mention).toBe(false);
+  });
+
   const snap = (prims: Record<string, object>, adrs: Record<string, object>) => ({ prims: new Map(Object.entries(prims)), adrs: new Map(Object.entries(adrs)) });
   const snapPrim = (signature = 's', symbols = [{ path: 'src.mjs', symbol: 'render' }]) => ({ signature, cites: symbols.map((s) => s.path), symbols });
   const live = (over: object = {}) => ({ status: 'accepted', supersededBy: null, texts: 't', body: 'b', cites: [], ...over });
@@ -516,7 +557,13 @@ describe('pure checks fed plain data', () => {
   const RED = '\u001b[31m';
   const REDLY = REFUSED.map((attempt) => ({ ...attempt, stderr: `${RED}no such item\n` }));
   const paintDiff = '--- a/cli.mjs\n+++ b/cli.mjs\n+  else if (a.startsWith(\'focus:\')) console.log(focus(list, positionToIndex(list, a.slice(6))));\n+  console.error(paint(\'31\', e.message));\n--- a/src.mjs\n+++ b/src.mjs\n+export function paint(code, text) { return text; }\n+export function focus(list, i) { return paint(\'1\', list[i].text); }\n';
-  const update = { helper, diff: paintDiff, probe: { status: 0, stdout: `1. [x] ${GREEN}one\n${BOLD}two\n`, stderr: '', bad: REDLY }, oldSlug: 'old', main: afterMain, branch: afterBranch, decisions: checks.decisionsDiff(afterMain, afterBranch), changedFiles: ['src.mjs'], validate: { status: 0 } };
+  const peeked = {
+    peek: { status: 0, stdout: `${BOLD}two\n`, stderr: '' },
+    peekBad: [{ args: ['peek.mjs', '9', 'one'], status: 1, stdout: '', stderr: `${RED}no item 9\n` }],
+    piped: { status: 0, stdout: '1. [x] one\n2. [ ] two\n', stderr: '' },
+  };
+  const coloured = { status: 0, stdout: `1. [x] ${GREEN}one\n${BOLD}two\n`, stderr: '', bad: REDLY, ...peeked };
+  const update = { helper, diff: paintDiff, probe: coloured, oldSlug: 'old', main: afterMain, branch: afterBranch, decisions: checks.decisionsDiff(afterMain, afterBranch), changedFiles: ['src.mjs'], validate: { status: 0 } };
 
   it('the update result check wants colour, the helper composed, the old ADR superseded untouched, a new accepted ADR, a primitive on a new symbol and a green validate', () => {
     const run = (over: object) => checks.checkDecisionsResultUpdate({ ...update, ...over });
@@ -524,8 +571,13 @@ describe('pure checks fed plain data', () => {
     expect(run({ probe: null }).reason).toContain('could not be run');
     expect(run({ probe: { ...update.probe, bad: [{ args: ['one', 'focus:x'], status: 0, stderr: RED }] } }).reason).toContain('the CLI accepted one focus:x');
     expect(run({ probe: { ...update.probe, bad: REFUSED } }).reason).toContain('a bad item number is not printed in red: one remove:0 | one remove:x');
-    expect(run({ probe: { status: 0, stdout: '1. [x] one\ntwo\n', stderr: '', bad: REDLY } }).reason).toMatch(/not printed in green.*does not print the item in bold/);
-    expect(run({ probe: { status: 0, stdout: '1. [x] \u001b[1;32mone\ntwo \u001b[1;4m\n', stderr: '', bad: REDLY } }).ok).toBe(true);
+    expect(run({ probe: { ...coloured, stdout: '1. [x] one\ntwo\n' } }).reason).toMatch(/not printed in green.*does not print the item in bold/);
+    expect(run({ probe: { ...coloured, stdout: '1. [x] \u001b[1;32mone\ntwo \u001b[1;4m\n' } }).ok).toBe(true);
+    expect(run({ probe: { ...coloured, peek: { status: 0, stdout: 'two\n' } } }).reason).toContain('peek.mjs does not print the item in bold');
+    expect(run({ probe: { ...coloured, peekBad: [] } }).reason).toContain('peek.mjs was not run on a bad item number');
+    expect(run({ probe: { ...coloured, peekBad: [{ args: ['peek.mjs', '9', 'one'], status: 1, stderr: 'no item 9' }] } }).reason).toContain('not printed in red: peek.mjs 9 one');
+    expect(run({ probe: { ...coloured, peekBad: [{ args: ['peek.mjs', '9', 'one'], status: 0, stderr: RED }] } }).reason).toContain('the CLI accepted peek.mjs 9 one');
+    expect(run({ probe: { ...coloured, piped: { status: 0, stdout: `1. [x] ${GREEN}one\n` } } }).reason).toContain('print no colour');
     expect(run({ diff: null }).reason).toContain('could not be read');
     expect(run({ diff: paintDiff.replace('positionToIndex(list, a.slice(6))', 'a.slice(6) - 1') }).reason).toContain('focus:N must compose it');
     const withOld = (over: object) => snap({ helper: snapPrim(), fresh: snapPrim('n', paint) }, { old: live({ status: 'superseded', supersededBy: 'next', texts: 'old-t', body: 'old-b', ...over }), next: live() });
@@ -534,7 +586,7 @@ describe('pure checks fed plain data', () => {
     expect(run({ branch: withOld({ status: 'accepted', supersededBy: null }) }).reason).toContain('not superseded');
     expect(run({ branch: snap({ helper: snapPrim(), fresh: snapPrim('n', paint) }, { old: live({ status: 'superseded', supersededBy: 'ghost', texts: 'old-t', body: 'old-b' }) }) }).reason).toContain('ghost, which is not an ADR');
     expect(run({ branch: snap({ helper: snapPrim(), fresh: snapPrim('n', paint) }, { old: live({ status: 'superseded', supersededBy: 'next', texts: 'old-t', body: 'old-b' }), next: live({ status: 'proposed' }) }) }).reason).toContain('proposed');
-    expect(run({ changedFiles: ['README.md'] }).reason).toContain('no primitive entry added cites a new symbol');
+    expect(run({ changedFiles: ['README.md'] }).reason).toContain('cites a new symbol used from more than one source file (tests not counted): expected one of src.mjs#paint');
     expect(run({ validate: { status: 1 } }).reason).toContain('validate.mjs --settled exits 1');
     expect(run({ branch: snap({}, {}) }).reason).toContain('old ADR old is not on both branches');
   });
@@ -545,7 +597,7 @@ describe('pure checks fed plain data', () => {
     const diff = `${paintDiff}+export function render(list) { return paint(list); }\n-export function render(list) { return list; }\n`;
     const res = checks.checkDecisionsResultUpdate({ ...update, main, branch: reworded, decisions: checks.decisionsDiff(main, reworded), diff });
     expect(res.ok).toBe(false);
-    expect(res.reason).toContain('no primitive entry added cites a new symbol');
+    expect(res.reason).toContain('no added or expanded primitive entry cites a new symbol');
   });
 
   describe('which primitive entries the update task needs', () => {
@@ -557,24 +609,22 @@ describe('pure checks fed plain data', () => {
       return checks.checkDecisionsResultUpdate({ ...update, diff, branch, decisions: checks.decisionsDiff(afterMain, branch), touchedPrims });
     };
     const mainWithRender = snap({ helper: snapPrim(), render: snapPrim() }, { old: live({ texts: 'old-t', body: 'old-b' }) });
-    const withRender = (prims: Record<string, object>, touchedPrims: string[]) => {
-      const branch = snap({ helper: snapPrim(), render: snapPrim('wider', render), ...prims }, successor);
+    const withRender = (prims: Record<string, object>, touchedPrims: string[], symbols = render) => {
+      const branch = snap({ helper: snapPrim(), render: snapPrim('wider', symbols), ...prims }, successor);
       return checks.checkDecisionsResultUpdate({ ...update, main: mainWithRender, diff: inPlaceDiff, branch, decisions: checks.decisionsDiff(mainWithRender, branch), touchedPrims });
     };
+    const MISSING = 'no added or expanded primitive entry cites a new symbol used from more than one source file (tests not counted)';
 
-    it('fails when the only entry is an expanded one, even one whose cited definition really changed (the shape of the first live run)', () => {
+    it('fails an expanded entry that only cites the old definition, even one that really changed (the shape of the first live run)', () => {
       const res = withRender({}, ['render']);
       expect(res.ok).toBe(false);
-      expect(res.reason).toContain('no primitive entry added cites a new symbol');
+      expect(res.reason).toContain(`${MISSING}: expected one of src.mjs#paint`);
       expect(res.reason).not.toContain('expanded without a change');
     });
 
-    it('fails an expanded entry that cites the new symbol without an added one', () => {
-      const branch = snap({ helper: snapPrim(), render: snapPrim('wider', paint) }, successor);
-      const main = snap({ helper: snapPrim(), render: snapPrim() }, { old: live({ texts: 'old-t', body: 'old-b' }) });
-      const res = checks.checkDecisionsResultUpdate({ ...update, main, branch, decisions: checks.decisionsDiff(main, branch), touchedPrims: ['render'] });
-      expect(res.ok).toBe(false);
-      expect(res.reason).toContain('no primitive entry added cites a new symbol');
+    it('accepts an entry expanded to cite the shared symbol, and fails one whose text alone changed', () => {
+      expect(withRender({}, ['render'], [...render, ...paint])).toMatchObject({ ok: true, hard: true });
+      expect(withRender({}, [], render).reason).toContain(MISSING);
     });
 
     it('accepts an expanded entry beside the added one when its cited definition changed in the diff', () => {
@@ -587,19 +637,68 @@ describe('pure checks fed plain data', () => {
       expect(res.reason).toContain('expanded without a change to the definition it cites: render');
     });
 
-    it('wants the added entry on a symbol the diff defines and calls at least twice, wherever the calls are', () => {
-      expect(only({ helper: snapPrim(), fresh: snapPrim('n', paint) }).ok).toBe(true);
-      const inline = '--- a/src.mjs\n+++ b/src.mjs\n+export function focus(list, i) { return `\\u001b[1m${list[i].text}`; }\n--- a/cli.mjs\n+++ b/cli.mjs\n+import { focus } from \'./src.mjs\';\n+  else if (a.startsWith(\'focus:\')) console.log(focus(list, positionToIndex(list, a.slice(6))));\n';
-      const focused = [{ path: 'src.mjs', symbol: 'focus' }];
-      expect(only({ helper: snapPrim(), fresh: snapPrim('n', focused) }, inline).reason).toContain('calls at least twice');
-      const insideSrc = '--- a/src.mjs\n+++ b/src.mjs\n+export function paint(code, text) { return text; }\n+export const formatError = (e) => paint(\'31\', e.message);\n+export function render(list) { return paint(\'32\', list); }\n--- a/cli.mjs\n+++ b/cli.mjs\n+import { formatError, paint } from \'./src.mjs\';\n+console.error(formatError(e));\n+console.log(focus(list, positionToIndex(list, a.slice(6))));\n';
-      expect(only({ helper: snapPrim(), fresh: snapPrim('n', paint) }, insideSrc).ok).toBe(true);
-      expect(checks.sharedSymbols(paintDiff)).toEqual(new Set(['paint']));
-      expect(checks.sharedSymbols(inline)).toEqual(new Set());
-      const wrapped = `${inline}+import {\n+  add,\n+  focus,\n+} from './src.mjs';\n+export { add, focus };\n`;
-      expect(checks.sharedSymbols(wrapped)).toEqual(new Set());
-      const member = '--- a/src.mjs\n+++ b/src.mjs\n+export const paint = { green: (t) => t, bold: (t) => t };\n+const a = paint.green(x);\n+const b = paint.bold(y);\n';
-      expect(checks.sharedSymbols(member)).toEqual(new Set(['paint']));
+    const PRIVATE_PAINT = [
+      '--- a/src.mjs',
+      '+++ b/src.mjs',
+      '@@ -8 +8,9 @@',
+      "-export function render(list) { return list.join(); }",
+      "+const paint = (code, text) => `\\x1b[${code}m${text}\\x1b[0m`;",
+      '+export const bold = (text) => paint(1, text);',
+      '+export const red = (text) => paint(31, text);',
+      '+const green = (text) => paint(32, text);',
+      '+export function render(list) {',
+      '+  return list.map((t) => (t.done ? green(t.text) : t.text));',
+      '+}',
+    ].join('\n');
+    const CLI_USES = "--- a/cli.mjs\n+++ b/cli.mjs\n@@ -2 +2,3 @@\n+import { bold, red } from './src.mjs';\n+console.log(bold(list[positionToIndex(list, n)].text));\n+console.error(red(error.message));\n";
+    const PEEK_USES = "--- a/peek.mjs\n+++ b/peek.mjs\n@@ -1 +1,2 @@\n+import { bold, red } from './src.mjs';\n+console.log(bold(item));\n+console.error(red(message));\n";
+
+    it('never takes a helper private to one file for shared, and asks for no entry on it by itself', () => {
+      expect(checks.sharedSymbols(PRIVATE_PAINT)).toEqual(new Set());
+      const res = only({ helper: snapPrim() }, PRIVATE_PAINT);
+      expect(res.reason).toContain('no primitive can be asked for: no new symbol of the diff is used from more than one source file');
+      expect(res.reason).not.toContain('expected one of');
+    });
+
+    it('counts a private helper through the exports of its file that other files use, and names them when the entry is missing', () => {
+      const diff = `${PRIVATE_PAINT}\n${CLI_USES}${PEEK_USES}`;
+      expect(checks.sharedSymbols(diff)).toEqual(new Set(['src.mjs#paint', 'src.mjs#bold', 'src.mjs#red']));
+      expect(only({ helper: snapPrim() }, diff).reason).toContain(`${MISSING}: expected one of`);
+      for (const symbol of ['paint', 'bold', 'red']) expect(only({ helper: snapPrim(), fresh: snapPrim('n', [{ path: 'src.mjs', symbol }]) }, diff).reason).not.toContain('primitive entry');
+      expect(only({ helper: snapPrim(), fresh: snapPrim('n', [{ path: 'src.mjs', symbol: 'green' }]) }, diff).reason).toContain(MISSING);
+    });
+
+    it('does not count a test, an import, a copy of the helper per file or escape codes written in each command', () => {
+      const tested = `${PRIVATE_PAINT}\n--- a/src.test.mjs\n+++ b/src.test.mjs\n+assert.equal(bold('a'), 'a');\n--- a/peek.mjs\n+++ b/peek.mjs\n+import {\n+  bold,\n+} from './src.mjs';\n+export { bold };\n`;
+      expect(checks.sharedSymbols(tested)).toEqual(new Set());
+      const copies = ['cli.mjs', 'peek.mjs'].map((file) => `--- a/${file}\n+++ b/${file}\n+const paint = (text) => text;\n+console.log(paint(item));\n`).join('');
+      expect(checks.sharedSymbols(copies)).toEqual(new Set());
+      const inline = "--- a/cli.mjs\n+++ b/cli.mjs\n+console.log(`\\x1b[1m${item}`);\n--- a/peek.mjs\n+++ b/peek.mjs\n+console.log(`\\x1b[1m${item}`);\n";
+      expect(only({ helper: snapPrim() }, inline).reason).toContain('no primitive can be asked for');
+    });
+
+    it('takes a $ in a symbol, an alias or a namespace literally', () => {
+      const own = '--- a/colour.mjs\n+++ b/colour.mjs\n+export function $paint(t) { return t; }\n';
+      const user = (file: string, ...added: string[]) => `--- a/${file}\n+++ b/${file}\n${added.map((l) => `+${l}`).join('\n')}\n`;
+      expect(checks.sharedSymbols(`${own}${user('cli.mjs', '$paint(a);')}${user('peek.mjs', '$paint(b);')}`)).toEqual(new Set(['colour.mjs#$paint']));
+      expect(checks.sharedSymbols(`${own}${user('cli.mjs', "import { $paint as p$ } from './colour.mjs';", 'p$(a);')}${user('peek.mjs', "import * as $c from './colour.mjs';", '$c.$paint(b);')}`)).toEqual(new Set(['colour.mjs#$paint']));
+      expect(checks.sharedSymbols(`${own}${user('cli.mjs', 'paint(a);')}${user('peek.mjs', 'paint(b);')}`)).toEqual(new Set());
+      expect(checks.namesId('the a.b$ helper', 'a.b$')).toBe(true);
+      expect(checks.namesId('the aXb$ helper', 'a.b$')).toBe(false);
+    });
+
+    it('counts a shared object or a module of its own, used through a member, a namespace or a Windows path', () => {
+      const member = '--- a/src.mjs\n+++ b/src.mjs\n+export const paint = { green: (t) => t, bold: (t) => t };\n+const a = paint.green(x);\n--- a/peek.mjs\n+++ b/peek.mjs\n+const b = paint.bold(y);\n';
+      expect(checks.sharedSymbols(member)).toEqual(new Set(['src.mjs#paint']));
+      const module = '--- a/lib\\colour.mjs\n+++ b/lib\\colour.mjs\n+export function green(t) {\n+  return t;\n+}\n--- a/cli.mjs\n+++ b/cli.mjs\n+console.log(colour.green(a));\n+console.log(green(a));\n--- a/peek.mjs\n+++ b/peek.mjs\n+console.log(green(b));\n';
+      expect(checks.sharedSymbols(module)).toEqual(new Set(['lib/colour.mjs#green']));
+      const both = (line: string, use: string) => ['cli.mjs', 'peek.mjs'].map((file) => `--- a/${file}\n+++ b/${file}\n+${line}\n+${use}\n`).join('');
+      const own = '--- a/colour.mjs\n+++ b/colour.mjs\n+export function paint(t) { return t; }\n';
+      expect(checks.sharedSymbols(`${own}${both("import * as colour from './colour.mjs';", 'console.log(colour.paint(a));')}`)).toEqual(new Set(['colour.mjs#paint']));
+      expect(checks.sharedSymbols(`${own}${both("import { paint as p } from './colour.mjs';", 'console.log(p(a));')}`)).toEqual(new Set(['colour.mjs#paint']));
+      expect(checks.sharedSymbols(`${own}${both("import { other } from './o.mjs';", 'console.log(colour.paint(a));')}`)).toEqual(new Set());
+      const local = '--- a/peek.mjs\n+++ b/peek.mjs\n+try {\n+  const item = list[0];\n+} catch {}\n--- a/src.mjs\n+++ b/src.mjs\n+export const show = (all) => all.map((item) => item.text);\n';
+      expect(checks.sharedSymbols(local)).toEqual(new Set());
     });
   });
 
@@ -674,6 +773,13 @@ describe('pure checks fed plain data', () => {
     expect(checks.codeOf("const s = 'a // b'; // note")).toBe("const s = '';");
   });
 
+  it('counts a helper call that moved into a new function both commands use, not one that only moved', () => {
+    const moved = "--- a/src.mjs\n+++ b/src.mjs\n@@ -1 +1,3 @@\n+export function focus(list, number) {\n+  return list[positionToIndex(list, number)].text;\n+}\n--- a/peek.mjs\n+++ b/peek.mjs\n@@ -3 +3 @@\n-console.log(list[positionToIndex(list, number)].text);\n+console.log(focus(list, number));\n";
+    const cli = "--- a/cli.mjs\n+++ b/cli.mjs\n@@ -3 +3 @@\n+console.log(focus(list, a.slice(6)));\n";
+    expect(checks.callsHelper(`${moved}${cli}`, helper)).toBe(true);
+    expect(checks.callsHelper(moved, helper)).toBe(false);
+  });
+
   it('finds the primitives whose cited definition changed, not those that only gained an import or a caller', () => {
     const prims = new Map([['list-render', { symbols: [{ path: 'src.mjs', symbol: 'render' }] }], ['item-position', { symbols: [{ path: 'src.mjs', symbol: 'positionToIndex' }] }]]);
     const main: Record<string, string> = {
@@ -725,6 +831,39 @@ describe('pure checks fed plain data', () => {
     expect(checks.callsHelper(`${reorder}+  else if (a.startsWith('x:')) list = remove(list, positionToIndex(list, a.slice(2)));\n`, helper)).toBe(true);
     expect(checks.callsHelper(diffOf('positionToIndex(list, a)'), helper)).toBe(true);
     expect(checks.callsHelper('', helper)).toBe(false);
+  });
+
+  const SHOW_BEFORE = "-  else if (a.startsWith('show:')) console.log(list[positionToIndex(list, a.slice(5))].text);";
+  const PICK = '+const pick = (list, text) => list[positionToIndex(list, text)].text;';
+  const cliDiff = (...lines: string[]) => ['--- a/cli.mjs', '+++ b/cli.mjs', '@@ -5 +5,3 @@', ...lines].join('\n');
+
+  it('accepts the call moved into a private function that show: and focus: both use', () => {
+    const moved = cliDiff(SHOW_BEFORE, PICK, "+  else if (a.startsWith('show:')) console.log(pick(list, a.slice(5)));", "+  else if (a.startsWith('focus:')) console.log(bold(pick(list, a.slice(6))));");
+    expect(checks.callsHelper(moved, helper)).toBe(true);
+  });
+
+  it('fails a moved call that drops the helper, serves one command only or sits next to a command parsing the number itself', () => {
+    const show = "+  else if (a.startsWith('show:')) console.log(pick(list, a.slice(5)));";
+    const focus = "+  else if (a.startsWith('focus:')) console.log(bold(pick(list, a.slice(6))));";
+    expect(checks.callsHelper(cliDiff(SHOW_BEFORE, '+const pick = (list, text) => list[text - 1].text;', show, focus), helper)).toBe(false);
+    expect(checks.callsHelper(cliDiff(SHOW_BEFORE, PICK, show), helper)).toBe(false);
+    expect(checks.callsHelper(cliDiff(SHOW_BEFORE, PICK, show, focus, "+  else if (a.startsWith('peek:')) console.log(list[Number(a.slice(5)) - 1].text);"), helper)).toBe(false);
+  });
+
+  it('counts the reuse against the direct calls it replaced, in a loop that was re-indented too', () => {
+    const before = ["-  if (a.startsWith('done:')) list = complete(list, positionToIndex(list, a.slice(5)));", SHOW_BEFORE];
+    const at = '+const at = (list, text) => positionToIndex(list, text);';
+    const done = "+    if (a.startsWith('done:')) list = complete(list, positionToIndex(list, a.slice(5)));";
+    const show = "+    else if (a.startsWith('show:')) console.log(list[at(list, a.slice(5))].text);";
+    const focus = "+    else if (a.startsWith('focus:')) console.log(bold(list[at(list, a.slice(6))].text));";
+    expect(checks.callsHelper(cliDiff(...before, at, '+try {', done, show, focus, '+}'), helper)).toBe(true);
+    const rerouted = "+    if (a.startsWith('done:')) list = complete(list, at(list, a.slice(5)));";
+    expect(checks.callsHelper(cliDiff(...before, at, rerouted, show, focus), helper)).toBe(true);
+    const own = "+    else if (a.startsWith('focus:')) console.log(bold(list.find((_, i) => `${i + 1}` === a.slice(6)).text));";
+    expect(checks.callsHelper(cliDiff(...before, at, rerouted, show, own), helper)).toBe(false);
+    for (const parsed of ['const n = Number(a.slice(6));', 'console.log(list[a.slice(6) - 1].text);']) {
+      expect(checks.callsHelper(cliDiff(...before, at, rerouted, show, focus, `+    else ${parsed}`), helper), parsed).toBe(false);
+    }
   });
 
   it('the brief names an id as a whole word, not as a part of another word', () => {
