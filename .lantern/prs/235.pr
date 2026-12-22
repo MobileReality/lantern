@@ -5,7 +5,7 @@ lantern-pr 1
 #branch fix/decisions-check-causes
 #base feat/primitives-and-adr
 #opened 2026-12-22
-#head 658926362e4765c87d0ff7c36768d402c20c4fa1
+#head 0a43f2e805616c81fcfa9457bafbe49eca3c2b09
 #describe what Fixes what the second live decisions trial showed: a delegate looks things up even when its brief already lists them, a lookup run through a shell variable counts, and a new entry is demanded only for a capability shared by several files.
 #describe what The update task now asks for colour in two commands.
 #describe before The brief's list of existing capabilities let a delegate skip its own lookup, and correct agent work failed two checks.
