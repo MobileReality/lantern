@@ -12,6 +12,7 @@ import { lintPaths as lintCommandPaths } from '../../skills/lantern-delegate/scr
 import { GROUPS_FROM, NOT_PRIM_KIND, PRIM_KIND, PRIMITIVES_SECTION, loadSections } from '../../skills/lantern-setup/scripts/sections.mjs';
 import { PRIMITIVE_USE } from '../../skills/lantern-setup/scripts/pr-decisions.mjs';
 import { BUNDLE_SKILLS } from '../lantern-bundle.mjs';
+import { shellPath } from './shell-path.mjs';
 
 export const CHECK_DOCS = {
   'map-build-session': 'the headless lantern-setup session ended with a successful result line',
@@ -613,6 +614,11 @@ export const answeringRuns = (runs) => runs.filter((run) => !run.isError && run.
 
 export function legacyRuns(calls) {
   return calls.filter((call) => call.name === 'Bash' && typeof call.input?.command === 'string' && scriptSegments(call.input.command, LEGACY_SCRIPT).length > 0);
+}
+
+export function touchedDocs(calls, docs) {
+  const touched = (rel) => calls.some((call) => (call.name === 'Read' && shellPath(String(call.input?.file_path ?? '')).endsWith(rel)) || (call.name === 'Bash' && shellPath(String(call.input?.command ?? '')).includes(rel)));
+  return docs.filter(touched);
 }
 
 export function relativeToProject(file, projectDir) {

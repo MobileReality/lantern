@@ -1,8 +1,9 @@
 lantern 1
 # scripts/e2e-delegate
 
-scripts/e2e-delegate/checks.mjs . util 78c0c2633261
+scripts/e2e-delegate/checks.mjs . util 60d4d0fabcf7
 #feature skill-checks
+  < scripts/e2e-delegate/shell-path.mjs#shellPath
   < scripts/lantern-bundle.mjs#BUNDLE_SKILLS
   < skills/lantern-delegate/scripts/bundled-skills.mjs#offEverywhere
   < skills/lantern-delegate/scripts/check-skill-use.mjs#checkPaths
@@ -22,7 +23,7 @@ scripts/e2e-delegate/child.mjs . util 9388c11f1e4a
 #feature skill-checks
 scripts/e2e-delegate/decisions-fixtures.mjs . config 4c017ea7cded
 #feature skill-checks
-scripts/e2e-delegate/decisions-verify.mjs . service bc335781d434
+scripts/e2e-delegate/decisions-verify.mjs . service d19903e932ed
 #feature skill-checks
   < scripts/e2e-delegate/checks.mjs#callsHelper
   < scripts/e2e-delegate/checks.mjs#checkDecisionsDelegate
@@ -37,6 +38,7 @@ scripts/e2e-delegate/decisions-verify.mjs . service bc335781d434
   < scripts/e2e-delegate/checks.mjs#decisionsRuns
   < scripts/e2e-delegate/checks.mjs#sessionOf
   < scripts/e2e-delegate/checks.mjs#toolCalls
+  < scripts/e2e-delegate/checks.mjs#touchedDocs
   < scripts/e2e-delegate/checks.mjs#touchedPrims
   < scripts/e2e-delegate/decisions-fixtures.mjs#DECISION_KIND
   < scripts/e2e-delegate/projects.mjs#decisionsOf

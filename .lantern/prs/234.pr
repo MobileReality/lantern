@@ -1,0 +1,60 @@
+lantern-pr 1
+# 234
+#title Make CI green for pull requests into feat/primitives-and-adr
+#url https://github.com/MobileReality/lantern/pull/234
+#branch fix/ci-e2e-windows
+#base feat/primitives-and-adr
+#opened 2026-12-22
+#head cc24053df3c0739e18e06128c7753b05b12db122
+#describe what Makes the CI workflow green for pull requests into feat/primitives-and-adr.
+#describe what Failing Vitest and Playwright tests show up as check-run annotations with the test name and message.
+#describe what The e2e job checks out the whole history, and the delegate end-to-end check reads transcript paths with either separator.
+#describe before A failed test job only annotated 'Process completed with exit code 1'.
+#describe before The pull request review e2e failed on Ubuntu, and Windows test shard 4 of 4 failed.
+#describe after The failing test name and message are annotations on the run.
+#describe after The e2e job and all Windows shards pass.
+#describe verified CI run 51025084022 on the last source commit concluded success in every job.
+#describe verified Typecheck, graph typecheck, lint, the pull request review e2e and the full test suite passed locally.
+~ .github/workflows/ci.yml
+~ playwright.config.ts
+~ scripts/e2e-delegate/checks.mjs
+~ scripts/e2e-delegate/decisions-verify.mjs
+~ test/ci-workflow.test.ts
+~ test/delegate-e2e-decisions.test.ts
+#order scripts/e2e-delegate/checks.mjs
+#order scripts/e2e-delegate/decisions-verify.mjs
+#order .github/workflows/ci.yml
+#order playwright.config.ts
+#order test/delegate-e2e-decisions.test.ts
+#order test/ci-workflow.test.ts
+#story A contributor gets a green, readable CI run
+#step actor A contributor
+#step action opens a pull request and waits for CI on
+#step subject the integration branch
+#file .github/workflows/ci.yml
+#below interaction Read which test failed without access to the job logs
+#file .github/workflows/ci.yml
+#file playwright.config.ts
+#below consequence Review suite failed on Linux: merged pull requests looked declined => The browser tests see the whole history and pass
+#file .github/workflows/ci.yml
+#file test/ci-workflow.test.ts
+#below consequence On Windows a read document was reported as not read => It is counted whichever separator the path uses
+#file scripts/e2e-delegate/checks.mjs
+#file scripts/e2e-delegate/decisions-verify.mjs
+#file test/delegate-e2e-decisions.test.ts
+#guide CI is green for pull requests into the integration branch, and failing tests are named in annotations.
+#risk low CI settings and an end-to-end check script; no product code changes.
+#gstep careful A read document counts on any system
+#gwhy Transcripts on Windows carry backslash paths, so the check reported an old document as not read. This was a defect in the script, not in the test.
+#ghunk scripts/e2e-delegate/checks.mjs
+#ghunk scripts/e2e-delegate/decisions-verify.mjs
+#ghunk test/delegate-e2e-decisions.test.ts
+#gstep skim The browser tests see the whole history
+#gwhy The review suite works on real pull requests of this repository, which a shallow clone cannot tell apart as merged.
+#ghunk .github/workflows/ci.yml +93-94
+#ghunk test/ci-workflow.test.ts +102-105
+#gstep skim Failing tests are named in annotations
+#gwhy Job logs need admin rights, while annotations are public.
+#ghunk .github/workflows/ci.yml +68
+#ghunk playwright.config.ts
+#ghunk test/ci-workflow.test.ts +141

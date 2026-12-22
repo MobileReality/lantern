@@ -35,6 +35,7 @@ import {
   runNodeScript,
   sessionOf,
   toolCalls,
+  touchedDocs,
 } from './checks.mjs';
 import { DECISION_KIND } from './decisions-fixtures.mjs';
 import { decisionsOf, MAIN_BRANCH } from './projects.mjs';
@@ -165,11 +166,10 @@ function mapSessionFacts(transcripts, spec) {
   const session = sessionOf(transcripts, MAP_SESSION);
   if (!session) return null;
   const calls = toolCalls(session.text);
-  const touched = (rel) => calls.some((call) => (call.name === 'Read' && String(call.input?.file_path ?? '').endsWith(rel)) || (call.name === 'Bash' && String(call.input?.command ?? '').includes(rel)));
   return {
     finalText: finalAssistantText(session.text),
     legacy: legacyRuns(calls).length > 0,
-    docsRead: spec.oldDocs.filter(touched),
+    docsRead: touchedDocs(calls, spec.oldDocs),
   };
 }
 

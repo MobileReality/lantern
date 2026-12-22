@@ -197,6 +197,11 @@ describe('evidence from a transcript', () => {
     expect(checks.firstDispatch(checks.toolCalls(line(toolUse('1', 'Bash', { command: 'ls' }))))).toBeNull();
   });
 
+  it('counts an old document as read whichever separator the Read or the command used', () => {
+    const calls = checks.toolCalls([line(toolUse('1', 'Read', { file_path: 'C:\\w\\app\\docs\\primitives.md' })), line(toolUse('2', 'Bash', { command: 'type docs\\adr\\plain.md' }))].join('\n'));
+    expect(checks.touchedDocs(calls, ['docs/primitives.md', 'docs/adr/plain.md', 'docs/adr/other.md'])).toEqual(['docs/primitives.md', 'docs/adr/plain.md']);
+  });
+
   it('reads the added lines of a diff and its function definitions', () => {
     const diff = '--- a/src.mjs\n+++ b/src.mjs\n@@ -1 +1,2 @@\n-old\n+export function parseIndex(t) {\n+  return 1;\n--- a/x\n+++ b/cli.mjs\n+call(a)\n';
     expect(checks.addedLines(diff)).toEqual([
