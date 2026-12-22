@@ -1388,7 +1388,7 @@ test/lantern-plan-view.test.ts . test a5ba8c4714ce
   = test/helpers/git-repo.ts
   = test/helpers/lantern-plan-world.ts
 
-test/lantern-plan-pr-state-parity.test.ts . test b4c385b5e177
+test/lantern-plan-pr-state-parity.test.ts . test 478bfc8f9167
 #feature planning
   = skills/lantern-plan/scripts/plan-format.mjs
   = skills/lantern-plan/scripts/plan-git.mjs
@@ -1598,6 +1598,15 @@ test/lantern-pr-refresh.test.ts . test 1200d4411bd7
   < src/main/lantern.ts
   > src/renderer/features/lantern.ts
   = test/helpers/lantern-map.ts
+
+test/lantern-pr-shallow.test.ts . test af1d562927f0
+#feature pull-requests
+  = src/main/lantern-host-status.ts#createHostStatus
+  = src/main/lantern-prdiff.ts#readPrFileDiff
+  = src/main/lantern-prs.ts#loadPrsDetailed
+  = test/helpers/fake-bitbucket.ts#startFakeBitbucket
+  = test/helpers/git-repo.ts#makeWorldFrom
+  < test/helpers/host-world.ts#BITBUCKET_ORIGIN
 
 test/lantern-pr-steps.test.ts . test dce589d0cb40
 #feature review-screen

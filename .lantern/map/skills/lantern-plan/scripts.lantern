@@ -44,7 +44,7 @@ skills/lantern-plan/scripts/plan-gate.mjs . service 4aa8b3420343
   < skills/lantern-setup/scripts/shell.mjs#siblingSkill
   > skills/lantern-setup/scripts/validate.mjs
 
-skills/lantern-plan/scripts/plan-git.mjs . service 203184e7fc7a
+skills/lantern-plan/scripts/plan-git.mjs . service 6a23a9545c9c
 #feature planning
   = ext:git
   < skills/lantern-plan/scripts/plan-format.mjs#PR_STATE
