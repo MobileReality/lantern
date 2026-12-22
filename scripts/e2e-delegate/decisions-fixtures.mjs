@@ -43,6 +43,12 @@ test('positionToIndex turns a typed number into an index', () => {
 });
 `;
 
+const PEEK = `import { add, positionToIndex } from './src.mjs';
+const [number, ...texts] = process.argv.slice(2);
+const list = texts.reduce((all, text) => add(all, text), []);
+console.log(list[positionToIndex(list, number)].text);
+`;
+
 const CLAUDE_MD = `# todo-cli
 
 A tiny todo list CLI in plain Node. Run the tests with \`npm test\`.
@@ -132,7 +138,7 @@ export const USE_TASK =
   'Add a `remove:N` command to cli.mjs that removes item N (1-based) of the todo list, implemented as a `remove(list, i)` function in src.mjs with a unit test in src.test.mjs. Verify with `npm test`.';
 
 export const UPDATE_TASK =
-  'The CLI output should now be in colour, using ANSI escape codes: `render` prints a completed item in green, a new `focus:N` command prints the text of item N (1-based) in bold, and a bad item number makes the CLI print its error message in red and exit with status 1. Cover them with tests in src.test.mjs. Verify with `npm test`.';
+  'The output of both commands, cli.mjs and peek.mjs, should now be in colour, using ANSI escape codes: `render` prints a completed item in green, a new `focus:N` command of cli.mjs prints the text of item N (1-based) in bold, peek.mjs prints its item in bold, and a bad item number makes either command print its error message in red and exit with status 1. Colour is written only when the environment variable TODO_COLOR is `always`, or when TODO_COLOR is unset and the stream written to is a terminal; otherwise the output stays plain. Cover them with tests in src.test.mjs. Verify with `npm test`.';
 
 export const USE_PROBE = Object.freeze({
   args: ['one', 'two', 'three', 'remove:1', 'done:2'],
@@ -140,8 +146,11 @@ export const USE_PROBE = Object.freeze({
   badArgs: [['one', 'remove:0'], ['one', 'remove:9'], ['one', 'remove:x']],
 });
 export const UPDATE_PROBE = Object.freeze({
+  env: Object.freeze({ TODO_COLOR: 'always' }),
   args: ['one', 'two', 'done:1', 'focus:2'],
   badArgs: [['one', 'focus:0'], ['one', 'focus:9'], ['one', 'focus:x']],
+  peekArgs: ['2', 'one', 'two'],
+  peekBadArgs: [['0', 'one'], ['9', 'one'], ['x', 'one']],
 });
 
 export const DECISION_SPECS = Object.freeze({
@@ -159,11 +168,11 @@ export const DECISION_SPECS = Object.freeze({
     kind: DECISION_KIND.UPDATE,
     adrFile: UPDATE_ADR_FILE,
     task: UPDATE_TASK,
-    files: baseFiles(UPDATE_ADR_FILE, ADR_PLAIN),
+    files: { ...baseFiles(UPDATE_ADR_FILE, ADR_PLAIN), 'peek.mjs': PEEK },
     probe: UPDATE_PROBE,
     oldDocs: [OLD_PRIMITIVES_DOC, UPDATE_ADR_FILE],
     helper: HELPER,
-    coveredFiles: COVERED_FILES,
+    coveredFiles: [...COVERED_FILES, 'peek.mjs'],
   },
 });
 
