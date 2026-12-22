@@ -1,0 +1,48 @@
+lantern-facts 1
+# 235
+#title Fix the causes the second live decisions run showed
+#url https://github.com/MobileReality/lantern/pull/235
+#branch fix/decisions-check-causes
+#base 9ec45344ed150329cf3701b152ceb3865957494c
+#head 0293488e34985d72bcb3e4384346f8379da89a3f
+#purpose The live decisions trial stops failing correct agent work, and a background agent looks existing capabilities up even when its brief lists them.
+
+fact ~ delegate.lookup-always rules decision ticket skills partial
+#say A background agent looks up existing capabilities and decisions before its first source edit, even when its brief already lists some.
+#was The brief's list could stand in for the lookup.
+#why A low effort agent skipped the lookup in the second live trial.
+#gap An instruction to an agent; no test proves an agent follows it.
+@ skills/lantern-delegate/protocol.md
+@ skills/lantern-delegate/SKILL.md
+@ skills/lantern-primitives/SKILL.md
+
+fact ~ trial.variable-run rules domain ticket tooling
+#say A lookup whose script path or arguments come from a shell variable counts as a run; printing or searching the script does not.
+#was Only a literal script path was recognised.
+#why A reviewer that did run the lookup was marked as silent.
+@ scripts/e2e-delegate/checks.mjs#scriptSegments
+@ scripts/e2e-delegate/checks.mjs#decisionsRuns
+@test test/delegate-e2e-decisions.test.ts
+
+fact ~ trial.shared-entry rules domain agent tooling
+#say The update trial demands a new or expanded catalogue entry only for a capability used from more than one source file.
+#was Any new small helper demanded an entry.
+#why A helper private to one file rightly gets no entry, so failing it judged correct work as wrong.
+@ scripts/e2e-delegate/checks.mjs#sharedSymbols
+@ scripts/e2e-delegate/checks.mjs#checkDecisionsResultUpdate
+@test test/delegate-e2e-decisions.test.ts
+
+fact ~ trial.two-commands contract decision agent tooling
+#say The update task asks two commands to print colour under one environment rule, and the trial runs both, with the variable set and unset.
+#was Only one command printed colour.
+#why A task needs a shared capability before an entry for it can fairly be demanded.
+@ scripts/e2e-delegate/decisions-fixtures.mjs#UPDATE_TASK
+@ scripts/e2e-delegate/decisions-verify.mjs#probeOf
+@test test/helpers/decisions-world.mjs
+@doc scripts/e2e-delegate/README.md
+
+ceremony fixtures
+#say Test fixtures and trial notes follow the new rules.
+@test test/helpers/decisions-world.mjs
+@test test/delegate-e2e-decisions.test.ts
+@doc scripts/e2e-delegate/README.md

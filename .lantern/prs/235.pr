@@ -1,0 +1,78 @@
+lantern-pr 1
+# 235
+#title Fix the causes the second live decisions run showed
+#url https://github.com/MobileReality/lantern/pull/235
+#branch fix/decisions-check-causes
+#base feat/primitives-and-adr
+#opened 2026-12-22
+#head 0293488e34985d72bcb3e4384346f8379da89a3f
+#describe what Fixes what the second live decisions trial showed: a delegate looks things up even when its brief already lists them, a lookup run through a shell variable counts, and a new entry is demanded only for a capability shared by several files.
+#describe what The update task now asks for colour in two commands.
+#describe before The brief's list of existing capabilities let a delegate skip its own lookup, and correct agent work failed two checks.
+#describe after The list is a hint only, and a small helper private to one file demands no entry.
+#describe verified Typecheck, graph typecheck, lint, the full test suite and a dry run of the trial, all green. The paid live trial was not run.
+#primitive used test-worlds
+#primitive used e2e-delegate
+~ scripts/e2e-delegate/README.md
+~ scripts/e2e-delegate/checks.mjs
+~ scripts/e2e-delegate/decisions-fixtures.mjs
+~ scripts/e2e-delegate/decisions-verify.mjs
+~ skills/lantern-delegate/SKILL.md
+~ skills/lantern-delegate/protocol.md
+~ skills/lantern-primitives/SKILL.md
+~ test/delegate-e2e-decisions.test.ts
+~ test/helpers/decisions-world.mjs
+#order scripts/e2e-delegate/checks.mjs
+#order scripts/e2e-delegate/decisions-fixtures.mjs
+#order scripts/e2e-delegate/decisions-verify.mjs
+#order skills/lantern-delegate/protocol.md
+#order skills/lantern-delegate/SKILL.md
+#order skills/lantern-primitives/SKILL.md
+#order test/delegate-e2e-decisions.test.ts
+#order test/helpers/decisions-world.mjs
+#order scripts/e2e-delegate/README.md
+#story The person running the live trial judges agent work
+#step actor A maintainer
+#file scripts/e2e-delegate/checks.mjs
+#step action runs the decisions trial on
+#file scripts/e2e-delegate/decisions-fixtures.mjs
+#step subject agents doing a small task
+#file scripts/e2e-delegate/decisions-fixtures.mjs
+#below interaction can trust that correct work is not marked as failed
+#file test/delegate-e2e-decisions.test.ts
+#below consequence a lookup run through a shell variable failed => it counts as a run
+#file scripts/e2e-delegate/checks.mjs
+#below consequence a private small helper demanded an entry => only shared ones do
+#file scripts/e2e-delegate/checks.mjs
+#story A background agent looks up what exists
+#step actor A background agent
+#file skills/lantern-delegate/protocol.md
+#step action looks up existing capabilities before editing
+#file skills/lantern-delegate/protocol.md
+#file skills/lantern-primitives/SKILL.md
+#step subject the files it will change
+#file skills/lantern-delegate/protocol.md
+#below consequence a list in the brief let it skip the lookup => the list is a hint
+#file skills/lantern-delegate/SKILL.md
+#file skills/lantern-delegate/protocol.md
+#guide Delegates must run the lookup themselves, and the trial's checks stop failing correct work.
+#risk medium The checks parse shell commands and diffs with patterns; an unusual but correct shape can still be judged wrong.
+#gstep careful What the checks now accept and demand
+#gwhy This is the judging logic: shell runs through variables, and an entry only for a capability used from several source files.
+#ghunk scripts/e2e-delegate/checks.mjs
+#gstep careful A task that really needs a shared capability
+#gwhy Two commands must colour output under one rule. The probes run both, with the variable set and unset.
+#ghunk scripts/e2e-delegate/decisions-fixtures.mjs
+#ghunk scripts/e2e-delegate/decisions-verify.mjs
+#gstep careful The delegate instruction
+#gwhy The brief's list is now a hint; the other texts saying the same thing agree.
+#ghunk skills/lantern-delegate/protocol.md
+#ghunk skills/lantern-delegate/SKILL.md
+#ghunk skills/lantern-primitives/SKILL.md
+#gstep skim Passing and failing fixtures
+#gwhy Each changed check is shown failing on wrong work and passing on correct work.
+#ghunk test/delegate-e2e-decisions.test.ts
+#ghunk test/helpers/decisions-world.mjs
+#gstep skim Trial notes
+#gwhy The description of the trial follows the new task and rules.
+#ghunk scripts/e2e-delegate/README.md
