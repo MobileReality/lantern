@@ -1,0 +1,63 @@
+lantern-pr 1
+# 233
+#title fix: open any listed decision and return focus to it
+#url https://github.com/MobileReality/lantern/pull/233
+#branch fix/decision-list-open-focus
+#base feat/primitives-and-adr
+#opened 2026-12-22
+#head b6f37b8db266181fa28db0182fd238f9b0b7730d
+#describe what A click on a listed decision or primitive opens it in the Decisions panel whatever platform is selected.
+#describe what Closing that panel with Escape or the close button puts focus and scroll back on the entry.
+#describe what An entry of another platform is shown under its own platform for that one opening; the selected tab does not change.
+#describe before An entry of another platform did not open.
+#describe before Closing the panel put focus on the toolbar button.
+#describe after The entry opens, expanded.
+#describe after Focus returns to the clicked entry, or to the toolbar button if the entry is gone.
+#describe verified typecheck, e2e typecheck, lint, the pull request review and decisions e2e suites and the full test suite are green; 6 new tests fail on the base.
+#primitive used test-worlds
+#primitive used pr-review-e2e
+~ src/renderer/lib/lanterndecisionlist.ts
+~ src/renderer/lib/lanternledgerhost.ts
+~ src/renderer/lib/lanternledgerview.ts
+~ src/renderer/lib/lanternsections/controller.ts
+~ src/renderer/lib/lanternview.ts
+~ test/lantern-decision-list-view.test.ts
+~ test/lantern-decision-list.test.ts
+#order src/renderer/lib/lanternsections/controller.ts
+#order src/renderer/lib/lanterndecisionlist.ts
+#order src/renderer/lib/lanternview.ts
+#order src/renderer/lib/lanternledgerview.ts
+#order src/renderer/lib/lanternledgerhost.ts
+#order test/lantern-decision-list-view.test.ts
+#order test/lantern-decision-list.test.ts
+#story Open a listed decision and come back
+#step actor A reviewer
+#step action clicks
+#file src/renderer/lib/lanterndecisionlist.ts
+#step subject an entry of the decisions list
+#file src/renderer/lib/lanternview.ts
+#below interaction reads the entry, then returns to where they were
+#file src/renderer/lib/lanternsections/controller.ts
+#below consequence An entry of another platform did not open => It opens; the selected platform stays
+#file src/renderer/lib/lanternsections/controller.ts
+#file test/lantern-decision-list-view.test.ts
+#below consequence Closing put focus on the toolbar => Closing puts focus back on the clicked entry
+#file src/renderer/lib/lanterndecisionlist.ts
+#file test/lantern-decision-list-view.test.ts
+#guide Any listed decision opens in the panel, and closing the panel returns to the entry it was opened from.
+#risk low Renderer only: panel state and focus, no stored data.
+#gstep careful The panel borrows a platform and remembers its opener
+#gwhy The borrowed platform must last one opening only, and only Escape or the close button may pull focus back.
+#ghunk src/renderer/lib/lanternsections/controller.ts
+#gstep careful Finding the clicked entry again
+#gwhy The list can be redrawn while the panel is open, so the entry is matched by what it is, not by its element.
+#ghunk src/renderer/lib/lanterndecisionlist.ts
+#gstep skim Both lists hand over the clicked element
+#gwhy The left panel and the Ledger need the same return path.
+#ghunk src/renderer/lib/lanternview.ts
+#ghunk src/renderer/lib/lanternledgerview.ts
+#ghunk src/renderer/lib/lanternledgerhost.ts
+#gstep skim Proof of opening and returning
+#gwhy Covers the other platform, the redrawn and missing entry, and the toolbar opening.
+#ghunk test/lantern-decision-list-view.test.ts
+#ghunk test/lantern-decision-list.test.ts
