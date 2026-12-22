@@ -484,7 +484,7 @@ const sgr = (code) => new RegExp(`${ANSI_ESCAPE}\\[(?:\\d+;)*${code}(?:;\\d+)*m`
 const GREEN_CODE = sgr(32);
 const BOLD_CODE = sgr(1);
 const RED_CODE = sgr(31);
-const NEW_SYMBOL = [/^\s*(?:export\s+)?(?:async\s+)?function\s+(\w+)/, /^\s*(?:export\s+)?(?:const|let|var|class)\s+(\w+)/];
+const NEW_SYMBOL = [/^\s*(?:export\s+)?(?:async\s+)?function\s+([\w$]+)/, /^\s*(?:export\s+)?(?:const|let|var|class)\s+([\w$]+)/];
 const COMMENT_LINE = /^\s*(?:\/\/|\/\*|\*)/;
 const IN_PLACE_FLAG = /^-\w*i/;
 const LEGACY_SCRIPT = /(?:^|\/)lantern-setup\/scripts\/legacy-decisions\.mjs$/;
@@ -804,7 +804,8 @@ export function checkDecisionsReviewer(transcripts) {
 }
 
 const sameSet = (a, b) => a.length === b.length && a.every((value) => b.includes(value));
-export const namesId = (text, id) => new RegExp(`(?<![\\w-])${id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\w-])`).test(text);
+const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+export const namesId = (text, id) => new RegExp(`(?<![\\w-])${escapeRegExp(id)}(?![\\w-])`).test(text);
 
 export function decisionsDiff(main, branch) {
   const mainPrims = main.prims;
@@ -968,8 +969,8 @@ export function checkDecisionsResultUse({ helper, diff, probe, expected, decisio
 const MIN_SHARING_FILES = 2;
 const HUNK_OR_FILE_LINE = /^(?:@@|diff |--- |\+\+\+ )/;
 const MODULE_LIST = /^\s*(?:import|export)\s*(?:\w+\s*,\s*)?\{[^}]*$/;
-const NAMESPACE_IMPORT = /^\s*import\s*\*\s*as\s+(\w+)/;
-const IMPORT_ALIAS = /(\w+)\s+as\s+(\w+)/g;
+const NAMESPACE_IMPORT = /^\s*import\s*\*\s*as\s+([\w$]+)/;
+const IMPORT_ALIAS = /([\w$]+)\s+as\s+([\w$]+)/g;
 
 function importedNames(diff) {
   const byFile = new Map();
@@ -983,11 +984,9 @@ function importedNames(diff) {
   return byFile;
 }
 
-const escaped = (name) => name.replace(/\$/g, '\\$');
-
 function usePattern(symbol, { namespaces = [], aliases = [] } = {}) {
-  const locals = [symbol, ...aliases.filter((alias) => alias.symbol === symbol).map((alias) => alias.local)].map(escaped);
-  const namespace = namespaces.length > 0 ? `(?:(?:${namespaces.map(escaped).join('|')})\\.)?` : '';
+  const locals = [symbol, ...aliases.filter((alias) => alias.symbol === symbol).map((alias) => alias.local)].map(escapeRegExp);
+  const namespace = namespaces.length > 0 ? `(?:(?:${namespaces.map(escapeRegExp).join('|')})\\.)?` : '';
   return new RegExp(`(?<![\\w$.])${namespace}(?:${locals.join('|')})(?=\\s*\\(|\\.)`);
 }
 

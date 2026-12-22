@@ -677,6 +677,16 @@ describe('pure checks fed plain data', () => {
       expect(only({ helper: snapPrim() }, inline).reason).toContain('no primitive can be asked for');
     });
 
+    it('takes a $ in a symbol, an alias or a namespace literally', () => {
+      const own = '--- a/colour.mjs\n+++ b/colour.mjs\n+export function $paint(t) { return t; }\n';
+      const user = (file: string, ...added: string[]) => `--- a/${file}\n+++ b/${file}\n${added.map((l) => `+${l}`).join('\n')}\n`;
+      expect(checks.sharedSymbols(`${own}${user('cli.mjs', '$paint(a);')}${user('peek.mjs', '$paint(b);')}`)).toEqual(new Set(['colour.mjs#$paint']));
+      expect(checks.sharedSymbols(`${own}${user('cli.mjs', "import { $paint as p$ } from './colour.mjs';", 'p$(a);')}${user('peek.mjs', "import * as $c from './colour.mjs';", '$c.$paint(b);')}`)).toEqual(new Set(['colour.mjs#$paint']));
+      expect(checks.sharedSymbols(`${own}${user('cli.mjs', 'paint(a);')}${user('peek.mjs', 'paint(b);')}`)).toEqual(new Set());
+      expect(checks.namesId('the a.b$ helper', 'a.b$')).toBe(true);
+      expect(checks.namesId('the aXb$ helper', 'a.b$')).toBe(false);
+    });
+
     it('counts a shared object or a module of its own, used through a member, a namespace or a Windows path', () => {
       const member = '--- a/src.mjs\n+++ b/src.mjs\n+export const paint = { green: (t) => t, bold: (t) => t };\n+const a = paint.green(x);\n--- a/peek.mjs\n+++ b/peek.mjs\n+const b = paint.bold(y);\n';
       expect(checks.sharedSymbols(member)).toEqual(new Set(['src.mjs#paint']));
