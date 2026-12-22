@@ -1,6 +1,13 @@
 lantern 1
 # test/e2e
 
+test/e2e/decisions-panel.spec.ts . test 6abb699cdb31
+#feature lantern-sections
+  < src/shared/lantern-kinds.ts#ADR_STATUS
+  < src/shared/lantern-kinds.ts#PRIMITIVE_IMPORTANCE
+  < test/e2e/support/graph-harness.ts#launchGraphHarness
+  < test/e2e/support/real-map.ts#writeRealMap
+
 test/e2e/flow-layout.spec.ts . test 271946bc6dd3
 #feature pr-flow
   < src/renderer/lantern-flow.css
@@ -105,6 +112,12 @@ test/e2e/pr-host-state.spec.ts . test 1efbf92f70f9
   = test/e2e/support/graph-harness.ts
   = test/helpers/fake-github.ts
   = test/helpers/git-repo.ts
+
+test/e2e/pr-review-decisions.spec.ts . test 3ab9c325957b
+#feature review-screen
+  < src/main/lantern.ts
+  = test/e2e/support/graph-harness.ts
+  = test/e2e/support/real-map.ts#writeRealMap
 
 test/e2e/pr-review-demo.spec.ts . test a2d34ef77bc0
 #feature review-screen

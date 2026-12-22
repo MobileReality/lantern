@@ -1,18 +1,29 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { containsSymbol, decodePath } from './lib.mjs';
-import { LANG_DIR, listLangs, parseLangFile } from './texts.mjs';
+import { LANG_DIR, loadScopedTexts, scopedText } from './texts.mjs';
 
 export const SECTIONS_DIR = '.lantern/sections';
 export const SECTION_HEADER = 'lantern-section 1';
 export const SECTION_EXT = '.section';
 export const SECTION_ID = /^[a-z][a-z0-9-]*$/;
-const TOKEN = /^[A-Za-z0-9_$][\w$.:-]*$/;
+export const ITEM_TOKEN = /^[A-Za-z0-9_$][\w$.:-]*$/;
+const TOKEN = ITEM_TOKEN;
 const TYPE_TOKEN = /^[^\s@]+$/;
 const PLATFORM_LINE = /^#platform[ \t]+(\S+)[ \t]*$/;
 
 const REQUIRED = 'required';
 const OPTIONAL = 'optional';
+
+export const PRIMITIVES_SECTION = 'primitives';
+export const PRIM_KIND = 'prim';
+export const NOT_PRIM_KIND = 'notprim';
+export const GROUP_KIND = 'group';
+export const GROUP_PREFIX = 'in:';
+export const GROUPS_FROM = 6;
+export const IMPORTANCE = Object.freeze({ CORE: 'core', NORMAL: 'normal', NICHE: 'niche' });
+export const IMPORTANCE_WORDS = Object.freeze([IMPORTANCE.CORE, IMPORTANCE.NICHE]);
+export const IMPORTANCE_RANK = Object.freeze({ [IMPORTANCE.CORE]: 0, [IMPORTANCE.NORMAL]: 1, [IMPORTANCE.NICHE]: 2 });
 
 export const SCHEMA = {
     rbac: {
@@ -59,6 +70,11 @@ export const SCHEMA = {
     facts: {
         item: { args: ['id'], text: REQUIRED, extra: [{ suffix: 'note', text: OPTIONAL }] },
     },
+    [PRIMITIVES_SECTION]: {
+        [GROUP_KIND]: { args: ['id'], text: REQUIRED, uncited: true },
+        [PRIM_KIND]: { args: ['id'], text: REQUIRED, leveled: true, grouped: true, extra: [{ suffix: 'replaces', text: OPTIONAL }] },
+        [NOT_PRIM_KIND]: { args: ['id'], text: REQUIRED, grouped: true },
+    },
 };
 
 const SECTION_KEYS = { title: (type) => (type === 'facts' ? REQUIRED : OPTIONAL), intro: () => OPTIONAL };
@@ -76,10 +92,37 @@ export function listSectionFiles(root) {
         .sort();
 }
 
-function parseCite(token) {
+export function parseCite(token) {
     const hash = token.indexOf('#');
     const rawPath = hash === -1 ? token : token.slice(0, hash);
     return { token, path: decodePath(rawPath), symbol: hash === -1 ? null : token.slice(hash + 1) };
+}
+
+function itemForm(spec, kind) {
+    const flags = spec.flags ?? [];
+    const head = spec.args.map((a) => `<${a}>`).join(' ');
+    const tail = [spec.leveled ? `[${IMPORTANCE_WORDS.join('|')}]` : '', spec.grouped ? `[${GROUP_PREFIX}<group>]` : '', ...flags.map((f) => `[${f}]`)].filter(Boolean).join(' ');
+    return `${kind} ${head}${tail ? ` ${tail}` : ''}${spec.uncited ? '' : ' @ <path[#symbol]>...'}`;
+}
+
+function parseTail(spec, kind, words, where, errors) {
+    const form = itemForm(spec, kind);
+    let importance = null;
+    let group = null;
+    for (const word of words) {
+        if (IMPORTANCE_WORDS.includes(word) && !spec.leveled) {
+            errors.push(`${where}: "${kind}" has no importance, only a group; accepted form: ${form}`);
+        } else if (spec.leveled && IMPORTANCE_WORDS.includes(word) && importance === null && group === null) {
+            importance = word;
+        } else if (spec.grouped && word.startsWith(GROUP_PREFIX) && group === null) {
+            const id = word.slice(GROUP_PREFIX.length);
+            if (TOKEN.test(id)) group = id;
+            else errors.push(`${where}: "${word}" must name a group as ${GROUP_PREFIX}<group>; accepted form: ${form}`);
+        } else {
+            errors.push(`${where}: unexpected "${word}"; accepted form: ${form}`);
+        }
+    }
+    return { importance, group };
 }
 
 function parseItem(spec, kind, tokens, where, errors) {
@@ -87,10 +130,11 @@ function parseItem(spec, kind, tokens, where, errors) {
     const head = at === -1 ? tokens : tokens.slice(0, at);
     const citeTokens = at === -1 ? [] : tokens.slice(at + 1);
     const flags = spec.flags ?? [];
+    const tailed = Boolean(spec.leveled || spec.grouped);
     const positional = head.slice(0, spec.args.length);
     const extra = head.slice(spec.args.length);
-    if (positional.length < spec.args.length || (extra.length && !flags.length)) {
-        errors.push(`${where}: "${kind}" takes ${spec.args.map((a) => `<${a}>`).join(' ')}${flags.length ? ` [${flags.join('] [')}]` : ''} @ <path[#symbol]>...`);
+    if (positional.length < spec.args.length || (extra.length && !flags.length && !tailed)) {
+        errors.push(`${where}: "${kind}" takes ${itemForm(spec, kind).replace(/^\S+ /, '')}`);
         return null;
     }
     const args = {};
@@ -102,13 +146,22 @@ function parseItem(spec, kind, tokens, where, errors) {
         if (allowed && !allowed.includes(value)) errors.push(`${where}: ${name} "${value}" must be one of ${allowed.join(', ')}`);
         else if (!allowed && !(name === 'type' ? TYPE_TOKEN : TOKEN).test(value)) errors.push(`${where}: ${name} "${value}" is not a valid id`);
     }
-    for (const flag of extra) if (!flags.includes(flag)) errors.push(`${where}: unknown flag "${flag}" (allowed: ${flags.join(', ')})`);
-    if (!citeTokens.length) errors.push(`${where}: "${kind}" cites no file; add "@ <path[#symbol]>" — an item without evidence is not written`);
+    let importance = null;
+    let group = null;
+    if (tailed) ({ importance, group } = parseTail(spec, kind, extra, where, errors));
+    else for (const flag of extra) if (!flags.includes(flag)) errors.push(`${where}: unknown flag "${flag}" (allowed: ${flags.join(', ')})`);
+    if (spec.uncited) {
+        if (at !== -1) errors.push(`${where}: "${kind}" takes no citation; accepted form: ${itemForm(spec, kind)}`);
+    } else if (!citeTokens.length) {
+        errors.push(`${where}: "${kind}" cites no file; add "@ <path[#symbol]>" — an item without evidence is not written`);
+    }
     const keyArgs = (spec.key ?? spec.args).map((name) => args[name]);
     return {
         kind,
         args,
-        flags: extra.filter((f) => flags.includes(f)),
+        flags: tailed ? [] : extra.filter((f) => flags.includes(f)),
+        importance,
+        group,
         cites: citeTokens.map(parseCite),
         key: `${kind} ${keyArgs.join(' ')}`,
         where,
@@ -192,22 +245,41 @@ export function sectionSlots(section) {
 }
 
 export function loadSectionTexts(root, sections) {
-    const out = new Map();
-    for (const code of listLangs(root)) {
-        const files = new Map();
-        for (const section of sections) {
-            const file = sectionLangFile(section.id, code);
-            const abs = path.join(root, file);
-            if (fs.existsSync(abs)) files.set(section.id, { file, ...parseLangFile(fs.readFileSync(abs, 'utf8'), file) });
-        }
-        out.set(code, files);
-    }
-    return out;
+    return loadScopedTexts(root, sections.map((s) => s.id), sectionLangFile);
 }
 
-export function sectionText(texts, code, sectionId, key) {
-    const table = texts.get(code)?.get(sectionId)?.text;
-    return table && Object.hasOwn(table, key) && table[key] !== '' ? table[key] : null;
+export const sectionText = scopedText;
+
+export function checkCite(cite, where, byPath, readContent, errors) {
+    if (!byPath.has(cite.path)) {
+        errors.push(`${where}: cites ${cite.path}, which is not a mapped file`);
+        return;
+    }
+    if (cite.symbol === null) return;
+    if (!cite.symbol) errors.push(`${where}: empty #symbol after ${cite.path}`);
+    const content = readContent(cite.path);
+    if (content !== null && cite.symbol && !containsSymbol(content.toString('utf8'), cite.symbol)) {
+        errors.push(`${where}: symbol "${cite.symbol}" not found in ${cite.path}`);
+    }
+}
+
+function checkGroups(section, errors, warnings) {
+    const declared = section.items.filter((i) => i.kind === GROUP_KIND).map((i) => i.args.id);
+    const used = new Set();
+    for (const item of section.items) {
+        if (item.group === null) continue;
+        if (declared.includes(item.group)) used.add(item.group);
+        else errors.push(`${item.where}: group "${item.group}" is not declared; ${GROUP_PREFIX}<group> must name a declared group (${declared.join(', ') || 'none declared'}), declare it with "${GROUP_KIND} ${item.group}" and a label`);
+    }
+    if (!declared.length) {
+        const entries = section.items.filter((i) => i.kind === PRIM_KIND || i.kind === NOT_PRIM_KIND).length;
+        if (entries >= GROUPS_FROM) warnings.push(`${section.file}: ${entries} entries and no group declared; from ${GROUPS_FROM} entries on add "${GROUP_KIND} <id>" lines (3 to 8, each with a label) and ${GROUP_PREFIX}<group> on every ${PRIM_KIND}`);
+        return;
+    }
+    for (const item of section.items) {
+        if (item.kind === PRIM_KIND && item.group === null) warnings.push(`${item.where}: primitive "${item.args.id}" has no group; add ${GROUP_PREFIX}<group> (${declared.join(', ')})`);
+    }
+    for (const id of declared) if (!used.has(id)) warnings.push(`${section.file}: group "${id}" is used by no entry`);
 }
 
 function checkStructure(section, byPath, readContent, errors, warnings) {
@@ -231,18 +303,7 @@ function checkStructure(section, byPath, readContent, errors, warnings) {
             if (!statesOf.has(item.args.machine)) statesOf.set(item.args.machine, new Map());
             statesOf.get(item.args.machine).set(item.args.state, item);
         }
-        for (const cite of item.cites) {
-            if (!byPath.has(cite.path)) {
-                errors.push(`${item.where}: cites ${cite.path}, which is not a mapped file`);
-                continue;
-            }
-            if (cite.symbol === null) continue;
-            if (!cite.symbol) errors.push(`${item.where}: empty #symbol after ${cite.path}`);
-            const content = readContent(cite.path);
-            if (content !== null && cite.symbol && !containsSymbol(content.toString('utf8'), cite.symbol)) {
-                errors.push(`${item.where}: symbol "${cite.symbol}" not found in ${cite.path}`);
-            }
-        }
+        for (const cite of item.cites) checkCite(cite, item.where, byPath, readContent, errors);
     }
     for (const item of section.items) {
         const spec = schema[item.kind];
@@ -255,6 +316,7 @@ function checkStructure(section, byPath, readContent, errors, warnings) {
             if (!statesOf.get(item.args.machine)?.has(value)) errors.push(`${item.where}: ${arg} "${value}" is not a declared state of ${item.args.machine}`);
         }
     }
+    if (section.type === PRIMITIVES_SECTION) checkGroups(section, errors, warnings);
     if (section.type === 'rbac') {
         const cells = new Set(section.items.filter((i) => i.kind === 'cell').map((i) => `${i.args.role} ${i.args.res}`));
         const gaps = [];

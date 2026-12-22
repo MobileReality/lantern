@@ -1,0 +1,187 @@
+lantern-plan 1
+# primitives-and-adr
+#title Primitives and ADRs as part of the Lantern map
+#opened 2026-12-15
+
+#goal Agents keep a project's primitives and ADRs in .lantern/, written by two bundled skills, lantern-primitives and lantern-adr.
+#goal Delegates, the reviewer and plans get only the entries that cover what they touch.
+#goal Lantern lists them read-only, with search and a copy button, so a person can review them and hand one to an agent.
+
+#scope-in A primitives section type in .lantern/sections and ADR files in .lantern/adr/<slug>.adr
+#scope-in ADR: status proposed|accepted|deprecated|superseded <slug>; doing, why, date required; not-doing, revisit optional
+#scope-in Bundled skills lantern-primitives and lantern-adr; agents create, change and prune entries
+#scope-in One-time import of an existing docs/primitives.md and docs/adr/ into .lantern/
+#scope-in Delegate briefs, the reviewer and plan impact get only the entries that cover the touched files and features
+#scope-in PR records say which primitives a PR used, added or expanded and which ADRs it added or superseded
+#scope-in Read-only panel in Lantern: list, search by text, file or feature, copy button per entry
+#scope-in PRs target feat/primitives-and-adr and auto-merge there
+#scope-out Editing, approving or flagging entries from the app; agents write, the app only reads
+#scope-out Changes to the standalone primitives and domain-modeling skills, the pm-helper brain and umrskill
+#scope-out Numbered ADR file names; ordering comes from the date
+
+#impact area build-the-map The map gains a primitives section and ADR files, validated with the rest.
+#impact area agent-work Two new bundled skills, and delegates, the reviewer and plans read the entries.
+#impact area explore-the-map A read-only panel lists primitives and ADRs with search and copy.
+#impact area review-changes PR records and the review screen name the primitives and ADRs a PR used or added.
+#impact feature lantern-sections New primitives section type and the panel that lists the entries.
+#impact feature map-setup validate.mjs checks the primitives section and every ADR file.
+#impact feature map-sync sync.mjs pr records primitives and ADRs, and verify checks their ids.
+#impact feature skill-installer The bundle ships lantern-primitives and lantern-adr.
+#impact feature delegate-runs Briefs carry the entries that cover the task, and delegates report what they used.
+#impact feature planning Plan impact lists the primitives and ADRs that cover the seeds.
+#impact feature pull-requests PR records gain primitive and ADR lines.
+#impact feature review-screen The review screen shows the primitives and ADRs a PR used or added.
+#impact file skills/lantern-setup/scripts/sections.mjs Parses and validates the primitives section type.
+#impact file skills/lantern-setup/scripts/validate.mjs Runs the ADR checks with the rest of the map.
+#impact file skills/lantern-setup/references/format.md Documents the primitives section, .lantern/adr/ and the new PR lines.
+#impact file skills/lantern-setup/SKILL.md Setup offers the one-time import of docs/primitives.md and docs/adr/.
+#impact file src/main/lantern-sections.ts The app reads the primitives section.
+#impact file src/main/lantern-types.ts Types for primitives, ADRs and the PR lines that name them.
+#impact file test/lantern-sections.test.ts Tests reading the primitives section.
+#impact file test/helpers/lantern-sections.ts Builds primitives sections for tests.
+#impact file skills/lantern-setup/scripts/prs.mjs Validates the primitive and ADR lines in PR records.
+#impact file skills/lantern-sync/scripts/sync.mjs The pr command takes primitive and ADR options, and verify checks the ids exist.
+#impact file skills/lantern-sync/SKILL.md Tells the agent to record primitives and ADRs in the PR record.
+#impact file src/main/lantern-pr-parse.ts The app parses the primitive and ADR lines of a PR record.
+#impact file test/lantern-pr-parity.test.ts Pins skill and app parsing of the new PR lines together.
+#impact file scripts/lantern-bundle.mjs BUNDLE_SKILLS gains lantern-primitives and lantern-adr.
+#impact file test/lantern-bundle.test.ts Tests that both skills install.
+#impact file skills/lantern-code-reviewer/SKILL.md Blocks on a broken accepted ADR or a reinvented primitive, citing the entry.
+#impact file test/lantern-code-reviewer.test.ts Tests the new reviewer rule.
+#impact file skills/lantern-plan/scripts/plan-impact.mjs Prints the primitives and ADRs that cover the seeds.
+#impact file skills/lantern-plan-impact/SKILL.md Tells the planner to read those entries before writing stages.
+#impact file skills/lantern-delegate/SKILL.md The orchestrator puts the covering entries in the brief.
+#impact file skills/lantern-delegate/protocol.md The delegate reports primitives used, added or expanded and ADRs added.
+#impact file skills/lantern-delegate-complex/SKILL.md Same rule for Opus and Fable delegates.
+#impact file scripts/skill-test/fake-agent.mjs The fake delegate records a used primitive in its PR.
+#impact file src/renderer/lib/lanternsections/registry.ts Registers the primitives and ADR panels.
+#impact file src/renderer/lib/lanternsections/controller.ts Holds the search query and the copy action.
+#impact file src/renderer/lantern-sections.css Styles the list, search and copy button.
+#impact file src/renderer/lib/lanternreview.ts Shows the primitives and ADRs a PR used or added.
+#impact file test/e2e/app/renderer.ts The harness map gains primitives and ADRs.
+#impact file CLAUDE.md Points to .lantern/ for primitives after the import.
+#impact new skills/lantern-setup/scripts/adr.mjs Parses and validates .lantern/adr/<slug>.adr files.
+#impact new skills/lantern-setup/references/adr-format.md The ADR file format, statuses and the three-part test.
+#impact new test/lantern-adr-validate.test.ts Tests ADR validation in the skill.
+#impact new skills/lantern-setup/scripts/decisions.mjs Lists the primitives and ADRs that cover given files or features.
+#impact new test/lantern-decisions-query.test.ts Tests which entries cover which files and features.
+#impact new src/main/lantern-adr.ts The app loads every ADR file with its texts.
+#impact new test/lantern-adr.test.ts Tests loading ADRs in the app.
+#impact new skills/lantern-primitives/SKILL.md Agents find, add, expand and prune primitives in the map.
+#impact new skills/lantern-primitives/README.md What the skill is for, for people.
+#impact new skills/lantern-adr/SKILL.md Agents record, supersede and deprecate ADRs, and the three-part test gates new ones.
+#impact new skills/lantern-adr/README.md What the skill is for, for people.
+#impact new src/renderer/lib/lanternsections/primitives.ts Lists primitives with their files and a copy button.
+#impact new src/renderer/lib/lanternsections/adr.ts Lists ADRs with status, links and a copy button.
+#impact new src/renderer/lib/lanternsections/search.ts Filters entries by text, file or feature.
+#impact new test/lantern-decisions-panel.test.ts Tests the list, search and copy in jsdom.
+#impact new .lantern/sections/primitives.section This repo's primitives, imported from docs/primitives.md.
+
+#stage s1 Formats for primitives and ADRs
+#item s1.1 The skill validates a primitives section type in .lantern/sections
+#touch file skills/lantern-setup/scripts/sections.mjs
+#touch file skills/lantern-setup/references/format.md
+#accept validate.mjs fails on a primitive with no cited file or no when-to-use text and passes a valid section.
+#item s1.2 The skill validates ADR files in .lantern/adr/<slug>.adr
+#touch file skills/lantern-setup/scripts/validate.mjs
+#touch new skills/lantern-setup/scripts/adr.mjs
+#touch new skills/lantern-setup/references/adr-format.md
+#touch new test/lantern-adr-validate.test.ts
+#accept vitest run test/lantern-adr-validate.test.ts fails on a superseded ADR with no target and on a missing why.
+#question s1.q1 ADR texts in the .adr file itself, or in lang/<code>/adr/<slug>.json like sections? Default: lang, so translations work the same.
+#answer Marcin lang, so translations work the same
+
+#stage s2 Reading the entries
+#item s2.1 The app loads the primitives section and every ADR file
+#touch file src/main/lantern-sections.ts
+#touch file src/main/lantern-types.ts
+#touch file test/lantern-sections.test.ts
+#touch file test/helpers/lantern-sections.ts
+#touch new src/main/lantern-adr.ts
+#touch new test/lantern-adr.test.ts
+#accept vitest run test/lantern-adr.test.ts loads two ADRs, one superseded by the other, with their texts.
+#item s2.2 A script lists the primitives and ADRs that cover given files or features
+#touch new skills/lantern-setup/scripts/decisions.mjs
+#touch new test/lantern-decisions-query.test.ts
+#accept decisions.mjs --file <path> prints only entries citing that file or its feature, and no deprecated ADR.
+
+#stage s3 Skills and the read-only panel
+#item s3.1 lantern-primitives skill: find, add, expand and prune primitives, and import docs/primitives.md
+#touch new skills/lantern-primitives/SKILL.md
+#touch new skills/lantern-primitives/README.md
+#accept On a fixture with docs/primitives.md the skill writes a section that validate.mjs passes.
+#item s3.2 lantern-adr skill: record, supersede and deprecate ADRs, and import docs/adr/
+#touch new skills/lantern-adr/SKILL.md
+#touch new skills/lantern-adr/README.md
+#accept On a fixture with docs/adr/0001-x.md the skill writes .lantern/adr/x.adr that validate.mjs passes.
+#item s3.3 Lantern lists primitives and ADRs with search by text, file or feature and a copy button
+#touch file src/renderer/lib/lanternsections/registry.ts
+#touch file src/renderer/lib/lanternsections/controller.ts
+#touch file src/renderer/lantern-sections.css
+#touch new src/renderer/lib/lanternsections/primitives.ts
+#touch new src/renderer/lib/lanternsections/adr.ts
+#touch new src/renderer/lib/lanternsections/search.ts
+#touch new test/lantern-decisions-panel.test.ts
+#accept A jsdom test filters by a file path and copies the entry path, id and full text to the clipboard.
+#question s3.q1 Panel in the sections area under the graph, or in the Overview drawer? Default: sections area.
+#answer Marcin sections area
+
+#stage s4 Wiring into the bundle, PR records, reviewer and plans
+#item s4.1 The bundle installs lantern-primitives and lantern-adr
+#touch file scripts/lantern-bundle.mjs
+#touch file test/lantern-bundle.test.ts
+#accept vitest run test/lantern-bundle.test.ts installs both skills into a fresh project.
+#item s4.2 PR records name the primitives used, added or expanded and the ADRs added or superseded
+#touch file skills/lantern-setup/scripts/prs.mjs
+#touch file skills/lantern-sync/scripts/sync.mjs
+#touch file skills/lantern-sync/SKILL.md
+#touch file src/main/lantern-pr-parse.ts
+#touch file test/lantern-pr-parity.test.ts
+#accept The parity test parses the new lines the same in skill and app, and verify fails on an unknown id.
+#item s4.3 The reviewer blocks a change that breaks an accepted ADR or reinvents a primitive
+#touch file skills/lantern-code-reviewer/SKILL.md
+#touch file test/lantern-code-reviewer.test.ts
+#accept vitest run test/lantern-code-reviewer.test.ts finds the rule and that it cites the entry.
+#item s4.4 Plan impact prints the primitives and ADRs that cover the seeds
+#touch file skills/lantern-plan/scripts/plan-impact.mjs
+#touch file skills/lantern-plan-impact/SKILL.md
+#accept plan.mjs impact --file on a cited file prints the covering entry under its own heading.
+
+#stage s5 Delegates, PR review and this repo
+#item s5.1 Delegate briefs carry the covering entries and delegates report what they used
+#touch file skills/lantern-delegate/SKILL.md
+#touch file skills/lantern-delegate/protocol.md
+#touch file skills/lantern-delegate-complex/SKILL.md
+#touch file scripts/skill-test/fake-agent.mjs
+#accept The delegate e2e run records a used primitive in its PR record and the gate passes.
+#item s5.2 The review screen shows the primitives and ADRs a PR used or added
+#touch file src/renderer/lib/lanternreview.ts
+#touch file test/e2e/app/renderer.ts
+#accept The harness demo PR shows its primitive lines and copies an entry on click.
+#item s5.3 Move this repo's docs/primitives.md into the map, delete it and point CLAUDE.md at the map
+#touch file CLAUDE.md
+#touch new .lantern/sections/primitives.section
+#accept validate.mjs --settled passes, docs/primitives.md is gone and CLAUDE.md names .lantern/sections/primitives.section.
+#item s5.4 Setup migrates docs/primitives.md and docs/adr/ in other projects into the map
+#touch file skills/lantern-setup/SKILL.md
+#accept On a fixture with docs/primitives.md and docs/adr/, setup moves both into .lantern/, deletes them and repoints CLAUDE.md.
+#question s5.q1 Delete docs/primitives.md after the import, or keep it? Default: delete, one source of truth.
+#answer Marcin delete, one source of truth, and prepare a migration process for other projects that already have primitives
+
+#risk Briefs grow with every entry: put in only the entries that cover the touched files, with a cap per brief.
+#risk Agents add too many entries: the three-part test in lantern-adr, and the reviewer flags needless ones.
+#risk A refactor leaves entries citing removed files: validate fails on them, so lantern-sync fixes them in the same PR.
+#risk lantern-types.ts and format.md change in several stages: stages run in order, never in parallel.
+#risk Codex gets neither skill: they stay Claude-only until the Codex list is extended on purpose.
+
+#approved title Marcin 2026-12-15 f9081070e134
+#approved goal Marcin 2026-12-15 46631fc48ceb
+#approved scope Marcin 2026-12-15 1b9f7403d6bb
+#approved impact Marcin 2026-12-15 0edced5aff81
+#approved s1 Marcin 2026-12-15 933c2a8ec0cb
+#approved s2 Marcin 2026-12-15 61a9d2e8b4ff
+#approved s3 Marcin 2026-12-15 03aa764849a9
+#approved s4 Marcin 2026-12-15 3a65636b9957
+#approved s5 Marcin 2026-12-15 290a8b174718
+#approved risks Marcin 2026-12-15 9aa34d6f90d7
+#approved plan Marcin 2026-12-15

@@ -32,6 +32,8 @@ import { browserStore } from './lanternpanewidths';
 import { browserRegionStore, createRegions } from './lanternregions';
 import { mountRegionTools } from './lanternregiontools';
 import { mountSections } from './lanternsections/controller';
+import { decisionsIn } from './lanternsections/registry';
+import { decisionListBlock, decisionListItems, decisionReturn } from './lanterndecisionlist';
 import { isSelectable, mountPrStrip } from './lanternprs';
 import { fillDescriptions } from './lanternprdescribe';
 import { prHeadHtml, prMarks, prPanelHtml, reviewSequence } from './lanternprpanel';
@@ -300,6 +302,8 @@ function mountLanternView(root: HTMLElement, initial: LanternMap, opts: ViewOpti
     stores: fixStores,
     language: () => source.language.code,
     order: reviewOrder,
+    decisions: decisionItems,
+    openDecision,
     read: opts.readPrFacts,
     readDiff: diffCache?.read,
     readFile: opts.readPrFile,
@@ -347,6 +351,21 @@ function mountLanternView(root: HTMLElement, initial: LanternMap, opts: ViewOpti
     } },
     opts.section ?? '',
   );
+
+  function decisionItems(pr: LanternPr) {
+    return pr.primitives?.length || pr.adrs?.length ? decisionListItems(pr, decisionsIn(data, '', new Set(data.nodes.map((n) => n.path)))) : [];
+  }
+
+  function openDecision(key: string, from: HTMLElement) {
+    sections.openDecision(key, decisionReturn(root, from));
+  }
+
+  function drawDecisions(pr: LanternPr) {
+    const slot = side.querySelector<HTMLElement>('[data-decisions-slot]');
+    const block = decisionListBlock(decisionItems(pr), { pr: pr.id, place: 'side', open: openDecision });
+    if (block) slot?.replaceChildren(block);
+    else slot?.remove();
+  }
 
   function openCode(path: string, symbol: string) {
     if (opts.readFile) openCodeModal(root, opts.readFile, path, symbol, undefined, undefined, opts.readSemantic);
@@ -1344,7 +1363,10 @@ function mountLanternView(root: HTMLElement, initial: LanternMap, opts: ViewOpti
         guidePane.show(pr, { stops: macroStops, at: guideAt, marked: pickedNow()?.files });
         side.querySelector('.lt-side-list')?.append(guidePane.el);
       }
-      if (pr) drawDescription(pr);
+      if (pr) {
+        drawDescription(pr);
+        drawDecisions(pr);
+      }
       regionTools.attachList();
       return;
     }
@@ -1360,7 +1382,10 @@ function mountLanternView(root: HTMLElement, initial: LanternMap, opts: ViewOpti
       guidePane.show(pr, { stops, at: guideAt, marked: pickedNow()?.files });
       side.append(guidePane.el);
     }
-    if (pr) drawDescription(pr);
+    if (pr) {
+      drawDescription(pr);
+      drawDecisions(pr);
+    }
     if (pr && filters.only) {
       const template = document.createElement('template');
       template.innerHTML = statsHtml(sideContext());

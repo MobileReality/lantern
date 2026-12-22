@@ -9,7 +9,7 @@
   "plan-gate.mjs": "Opens the planning gate only when the map validates as settled and the planning skills are installed",
   "plan-git.mjs": "Derives a pull request's or a local branch record's merged, open or closed state from git the way the app does, and finds records on remote branches",
   "plan-handoff.mjs": "Decides which plan items to give to delegates next, or which questions to ask first, and summarises the next step",
-  "plan-impact.mjs": "Computes dependents, dependencies, two hops out by default, and their feature and area counts from the map's relations",
+  "plan-impact.mjs": "Computes dependents, dependencies, two hops out by default, and their feature and area counts from the map's relations, and lists the primitives and ADRs that cover the seeds",
   "plan-io.mjs": "Resolves, reads and writes plan files, refusing a write that would not parse back",
   "plan-links.mjs": "Collects the pull request records, and the local records of branches with no pull request, that tick a plan's items, from the tree and the remote branches, with their states",
   "plan-map.mjs": "Loads the map's records, features, areas and relation indexes that the plan scripts query",

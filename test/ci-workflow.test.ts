@@ -17,7 +17,7 @@ const JOBS = new Map(
 );
 const runStepsOf = (job: string) => [...(JOBS.get(job) ?? '').matchAll(/^\s*-?\s*run:\s*(.+?)\s*$/gm)].map((match) => match[1]);
 const USES_ALLOWED = /^(actions\/checkout|pnpm\/action-setup|actions\/setup-node|actions\/upload-artifact)@/;
-const E2E_SCRIPTS = ['test:integrations:e2e', 'test:tray:e2e', 'test:pr-host:e2e', 'test:skills:e2e'];
+const E2E_SCRIPTS = ['test:integrations:e2e', 'test:tray:e2e', 'test:pr-host:e2e', 'test:skills:e2e', 'test:decisions:e2e', 'test:pr-review:e2e'];
 const E2E_XVFB = 'xvfb-run -a --server-args="-screen 0 1920x1080x24"';
 const E2E_ALLOWED_RUN = [/^pnpm install --frozen-lockfile$/, /^sudo apt-get (update|install -y --no-install-recommends [\w .+-]+)$/, /^sudo sysctl -w kernel\.apparmor_restrict_unprivileged_userns=0$/];
 
@@ -99,6 +99,10 @@ describe('ci workflow, e2e job', () => {
     expect(job).toMatch(/^ {4}env:\s*\n {6}LANTERN_GRAPH_VISIBLE: "1"\n {6}LANTERN_HARNESS_VISIBLE: "1"\n {4}steps:/m);
   });
 
+  it('checks out the whole history, which tells the real pull requests of the review suite apart as merged', () => {
+    expect(JOBS.get('e2e')).toMatch(/uses: actions\/checkout@[^\n]+\n\s+with:\n\s+fetch-depth: 0\n/);
+  });
+
   it('runs only scripts that exist in package.json', () => {
     for (const script of E2E_SCRIPTS) expect(PACKAGE.scripts[script]).toMatch(/^playwright test /);
   });
@@ -134,7 +138,7 @@ describe('ci workflow, windows tests', () => {
     expect(shard).toMatch(/^\s+runs-on:\s*windows-2022\s*$/m);
     expect(shard).toMatch(/^\s+shard:\s*\[1, 2, 3, 4\]\s*$/m);
     expect(shard).toMatch(/fail-fast:\s*false/);
-    expect(runStepsOf('test-windows-shard')).toContain('pnpm run test --shard=${{ matrix.shard }}/4 --reporter=default --reporter=json --outputFile.json=${{ runner.temp }}/vitest-shard.json');
+    expect(runStepsOf('test-windows-shard')).toContain('pnpm run test --shard=${{ matrix.shard }}/4 --reporter=default --reporter=github-actions --reporter=json --outputFile.json=${{ runner.temp }}/vitest-shard.json');
   });
 
   it('keeps one job named exactly test (windows-2022) that needs every shard and fails unless all of them succeeded', () => {

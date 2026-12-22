@@ -1,0 +1,23 @@
+lantern-facts 1
+# 229
+#title ci: run the Decisions panel and PR review e2e suites
+#url https://github.com/MobileReality/lantern/pull/229
+#branch chore/ci-decisions-pr-review-e2e
+#base e8620e790ef7dcaf0246fb097febb9ad6adf31fb
+#head 4c3a92514f0ce68b3c43bcda15887d9e1b2cb0f7
+#purpose CI now runs the Decisions panel and pull request review e2e suites.
+
+fact + ci.e2e-decisions-pr-review config domain ticket ci partial
+#say A pull request that breaks the Decisions panel or the pull request review screen fails the e2e check.
+#why Both suites passed only when someone ran them by hand, so breakage reached review unnoticed.
+#gap Whether both suites pass on the Linux runner is only seen in this PR's own e2e run.
+@ .github/workflows/ci.yml#"test:decisions:e2e"
+@ .github/workflows/ci.yml#"test:pr-review:e2e"
+@test test/ci-workflow.test.ts#E2E_SCRIPTS
+
+fact ~ ci.docs-list-suites config domain convention docs
+#say The docs that list what CI runs name the Decisions panel and pull request review suites.
+#was They listed integrations, tray, pull request host state and skills only.
+#why A doc listing the e2e suites must match the workflow.
+@ CONTRIBUTING.md#xvfb-run
+@ README.md#Playwright

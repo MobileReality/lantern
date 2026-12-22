@@ -1,0 +1,67 @@
+lantern-pr 1
+# 211
+#title Show a PR's primitives and decisions on the review screen
+#url https://github.com/MobileReality/lantern/pull/211
+#branch feat/pr-decisions-row
+#base feat/primitives-and-adr
+#opened 2026-12-15
+#head 396ebf0dc769e3271889e99f330ada0264c91020
+#describe what The review pane shows one compact row of the primitives and decisions the pull request records, each with verb, id, one sentence, the full text on hover and a Copy that writes the Decisions panel's text.
+#describe what An id the map lacks reads as not in the map and has nothing to copy.
+#describe before The record's primitive and decision lines were parsed but shown nowhere.
+#describe after The row sits above the diff; the demo pull request shows a used primitive and an added decision.
+#describe verified typecheck, the full test run and the pr-review e2e specs are green, with a new jsdom test and a new Playwright spec.
+#plan primitives-and-adr s5.2
++ src/renderer/lib/lanterndecisionrow.ts
++ test/e2e/pr-review-decisions.spec.ts
++ test/lantern-decision-row.test.ts
+~ package.json
+~ src/renderer/lantern-guide.css
+~ src/renderer/lib/lanternreview.ts
+~ src/renderer/lib/lanternsections/adr.ts
+~ src/renderer/lib/lanternsections/primitives.ts
+~ src/renderer/lib/lanternsections/search.ts
+~ src/renderer/lib/lanternview.ts
+~ test/e2e/app/renderer.ts
+#order src/renderer/lib/lanterndecisionrow.ts
+#order src/renderer/lib/lanternsections/search.ts
+#order src/renderer/lib/lanternsections/primitives.ts
+#order src/renderer/lib/lanternsections/adr.ts
+#order src/renderer/lib/lanternreview.ts
+#order src/renderer/lib/lanternview.ts
+#order src/renderer/lantern-guide.css
+#order test/lantern-decision-row.test.ts
+#order test/e2e/app/renderer.ts
+#order test/e2e/pr-review-decisions.spec.ts
+#order package.json
+#story A reviewer sees what the PR leaned on
+#step actor A reviewer
+#step action opens a pull request in review
+#file src/renderer/lib/lanternview.ts
+#step subject its recorded primitives and decisions
+#file src/renderer/lib/lanterndecisionrow.ts
+#file src/renderer/lib/lanternreview.ts
+#below interaction Reads one sentence per entry and hovers for the full text
+#file src/renderer/lantern-guide.css
+#below interaction Copies an entry to paste into an agent chat
+#file test/e2e/pr-review-decisions.spec.ts
+#below consequence The record's primitive and decision lines showed nowhere => They sit in one row above the diff
+#guide The review screen now shows the primitives and decisions a pull request recorded, in one row with a copy for each.
+#risk low Read-only UI addition; parsing, skills and the Decisions panel behave as before.
+#gstep careful The row and its lookup
+#gwhy Everything else calls this: it matches each recorded id to the map and decides what the row says and copies.
+#ghunk src/renderer/lib/lanterndecisionrow.ts
+#ghunk src/renderer/lib/lanternsections/search.ts
+#ghunk src/renderer/lib/lanternsections/primitives.ts
+#ghunk src/renderer/lib/lanternsections/adr.ts
+#gstep skim Show it in the review pane
+#gwhy Hands the resolved entries to the pane, paints them under the header and styles the row.
+#ghunk src/renderer/lib/lanternreview.ts
+#ghunk src/renderer/lib/lanternview.ts
+#ghunk src/renderer/lantern-guide.css
+#gstep skim The demo and the checks
+#gwhy The demo pull request gains a used primitive and an added decision, and the tests prove the row, the hover and the copy.
+#ghunk test/e2e/app/renderer.ts
+#ghunk test/lantern-decision-row.test.ts
+#ghunk test/e2e/pr-review-decisions.spec.ts
+#ghunk package.json

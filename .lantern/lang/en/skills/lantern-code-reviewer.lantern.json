@@ -1,6 +1,6 @@
 {
   "text": {
     "README.md": "Records the reviewer's origin, model choice and how it works from the conventions the project has linked",
-    "SKILL.md": "Reviews a change against the conventions the project has linked, requires only lantern-no-comments, and ends with a machine-readable verdict"
+    "SKILL.md": "Reviews a change against the conventions the project has linked, requires only lantern-no-comments, blocks a change that breaks an accepted decision or reinvents a primitive, notes a shared capability added with neither a primitive nor a reason, and ends with a machine-readable verdict"
   }
 }

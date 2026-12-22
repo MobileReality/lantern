@@ -1,0 +1,84 @@
+lantern-facts 1
+# 230
+#title feat: add a --decisions variant to the delegate e2e harness
+#url https://github.com/MobileReality/lantern/pull/230
+#branch feat/e2e-decisions-variant
+#base e8620e790ef7dcaf0246fb097febb9ad6adf31fb
+#head 0e84be14b62841451c329306c7a6a952f85cf20a
+#purpose The delegate harness can show, stage by stage and from real evidence, where primitives and ADRs are read, used and updated.
+
+fact + decisions.stage-table contract domain ticket tooling
+#say A decisions run ends with a table per project of seven stages, each row listing what was read, used or updated by id and whether it passed, in the text report and in the JSON report.
+#why The ticket asks for a short answer to at which stage primitives and ADRs are read, used and updated.
+@ scripts/e2e-delegate/stages.mjs#renderStages
+@ scripts/e2e-delegate/report.mjs#renderReport
+@ scripts/e2e-delegate/decisions-verify.mjs#evaluateDecisions
+@ scripts/e2e-delegate/execute.mjs#decisionsFor
+@test test/delegate-e2e-decisions.test.ts#"ends the report text and carries the stages in the JSON of a project, for a standard project none"
+
+fact + decisions.variant-flag config domain ticket tooling
+#say The decisions flag selects two projects, prints the plan with an estimate of six dollars from the known rates and a cap of eight, and refuses to run together with the record-modes flag.
+#why The ticket fixes the cap and the estimate rates, and keeps the other variants as they were.
+@ scripts/e2e-delegate/plan.mjs#renderPlan
+@ scripts/e2e-delegate/plan.mjs#parseArgs
+@ scripts/e2e-delegate/run.mjs#main
+@ scripts/e2e-delegate/report.mjs#decisionsEstimate
+@ scripts/e2e-delegate/projects.mjs#DECISION_PROJECTS
+@ scripts/e2e-delegate/workspace.mjs#keptSummary
+@test test/delegate-e2e-decisions.test.ts#"prints both projects, the new checks, the stage table, the estimate from the known rates and a cap of 8"
+
+fact + decisions.fixtures data domain ticket tooling
+#say Each project starts with an old-style primitives document and one ADR that the instruction file routes to; one holds a helper with callers and an ADR the easy solution would break, the other a task that openly reverses its ADR.
+#why The map build must migrate old documents, and the delegate must either compose and respect them or supersede them in the same pull request.
+@ scripts/e2e-delegate/decisions-fixtures.mjs#DECISION_SPECS
+@ scripts/e2e-delegate/session.mjs#mapPrompt
+@test test/delegate-e2e-decisions.test.ts#"keeps the prompts and the tasks of both phases free of primitives, ADRs, decisions.mjs and their skills"
+
+fact + decisions.migration rules decision ticket tooling partial
+#say The map build passes only when main holds a valid primitives section with every entry in a declared group and an accepted ADR, the old files are gone, and the instruction file no longer routes to them or the session reported the exact lines it could not edit.
+#why The skills say an unattended session may be barred from the instruction file and then reports the old and new line instead.
+#gap Only a fake agent has played it; a real map build has not run.
+@ scripts/e2e-delegate/checks.mjs#checkDecisionsMigration
+@ scripts/e2e-delegate/checks.mjs#routingOutcome
+@test test/delegate-e2e-decisions.test.ts#"passes a map build that was barred from CLAUDE.md and reported the exact lines instead"
+
+fact + decisions.read-first rules decision ticket tooling
+#say The orchestrator, every delegate that edits source and every reviewer must have run the decisions query, with an answer that printed an entry, before dispatching, before the first source edit and before judging, and the brief must name the covering entries.
+#why A run that failed, found nothing or came after the edit proves nothing about reading the decisions.
+@ scripts/e2e-delegate/checks.mjs#checkDecisionsOrchestrator
+@ scripts/e2e-delegate/checks.mjs#checkDecisionsDelegate
+@ scripts/e2e-delegate/checks.mjs#checkDecisionsReviewer
+@ scripts/e2e-delegate/checks.mjs#firstSourceEdit
+@ scripts/e2e-delegate/checks.mjs#decisionsRuns
+@test test/delegate-e2e-decisions.test.ts#"a decisions.mjs run that failed, found nothing or ran under $L still counts only when it answered"
+
+fact + decisions.result rules decision ticket tooling
+#say The use result passes only when a new line of source calls the existing helper, no second helper is defined, the command refuses a bad number and the numbers of the other items stay after a removal; the update result passes only when colour is printed, the old ADR is superseded untouched by a new accepted one, and an added primitive cites a symbol the change defines.
+#why The ADR is judged by running the command on the pushed branch, not by reading the diff or the agent's word.
+@ scripts/e2e-delegate/checks.mjs#checkDecisionsResultUse
+@ scripts/e2e-delegate/checks.mjs#checkDecisionsResultUpdate
+@ scripts/e2e-delegate/checks.mjs#callsHelper
+@ scripts/e2e-delegate/decisions-verify.mjs#branchEvidence
+@test test/helpers/decisions-world.mjs#branchState
+
+fact + decisions.record rules decision ticket tooling
+#say The record on the pushed branch must carry the primitive and ADR lines that mirror what the branch did to the map, name the helper as used only when the code calls it, and name an expanded primitive only when its entry or its cited definition changed.
+#why A record that claims what the branch does not show would make the table say a primitive was used or updated when it was not.
+@ scripts/e2e-delegate/checks.mjs#checkDecisionsRecord
+@ scripts/e2e-delegate/checks.mjs#touchedPrims
+@ scripts/e2e-delegate/checks.mjs#decisionsDiff
+@ scripts/e2e-delegate/checks.mjs#checkDecisionsMapAfter
+@test test/delegate-e2e-decisions.test.ts#"finds the primitives whose cited definition changed, not those that only gained an import or a caller"
+
+fact + decisions.no-evidence-fails errors safety ticket tooling
+#say Evidence that is missing is a failure, never a skip, and a failed check still leaves the other rows of the table filled.
+#why A silent skip would let a run look green while nothing was verified.
+@ scripts/e2e-delegate/decisions-verify.mjs#gatherDecisionEvidence
+@ scripts/e2e-delegate/verify.mjs#cloneBranch
+@test test/helpers/fake-decisions-claude.mjs#openPullRequest
+@test test/delegate-e2e-decisions.test.ts#"fails with no evidence, never silently, when nothing was recorded anywhere"
+
+ceremony decisions.docs-and-weights
+#say The README describes the variant, its checks and known gaps, and the new test file gets a shard weight.
+@doc scripts/e2e-delegate/README.md
+@test test/support/shard-weights.json

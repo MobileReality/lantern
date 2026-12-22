@@ -3,7 +3,7 @@
 - Created: 2026-10-26, in the Lantern repo (`skills/lantern-plan/`, the source of truth; the app bundles it)
 - Based on: the `lantern-plan 1` plan format (`../lantern-setup/references/format.md`, "Plans") and the
   `lantern-pr 1` records that tick its items; Node >= 18, no dependencies. Reuses `lantern-setup`'s
-  `scripts/lib.mjs`, `areas-file.mjs`, `cli-args.mjs`, `shell.mjs` and `prs.mjs` (imported) and `validate.mjs`
+  `scripts/lib.mjs`, `areas-file.mjs`, `cli-args.mjs`, `shell.mjs`, `prs.mjs` and `decisions.mjs` (imported) and `validate.mjs`
   (run), so the sibling `lantern-setup` skill must sit beside it. The one piece both skills need, the `#plan`
   record pattern (`PLAN_REF`) with the slug and item patterns, the plans folder and the ISO date check, lives
   in `lantern-setup/scripts/plan-ref.mjs`, and `plan-format.mjs` re-exports it, so the dependency runs one way.

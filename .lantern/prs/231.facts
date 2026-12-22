@@ -1,0 +1,44 @@
+lantern-facts 1
+# 231
+#title fix: one groups rule and an added primitive for the decisions e2e
+#url https://github.com/MobileReality/lantern/pull/231
+#branch fix/decisions-e2e-causes
+#base 0f92925ec1efd655beae623a7426639af31944d1
+#head 0a7a5ac34bb3a27e5bce59a0553ff054cda2b5f3
+#purpose Groups follow one rule in primitives sections, and the decisions update check needs an added primitive on a new shared capability.
+
+fact ~ groups.small-section-free rules domain ticket skills
+#say A primitives section with fewer than 6 entries needs no groups; from 6 entries on a section that declares none gets a warning naming the count and the form to add, never a failure.
+#was Groups were optional in practice and the validator was silent about a large section with none.
+#why Two live sessions with the same two entries did different things; one threshold removes the guess.
+@ skills/lantern-setup/scripts/sections.mjs#checkGroups
+@doc skills/lantern-primitives/SKILL.md
+@doc skills/lantern-primitives/README.md
+@doc skills/lantern-setup/references/format.md
+@test test/lantern-primitive-levels.test.ts#"needs no groups below 6 entries, and warns from 6 on, naming the count and the form to add"
+
+fact ~ groups.harness-same-threshold rules domain ticket tooling
+#say The decisions harness requires declared groups and a group on every entry only from the same threshold the validator warns from.
+#was Every map had to declare 1 to 8 groups.
+#why The live check failed a correct two-entry map the skill itself said needs no groups.
+@ scripts/e2e-delegate/checks.mjs#checkDecisionsMigration
+@test test/delegate-e2e-decisions.test.ts#"migration takes a small section with no groups and a six-entry one only with groups, at the threshold the validator warns from"
+
+fact ~ update.needs-added-primitive rules domain ticket tooling
+#say The update scenario asks for colour in the list and a red error, and passes only with an added primitive that cites a new symbol the diff calls at least twice; an expanded one is accepted beside it when its cited definition changed.
+#was An expanded entry had to cite a symbol the diff newly defined, so expanding render in place was rejected, and the task never needed an added primitive.
+#why A correct result failed the first live run, and the task could be solved without recording anything by the skill's own test.
+@ scripts/e2e-delegate/checks.mjs#checkDecisionsResultUpdate
+@ scripts/e2e-delegate/checks.mjs#sharedSymbols
+@ scripts/e2e-delegate/decisions-verify.mjs#evaluateDecisions
+@ scripts/e2e-delegate/decisions-fixtures.mjs#UPDATE_TASK
+@doc scripts/e2e-delegate/README.md
+@test test/helpers/decisions-world.mjs#COLOUR_CLI
+@test test/delegate-e2e-decisions.test.ts#"fails when the only entry is an expanded one, even one whose cited definition really changed (the shape of the first live run)"
+
+fact ~ protocol.adr-slug contract domain ticket skills partial
+#say The delegate protocol says the slug of superseded is the old ADR's and of added the new ADR's.
+#was The protocol did not say which slug each flag takes.
+#why A live delegate got it right but nothing stated it.
+#gap No test pins the wording.
+@ skills/lantern-delegate/protocol.md

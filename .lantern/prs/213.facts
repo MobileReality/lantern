@@ -1,0 +1,38 @@
+lantern-facts 1
+# 213
+#title Delegates read and record primitives and ADRs
+#url https://github.com/MobileReality/lantern/pull/213
+#branch feat/delegate-primitives-adr
+#base 8a8c9f597ce3e41dffa9b907c6a42ff22c118e5c
+#head 62787083786f39818e2d244aedcf836cc0061deb
+#purpose Delegates look up and compose the project's primitives and ADRs and say which they used.
+
+fact ~ delegate.looks-up-decisions rules domain ticket skills partial
+#say A delegate asks what the project already decided for the files it changes before writing a helper, and composes a listed primitive instead of its own.
+#was A delegate was told to leave the primitives map alone and only compose what it named.
+#why Agents now keep primitives and ADRs themselves, so the delegate has to find them first.
+#gap No test reads the skill text for this rule.
+@ skills/lantern-delegate/protocol.md#decisions.mjs
+@ skills/lantern-delegate/SKILL.md#decisions.mjs
+@doc skills/lantern-delegate-complex/SKILL.md#Primitives and ADRs.
+
+fact + delegate.records-use contract domain ticket skills
+#say A delegate's pull request record names each primitive it used, added or expanded and each ADR it added or superseded.
+#why A person reviewing the pull request can then see which building blocks the change leaned on.
+@ skills/lantern-delegate/protocol.md#What you used:
+@test test/lantern-delegate-delivery-flow.test.ts#a record naming a primitive the map lacks is red under every delivery, and the good run records the one it used
+
+fact + e2e.checks-primitive-recorded errors safety agent tooling
+#say When the map holds a primitive, the delegate run fails unless its record names one of them, and a record naming an id the map lacks fails verify.
+#why Without the check a delegate could skip recording what it used and the run would stay green.
+@ scripts/e2e-delegate/checks.mjs#checkPrimitiveRecorded
+@ scripts/e2e-delegate/verify.mjs#primitiveChecks
+@test test/lantern-delegate-delivery-flow.test.ts#a record naming a primitive the map lacks is red under every delivery, and the good run records the one it used
+@doc scripts/e2e-delegate/README.md#primitive-recorded
+
+fact + fake.records-fixture-primitive effects domain agent tooling
+#say The offline fake delegate maps a fixture with one primitive and records it as used, or records an id the map lacks when run in the unknown-primitive mode.
+#why The delegate checks need both a passing and a failing primitive record to prove the gate can go red.
+@ scripts/skill-test/fake-agent.mjs#writePrimitive
+@ scripts/skill-test/fake-agent.mjs#UNKNOWN_PRIMITIVE
+@ scripts/skill-test/run.mjs#UNKNOWN_PRIMITIVE

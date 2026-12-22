@@ -1,0 +1,45 @@
+lantern-facts 1
+# 219
+#title fix: decisions review follow-ups
+#url https://github.com/MobileReality/lantern/pull/219
+#branch fix/decisions-review-followups
+#base f90c17bdb7285726153be417dd656dcf6841d964
+#head 089a1cf8506f98d60601f9ed3bf83b4819c8a0a8
+#purpose An unreadable ADR folder now produces a warning, and the decisions panel reads its words from the message catalogue.
+
+fact ~ adr.unreadable-folder-warns errors safety ticket app
+#say When the decisions folder exists but cannot be read, the map loads with a warning that names it; a missing folder stays silent.
+#was An unreadable decisions folder was treated like an absent one, with no warning.
+#why The review follow-up asked that a permission error or a file in the folder's place stop being ignored silently.
+@ src/main/lantern-adr.ts#loadAdrs
+@test test/lantern-adr.test.ts#"warns when a file stands where the ADR folder should be, and still loads the map"
+
+fact ~ decisions.patterns-single-home contract decision ticket app partial
+#say Primitive ids and ADR slugs are checked by one pattern each, shared by the pull request parser and the ADR loader.
+#was Each parser kept its own copy of the pattern.
+#why Two copies could drift and accept different names.
+#gap No test pins that the two parsers share the pattern.
+@ src/shared/lantern-kinds.ts#ADR_SLUG
+@ src/main/lantern-pr-parse.ts#ADR_LINE
+@ src/main/lantern-sections.ts#loadSections
+
+fact ~ decisions.panel-text-catalogue effects decision convention app partial
+#say The decisions panel and the pull request decisions row show their labels and tips from the message catalogue, with the same English text.
+#was The labels and tips were typed into each file.
+#why Other panels already read their words from the catalogue, and the follow-up asked the decisions panel to do the same.
+#gap Tests check the text through the row and panel, not that each string comes from the catalogue.
+@ src/shared/lang/en/messages.json#decisions
+@ src/renderer/lib/lanterndecisionrow.ts#itemOf
+@ src/renderer/lib/lanternsections/common.ts#entryHtml
+@ src/renderer/lib/lanternsections/primitives.ts#copyBody
+@ src/renderer/lib/lanternsections/adr.ts#copyBody
+@ src/renderer/lib/lanternsections/search.ts#decisionsBody
+
+ceremony alias-imports
+#say Section renderers import main-process types through the @main alias.
+@ src/renderer/lib/lanternsections/controller.ts
+@ src/renderer/lib/lanternsections/db.ts
+@ src/renderer/lib/lanternsections/facts.ts
+@ src/renderer/lib/lanternsections/rbac.ts
+@ src/renderer/lib/lanternsections/registry.ts
+@ src/renderer/lib/lanternsections/states.ts

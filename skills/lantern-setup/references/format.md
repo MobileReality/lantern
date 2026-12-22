@@ -29,6 +29,7 @@ direction, `|` before free text and the first `#` line as the description. The u
       areas.json            area descriptions (see Areas)
       sections/rbac.json    section texts (see Sections)
   sections/                 optional, project-wide sections (see Sections)
+  adr/                      optional, one .adr file per decision (see adr-format.md)
   prs/
     24.pr                   optional, one record per pull request (see Pull requests)
     dismissed               optional, ids of dismissed pull requests (see Pull requests)
@@ -359,8 +360,8 @@ res cancel-order @ src/api/routes.ts#cancelOrder
 cell manager cancel-order allow @ src/api/guards.ts#requireRole
 ```
 
-- **Line 1** `lantern-section 1`; **the first `#` line** is the type — `rbac`, `states`, `db` or
-  `facts` (anything else fails). An optional `#platform <id>` line scopes the section to one
+- **Line 1** `lantern-section 1`; **the first `#` line** is the type — `rbac`, `states`, `db`,
+  `facts` or `primitives` (anything else fails). An optional `#platform <id>` line scopes the section to one
   platform (Platforms); without it the section belongs to all. Like map files, sections record no
   model; an older `#model` line is ignored.
 - **Item** — `<kind> <args…> @ <path[#symbol]> [<path[#symbol]>…]`. Every item cites at least
@@ -385,10 +386,26 @@ cell manager cancel-order allow @ src/api/guards.ts#requireRole
 | | `rel` | `<e> <field> ref\|fk\|embed <target>` | `rel <e> <field> <target>` | optional |
 | | `own` | `<e>` | — | none; cites the repository files that own it |
 | `facts` | `item` | `<id>` | `item <id>`, `item <id> note` | item required, note optional |
+| `primitives` | `group` | `<id>` | `group <id>` | required — the label a person reads ("Tests"); takes no citation |
+| | `prim` | `<id> [core\|niche] [in:<group>]` | `prim <id>`, `prim <id> replaces` | prim required — when to use it, one line; replaces optional — what it replaces |
+| | `notprim` | `<id> [in:<group>]` | `notprim <id>` | required — why it is named but not a primitive |
 
 - **References** — a `cell` names a declared `role` and `res`; a `state` or `tr` a declared
   `machine`, and `tr`'s `from`/`to` states of that machine; `field`, `rel` (both ends) and `own` a
   declared `entity`. Order inside the file is free. A key used twice fails.
+- **Primitive groups and importance** (`primitives` sections only; both parts are optional, so a section
+  without them still validates and loads; a section with fewer than 6 entries, `prim` plus `notprim`, needs no
+  groups, and from 6 entries on it declares them and gives every `prim` one). `group <id>` declares a group and takes no citation; the order
+  of the `group` lines is the order a reader sees the groups in, and its text `group <id>` is the short
+  label for a person. `prim <id> [core|niche] [in:<group>] @ <path[#symbol]>…`: the importance word comes
+  first, then the group, either may be left out, and no word means the normal level (`normal` is never
+  written). `notprim <id> [in:<group>] @ …` takes a group and never an importance. `in:` must name a
+  declared group. `validate.mjs` fails a line that breaks this, naming the line and the accepted form, and
+  warns on a `prim` with no group in a section that declares groups, on a group no entry uses, and on a section of
+  6 or more entries that declares none (naming the count and the `group <id>` form to add). What
+  `core` and `niche` mean is `lantern-primitives`'s test, not a count. `decisions.mjs` prints both and, among
+  equally strong matches, lists core first and niche last; the app reads the same words and ignores an
+  unknown one with a warning.
 - **`declared`** means read from DDL, a migration, an ORM entity or security rules; **`inferred`**
   means read off repository code and types. A Firestore project with no rules in the repo is all
   `inferred`.
@@ -487,6 +504,9 @@ lantern-pr 1
 #describe after The refund button refunds in one click.
 #describe verified Ran the order tests; all green.
 #plan add-refunds s1.2
+#primitive used refund-order
+#primitive added refund-button
+#adr added one-click-refunds
 + src/orders/refund-button.tsx
 + test/orders/refund-button.test.tsx
 + test/support/process-guard.ts
@@ -513,7 +533,7 @@ lantern-pr 1
 - **Header** — line 1 is `lantern-pr 1`. The first `#` line is `# <id>` and equals the file name
   (`24.pr`). `#title`, `#url`, `#branch`, `#base`, `#opened` (ISO date `YYYY-MM-DD`) and `#head`
   (the full 40-hex commit sha the map matches) are required; `#summary` is optional. Each
-  appears at most once. `#reason`, `#order`, `#describe`, `#plan` and the flow lines `#story`, `#step`, `#below`, `#file` and the guide lines `#guide`, `#risk`, `#gstep`, `#gwhy`, `#ghunk` (below) are the repeatable keys. Other `#` lines and blank
+  appears at most once. `#reason`, `#order`, `#describe`, `#plan`, `#primitive`, `#adr` and the flow lines `#story`, `#step`, `#below`, `#file` and the guide lines `#guide`, `#risk`, `#gstep`, `#gwhy`, `#ghunk` (below) are the repeatable keys. Other `#` lines and blank
   lines are ignored.
 - **File lines** — `<kind> <path>`: `+` added, `~` modified, `-` removed. A rename is a `-` and a
   `+`. Every changed file is listed, mapped or not.
@@ -643,6 +663,16 @@ lantern-pr 1
   predates it, so the format stays `lantern-pr 1`. `prs.mjs` errors on a `#plan` that is not exactly a slug
   and an item id (the one `PLAN_REF` pattern of `scripts/plan-ref.mjs`, re-exported by `skills/lantern-plan/scripts/plan-format.mjs`, the same one the app
   reader uses), or that repeats; the app reader drops such a line and still shows the record.
+- **Primitives and decisions** — optional, after the `#plan` lines, one per line, repeatable: `#primitive <used|added|expanded> <id>`
+  names a primitive of a `primitives` section ("Sections") the pull request composed (`used`), wrote new
+  (`added`) or extended (`expanded`), and `#adr <added|superseded> <slug>` an ADR (`.lantern/adr/<slug>.adr`)
+  it added or superseded. `<id>` is a section item id, `<slug>` kebab-case. `lantern-sync pr --primitive <use>:<id>` and
+  `--adr <action>:<slug>` write them (each repeatable; a re-run keeps what is recorded unless the flag is given again).
+  `verify` fails when an id is not a `prim` of a `primitives` section on the branch or a slug has no
+  `.lantern/adr/<slug>.adr` on it, and when an `added` one is already on the base (`added` means new on the branch).
+  Like `#plan`, an unknown `#` line to a reader that predates it, so the format stays `lantern-pr 1`. `prs.mjs`
+  errors on a line that is not exactly its verb and an id or slug (`scripts/pr-decisions.mjs`, the one grammar
+  the app reader mirrors) or that repeats; the app reader drops such a line and still shows the record.
 - **File line order** — kind groups `+`, `~`, `-`, each sorted by the encoded path as written, plain code-unit order. A different order is a warning;
   a path listed twice is an error.
 - **State is never stored.** The app derives it from git: *merged* when `#head` is an ancestor
@@ -730,12 +760,12 @@ lantern-branch 1
 ```
 
 - The lines are those of a pull request record ("Pull requests" above: file lines, `#reason <path> <text>`,
-  `#order`, `#story` / `#step` / `#below` / `#file`, `#describe`, `#plan`, `#summary`) with the header
+  `#order`, `#story` / `#step` / `#below` / `#file`, `#describe`, `#plan`, `#primitive`, `#adr`, `#summary`) with the header
   `lantern-branch 1` and no `# <id>`, `#title` or `#url`. `#branch`, `#base`, `#opened` and `#head` are
   required; `#head` is the last commit that touched anything outside `.lantern/`, and the app shows the
   record only while it equals that commit of the branch. The file name is the branch with `/` as `__`.
 - Opening a PR for the branch later (`pr <id> --url ... --title ...`) adopts it: the PR record keeps its
-  reasons, order, flow, description and plan ticks and the local file is removed.
+  reasons, order, flow, description, plan ticks, primitives and ADRs and the local file is removed.
 
 ## Plans
 

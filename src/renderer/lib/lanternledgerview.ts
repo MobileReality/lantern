@@ -6,6 +6,8 @@ import { createLedgerComments } from './comments/ledger';
 import type { FixItem, SlotPlace } from './fixrequests/model';
 import type { FixStores } from './fixrequests/store';
 import { createLedgerDrawer } from './lanternledgercode';
+import { decisionListBlock } from './lanterndecisionlist';
+import type { DecisionListItem } from './lanterndecisionlist';
 import { deltaEl } from './lanternledgerdelta';
 import { createLedgerSource, factDiff } from './lanternledgerdiff';
 import type { FactDiff, LedgerReaders, LedgerRow, LedgerSegment } from './lanternledgerdiff';
@@ -30,6 +32,7 @@ interface LedgerViewOptions extends LedgerReaders {
   language?: () => string;
   copy?: (text: string) => Promise<void>;
   order?: () => readonly string[];
+  openDecision?(key: string, from: HTMLElement): void;
   onFact?(fact: LedgerFact | null): void;
 }
 
@@ -39,6 +42,7 @@ interface LedgerIdentity {
   title: string;
   branch?: string;
   url?: string;
+  decisions?: DecisionListItem[];
 }
 
 interface LedgerView {
@@ -209,6 +213,10 @@ function createLedgerView(opts: LedgerViewOptions): LedgerView {
     return section;
   }
 
+  function decisionsEl() {
+    return decisionListBlock(identity?.decisions, { pr: opts.pr, place: 'ledger', open: (key, from) => opts.openDecision?.(key, from) });
+  }
+
   function summaryEl(current: LedgerDoc) {
     const counts = countsOf(current.facts, verified);
     const bar = el('div', 'lt-ledger-summary');
@@ -264,6 +272,8 @@ function createLedgerView(opts: LedgerViewOptions): LedgerView {
     tag.insertAdjacentHTML('beforeend', openLinkHtml({ url: identity?.url ?? '' }));
     head.append(tag, el('h1', 'lt-ledger-title', doc.title || identity?.title || `#${opts.pr}`));
     if (doc.purpose) head.append(el('p', 'lt-ledger-purpose', doc.purpose));
+    const decisions = decisionsEl();
+    if (decisions) head.append(decisions);
     page.replaceChildren(head, commentBar, summaryEl(doc));
     const groups = groupsOf(visible, grouping);
     if (!groups.length) page.append(el('p', 'lt-ledger-empty', 'No fact matches these filters.'));
@@ -491,7 +501,7 @@ function createLedgerView(opts: LedgerViewOptions): LedgerView {
       drawer.close();
       const error = el('p', 'lt-ledger-error', `The facts file cannot be read: ${read.error}`);
       error.setAttribute('role', 'alert');
-      page.replaceChildren(error);
+      page.replaceChildren(...[decisionsEl(), error].filter((node) => node !== null));
       return report();
     }
     doc = read.doc;

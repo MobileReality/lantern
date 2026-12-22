@@ -1,0 +1,38 @@
+lantern-facts 1
+# 201
+#title feat: add decisions.mjs to query primitives and ADRs by file or feature
+#url https://github.com/MobileReality/lantern/pull/201
+#branch feat/decisions-query
+#base 3ffa61a2be0783ec73148b3dfc89773b16f23ce0
+#head bdb3cad360b4d28edcfbfc3924f7abee57f806f8
+#purpose An agent can ask which primitives and decisions cover the file or feature it is about to touch.
+
+fact + decisions.cover-file-or-feature contract domain ticket skills
+#say Asking for a file or a feature lists the primitives and decisions that cite that file, link to its feature, or cite another file of it, each with where it lives and why it matched.
+#why The point is context management: an agent should get the few entries that matter, not the whole list.
+@ skills/lantern-setup/scripts/decisions.mjs#matchReasons
+@test test/lantern-decisions-query.test.ts#"brings in the feature of the file, by a link or by a cited file of it"
+
+fact + decisions.live-only rules domain ticket skills
+#say A decision that is deprecated or superseded is never listed; only accepted and proposed ones are.
+#why An agent must not follow a decision the project has dropped.
+@ skills/lantern-setup/scripts/decisions.mjs#LIVE_STATUSES
+@test test/lantern-decisions-query.test.ts#"never prints a deprecated or a superseded ADR"
+
+fact + decisions.not-primitive-warning effects domain ticket skills
+#say An entry the project named but refused as a primitive is printed as a warning saying it is named, but not a primitive.
+#why Silence about a plausible module reads as an omission, so the refusal has to reach the agent.
+@ skills/lantern-setup/scripts/decisions.mjs#renderEntry
+@test test/lantern-decisions-query.test.ts#"warns about a named non-primitive"
+
+fact + decisions.capped rules performance ticket skills
+#say At most 12 entries are printed unless a limit is given, and the output says how many more were left out.
+#why A brief must stay short, and the agent must still know entries were cut.
+@ skills/lantern-setup/scripts/decisions.mjs#queryDecisions
+@test test/lantern-decisions-query.test.ts#"caps the entries and says how many were left out"
+
+fact + decisions.bad-calls errors domain agent skills
+#say A call with no file or feature, an unknown feature, or a limit that is not a positive whole number exits 2 with a message.
+#why A silent empty answer would look like there is nothing to know.
+@ skills/lantern-setup/scripts/decisions.mjs#main
+@test test/lantern-decisions-query.test.ts#"refuses no target, an unknown feature and a bad limit"

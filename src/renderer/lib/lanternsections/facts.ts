@@ -1,4 +1,4 @@
-import type { FactsSection } from '../../../main/lantern';
+import type { FactsSection } from '@main/lantern';
 import { esc } from '../lanternctx';
 import { citesHtml, fieldText, noteHtml } from './common';
 import type { Renderer } from './common';

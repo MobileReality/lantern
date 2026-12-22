@@ -1,0 +1,26 @@
+lantern-facts 1
+# 210
+#title Bundle lantern-primitives and lantern-adr
+#url https://github.com/MobileReality/lantern/pull/210
+#branch feat/bundle-primitives-and-adr
+#base 3251f503fa3f108f0bb00b846a136fdbc9f52339
+#head d19c031cd9d492d17f8995928715c9250a38c1cd
+#purpose Installing the Lantern bundle also installs the primitives and decision skills.
+
+fact + bundle.installs-primitives-and-adr effects domain ticket skills
+#say Installing the bundle into a project puts the primitives and decision-record skills in its skills folder.
+#why The plan makes both skills available to every project so agents can design primitives and record decisions.
+@ scripts/lantern-bundle.mjs#BUNDLE_SKILLS
+@test test/lantern-bundle.test.ts#"installs lantern-primitives and lantern-adr into a fresh project"
+
+fact + bundle.registry-mirrors-bundle contract compat convention skills
+#say The delegate's list of bundled skills names the two new skills, so its checks treat them as Lantern's own.
+#why A test pins the delegate's list equal to the bundle, so the two must change together.
+@ skills/lantern-delegate/scripts/bundled-skills.mjs#BUNDLED_SKILLS
+@test test/bundled-skills-standalone.test.ts#PRIMITIVES_SKILLS
+
+ceremony test-exemptions
+#say Tests no longer exempt the two skills from the bundle checks, and the preflight stubs include them.
+@test test/install-skills.test.ts
+@test test/lantern-code-reviewer.test.ts
+@test test/lantern-plan-preflight.test.ts

@@ -15,7 +15,7 @@ const FILES = {
 const text = (name: keyof typeof FILES) => fs.readFileSync(FILES[name], 'utf8');
 
 const VERDICT_WORDS = ['approve', 'blocked', 'fix-first', 'merge', 'merge-with-followups', 'no-merge', 'pass', 'reject'];
-const TOOL_WORDS = ['general-purpose', 'limit', 'medium', 'offset', 'reviewer'];
+const TOOL_WORDS = ['cat', 'general-purpose', 'limit', 'medium', 'offset', 'reviewer'];
 const NOT_SKILLS = [...VERDICT_WORDS, ...TOOL_WORDS];
 
 const backticked = (source: string): string[] => [...source.matchAll(/`([a-z][a-z0-9-]*)`/g)].map((match) => match[1]);
@@ -35,6 +35,19 @@ describe('the reviewer skill and its required list', () => {
       .split('\n')
       .find((row) => row.startsWith('- **Required:**'))!;
     expect(backticked(line)).toEqual(REVIEWER_SKILLS.filter((name: string) => name !== SKILL_NAME));
+  });
+
+  it('blocks a change that breaks an accepted ADR or reinvents a primitive, citing the entry, after running decisions.mjs on the changed files', () => {
+    const skill = text('SKILL.md');
+    expect(skill).toContain('lantern-setup/scripts/decisions.mjs --file <changed path>');
+    expect(skill).toMatch(/accepted ADR's doing or not-doing/);
+    expect(skill).toMatch(/listed prim/);
+    expect(skill).toMatch(/composes a notprim/);
+    expect(skill).toContain('`.lantern/adr/<slug>.adr`');
+    expect(skill).toContain('`.lantern/sections/<id>.section` + `prim <id>`');
+    expect(skill).toMatch(/proposed ADR is context, never blocking/);
+    expect(skill).toContain('#status superseded <slug>');
+    expect(skill).toContain('<skills folder>/lantern-setup/references/adr-format.md');
   });
 
   it.each(Object.keys(FILES) as Array<keyof typeof FILES>)('%s names no skill outside the bundle', (name) => {

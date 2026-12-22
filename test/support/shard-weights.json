@@ -61,6 +61,7 @@
  "test/comments-tools.test.ts": 1,
  "test/credential-server.test.ts": 3,
  "test/credential-socket-e2e.test.ts": 9,
+ "test/delegate-e2e-decisions.test.ts": 30,
  "test/delegate-e2e-harness.test.ts": 25,
  "test/delegate-e2e-record-modes.test.ts": 5,
  "test/delegate-edit-permissions.test.ts": 6,

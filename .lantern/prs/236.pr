@@ -1,0 +1,67 @@
+lantern-pr 1
+# 236
+#title fix: make registering a shared capability a duty in the skills
+#url https://github.com/MobileReality/lantern/pull/236
+#branch fix/register-primitives
+#base feat/primitives-and-adr
+#opened 2026-12-22
+#head dae63652a7a66e8ba4ebac62e4cdf4badb06468b
+#describe what An agent is now told it must register a new shared capability as a primitive, and the review watches it.
+#describe what Reviewers are told to read their skills with the Read tool, and a delegate brief names every primitive and decision the lookup printed.
+#describe before Adding or expanding a primitive was optional; a live run skipped it to save budget.
+#describe after A function or module used from two or more source files gets an entry, or a stated reason that holds.
+#describe verified Typecheck, graph typecheck, lint and one full test run are green; the new text tests fail on the base.
+#describe verified Agent behaviour is proven only by the live decisions run, which was not run.
++ test/lantern-primitive-duty.test.ts
+~ skills/lantern-code-reviewer/SKILL.md
+~ skills/lantern-delegate-complex/agents/reviewer-complex.md
+~ skills/lantern-delegate/SKILL.md
+~ skills/lantern-delegate/agents/reviewer.md
+~ skills/lantern-delegate/protocol.md
+~ skills/lantern-primitives/SKILL.md
+~ test/lantern-code-reviewer.test.ts
+#order skills/lantern-delegate/protocol.md
+#order skills/lantern-primitives/SKILL.md
+#order skills/lantern-code-reviewer/SKILL.md
+#order skills/lantern-delegate/agents/reviewer.md
+#order skills/lantern-delegate-complex/agents/reviewer-complex.md
+#order skills/lantern-delegate/SKILL.md
+#order test/lantern-primitive-duty.test.ts
+#order test/lantern-code-reviewer.test.ts
+#story A shared capability gets registered
+#step actor A background agent
+#file skills/lantern-delegate/protocol.md
+#step action registers what two or more files use, or says why not
+#file skills/lantern-delegate/protocol.md
+#file skills/lantern-primitives/SKILL.md
+#step subject in the project's list of primitives
+#file skills/lantern-primitives/SKILL.md
+#below interaction The reviewer points out a shared symbol left out
+#file skills/lantern-code-reviewer/SKILL.md
+#below consequence Adding an entry was optional => It is a duty, with a stated reason as the only way out
+#file skills/lantern-delegate/protocol.md
+#file test/lantern-primitive-duty.test.ts
+#below consequence A reviewer could read skills with a shell command => It is told to use the Read tool, one file per call
+#file skills/lantern-delegate/agents/reviewer.md
+#below consequence A brief carried what the lookup printed, loosely => It names every primitive and decision by id
+#file skills/lantern-delegate/SKILL.md
+#guide Registering a shared capability becomes a duty that the review watches; two smaller gaps in the skill texts are closed.
+#risk low Instruction texts and their tests only; no script or gate changes.
+#gstep careful The registering rule
+#gwhy Everything else points at this one rule; a live run showed that an optional entry gets skipped.
+#ghunk skills/lantern-delegate/protocol.md
+#ghunk skills/lantern-primitives/SKILL.md
+#gstep careful The review watches it
+#gwhy The review runs before entries are written, so a missed one has to surface there without costing another round.
+#ghunk skills/lantern-code-reviewer/SKILL.md
+#gstep skim Reviewers read skills the accepted way
+#gwhy A rejected first review cost a second paid one in both live runs.
+#ghunk skills/lantern-delegate/agents/reviewer.md
+#ghunk skills/lantern-delegate-complex/agents/reviewer-complex.md
+#gstep skim The brief carries the whole lookup
+#gwhy A delegate should hear of every entry covering its files, not only a conflicting one.
+#ghunk skills/lantern-delegate/SKILL.md
+#gstep skim Tests pin the texts
+#gwhy Each of the three rules has a check that fails without it.
+#ghunk test/lantern-primitive-duty.test.ts
+#ghunk test/lantern-code-reviewer.test.ts

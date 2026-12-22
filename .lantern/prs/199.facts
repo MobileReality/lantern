@@ -1,0 +1,46 @@
+lantern-facts 1
+# 199
+#title Validate ADR files in .lantern/adr
+#url https://github.com/MobileReality/lantern/pull/199
+#branch feat/adr-validate
+#base 01fe68904655a565961ea015f0539ecfd9c627bc
+#head 26fb2d07176cfea6dd2403c7281b78302f2084c3
+#purpose The map check now reads decision files and fails the incomplete ones.
+
+fact + adr.superseded-needs-target rules domain ticket skills
+#say A decision marked superseded must name another decision that exists; with no target, an unknown one or itself, the check fails.
+#why A superseded decision that points nowhere leaves a reader with no current answer.
+@ skills/lantern-setup/scripts/adr.mjs#checkLinks
+@test test/lantern-adr-validate.test.ts#"fails a superseded ADR whose target does not exist"
+
+fact + adr.texts-required data domain ticket skills
+#say A decision needs a title, what is done and why in the primary language; the refused alternative and the revisit condition are optional.
+#why The why is what stops a later agent from reopening the decision, so it cannot be missing.
+@ skills/lantern-setup/scripts/adr.mjs#REQUIRED_KEYS
+@test test/lantern-adr-validate.test.ts#"fails an ADR with no why text"
+@doc skills/lantern-setup/references/adr-format.md
+
+fact + adr.links-must-exist rules domain ticket skills
+#say A decision may cite features and mapped files; an unknown feature, an unmapped file or a symbol the file lacks fails the check.
+#why A link to something the map does not hold would be a claim nobody can check.
+@ skills/lantern-setup/scripts/adr.mjs#parseAdr
+@ skills/lantern-setup/scripts/sections.mjs#checkCite
+@test test/lantern-adr-validate.test.ts#"fails an unknown feature and an unmapped file"
+
+fact + adr.run-with-the-map effects domain ticket skills
+#say The map check runs the decision check with the rest; a project with no decision folder has nothing to check.
+#why The decisions stay true only if the same gate every change passes reads them.
+@ skills/lantern-setup/scripts/validate.mjs#checkAdrs
+@ skills/lantern-setup/references/format.md
+@test test/lantern-adr-validate.test.ts#"has nothing to check without an adr folder"
+
+fact ~ adr.map-texts-kept data compat agent skills
+#say Decision texts live in their own adr text folder, and the map texts of a source folder named adr are still read.
+#was Every file in a lang folder named adr would have been read as map texts.
+#why A source folder called adr maps to files in the same place, so the loader tells them apart by name.
+@ skills/lantern-setup/scripts/texts.mjs#isAdrLangFile
+@test test/lantern-adr-validate.test.ts#"keeps the map texts of a source folder named adr"
+
+ceremony sections-reuse
+#say The section check calls the shared citation and text helpers instead of its own copies.
+@ skills/lantern-setup/scripts/sections.mjs

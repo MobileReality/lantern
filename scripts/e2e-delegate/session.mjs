@@ -7,10 +7,15 @@ export const MODEL = 'sonnet';
 export const MAP_TIMEOUT_MS = 25 * 60 * 1000;
 export const RUN_TIMEOUT_MS = 50 * 60 * 1000;
 
-export const mapPrompt = () =>
+const MAP_COMMIT = {
+  standard: 'commit .lantern/ to main with the message "chore: add the Lantern map",',
+  decisions: 'commit every change the skill made to main with the message "chore: add the Lantern map",',
+};
+
+export const mapPrompt = (project) =>
   [
     'Use the lantern-setup skill to build the .lantern/ map of this project, unattended: nobody can answer questions.',
-    'Validate the map as the skill says, commit .lantern/ to main with the message "chore: add the Lantern map",',
+    `Validate the map as the skill says, ${project?.decisions ? MAP_COMMIT.decisions : MAP_COMMIT.standard}`,
     'then run git push origin main.',
   ].join(' ');
 

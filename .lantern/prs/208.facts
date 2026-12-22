@@ -1,0 +1,33 @@
+lantern-facts 1
+# 208
+#title Print covering primitives and ADRs in plan impact
+#url https://github.com/MobileReality/lantern/pull/208
+#branch feat/plan-impact-decisions
+#base 9a86aac3f252197e3ba02f765fde91bd76611826
+#head a54691542d63dbfdf7b9c3ac4e7b6a21bfad5c89
+#purpose Plan impact lists the primitives and live ADRs that cover the files a plan starts from.
+
+fact ~ impact.covering-decisions contract domain ticket skills
+#say The impact command also prints, after the outside systems, the primitives and accepted or proposed ADRs that cite a seed file or its feature, each with kind, id, where and one line of text; the JSON report carries them too.
+#was The impact command stopped at the outside systems and knew nothing of primitives or ADRs.
+#why The planner must see what a stage would break or could reuse before writing stages.
+@ skills/lantern-plan/scripts/plan-impact.mjs#decisionsOf
+@ skills/lantern-plan/scripts/plan.mjs#cmdImpact
+@ skills/lantern-plan/scripts/messages.json#IMPACT_DECISION
+@test test/lantern-plan-commands.test.ts#"lists the primitive and the live ADR that cover a cited seed, not a deprecated one"
+
+fact + impact.none-is-silent errors compat ticket skills
+#say A project with no primitives section and no ADRs gets no extra block and no error from impact.
+#why Most projects have neither yet; impact must keep working for them.
+@ skills/lantern-plan/scripts/plan-impact.mjs#formatImpact
+@test test/lantern-plan-commands.test.ts#"prints nothing and does not fail when the project has neither"
+
+fact + impact.planner-reads-them rules decision ticket docs partial
+#say The planner reads the listed entries before writing stages: a stage that would break an accepted ADR supersedes it or is not done, and a stage reuses a listed primitive.
+#why Showing the entries only helps if planning acts on them.
+#gap A skill instruction; no test checks that a planner follows it.
+@ skills/lantern-plan-impact/SKILL.md
+
+ceremony readme-import
+#say The plan README lists decisions.mjs among the imported setup scripts.
+@doc skills/lantern-plan/README.md

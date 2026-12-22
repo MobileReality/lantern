@@ -70,6 +70,14 @@ describe('installing on open', () => {
     expect(fs.readFileSync(path.join(agentsDir(), AGENTS_MARKER), 'utf8')).toMatch(/^[0-9a-f]{64}\nlantern-delegate-complex-fable-high\.md\n/);
   });
 
+  it('installs lantern-primitives and lantern-adr into a fresh project', async () => {
+    await run();
+    for (const name of ['lantern-primitives', 'lantern-adr']) {
+      expect(fs.readFileSync(path.join(skillDir(name), 'SKILL.md'), 'utf8'), name).toBe(`${name} v1`);
+      expect(fs.existsSync(path.join(skillDir(name), SKILL_MARKER)), name).toBe(true);
+    }
+  });
+
   it('leaves git status of the project clean and writes nothing to home', async () => {
     await run();
     expect(git(project, 'status', '--short')).toBe('');

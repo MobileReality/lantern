@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import fs from 'node:fs';
 import path from 'node:path';
+import { checkAdrs } from './adr.mjs';
 import { AREAS_FILE } from './areas-file.mjs';
 import { areasRequirement, requirementMessage } from './areas-required.mjs';
 import { checkAreas } from './areas-validate.mjs';
@@ -136,6 +137,10 @@ const sections = checkSections(root, byPath, read, readLang(root), platforms.pla
 errors.push(...sections.errors);
 warnings.push(...sections.warnings);
 
+const adrs = checkAdrs(root, features, byPath, read, readLang(root));
+errors.push(...adrs.errors);
+warnings.push(...adrs.warnings);
+
 const prs = listPrs(root);
 const prProblems = summarizePrs(prs);
 errors.push(...prProblems.errors);
@@ -159,6 +164,7 @@ for (const line of vocabulary.summary) console.log(line);
 for (const line of crossPlatform.summary) console.log(line);
 for (const line of areas.summary) console.log(line);
 for (const line of sections.summary) console.log(line);
+for (const line of adrs.summary) console.log(line);
 if (prs.dismissed) console.log(`prs dismissed ${prs.dismissed.ids.length}`);
 if (prs.length) console.log(`prs ${prs.length} record(s), ${prProblems.errors.length ? `FAIL ${prProblems.errors.length}` : 'OK'}`);
 const usedFeatures = new Set(records.map((r) => r.feature));

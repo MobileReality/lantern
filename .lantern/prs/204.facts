@@ -1,0 +1,38 @@
+lantern-facts 1
+# 204
+#title Add the lantern-adr skill
+#url https://github.com/MobileReality/lantern/pull/204
+#branch feat/lantern-adr-skill
+#base c1b15dc9ea9e43d1f019eeada6f762794844f0d4
+#head c82db096068d9bfe367412bfcd8f8980c653dc80
+#purpose Agents can record, supersede, deprecate and import ADRs, and delegates may write them.
+
+fact + adr.agents-keep-record rules decision ticket skills
+#say An agent records a decision only when it is hard to reverse, surprising and a real trade-off, and keeps the record itself with no approval per ADR.
+#why The ticket makes agents the maintainers; the user reviews ADRs read-only and revises them through an agent.
+@ skills/lantern-adr/SKILL.md
+@ skills/lantern-adr/README.md
+
+fact + adr.supersede-deprecate rules decision ticket skills
+#say A changed decision gets a new ADR and its predecessor is marked superseded by it; a decision that lapses is marked deprecated, and neither is deleted or rewritten.
+#why The old record is the history of why the project changed course.
+@ skills/lantern-adr/SKILL.md
+
+fact + adr.import-once effects domain ticket skills
+#say An existing docs/adr folder is imported once into decision files, ADRs that fail the test are dropped and named in the PR, and the old folder is deleted.
+#why The ticket wants one place for decisions and no stale copy left behind.
+@ skills/lantern-adr/SKILL.md
+@ test/lantern-adr-skill.test.ts#importAdr
+@test test/lantern-adr-skill.test.ts#"fails when the .adr leaves out its why text"
+
+fact ~ adr.delegates-may-write contract domain ticket tooling
+#say A delegate is allowed to edit and write decision files under the ADR folder.
+#was A delegate had no permission to write decision files.
+#why A delegate whose change made a decision must be able to record it unattended.
+@ skills/lantern-delegate/scripts/permissions.mjs#EDIT_TARGETS
+@test test/delegate-edit-permissions.test.ts
+
+ceremony unbundled-skill-folder
+#say Two bundle tests ignore the lantern-adr folder until it is registered.
+@test test/bundled-skills-standalone.test.ts
+@test test/install-skills.test.ts

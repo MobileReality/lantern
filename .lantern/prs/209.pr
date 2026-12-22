@@ -1,0 +1,93 @@
+lantern-pr 1
+# 209
+#title feat: record primitives and ADRs in PR records
+#url https://github.com/MobileReality/lantern/pull/209
+#branch feat/pr-primitive-adr-lines
+#base feat/primitives-and-adr
+#opened 2026-12-15
+#head ccba368dfc5d18c3ca3ab3de3eec496cdb459e80
+#describe what A PR record can name the primitives it used, added or expanded and the ADRs it added or superseded.
+#describe before A record had no way to say which primitives or ADRs a change touched.
+#describe after sync pr --primitive and --adr write the lines, the app and the skill read them the same way, and verify fails on an unknown id.
+#describe verified Typecheck and the full test run are green.
+#plan primitives-and-adr s4.2
++ skills/lantern-setup/scripts/pr-decisions.mjs
++ test/lantern-sync-decisions.test.ts
+~ docs/primitives.md
+~ skills/lantern-setup/references/format.md
+~ skills/lantern-setup/scripts/prs.mjs
+~ skills/lantern-setup/scripts/sections.mjs
+~ skills/lantern-sync/SKILL.md
+~ skills/lantern-sync/scripts/sync.mjs
+~ src/main/lantern-local.ts
+~ src/main/lantern-pr-parse.ts
+~ src/main/lantern-prs.ts
+~ src/main/lantern-types.ts
+~ src/shared/lantern-kinds.ts
+~ test/lantern-pr-parity.test.ts
+#order skills/lantern-setup/scripts/pr-decisions.mjs
+#order src/shared/lantern-kinds.ts
+#order skills/lantern-setup/scripts/prs.mjs
+#order src/main/lantern-pr-parse.ts
+#order src/main/lantern-types.ts
+#order skills/lantern-sync/scripts/sync.mjs
+#order src/main/lantern-prs.ts
+#order src/main/lantern-local.ts
+#order skills/lantern-setup/scripts/sections.mjs
+#order test/lantern-pr-parity.test.ts
+#order test/lantern-sync-decisions.test.ts
+#order skills/lantern-setup/references/format.md
+#order skills/lantern-sync/SKILL.md
+#order docs/primitives.md
+#story A change says which primitives and ADRs it touched
+#step actor A delegate
+#step action records the primitives and ADRs of
+#step subject its pull request
+#file skills/lantern-sync/scripts/sync.mjs
+#file skills/lantern-setup/scripts/pr-decisions.mjs
+#below interaction can name what it used, added or expanded
+#file skills/lantern-sync/SKILL.md
+#below consequence no record of primitives used => each PR lists them
+#story A wrong id is caught before review
+#step actor A reviewer
+#step action runs verify on
+#step subject the pull request record
+#file skills/lantern-sync/scripts/sync.mjs
+#file test/lantern-sync-decisions.test.ts
+#below consequence any id passed => unknown ids fail verify
+#story The app reads the same lines
+#step actor The Lantern app
+#step action reads
+#step subject the record like the skill
+#file src/main/lantern-pr-parse.ts
+#file test/lantern-pr-parity.test.ts
+#below consequence lines were ignored => lines reach the PR
+#guide A PR record can list the primitives and ADRs it used, added or expanded, and verify checks them.
+#risk low New optional lines; records without them read as before.
+#crucial skills/lantern-sync/scripts/sync.mjs Joins the shared grammar, the record writer and the verify checks.
+#gstep careful The grammar and its verbs
+#gwhy Every other part reads these verbs and shapes, so they are named once per side.
+#ghunk skills/lantern-setup/scripts/pr-decisions.mjs
+#ghunk src/shared/lantern-kinds.ts
+#ghunk skills/lantern-setup/scripts/sections.mjs
+#gstep careful Both parsers read the lines
+#gwhy The skill refuses a bad line and the app drops it; they must still agree on what is valid.
+#ghunk skills/lantern-setup/scripts/prs.mjs
+#ghunk src/main/lantern-pr-parse.ts
+#ghunk src/main/lantern-types.ts
+#gstep careful Writing and verifying them
+#gwhy The flags keep the lines on a re-run and verify rejects ids the map lacks or an added one that is not new.
+#ghunk skills/lantern-sync/scripts/sync.mjs
+#gstep skim The lines reach the app's PR
+#gwhy Plain pass-through so the data is available to later screens.
+#ghunk src/main/lantern-prs.ts
+#ghunk src/main/lantern-local.ts
+#gstep skim Tests that fail without it
+#gwhy Pin the parsers together and the verify failure on an unknown id.
+#ghunk test/lantern-pr-parity.test.ts
+#ghunk test/lantern-sync-decisions.test.ts
+#gstep skim Docs
+#gwhy Format, skill and primitives map describe the new lines.
+#ghunk skills/lantern-setup/references/format.md
+#ghunk skills/lantern-sync/SKILL.md
+#ghunk docs/primitives.md

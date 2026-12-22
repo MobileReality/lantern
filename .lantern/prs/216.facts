@@ -1,0 +1,24 @@
+lantern-facts 1
+# 216
+#title chore: merge main into feat/primitives-and-adr
+#url https://github.com/MobileReality/lantern/pull/216
+#branch chore/merge-main-into-primitives-and-adr
+#base f5e51f96be8e276606734c9465c38b3be7c46607
+#head 6096141952a588f55da06f24d17459d918a1b7f6
+#purpose Main's flaky-test fix reaches the integration branch: installing the skill bundle checks git ignores in one call, and bundle tests copy a prebuilt repository.
+
+fact ~ bundle.batched-ignore-check effects performance ticket app
+#say Opening a project asks git once which skill and agent paths it already ignores, and asks per path only if that single call fails.
+#was Opening a project made one git call for every skill and agent path.
+#why Many parallel git processes made the install slow and the tests time out under load.
+@ scripts/lantern-bundle.mjs#ignoredPaths
+@ scripts/lantern-bundle.mjs#checkIgnoreBatch
+@test test/lantern-bundle.test.ts#"installs all bundled skills and the agent types into a git repo that ignores .claude"
+
+ceremony test-fixtures
+#say Test repositories are copied from a prebuilt template, a harness test stubs the slow self-test, and a test covers a symlinked agents folder.
+@ test/helpers/git-repo.ts#copyTemplateFolder
+@ test/support/bundle-fixtures.ts#makeRepo
+@ test/lantern-bundle.test.ts
+@ test/lantern-bundle-switched-off.test.ts
+@ test/skill-test-harness.test.ts

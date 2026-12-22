@@ -1,0 +1,66 @@
+lantern-pr 1
+# 202
+#title Add a decisions panel listing primitives and ADRs with filter and copy
+#url https://github.com/MobileReality/lantern/pull/202
+#branch feat/decisions-panel
+#base feat/primitives-and-adr
+#opened 2026-12-15
+#head 68992e86add0e654a0267a56182f40ab4dfef225
+#describe what The sections bar gets a Decisions tab, shown only when the map has primitives or decisions. It lists them as one-line entries with a search box and a Copy button.
+#describe before Primitives sections were hidden from the bar and decisions had no view.
+#describe after One list shows primitives, named non-primitives and decisions; typing a file path or feature id keeps only what cites or links it, and Copy puts its path, id and full text on the clipboard.
+#describe verified pnpm run typecheck and pnpm test pass; test/lantern-decisions-panel.test.ts filters by a file path and checks the copied text.
+#plan primitives-and-adr s3.3
++ src/renderer/assets/icons/panel-decisions.svg
++ src/renderer/lib/lanternsections/adr.ts
++ src/renderer/lib/lanternsections/primitives.ts
++ src/renderer/lib/lanternsections/search.ts
++ test/lantern-decisions-panel.test.ts
+~ src/renderer/lantern-sections.css
+~ src/renderer/lib/lanternsections/common.ts
+~ src/renderer/lib/lanternsections/controller.ts
+~ src/renderer/lib/lanternsections/registry.ts
+~ test/lantern-sections.test.ts
+#order src/renderer/lib/lanternsections/search.ts
+#order src/renderer/lib/lanternsections/common.ts
+#order src/renderer/lib/lanternsections/primitives.ts
+#order src/renderer/lib/lanternsections/adr.ts
+#order src/renderer/lib/lanternsections/registry.ts
+#order src/renderer/lib/lanternsections/controller.ts
+#order src/renderer/lantern-sections.css
+#order src/renderer/assets/icons/panel-decisions.svg
+#order test/lantern-decisions-panel.test.ts
+#order test/lantern-sections.test.ts
+#reason src/renderer/assets/icons/panel-decisions.svg Lockfile, asset or generated file; nothing to reason about beyond its source.
+#story A reader looks up a decision and hands it to an agent
+#step actor Project member
+#step action opens the Decisions tab and searches
+#file src/renderer/lib/lanternsections/registry.ts
+#file src/renderer/lib/lanternsections/controller.ts
+#step subject the project's primitives and decisions
+#file src/renderer/lib/lanternsections/search.ts
+#file src/renderer/lib/lanternsections/primitives.ts
+#file src/renderer/lib/lanternsections/adr.ts
+#below interaction can filter by text, file or feature and copy an entry
+#file test/lantern-decisions-panel.test.ts
+#below consequence primitives and decisions had no view => one list shows both, with copy
+#guide A Decisions tab lists primitives and decisions, filters them and copies an entry.
+#risk low Read-only renderer addition; nothing writes to the map and the loaders are untouched.
+#gstep careful The entries and how they match
+#gwhy Every entry, its copy text and the one search rule are decided here; the rest only draws and wires them.
+#ghunk src/renderer/lib/lanternsections/search.ts
+#ghunk src/renderer/lib/lanternsections/primitives.ts
+#ghunk src/renderer/lib/lanternsections/adr.ts
+#ghunk src/renderer/lib/lanternsections/common.ts
+#gstep careful The tab, filter and copy in the sections panel
+#gwhy Puts the list into the bar and overlay and keeps the search across refreshes.
+#ghunk src/renderer/lib/lanternsections/registry.ts
+#ghunk src/renderer/lib/lanternsections/controller.ts
+#gstep skim Look of the list
+#gwhy Style and icon only.
+#ghunk src/renderer/lantern-sections.css
+#ghunk src/renderer/assets/icons/panel-decisions.svg
+#gstep skim Tests
+#gwhy Proves the file filter and the copied text, and updates the test that pinned the old bar.
+#ghunk test/lantern-decisions-panel.test.ts
+#ghunk test/lantern-sections.test.ts

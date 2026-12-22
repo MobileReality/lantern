@@ -1,0 +1,117 @@
+lantern-facts 1
+# 226
+#title feat: order the Decisions panel by importance and group
+#url https://github.com/MobileReality/lantern/pull/226
+#branch feat/decisions-importance-order
+#base cddee2c8499780308b55f6f40ff90d64dcad4a4a
+#head 07075165efae308250560516daeec7d8bdd58f31
+#purpose The Decisions panel shows how important each primitive is: core first, then groups, niche last, with an importance filter and a truthful empty text.
+
+fact ~ panel.core-first rules domain ticket app
+#say Core primitives stand in their own band above the groups, each listed once with its group's label as a quiet detail; the groups follow in the order the section declares them, with their label and count, and entries without a group come last under Other.
+#was Every primitive sat in one flat list in the map's order, whatever its importance or group.
+#why The ticket asks that a person opening the panel sees at once which primitives matter most and where the rest belong.
+@ src/renderer/lib/lanternsections/decision-bands.ts#bandsOf
+@ src/renderer/lib/lanternsections/decision-entry.ts#DecisionEntry
+@ src/renderer/lib/lanternsections/primitives.ts#primitiveGroups
+@ src/renderer/lib/lanternsections/registry.ts#overlayHtml
+@ src/renderer/lib/lanternsections/common.ts#entryHtml
+@test test/e2e/decisions-panel.spec.ts#"the core band comes first and each group lists its niche entries last"
+@test test/lantern-decisions-order.test.ts#"puts the core band first, then the groups in declared order, then Other, decisions and not primitives"
+
+fact + panel.groups-merge rules domain agent app
+#say When a project has several primitives sections, groups with the same id are shown under one heading, in the order they were first declared, with the first label.
+#why A project can have one primitives section per platform, and a group such as Tests should not appear twice.
+@ src/renderer/lib/lanternsections/primitives.ts#mergeGroups
+@test test/lantern-decisions-order.test.ts#"merges groups of the same id from several sections under one heading, in the order they were declared"
+
+fact + panel.plain-map rules compat ticket app
+#say A project that declares no groups and no levels sees the panel as before: decisions, primitives, not primitives, with no Other heading and no importance control.
+#why The ticket says such a map must look as it does today.
+@ src/renderer/lib/lanternsections/decision-bands.ts#structured
+@test test/lantern-decisions-order.test.ts#"looks as before: decisions, primitives, not primitives, no Other, no Core"
+
+fact + panel.niche-quiet effects domain ticket app
+#say Inside a group the normal entries come first and the niche ones last, in a lighter weight and colour that still meets AA contrast; core rows get an amber edge and bright text, so importance reads from order, weight and spacing without a badge on every row.
+#why The ticket wants hierarchy from order and weight, readable niche text, and no loud chip per row.
+@ src/renderer/lantern-sections.css#".dx-entry[data-dec-importance='niche'] .sx-id"
+@ src/renderer/lantern-sections.css#".dx-entry[data-dec-importance='core'] .sx-id"
+@test test/e2e/decisions-panel.spec.ts#"a core entry names its group quietly, and niche entries are quieter but still readable"
+
+fact + panel.importance-tip effects domain ticket app
+#say One sentence on the Core heading and on the Importance filter says what core and niche mean.
+#why The ticket asks for a tooltip or short legend in one sentence, and the review UI rule is one sentence with details on hover.
+@ src/shared/lang/en/messages.json#importanceTip
+@ src/renderer/lib/lanternsections/search.ts#importanceHtml
+@test test/lantern-decisions-order.test.ts#"explains core and niche in one sentence on the core heading and the importance filter"
+
+fact ~ adr.order rules domain ticket app
+#say Decisions are ordered by status (proposed, accepted, superseded, deprecated) and newest opened first within a status; superseded and deprecated ones are drawn quieter, and decisions carry no importance.
+#was Decisions came in the order of the map's files.
+#why The ticket says ADRs have no importance, so status and date are the only order that means something.
+@ src/renderer/lib/lanternsections/adr.ts#byStatusThenNewest
+@ src/renderer/lib/lanternsections/adr.ts#adrEntries
+@test test/lantern-decisions-order.test.ts#"orders them by status, then newest opened first, and carries no importance"
+
+fact + filter.importance rules domain agent app
+#say When the map has levels, an Importance filter sits beside the kind chips and combines with kind and search: a chosen level shows only primitives of that level, the kinds that cannot have one are disabled, and every chip's count is what choosing it would show.
+#why The ticket left the combination open; narrowing primitives only and disabling the rest makes impossible states unreachable and keeps counts truthful.
+@ src/renderer/lib/lanternsections/decision-filter.ts#reconcile
+@ src/renderer/lib/lanternsections/decision-filter.ts#countsOf
+@ src/renderer/lib/lanternsections/search.ts#applyDecisionFilter
+@ src/renderer/lib/lanternsections/controller.ts#updateFilters
+@test test/lantern-decisions-order.test.ts#"works together with the kind and the search, and every count matches what that choice shows"
+@test test/e2e/decisions-panel.spec.ts#"the importance filter shows only primitives of that level, disables what cannot combine, and the counts follow"
+
+fact ~ filter.empty-cause errors domain ticket app
+#say When nothing is shown, the text names the real cause: the search when the search itself matches nothing, or the kind and importance filter that hides matches the search finds, with how many match outside it and a button to clear each filter.
+#was An empty result always said nothing matched the search, even when a filter was hiding the matches.
+#why The ticket calls the old text untrue when a filter, not the search, hides the matches.
+@ src/renderer/lib/lanternsections/decision-filter.ts#emptyFor
+@ src/renderer/lib/lanternsections/search.ts#showEmpty
+@test test/lantern-decisions-order.test.ts#"names both filters when both are on, and offers to clear either one"
+@test test/e2e/decisions-panel.spec.ts#"a filter that hides the matches says so and clears, a search that matches nothing blames the search"
+
+fact + filter.clear-survives-blur effects safety agent app
+#say Leaving the search box no longer re-runs the filter and the empty text's clear buttons are not redrawn when nothing changed, so a click on a clear button after typing is not lost.
+#why Playwright showed that the blur redrew the button between mouse down and mouse up and swallowed the click.
+@ src/renderer/lib/lanternsections/controller.ts#updateFilters
+@ src/renderer/lib/lanternsections/controller.ts#clearDecisionFilter
+@test test/lantern-decisions-order.test.ts#"keeps the clear button in place when the search loses focus, so a click on it is not lost"
+
+fact + panel.sticky-headings effects domain ticket app
+#say A group heading stays in view, just under the filter bar, while its rows scroll, and a row focused by keyboard is scrolled clear of both.
+#why The ticket asks that long groups stay easy to move through; the offset is measured because the filter bar's height changes as chips wrap.
+@ src/renderer/lib/lanternsections/controller.ts#trackFilterHeight
+@ src/renderer/lantern-sections.css#".dx-group-head { position: sticky;"
+@test test/e2e/decisions-panel.spec.ts#"a group heading stays in view while its rows scroll"
+
+fact + panel.narrow effects domain ticket app
+#say At a panel width near 480 px nothing overlaps or runs past the panel: rows stay on one line, the file count hides first and the group label next, and both stay readable by expanding the row.
+#why The ticket requires the panel to work at about 480 px.
+@ src/renderer/lantern-sections.css#"@container (max-width: 520px) {"
+@test test/e2e/decisions-panel.spec.ts#"at a narrow width nothing overlaps and every row stays on one line"
+
+ceremony fixtures
+#say Test fixtures now carry the groups and importance the loader already provides.
+@test test/lantern-decisions-panel.test.ts
+@test test/lantern-decision-row.test.ts
+@test test/e2e/app/renderer.ts
+
+ceremony screenshots
+#say Before and after screenshots of the panel on this repo's real map replace the older set.
+@doc docs/screenshots/decisions/after-top.png
+@doc docs/screenshots/decisions/after-group-niche.png
+@doc docs/screenshots/decisions/after-core-filter.png
+@doc docs/screenshots/decisions/after-narrow.png
+@doc docs/screenshots/decisions/after-primitive-open.png
+@doc docs/screenshots/decisions/before-top.png
+@doc docs/screenshots/decisions/before-group-niche.png
+@doc docs/screenshots/decisions/before-narrow.png
+@doc docs/screenshots/decisions/before-primitive-open.png
+@doc docs/screenshots/decisions/after-collapsed.png
+@doc docs/screenshots/decisions/after-decision.png
+@doc docs/screenshots/decisions/after-primitive.png
+@doc docs/screenshots/decisions/before-collapsed.png
+@doc docs/screenshots/decisions/before-decision.png
+@doc docs/screenshots/decisions/before-primitive.png

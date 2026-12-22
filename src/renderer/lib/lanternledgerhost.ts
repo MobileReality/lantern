@@ -2,6 +2,7 @@ import type { LanternPr } from '../../main/lantern';
 import type { LedgerFact, LedgerRead } from '../../shared/lantern-facts';
 import { stateClass, stateLabel } from '@renderer/pr-info';
 import type { FixStores } from './fixrequests/store';
+import type { DecisionListItem } from './lanterndecisionlist';
 import { createLedgerView } from './lanternledgerview';
 import type { LedgerView } from './lanternledgerview';
 import type { ReadDiff } from './prdiffmodal';
@@ -17,6 +18,8 @@ interface LedgerHostOptions {
   stores?: FixStores;
   language?: () => string;
   order?: (pr: LanternPr) => readonly string[];
+  decisions?: (pr: LanternPr) => DecisionListItem[];
+  openDecision?: (key: string, from: HTMLElement) => void;
   read?: (pr: string) => Promise<LedgerRead>;
   readDiff?: ReadDiff;
   readFile?: ReadPrFile;
@@ -83,7 +86,7 @@ function createLedgerHost(opts: LedgerHostOptions): LedgerHost {
     const key = `${pr.id}\0${pr.revision ?? pr.head ?? ''}`;
     let view = views.get(key);
     if (!view) {
-      view = createLedgerView({ pr: pr.id, project: opts.project, stores: opts.stores, language: opts.language, order: () => opts.order?.(pr) ?? [], ...readers, onFact: () => opts.onFact?.() });
+      view = createLedgerView({ pr: pr.id, project: opts.project, stores: opts.stores, language: opts.language, order: () => opts.order?.(pr) ?? [], openDecision: (key, from) => opts.openDecision?.(key, from), ...readers, onFact: () => opts.onFact?.() });
       views.set(key, view);
     }
     return view;
@@ -97,7 +100,7 @@ function createLedgerHost(opts: LedgerHostOptions): LedgerHost {
       const read = pr ? reads.get(pr.id) : undefined;
       if (!pr || !read?.present) return host.replaceChildren();
       const view = viewFor(pr);
-      view.show(read, { state: stateLabel(pr), stateClass: stateClass(pr), title: pr.title, branch: pr.branch, url: pr.url });
+      view.show(read, { state: stateLabel(pr), stateClass: stateClass(pr), title: pr.title, branch: pr.branch, url: pr.url, decisions: opts.decisions?.(pr) ?? [] });
       host.replaceChildren(view.el);
     },
     bar: (pr, on) => (available(pr) ? { on } : null),

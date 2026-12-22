@@ -1,3 +1,5 @@
+import { queryDecisions } from '../../lantern-setup/scripts/decisions.mjs';
+import { IMPORTANCE } from '../../lantern-setup/scripts/sections.mjs';
 import { cmp } from '../../lantern-setup/scripts/shell.mjs';
 import { TARGET_KIND } from './plan-format.mjs';
 import { describeFile } from './plan-map.mjs';
@@ -85,6 +87,11 @@ function systemsOf(map, seeds) {
     return [...counts].map(([id, files]) => ({ id, files })).sort((a, b) => b.files - a.files || cmp(a.id, b.id));
 }
 
+export function decisionsOf(root, seedPaths, featureIds = []) {
+    const { entries, omitted } = queryDecisions(root, { files: [...seedPaths], featureIds });
+    return { entries: entries.map(({ kind, id, where, text, title, importance, groupLabel }) => ({ kind, id, where, text: text || title, importance, groupLabel })), omitted };
+}
+
 export function computeImpact(map, seedPaths, depth = DEFAULT_DEPTH) {
     const seeds = [...seedPaths].sort(cmp);
     const dependents = listReached(map, walk(seeds, map.dependents, depth));
@@ -113,6 +120,11 @@ const rollupLine = (entry) => say(LINE.IMPACT_ROLLUP, { ...entry, area: entry.ar
 
 const systemLine = (system) => say(LINE.IMPACT_SYSTEM, system);
 
+const decisionLine = (entry) => {
+    const tags = [entry.importance === IMPORTANCE.NORMAL ? null : entry.importance, entry.groupLabel].filter(Boolean).join(', ');
+    return say(LINE.IMPACT_DECISION, { ...entry, tags: tags ? say(LINE.IMPACT_DECISION_TAGS, { tags }) : '' });
+};
+
 export function formatImpact(result) {
     const { counts } = result;
     const lines = [say(LINE.IMPACT_HEAD, { ...counts, depth: result.depth, noun: plural(counts.dependencies, NOUN.DEPENDENCY_ONE, NOUN.DEPENDENCY_MANY) })];
@@ -127,10 +139,12 @@ export function formatImpact(result) {
         [NOUN.IMPACT_BY_FEATURE, result.features, rollupLine],
         [NOUN.IMPACT_BY_AREA, result.areas, rollupLine],
         [NOUN.IMPACT_SYSTEMS, result.systems, systemLine],
+        [NOUN.IMPACT_DECISIONS, result.decisions.entries, decisionLine],
     ];
     for (const [title, list, format] of sections) {
         if (list.length) lines.push(say(LINE.IMPACT_SECTION, { title: say(title) }), ...list.map(format));
     }
+    if (result.decisions.omitted) lines.push(say(LINE.IMPACT_DECISIONS_OMITTED, { omitted: result.decisions.omitted }));
     lines.push(say(LINE.IMPACT_NEXT));
     return lines;
 }

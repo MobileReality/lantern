@@ -1,4 +1,4 @@
-import type { DbEntity, DbField, DbOrigin, DbRelation, DbSection } from '../../../main/lantern';
+import type { DbEntity, DbField, DbOrigin, DbRelation, DbSection } from '@main/lantern';
 import { esc } from '../lanternctx';
 import { citeHtml, citeLabel, citesHtml, isLinked, noteHtml } from './common';
 import type { Renderer, SectionCtx } from './common';

@@ -195,7 +195,7 @@ function guideErrorHtml(pr: LanternPr) {
 }
 
 function prHeadHtml(ctx: PrPanelContext) {
-  return `<button class="pr-back" data-pr-back>← Back to filters</button>${headerHtml(ctx)}${guideErrorHtml(ctx.pr)}${flowStepHtml(ctx.flowStep)}`;
+  return `<button class="pr-back" data-pr-back>← Back to filters</button>${headerHtml(ctx)}<div class="lt-decisions-slot" data-decisions-slot></div>${guideErrorHtml(ctx.pr)}${flowStepHtml(ctx.flowStep)}`;
 }
 
 function prPanelHtml(ctx: PrPanelContext) {

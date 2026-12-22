@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { load } from '../src/main/lantern';
@@ -238,5 +240,49 @@ describe('citations', () => {
     q(root, '.sx-matrix .sx-cite[data-cite="src/order.ts"]').click();
     expect(root.querySelectorAll('.lt-pixi-node-access')).toHaveLength(2);
     expect(q(root, '.lt-detail .path .file-label').getAttribute('data-tip')).toBe('src/order.ts');
+  });
+});
+
+describe('primitives section', () => {
+  let root: string;
+  const put = (rel: string, text: string) => {
+    const abs = path.join(root, rel);
+    fs.mkdirSync(path.dirname(abs), { recursive: true });
+    fs.writeFileSync(abs, text);
+  };
+
+  beforeEach(() => {
+    root = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'lantern-prim-')));
+    put('.lantern/map/.lantern', 'lantern 1\n# .\n\nsrc.ts . service b9eb0b2b9c09\n');
+    put('src.ts', 'export {};\n');
+    put(
+      '.lantern/sections/primitives.section',
+      ['lantern-section 1', '# primitives', '', 'prim claim-once @ src.ts#claim', 'notprim use-resource @ src.ts gone.ts', '#platform web', ''].join('\n'),
+    );
+    put(
+      '.lantern/lang/en/sections/primitives.json',
+      JSON.stringify({ text: { title: 'Building blocks', 'prim claim-once': 'Run something once', 'prim claim-once replaces': 'check then insert', 'notprim use-resource': 'A hook nobody calls' } }),
+    );
+  });
+
+  it('loads a primitives section with its texts and cites instead of dropping it as unknown', async () => {
+    const data = await load(root);
+    expect(data.warnings.filter((w) => w.includes('unknown section type'))).toEqual([]);
+    expect(data.sections).toHaveLength(1);
+    const sec = data.sections[0];
+    expect(sec).toMatchObject({ id: 'primitives', type: 'primitives', title: 'Building blocks' });
+    if (sec.type !== 'primitives') throw new Error('not a primitives section');
+    expect(sec.groups).toEqual([]);
+    expect(sec.primitives).toEqual([
+      { id: 'claim-once', text: 'Run something once', replaces: 'check then insert', importance: 'normal', group: null, cites: [{ path: 'src.ts', symbol: 'claim', mapped: true }] },
+    ]);
+    expect(sec.notPrimitives).toEqual([
+      { id: 'use-resource', text: 'A hook nobody calls', group: null, cites: [{ path: 'src.ts', symbol: null, mapped: true }, { path: 'gone.ts', symbol: null, mapped: false }] },
+    ]);
+  });
+
+  it('shows it in the section bar only as the decisions panel', async () => {
+    const view = mount(await load(root));
+    expect([...view.querySelectorAll('.lt-sec')].map((b) => b.getAttribute('data-section'))).toEqual(['decisions']);
   });
 });

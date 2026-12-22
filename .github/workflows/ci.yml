@@ -65,7 +65,7 @@ jobs:
         env:
           TEMP: ${{ runner.temp }}
           TMP: ${{ runner.temp }}
-        run: pnpm run test --shard=${{ matrix.shard }}/4 --reporter=default --reporter=json --outputFile.json=${{ runner.temp }}/vitest-shard.json
+        run: pnpm run test --shard=${{ matrix.shard }}/4 --reporter=default --reporter=github-actions --reporter=json --outputFile.json=${{ runner.temp }}/vitest-shard.json
 
       - name: Show where this shard spent its time
         if: ${{ !cancelled() }}
@@ -90,6 +90,8 @@ jobs:
       LANTERN_HARNESS_VISIBLE: "1"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
 
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
@@ -125,6 +127,14 @@ jobs:
       - name: Skills e2e
         if: ${{ !cancelled() }}
         run: xvfb-run -a --server-args="-screen 0 1920x1080x24" pnpm run test:skills:e2e
+
+      - name: Decisions panel e2e
+        if: ${{ !cancelled() }}
+        run: xvfb-run -a --server-args="-screen 0 1920x1080x24" pnpm run test:decisions:e2e
+
+      - name: Pull request review e2e
+        if: ${{ !cancelled() }}
+        run: xvfb-run -a --server-args="-screen 0 1920x1080x24" pnpm run test:pr-review:e2e
 
       - name: Upload Playwright results
         if: ${{ failure() }}

@@ -1,0 +1,14 @@
+lantern-pr 1
+# 220
+#title docs: record that primitives live only in the map
+#url https://github.com/MobileReality/lantern/pull/220
+#branch docs/primitives-adr
+#base feat/primitives-and-adr
+#opened 2026-12-16
+#head 089a1cf8506f98d60601f9ed3bf83b4819c8a0a8
+#summary Lantern map only: no source file changed
+#describe what One accepted ADR: primitives live only in the map's primitives section.
+#describe before No ADR listed for CLAUDE.md.
+#describe after decisions.mjs --file CLAUDE.md lists primitives-live-in-the-map.
+#describe verified validate.mjs --settled OK; vitest test/lantern-adr.test.ts passes.
+#adr added primitives-live-in-the-map

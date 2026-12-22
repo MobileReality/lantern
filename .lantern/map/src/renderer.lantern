@@ -42,10 +42,10 @@ src/renderer/lantern-crucial.css . style 922f623c360e
 src/renderer/lantern-flow.css . style 4fb9bdd6395b
 #feature pr-flow
 
-src/renderer/lantern-guide.css . style 50284fedca9f
+src/renderer/lantern-guide.css . style 48884dee147d
 #feature review-screen
 
-src/renderer/lantern-ledger.css . style 4799644a6550
+src/renderer/lantern-ledger.css . style fe92ffab26cf
 #feature review-screen
 
 src/renderer/lantern-macroview.css . style 14604f7b1dc4
@@ -63,7 +63,7 @@ src/renderer/lantern-relation.css . style 22c56f6957c8
 src/renderer/lantern-review.css . style 680042e93693
 #feature review-screen
 
-src/renderer/lantern-sections.css . style 281664e87d11
+src/renderer/lantern-sections.css . style 1cca23b6dddb
 #feature lantern-sections
 
 src/renderer/lantern-select.css . style 9680913c49d9

@@ -1,0 +1,33 @@
+lantern-pr 1
+# 201
+#title feat: add decisions.mjs to query primitives and ADRs by file or feature
+#url https://github.com/MobileReality/lantern/pull/201
+#branch feat/decisions-query
+#base feat/primitives-and-adr
+#opened 2026-12-15
+#head bdb3cad360b4d28edcfbfc3924f7abee57f806f8
+#describe what decisions.mjs --file/--feature prints only the primitives and accepted or proposed ADRs that cover a file or feature, capped at 12 by default.
+#describe before No way to ask which decisions cover a file.
+#describe after Matching entries print with their place, one-line text and why they matched; deprecated and superseded ADRs never do, a notprim is a warning.
+#describe verified pnpm run typecheck, pnpm test and pnpm run lint, all green.
+#plan primitives-and-adr s2.2
++ skills/lantern-setup/scripts/decisions.mjs
++ test/lantern-decisions-query.test.ts
+#order skills/lantern-setup/scripts/decisions.mjs
+#order test/lantern-decisions-query.test.ts
+#story An agent asks which decisions cover its file
+#step actor An agent about to edit a file
+#file test/lantern-decisions-query.test.ts
+#step action asks for the primitives and ADRs of that file or feature
+#file skills/lantern-setup/scripts/decisions.mjs
+#step subject the project's primitives and decision records
+#below interaction It reads a few matching entries, each with where it lives and why it matched
+#below consequence The agent had to read every primitive and ADR => It gets only the entries for what it touches
+#guide A new script prints only the primitives and ADRs that cover a file or feature.
+#risk low A new read-only script; no stored data or existing code changes.
+#gstep careful The query and its output
+#gwhy Matching, the live-status filter, the cap and the printout are the whole behaviour, built on the existing readers.
+#ghunk skills/lantern-setup/scripts/decisions.mjs
+#gstep skim Its test
+#gwhy Builds a small project and proves each rule from the outside.
+#ghunk test/lantern-decisions-query.test.ts

@@ -89,6 +89,8 @@ on an Opus one (`lint-reviewer.mjs` flags it as `delegate-type-on-wrong-model`).
 - **The brief** is `lantern-delegate`'s template with these changes: the `Protocol` line says "Load
   `lantern-delegate` and read only its `protocol.md`, including its Opus and Fable delegates section"; the
   `Lantern` block and the `Should not` bullets stay as they are, since the delegate re-maps itself.
+- **Primitives and ADRs.** The brief's `Context` and the delegate's recording of what it used follow
+  `lantern-delegate`'s `SKILL.md` and `protocol.md`; nothing is added here.
 - **Review check** (step 8 of `lantern-delegate`). The verdict is the matching reviewer's; a reviewer whose
   result never arrives is replaced by a fresh one of the same type that you spawn yourself, and the same "no
   fallback" rule holds.
