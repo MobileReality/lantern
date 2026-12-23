@@ -1,4 +1,5 @@
 import type { LanternBrokenPlan } from '../shared/lantern-plan-fix';
+import type { AdrAction, LanternAdrStatus, PRIMITIVES_SECTION, PrimitiveImportance, PrimitiveUse } from '@shared/lantern-kinds';
 import type { LanternPlanView } from './lantern-plan-view-types';
 
 type Arrow = '>' | '<' | '=' | '@';
@@ -163,7 +164,50 @@ interface FactsSection extends SectionBase {
   items: FactItem[];
 }
 
-type LanternSection = RbacSection | StatesSection | DbSection | FactsSection;
+interface PrimitiveGroup {
+  id: string;
+  label: string;
+}
+
+interface PrimitiveEntry {
+  id: string;
+  text: string;
+  replaces: string;
+  importance: PrimitiveImportance;
+  group: string | null;
+  cites: LanternCite[];
+}
+
+interface NotPrimitiveEntry {
+  id: string;
+  text: string;
+  group: string | null;
+  cites: LanternCite[];
+}
+
+interface PrimitivesSection extends SectionBase {
+  type: typeof PRIMITIVES_SECTION;
+  groups: PrimitiveGroup[];
+  primitives: PrimitiveEntry[];
+  notPrimitives: NotPrimitiveEntry[];
+}
+
+type LanternSection = RbacSection | StatesSection | DbSection | FactsSection | PrimitivesSection;
+
+interface LanternAdr {
+  slug: string;
+  file: string;
+  opened: string;
+  status: LanternAdrStatus;
+  supersededBy: string | null;
+  features: string[];
+  cites: LanternCite[];
+  title: string;
+  doing: string;
+  why: string;
+  notDoing: string;
+  revisit: string;
+}
 
 type LanternPrFileKind = 'added' | 'modified' | 'removed';
 type LanternPrState = 'open' | 'merged' | 'closed' | 'declined';
@@ -224,6 +268,16 @@ interface LanternPrPlanRef {
   item: string;
 }
 
+interface LanternPrPrimitiveRef {
+  use: PrimitiveUse;
+  id: string;
+}
+
+interface LanternPrAdrRef {
+  action: AdrAction;
+  slug: string;
+}
+
 interface LanternPrPerson {
   name: string;
   avatar?: string;
@@ -256,6 +310,8 @@ interface LanternPr {
   summary?: string;
   description?: LanternPrDescription;
   plans?: LanternPrPlanRef[];
+  primitives?: LanternPrPrimitiveRef[];
+  adrs?: LanternPrAdrRef[];
   files: LanternPrFile[];
   ordered?: boolean;
   flow?: LanternFlowStory[];
@@ -267,6 +323,7 @@ interface LanternPr {
   revision?: string;
   hostBase?: string;
   mergedAt?: string;
+  mergeFromRecord?: true;
   closedAt?: string;
   info?: LanternPrInfo;
   source: 'tree' | 'remote' | 'local';
@@ -293,6 +350,7 @@ interface LanternMap {
   features: LanternFeature[];
   platforms: LanternPlatform[];
   sections: LanternSection[];
+  adrs: LanternAdr[];
   warnings: string[];
   language: LanternLanguage;
   prs: LanternPr[];
@@ -317,6 +375,8 @@ export type {
   FactItem,
   FactsSection,
   Freshness,
+  LanternAdr,
+  LanternAdrStatus,
   LanternCite,
   LanternCoverage,
   LanternFeature,
@@ -340,13 +400,19 @@ export type {
   LanternPrInfo,
   LanternPrOverlay,
   LanternPrPerson,
+  LanternPrAdrRef,
   LanternPrPlanRef,
+  LanternPrPrimitiveRef,
   LanternPrReviewer,
   LanternPrState,
   LanternPlatform,
   LanternRelation,
   LanternSection,
+  NotPrimitiveEntry,
   PlatformKind,
+  PrimitiveEntry,
+  PrimitiveGroup,
+  PrimitivesSection,
   RbacCell,
   RbacEntry,
   RbacSection,

@@ -18,6 +18,7 @@ const USAGE = `usage: sync.mjs <command> [options]   (run from the project root,
       [--guide-file <json object: summary, risk, steps with hunks; {} clears it>]
       [--describe-file <json object: what, before, after, verified arrays of short texts>]
       [--plan <slug> --item <id>...]
+      [--primitive <used|added|expanded>:<primitive id>]... [--adr <added|superseded>:<adr slug>]...
       (without <id>, --url and --title the branch has no pull request: the record is local, in .lantern/local/, never committed; a later pr <id> for the branch adopts it)
   facts --base <branch> [--branch <branch>] --facts-file <json object: purpose, facts, ceremony>   (the Ledger facts of the branch's record)
   check-facts --base <branch> [--branch <branch>]
@@ -29,8 +30,8 @@ const USAGE = `usage: sync.mjs <command> [options]   (run from the project root,
   carry --from <worktree dir> --branch <branch>   (copies the worktree's local record of the branch into this checkout)
 every command takes --json`;
 
-const VALUE_FLAGS = new Set(['root', 'base', 'head', 'model', 'url', 'title', 'branch', 'summary', 'reason', 'reason-file', 'order', 'order-file', 'flow-file', 'guide-file', 'describe-file', 'facts-file', 'provider', 'plan', 'item', 'from', 'record-mode']);
-const REPEAT_FLAGS = new Set(['reason', 'order', 'item']);
+const VALUE_FLAGS = new Set(['root', 'base', 'head', 'model', 'url', 'title', 'branch', 'summary', 'reason', 'reason-file', 'order', 'order-file', 'flow-file', 'guide-file', 'describe-file', 'facts-file', 'provider', 'plan', 'item', 'primitive', 'adr', 'from', 'record-mode']);
+const REPEAT_FLAGS = new Set(['reason', 'order', 'item', 'primitive', 'adr']);
 const BOOL_FLAGS = new Set(['json', 'include-drift', 'require-pr', 'require-reason', 'require-order', 'require-flow', 'require-guide', 'dry-run']);
 const LANTERN_EXCLUDE = ':(exclude).lantern';
 const LANTERN_DIR = '.lantern';
@@ -120,6 +121,9 @@ const G = await importSetup('prguide.mjs');
 const D = await importSetup('prdescribe.mjs');
 const Shell = await importSetup('shell.mjs');
 const PlanRef = await importSetup('plan-ref.mjs');
+const Decisions = await importSetup('pr-decisions.mjs');
+const Sections = await importSetup('sections.mjs');
+const Adrs = await importSetup('adr.mjs');
 
 const { cmp } = Shell;
 
@@ -766,6 +770,20 @@ function collectPlans(root, flags, existing) {
     return items.map((item) => ({ slug, item }));
 }
 
+function collectRefs(values, parse, shape, flag, existing) {
+    if (values === undefined) return existing;
+    const refs = [];
+    for (const value of values) {
+        const ref = parse(value);
+        if (!ref) throw new SyncError(`--${flag} must be "${shape}", got "${value}"`);
+        if (!refs.some((seen) => JSON.stringify(seen) === JSON.stringify(ref))) refs.push(ref);
+    }
+    return refs;
+}
+
+const collectPrimitives = (flags, existing) => collectRefs(flags.primitive, Decisions.primitiveFromFlag, `<${Decisions.PRIMITIVE_USES.join('|')}>${Decisions.FLAG_SEPARATOR}<primitive id>`, 'primitive', existing);
+const collectAdrs = (flags, existing) => collectRefs(flags.adr, Decisions.adrFromFlag, `<${Decisions.ADR_ACTIONS.join('|')}>${Decisions.FLAG_SEPARATOR}<adr slug>`, 'adr', existing);
+
 function withListedFiles(steps, listed) {
     return steps.map(({ files, ...step }) => {
         const kept = (files ?? []).filter((file) => listed.has(file));
@@ -953,6 +971,8 @@ function cmdPr(root, positional, flags) {
     let keptGuide = null;
     let keptDescription = {};
     let keptPlans = [];
+    let keptPrimitives = [];
+    let keptAdrs = [];
     const existing = adopted ?? (fs.existsSync(abs) ? parseRecord(fs.readFileSync(abs, 'utf8'), rel) : null);
     if (existing) {
         if (existing.branch !== branch) throw new SyncError(`${rel} already records branch "${existing.branch ?? '?'}", not "${branch}"; refusing to overwrite another pull request`, 1);
@@ -963,9 +983,13 @@ function cmdPr(root, positional, flags) {
         keptGuide = existing.guide;
         keptDescription = existing.description;
         keptPlans = existing.plans;
+        keptPrimitives = existing.primitives;
+        keptAdrs = existing.adrs;
     }
     const description = collectDescription(flags, keptDescription);
     const plans = collectPlans(root, flags, keptPlans);
+    const primitives = collectPrimitives(flags, keptPrimitives);
+    const adrs = collectAdrs(flags, keptAdrs);
     const known = new Set([...cs.added, ...cs.modified, ...cs.removed]);
     const reasons = collectReasons(flags, known, kept);
     const order = collectOrder(flags, known, keptOrder);
@@ -991,6 +1015,7 @@ function cmdPr(root, positional, flags) {
     if (summary) lines.push(`#summary ${summary}`);
     lines.push(...D.describeRecordLines(description));
     for (const ref of plans) lines.push(`#plan ${ref.slug} ${ref.item}`);
+    lines.push(...primitives.map(Decisions.primitiveLine), ...adrs.map(Decisions.adrLine));
     for (const entry of entries) lines.push(`${entry.kind} ${entry.path}`);
     for (const file of order) lines.push(`#order ${L.encodePath(file)}`);
     for (const entry of entries) {
@@ -1016,8 +1041,12 @@ function cmdPr(root, positional, flags) {
     }
     const mirrored = noPr ? mirrorRecord(root, rel, text, { kind: 'branch', branch }) : null;
     const flowFiles = flow.reduce((sum, story) => sum + [...story.steps, ...story.below].filter((step) => step.files?.length).length, 0);
-    const report = { file: rel, id: id ?? null, branch, base, head, added: cs.added.length, modified: cs.modified.length, removed: cs.removed.length, reasons: reasons.size, ordered: order.length, flow: flow.length, flowSteps: flowFiles, described: D.describeRecordLines(description).length, guideSteps: guide ? guide.steps.length : 0, plans };
-    const planned = plans.length ? `, ticks ${plans.map((ref) => `${ref.slug} ${ref.item}`).join(', ')}` : '';
+    const report = { file: rel, id: id ?? null, branch, base, head, added: cs.added.length, modified: cs.modified.length, removed: cs.removed.length, reasons: reasons.size, ordered: order.length, flow: flow.length, flowSteps: flowFiles, described: D.describeRecordLines(description).length, guideSteps: guide ? guide.steps.length : 0, plans, primitives, adrs };
+    const planned = [
+        plans.length ? `, ticks ${plans.map((ref) => `${ref.slug} ${ref.item}`).join(', ')}` : '',
+        primitives.length ? `, primitives ${primitives.map((ref) => `${ref.use} ${ref.id}`).join(', ')}` : '',
+        adrs.length ? `, adrs ${adrs.map((ref) => `${ref.action} ${ref.slug}`).join(', ')}` : '',
+    ].join('');
     report.adopted = adopted ? localRel : null;
     report.mirrored = mirrored;
     const next = noPr
@@ -1239,6 +1268,52 @@ function planVerification(root, cs, prs) {
     return { problems: files.problems, warnings: [...files.warnings, ...planReferenceWarnings(root, referencing)] };
 }
 
+function primitiveIds(sections) {
+    const ids = new Set();
+    for (const section of sections.filter((s) => s.type === Sections.PRIMITIVES_SECTION)) {
+        for (const item of section.items) if (item.kind === Sections.PRIM_KIND) ids.add(item.args.id);
+    }
+    return ids;
+}
+
+function baseFiles(root, mergeBase, dir) {
+    const listed = git(root, ['ls-tree', '--name-only', mergeBase, `${dir}/`], { allowFail: true }) ?? '';
+    return listed.split('\n').filter(Boolean);
+}
+
+function basePrimitiveIds(root, mergeBase) {
+    const sections = baseFiles(root, mergeBase, Sections.SECTIONS_DIR)
+        .filter((file) => file.endsWith(Sections.SECTION_EXT))
+        .map((file) => Sections.parseSection(git(root, ['show', `${mergeBase}:./${file}`], { allowFail: true }) ?? '', file));
+    return primitiveIds(sections);
+}
+
+function baseAdrSlugs(root, mergeBase) {
+    return new Set(baseFiles(root, mergeBase, Adrs.ADR_DIR).filter((file) => file.endsWith(Adrs.ADR_EXT)).map((file) => path.basename(file, Adrs.ADR_EXT)));
+}
+
+function decisionProblems(root, cs, record) {
+    const primitives = record.primitives ?? [];
+    const adrs = record.adrs ?? [];
+    if (primitives.length === 0 && adrs.length === 0) return [];
+    const problems = [];
+    const knownPrimitives = primitiveIds(Sections.loadSections(root).sections);
+    const knownAdrs = new Set(Adrs.listAdrFiles(root).map((name) => path.basename(name, Adrs.ADR_EXT)));
+    const earlierPrimitives = primitives.some((ref) => ref.use === Decisions.PRIMITIVE_USE.ADDED) ? basePrimitiveIds(root, cs.mergeBase) : new Set();
+    const earlierAdrs = adrs.some((ref) => ref.action === Decisions.ADR_ACTION.ADDED) ? baseAdrSlugs(root, cs.mergeBase) : new Set();
+    for (const ref of primitives) {
+        const line = Decisions.primitiveLine(ref);
+        if (!knownPrimitives.has(ref.id)) problems.push(`${record.file}: ${line}: no "${Sections.PRIM_KIND} ${ref.id}" in a ${Sections.PRIMITIVES_SECTION} section of ${Sections.SECTIONS_DIR}/ on this branch`);
+        else if (ref.use === Decisions.PRIMITIVE_USE.ADDED && earlierPrimitives.has(ref.id)) problems.push(`${record.file}: ${line}: "${ref.id}" is already in the ${Sections.PRIMITIVES_SECTION} section on ${cs.base}, so it is not new on this branch (say ${Decisions.PRIMITIVE_USE.EXPANDED} or ${Decisions.PRIMITIVE_USE.USED})`);
+    }
+    for (const ref of adrs) {
+        const line = Decisions.adrLine(ref);
+        if (!knownAdrs.has(ref.slug)) problems.push(`${record.file}: ${line}: no ${ref.slug}${Adrs.ADR_EXT} in ${Adrs.ADR_DIR}/ on this branch`);
+        else if (ref.action === Decisions.ADR_ACTION.ADDED && earlierAdrs.has(ref.slug)) problems.push(`${record.file}: ${line}: ${ref.slug}${Adrs.ADR_EXT} is already in ${Adrs.ADR_DIR}/ on ${cs.base}, so it is not new on this branch`);
+    }
+    return problems;
+}
+
 function recordMode() {
     try {
         return readRecordMode();
@@ -1415,6 +1490,7 @@ function cmdVerify(root, flags) {
         }
     }
     if (reasonRecord?.base && COMMIT_HASH.test(reasonRecord.base) && !isBranchRef(root, reasonRecord.base)) problems.push(`${reasonRecord.file}: #base ${baseNotBranchMessage(reasonRecord.base).replace(/^base "[^"]*" /, '')}; re-run sync.mjs pr with --base <branch>`);
+    if (reasonRecord) problems.push(...decisionProblems(root, cs, reasonRecord));
     if (reasonRecord) {
         const unexplained = reasonRecord.files.filter((f) => !f.reason && !isExempt(f.path)).map((f) => f.path);
         const guided = reasonRecord.guide && guideCoverageProblems(reasonRecord.file, changeHunks(root, cs), reasonRecord.guide).length === 0;

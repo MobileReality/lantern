@@ -1,7 +1,7 @@
 lantern 1
 # skills/lantern-delegate/scripts
 
-skills/lantern-delegate/scripts/bundled-skills.mjs . util 7b5f4f364563
+skills/lantern-delegate/scripts/bundled-skills.mjs . util ccec9a2f5160
 #feature delegate-runs
 
 skills/lantern-delegate/scripts/check-skill-use.mjs . script 06661ce6d7c3
@@ -56,7 +56,7 @@ skills/lantern-delegate/scripts/lint-transcript.mjs . script c16f26715f74
   < skills/lantern-delegate/scripts/skill-linker.mjs#configuredSkillLinkerPath
   < skills/lantern-delegate/scripts/skill-linker.mjs#isSkillLinkerWord
 
-skills/lantern-delegate/scripts/permissions.mjs . util 757ff4397dfa
+skills/lantern-delegate/scripts/permissions.mjs . util 4c8e4a774d50
 #feature delegate-runs
 
 skills/lantern-delegate/scripts/pr-append-cost.mjs . script 9e3feb5e45cd

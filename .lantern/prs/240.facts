@@ -1,0 +1,38 @@
+lantern-facts 1
+# 240
+#title fix: clear the semver and parse5 advisories
+#url https://github.com/MobileReality/lantern/pull/240
+#branch fix/dependency-advisories
+#base 522e8b1214e76c9e6ce13a746743b2cbfad363d1
+#head 21d69a82c9e2cf8852332a47020a29c0ed589915
+#purpose Two dependency advisories are cleared; plist stays where it is.
+
+fact ~ lsp.semver-patched dependencies safety ticket app
+#say The bundled language server runs on the patched release of its version library.
+#was The bundled language server ran on a version library with a regular expression denial of service advisory.
+#why The brief asks to remove the advisory, and the parent pins the old release exactly with no newer one of its own.
+@ package.json#"@vtsls/language-service>semver"
+@ pnpm-lock.yaml
+@test test/lsp-integration.test.ts
+
+fact ~ signing.semver-patched dependencies safety ticket tooling partial
+#say The macOS signing tool resolves the patched release of its version library.
+#was The macOS signing tool resolved a version library with that advisory.
+#why The advisory covers the build tool too, and the tool's declared range already allows the fix.
+#gap Nothing was signed; only loading the signing tool was checked.
+@ package.json#"@electron/osx-sign>semver"
+
+fact ~ notices.shipped-set dependencies compat convention app
+#say The third-party notices list exactly the packages the language server now ships.
+#was The third-party notices listed two packages that only the old version library needed.
+#why The notices must match the lockfile, which a test enforces.
+@ THIRD_PARTY_NOTICES.md
+@ test/licences.test.ts
+@test test/licences.test.ts#"lists the language server runtime packages with the versions and licences of the lockfile"
+
+fact ~ website.parse5-patched dependencies safety ticket docs partial
+#say The documentation website parses raw HTML with the patched parser release.
+#was The documentation website parsed raw HTML with a parser that had a denial of service advisory.
+#why The brief asks to remove the advisory, and a release within the existing range already requires the fixed parser.
+#gap The website has no rendering test; it was built and a sample was rendered by hand.
+@ website/pnpm-lock.yaml#"parse5: 8.1.1"

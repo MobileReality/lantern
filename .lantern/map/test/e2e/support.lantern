@@ -4,7 +4,7 @@ lantern 1
 test/e2e/support/comments.ts . test 10a03085057c
 #feature review-comments
 
-test/e2e/support/graph-harness.ts . test 61db326d875e
+test/e2e/support/graph-harness.ts . test f6c9a388615b
   < src/renderer/lib/syntax-worker.ts
   < test/e2e/app/renderer.ts
   = test/e2e/app/main.cjs
@@ -18,6 +18,15 @@ test/e2e/support/integrations-harness.ts . test 98b5ae56d657
   < test/helpers/fake-providers.ts#startFakeProviders
   > test/e2e/app/integrations-main.ts
   > test/e2e/app/integrations-renderer.ts
+
+test/e2e/support/real-map-entry.ts . test d7a0dc5218ea
+#feature lantern-sections
+  < src/main/lantern.ts#loadGraph
+  = src/main/lantern-facts.ts#readPrFacts
+
+test/e2e/support/real-map.ts . test 80ef5c85c960
+#feature lantern-sections
+  > test/e2e/support/real-map-entry.ts
 
 test/e2e/support/skills-extras-harness.ts . test ead8d774a734
 #feature skill-installer

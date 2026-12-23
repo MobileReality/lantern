@@ -1,0 +1,50 @@
+lantern-pr 1
+# 210
+#title Bundle lantern-primitives and lantern-adr
+#url https://github.com/MobileReality/lantern/pull/210
+#branch feat/bundle-primitives-and-adr
+#base feat/primitives-and-adr
+#opened 2026-12-15
+#head d19c031cd9d492d17f8995928715c9250a38c1cd
+#describe what Installing the Lantern bundle now puts lantern-primitives and lantern-adr in a project's .claude/skills/. The Codex list is unchanged.
+#describe before Sixteen skills were bundled and the tests hid the two new folders behind an exemption list.
+#describe after Eighteen skills are bundled and the exemption lists are gone.
+#describe verified pnpm run typecheck and pnpm test are green; the new install test fails without the two BUNDLE_SKILLS lines.
+#plan primitives-and-adr s4.1
+~ scripts/lantern-bundle.mjs
+~ skills/lantern-delegate/scripts/bundled-skills.mjs
+~ test/bundled-skills-standalone.test.ts
+~ test/install-skills.test.ts
+~ test/lantern-bundle.test.ts
+~ test/lantern-code-reviewer.test.ts
+~ test/lantern-plan-preflight.test.ts
+#order scripts/lantern-bundle.mjs
+#order skills/lantern-delegate/scripts/bundled-skills.mjs
+#order test/lantern-bundle.test.ts
+#order test/bundled-skills-standalone.test.ts
+#order test/install-skills.test.ts
+#order test/lantern-code-reviewer.test.ts
+#order test/lantern-plan-preflight.test.ts
+#story Projects get the primitives and decisions skills
+#step actor A person opens a project in Lantern
+#file scripts/lantern-bundle.mjs
+#step action Lantern installs its bundled skills
+#file scripts/lantern-bundle.mjs
+#file skills/lantern-delegate/scripts/bundled-skills.mjs
+#step subject The project's skills folder
+#file test/lantern-bundle.test.ts
+#below interaction They can ask an agent to design primitives or record a decision
+#below consequence Neither skill reached a project => Both skills arrive with every install
+#guide Installing the bundle now also installs the primitives and decision skills.
+#risk low Two list entries and test updates; no skill content or runtime code changes.
+#gstep careful Register the two skills
+#gwhy Everything else follows from these lists: the installer reads BUNDLE_SKILLS and the delegate's registry mirrors it.
+#ghunk scripts/lantern-bundle.mjs
+#ghunk skills/lantern-delegate/scripts/bundled-skills.mjs
+#gstep skim Prove they install and drop the exemptions
+#gwhy The new test fails without the registration; the removed exemptions no longer hide the folders.
+#ghunk test/lantern-bundle.test.ts
+#ghunk test/bundled-skills-standalone.test.ts
+#ghunk test/install-skills.test.ts
+#ghunk test/lantern-code-reviewer.test.ts
+#ghunk test/lantern-plan-preflight.test.ts

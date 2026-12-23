@@ -1,0 +1,34 @@
+lantern-facts 1
+# 218
+#title fix: legacy-decisions follow-ups and skill lists
+#url https://github.com/MobileReality/lantern/pull/218
+#branch fix/legacy-decisions-followups
+#base 175bccbee343ded849b3b8380737eba99b9a2cf0
+#head 30930207fa67f61c75f37e4906f9fccf60edbf4c
+#purpose The legacy decisions check stays inside the project and names ADR folders as they are on disk.
+
+fact ~ route.inside-project-only rules domain ticket skills
+#say A CLAUDE.md or AGENTS.md line that points outside the project is not reported as a route.
+#was A line pointing at ../docs/adr was reported as a route.
+#why Only a path inside the project can be repointed by the migration.
+@ skills/lantern-setup/scripts/legacy-decisions.mjs#mentions
+@test test/lantern-legacy-decisions.test.ts#"does not report a line that points at a folder outside the project"
+
+fact ~ adr.on-disk-name contract compat ticket skills
+#say The ADR folder is reported under its real name on disk.
+#was docs/ADR was reported as docs/adr on a case-insensitive filesystem.
+#why The probe name is not what the person has; the real entry is.
+@ skills/lantern-setup/scripts/legacy-decisions.mjs#onDiskName
+@test test/lantern-legacy-decisions.test.ts#"reports the ADR folder under its name on disk"
+
+fact + primitives.unattended-claude-line rules safety convention skills partial
+#say An unattended run importing primitives reports the CLAUDE.md line to change instead of editing it.
+#why CLAUDE.md is outside a delegate's edit permissions; lantern-adr already says the same.
+#gap A skill sentence; no test reaches it.
+@ skills/lantern-primitives/SKILL.md
+
+ceremony skill-lists
+#say Docs list lantern-primitives and lantern-adr; the skill count is eighteen.
+@ docs/architecture.md
+@ docs/getting-started.md
+@ CONTRIBUTING.md

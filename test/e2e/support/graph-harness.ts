@@ -22,6 +22,7 @@ async function launchGraphHarness(fixture = 'overview', pr?: string): Promise<Gr
   const realMapPath = fixture === 'real' ? process.env.LANTERN_GRAPH_MAP : undefined;
   if (fixture === 'real' && !realMapPath) throw new Error('LANTERN_GRAPH_MAP is required for the real fixture');
   const realMap = realMapPath ? await readFile(realMapPath, 'utf8') : 'null';
+  const realFacts = fixture === 'real' && process.env.LANTERN_GRAPH_FACTS ? await readFile(process.env.LANTERN_GRAPH_FACTS, 'utf8') : '{}';
   execFileSync(process.execPath, [path.join(root, 'scripts/material-file-icons.mjs'), path.join(root, 'test/e2e/assets/file-icons')]);
   await Promise.all([build({
     entryPoints: [path.join(appDir, 'renderer.ts')],
@@ -31,7 +32,7 @@ async function launchGraphHarness(fixture = 'overview', pr?: string): Promise<Gr
     format: 'iife',
     target: 'chrome130',
     loader: { '.svg': 'text' },
-    define: { __LANTERN_REAL_MAP__: realMap },
+    define: { __LANTERN_REAL_MAP__: realMap, __LANTERN_REAL_FACTS__: realFacts },
   }), build({
     entryPoints: [path.join(root, 'src/renderer/lib/syntax-worker.ts')],
     outfile: path.join(appDir, 'syntax-worker.js'),

@@ -14,6 +14,7 @@ import {
   checkOnePr,
   checkPanel,
   checkPanelRecord,
+  checkPrimitiveRecorded,
   checkRecordHandoverRules,
   checkRecordRulesRead,
   checkRecordShape,
@@ -35,7 +36,7 @@ import {
   runNodeScript,
 } from './checks.mjs';
 import { DELIVERY } from '../../skills/lantern-delegate/scripts/preferences.mjs';
-import { listPrs, PR_DIR } from '../../skills/lantern-setup/scripts/prs.mjs';
+import { listBranchRecords, listPrs, PR_DIR } from '../../skills/lantern-setup/scripts/prs.mjs';
 import { RECORD_MODE_ENV, recordNeeds } from '../../skills/lantern-sync/scripts/record-mode.mjs';
 import { changedFilesOf, readLocalComparison, readPanel } from './panel.mjs';
 import { extrasOf, MAIN_BRANCH, offOf, orchestratorExtrasOf, REMOTE_WORKSPACE, recordModeOf } from './projects.mjs';
@@ -44,14 +45,14 @@ import { fetchMockPrs, REPO_ROOT } from './workspace.mjs';
 const SYNC = path.join(REPO_ROOT, 'skills', 'lantern-sync', 'scripts', 'sync.mjs');
 const VALIDATE = path.join(REPO_ROOT, 'skills', 'lantern-setup', 'scripts', 'validate.mjs');
 
-function git(cwd, args) {
+export function git(cwd, args) {
   const res = spawnSync('git', args, { cwd, encoding: 'utf8' });
   if (res.status !== 0) throw new Error(`git ${args.join(' ')} failed: ${res.stderr}`);
   return res.stdout;
 }
 
-function cloneBranch(ws, project, branch) {
-  const clone = path.join(ws.root, 'checks', project.name);
+export function cloneBranch(ws, project, branch, scope = '') {
+  const clone = path.join(ws.root, 'checks', scope ? `${project.name}-${scope}` : project.name);
   git(ws.root, ['clone', '-q', '--branch', branch, project.bare, clone]);
   git(clone, ['branch', '-q', MAIN_BRANCH, `origin/${MAIN_BRANCH}`]);
   return clone;
@@ -66,6 +67,11 @@ export function readRecordArtifacts(root, branch) {
   const record = listPrs(root).find((pr) => pr.branch === branch) ?? null;
   const factsFiles = fs.existsSync(dir) ? fs.readdirSync(dir).filter((name) => name.endsWith('.facts')) : [];
   return { record, factsFiles };
+}
+
+function primitiveChecks(root, branch) {
+  const found = checkPrimitiveRecorded(root, [...listPrs(root), ...listBranchRecords(root)].find((record) => record.branch === branch) ?? null);
+  return found ? [found] : [];
 }
 
 function recordShapeCheck({ clone, project, branch }) {
@@ -87,6 +93,7 @@ async function branchChecks({ ws, project, branch, panel }) {
   const verified = runNodeScript(verifyArgs, clone, modeEnv(project));
   const checks = [checkSyncVerify(verified), checkCrucialLabels(verified), checkValidate(runNodeScript([VALIDATE, clone, '--settled'], clone))];
   if (project.recordMode) checks.push(recordShapeCheck({ clone, project, branch }));
+  checks.push(...primitiveChecks(clone, branch));
   try {
     const load = await readPanel(panel, clone);
     checks.push(checkPanel({ load, changedFiles: changedFilesOf(clone, MAIN_BRANCH) }));
@@ -144,6 +151,7 @@ async function branchRecordChecks({ root, branch, panel, project }) {
   const verifyArgs = [SYNC, 'verify', '--base', MAIN_BRANCH, '--require-pr', '--require-reason', '--require-order', '--require-flow', '--require-guide', '--branch', branch];
   const verified = runNodeScript(verifyArgs, root, modeEnv(project));
   const checks = [checkSyncVerify(verified), checkCrucialLabels(verified), checkValidate(runNodeScript([VALIDATE, root, '--settled'], root))];
+  checks.push(...primitiveChecks(root, branch));
   try {
     checks.push(checkPanelRecord({ pr: await readLocalComparison(panel, root, MAIN_BRANCH, branch), changedFiles: changedFilesOf(root, MAIN_BRANCH) }));
   } catch (e) {

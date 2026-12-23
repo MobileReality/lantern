@@ -2,18 +2,19 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { mapInBatches } from './lantern-batch';
-import { git } from './lantern-git';
+import { git, historyBoundary } from './lantern-git';
 import { PR_DIR } from './lantern-pr-parse';
 
 const REF_FORMAT = '%(refname)%09%(objectname)%09%(symref)';
 
 async function gitRefState(root: string) {
-  const [refs, head, origin] = await Promise.all([
+  const [refs, head, origin, boundary] = await Promise.all([
     git(root, ['for-each-ref', `--format=${REF_FORMAT}`, 'refs/remotes', 'refs/heads']),
     git(root, ['rev-parse', 'HEAD', '--symbolic-full-name', 'HEAD']),
     git(root, ['remote', 'get-url', 'origin']),
+    historyBoundary(root),
   ]);
-  return [refs.ok ? refs.stdout : 'no-refs', head.ok ? head.stdout : 'no-head', origin.ok ? origin.stdout : 'no-origin'].join('\n--\n');
+  return [refs.ok ? refs.stdout : 'no-refs', head.ok ? head.stdout : 'no-head', origin.ok ? origin.stdout : 'no-origin', boundary].join('\n--\n');
 }
 
 async function treeRecordState(root: string) {

@@ -1,7 +1,7 @@
 # Architecture
 
 A short map of how Lantern is built. The conventions and the build pipeline are in
-[CONTRIBUTING.md](../CONTRIBUTING.md); `docs/primitives.md` lists the building blocks a change should reuse.
+[CONTRIBUTING.md](../CONTRIBUTING.md); `.lantern/sections/primitives.section` lists the building blocks a change should reuse.
 
 ## Processes
 
@@ -101,7 +101,7 @@ malformed file is reported by name and ignored without touching the other file. 
 atomically, only inside the project's `.claude` folder, and only once git ignores it (`ensureIgnored` in
 `scripts/lantern-bundle.mjs`, which also excludes it when the project is opened).
 
-`skills/` is the source of the skills Lantern ships, sixteen in all.
+`skills/` is the source of the skills Lantern ships, eighteen in all.
 
 **The map**
 
@@ -109,6 +109,10 @@ atomically, only inside the project's `.claude` folder, and only once git ignore
   purpose, content hash and relations.
 - `lantern-sync`: keeps the map true after a change by re-mapping the files it touched, and writes
   the pull request record `.lantern/prs/<id>.pr`.
+- `lantern-primitives`: records the named capabilities an agent composes in the map's `primitives`
+  section, and imports an existing `docs/primitives.md` into it.
+- `lantern-adr`: records a project's decisions, refusals included, as ADRs in `.lantern/adr/`, and
+  imports an existing ADR folder.
 
 **Planning**
 

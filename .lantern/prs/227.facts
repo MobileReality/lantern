@@ -1,0 +1,23 @@
+lantern-facts 1
+# 227
+#title feat: show the decisions band first in the Decisions panel
+#url https://github.com/MobileReality/lantern/pull/227
+#branch feat/adr-band-first
+#base d7ec1ebbd8cf1f3069bc121abf881f0b65ddcc0f
+#head 84e3ac7b7736a1fb1d198a1458c620ce09853859
+#purpose The Decisions panel shows the decisions band before the core primitives.
+
+fact ~ panel.decisions-first effects domain ticket app
+#say In a map with decisions, core primitives and groups, the Decisions band is the first band, then Core, the groups, Other and Not primitives.
+#was The Decisions band came after Other, near the bottom of the list.
+#why The user saw the ADR at the very bottom of the panel and asked for the decisions on top.
+@ src/renderer/lib/lanternsections/decision-bands.ts#bandsOf
+@test test/lantern-decisions-order.test.ts#"puts the decisions band first, then core, the groups in declared order, Other and not primitives"
+@test test/e2e/decisions-panel.spec.ts#"the decisions band comes first, the core band right after it, and each group lists its niche entries last"
+
+ceremony after-screenshots
+#say The after screenshots of the panel are regenerated with decisions on top.
+@doc docs/screenshots/decisions/after-top.png
+@doc docs/screenshots/decisions/after-narrow.png
+@doc docs/screenshots/decisions/after-primitive-open.png
+@doc docs/screenshots/decisions/after-group-niche.png

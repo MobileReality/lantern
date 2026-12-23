@@ -14,6 +14,30 @@ export function isSectionLangFile(rel, code) {
     return rel.startsWith(prefix) && !rel.slice(prefix.length).includes('/') && !rel.endsWith('.lantern.json');
 }
 
+export function isAdrLangFile(rel, code) {
+    const prefix = `${LANG_DIR}/${code}/adr/`;
+    return rel.startsWith(prefix) && !rel.slice(prefix.length).includes('/') && !rel.endsWith('.lantern.json');
+}
+
+export function loadScopedTexts(root, ids, fileOf) {
+    const out = new Map();
+    for (const code of listLangs(root)) {
+        const files = new Map();
+        for (const id of ids) {
+            const file = fileOf(id, code);
+            const abs = path.join(root, file);
+            if (fs.existsSync(abs)) files.set(id, { file, ...parseLangFile(fs.readFileSync(abs, 'utf8'), file) });
+        }
+        out.set(code, files);
+    }
+    return out;
+}
+
+export function scopedText(texts, code, id, key) {
+    const table = texts.get(code)?.get(id)?.text;
+    return table && Object.hasOwn(table, key) && table[key] !== '' ? table[key] : null;
+}
+
 export function langFileFor(mapFile, code) {
     return `${LANG_DIR}/${code}/${mapFile.slice(MAP_DIR.length + 1)}.json`;
 }
@@ -85,7 +109,7 @@ export function loadLang(root, code) {
             if (entry.isDirectory()) walk(abs);
             else if (entry.name.endsWith('.json')) {
                 const rel = toPosix(path.relative(absRoot, abs));
-                if (isSectionLangFile(rel, code) || rel === platformsLangFile(code) || rel === systemsLangFile(code) || rel === areasLangFile(code)) continue;
+                if (isSectionLangFile(rel, code) || isAdrLangFile(rel, code) || rel === platformsLangFile(code) || rel === systemsLangFile(code) || rel === areasLangFile(code)) continue;
                 files.set(rel, parseLangFile(fs.readFileSync(abs, 'utf8'), rel));
             }
         }

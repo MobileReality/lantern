@@ -1,0 +1,31 @@
+lantern-facts 1
+# 205
+#title refactor: name decision kinds, ADR statuses and the primitives section as constants
+#url https://github.com/MobileReality/lantern/pull/205
+#branch chore/decision-kind-constants
+#base c1b15dc9ea9e43d1f019eeada6f762794844f0d4
+#head 0e80a41161065b5405597155bc061d0b221ca3ab
+#purpose Decision kinds, ADR statuses and the primitives section name are defined once and reused; output is unchanged.
+
+fact ~ decisions.kinds-constant contract decision ticket skills
+#say The decisions query labels each entry with one of three named kinds, and renders each kind in its own case.
+#was The kinds were typed as strings in the builders, the sort order and an if chain.
+#why The review of the decisions query asked for constants and a switch so a kind is never misspelled.
+@ skills/lantern-setup/scripts/decisions.mjs#KINDS
+@ skills/lantern-setup/scripts/decisions.mjs#renderEntry
+@test test/lantern-decisions-query.test.ts
+
+fact ~ adr.live-statuses-derive rules decision ticket skills
+#say An ADR counts as live when its status is accepted or proposed, taken from the one status list the ADR module owns.
+#was The live statuses were spelled out by hand in the decisions query.
+#why The ADR statuses now live in one place, so the query cannot drift from the ADR validator.
+@ skills/lantern-setup/scripts/adr.mjs#STATUS
+@ skills/lantern-setup/scripts/decisions.mjs#LIVE_STATUSES
+@test test/lantern-adr.test.ts
+
+fact ~ sections.primitives-names contract decision ticket skills
+#say The primitives section and its two item kinds have exported names that the map reader and the query share.
+#was The section and item names were typed in the schema and in the query.
+#why The names are defined next to the schema they key.
+@ skills/lantern-setup/scripts/sections.mjs#PRIMITIVES_SECTION
+@test test/lantern-setup-primitives-section.test.ts

@@ -6,6 +6,42 @@ All notable changes to Lantern are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-22
+
+### Added
+
+- Primitives and architecture decision records (ADRs) in the `.lantern/` map: primitives are the
+  named capabilities a project wants agents to reuse instead of rewriting, and ADRs are short files
+  that say what was decided and why.
+- A read-only Decisions panel, shown when the map has any of them. Search it by name, text, group,
+  file or feature, filter by kind (and by importance, when primitives are ranked), and copy an
+  entry's path, id and text into an agent chat. Decisions come first, then core primitives, the
+  other groups and the modules marked as not primitives.
+- The Ledger and the left panel of a pull request list the primitives and decisions its record
+  names, and whether each was used, added, expanded or superseded. Click one to open it in the
+  Decisions panel.
+- Two skills installed with Lantern: `lantern-primitives` finds, adds and prunes primitives, and
+  `lantern-adr` records and replaces decisions.
+- `lantern-setup` imports an existing `docs/primitives.md` and `docs/adr/` (or `docs/decisions/`)
+  into the map. Only an agent that may edit files removes the old ones; Set up and Refresh in the
+  app only report them.
+
+### Changed
+
+- `lantern-setup` checks decision files, and planning lists the primitives and decisions that cover
+  the files a change starts from.
+- Delegates look up primitives and decisions before their first edit, and register a new function
+  or module that two or more source files use as a primitive, or say why not. They record what they
+  used and changed on the pull request, and may now write decision files without asking.
+- The reviewer now blocks a change that goes against an accepted decision, duplicates a primitive,
+  uses a module marked as not a primitive, or goes around a core primitive without a good reason.
+
+### Fixed
+
+- In a shallow clone, a merged pull request whose branch was deleted no longer shows as declined,
+  and plan status follows the same rule. It is read from the pull request's record on `origin`, so
+  it has no merge date, and a merged pull request whose branch still exists can still show as open.
+
 ## [0.7.4] - 2026-12-15
 
 ### Fixed
@@ -323,7 +359,8 @@ All notable changes to Lantern are listed here. The format follows
 - Issue templates and a pull request template.
 - GitHub pull request state in the review view.
 
-[Unreleased]: https://github.com/MobileReality/lantern/compare/v0.7.4...HEAD
+[Unreleased]: https://github.com/MobileReality/lantern/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/MobileReality/lantern/compare/v0.7.4...v0.8.0
 [0.7.4]: https://github.com/MobileReality/lantern/compare/v0.7.3...v0.7.4
 [0.7.3]: https://github.com/MobileReality/lantern/compare/v0.7.2...v0.7.3
 [0.7.2]: https://github.com/MobileReality/lantern/compare/v0.7.1...v0.7.2

@@ -1,0 +1,41 @@
+lantern-facts 1
+# 236
+#title fix: make registering a shared capability a duty in the skills
+#url https://github.com/MobileReality/lantern/pull/236
+#branch fix/register-primitives
+#base b6c19d614c7bacbae42faebf7a9b4c4ea6e11f28
+#head dae63652a7a66e8ba4ebac62e4cdf4badb06468b
+#purpose An agent registers a new shared capability as a primitive without being told to.
+
+fact ~ duty.register rules decision ticket skills partial
+#say A new capability used from two or more source files gets a primitive entry in the same change, or a stated reason that holds.
+#was Adding or expanding an entry was optional.
+#why A live run skipped the entry to save budget, and the user wants agents to manage primitives themselves.
+#gap Only the text is tested; agent behaviour is proven by a live run that was not run.
+@ skills/lantern-delegate/protocol.md
+@ skills/lantern-primitives/SKILL.md
+@test test/lantern-primitive-duty.test.ts#"states one rule word for word in the protocol and the primitives skill"
+
+fact + duty.review rules decision ticket skills partial
+#say A review notes a shared capability that has neither an entry nor a named reason, without forcing another review round.
+#why The review runs before the entries are written, so the request has to say what will be registered.
+#gap Only the text is tested.
+@ skills/lantern-code-reviewer/SKILL.md
+@ skills/lantern-delegate/protocol.md
+@test test/lantern-primitive-duty.test.ts#"is watched by the review that runs before the entries are written"
+
+fact + reviewer.read-tool rules performance ticket skills partial
+#say A reviewer is told to read each skill with the Read tool, one call per file.
+#why A rejected first review was paid for twice in two live runs.
+#gap The skill-use check still counts a plain unpiped cat, so the text is stricter than the check.
+@ skills/lantern-delegate/agents/reviewer.md
+@ skills/lantern-delegate-complex/agents/reviewer-complex.md
+@ skills/lantern-delegate/protocol.md
+@test test/lantern-code-reviewer.test.ts
+
+fact ~ brief.context contract domain ticket skills
+#say A delegate brief names every primitive and decision the lookup printed for the task's files, by id.
+#was The brief was to carry what the lookup printed, without saying every entry.
+#why A delegate should hear of each covering entry, not only one that conflicts.
+@ skills/lantern-delegate/SKILL.md
+@test test/lantern-primitive-duty.test.ts#"names every primitive and ADR by id in Context"

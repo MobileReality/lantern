@@ -19,6 +19,6 @@ skills/lantern-delegate-complex/agents/lantern-delegate-complex-opus-medium.md .
 skills/lantern-delegate-complex/agents/lantern-delegate-complex-opus-xhigh.md . skill 926a5e5b2e79
 #feature delegate-runs
   @ skills/lantern-delegate/protocol.md
-skills/lantern-delegate-complex/agents/reviewer-complex.md . skill b94b72a18360
+skills/lantern-delegate-complex/agents/reviewer-complex.md . skill 077794b6dd62
 #feature delegate-runs
   @ skills/lantern-delegate/scripts/required-skills.mjs

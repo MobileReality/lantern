@@ -10,6 +10,8 @@ export const BUNDLED_SKILLS = [
     'lantern-jira',
     'lantern-bitbucket',
     'lantern-github',
+    'lantern-primitives',
+    'lantern-adr',
 ];
 
 export const REQUIRED_SKILLS = ['lantern-commit', 'lantern-no-comments', 'lantern-local-loop'];

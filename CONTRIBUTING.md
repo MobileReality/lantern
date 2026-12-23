@@ -117,7 +117,7 @@ pnpm run build:linux    # Linux x64 build (run on Linux; pnpm run pack:linux zip
 **Before opening a PR:** `pnpm run typecheck`, `pnpm run lint` and `pnpm test` must all be clean.
 `.github/workflows/ci.yml` runs these three on every pull request and every push to `main` on a plain Linux runner
 (Node 22, `pnpm install --frozen-lockfile`), builds on Linux, macOS and Windows, and has two more jobs:
-`e2e` runs the Playwright suites for integrations, the tray, pull request host state and skills under
+`e2e` runs the Playwright suites for integrations, the tray, pull request host state, skills, the Decisions panel and the pull request review screen under
 `xvfb-run` with the harness windows shown (`LANTERN_GRAPH_VISIBLE=1`, `LANTERN_HARNESS_VISIBLE=1`); the graph
 suite is not run in CI because WebGL is unavailable there. `coverage` runs `pnpm coverage`, writes the totals to
 the job summary and uploads `coverage/` as an artifact. CI publishes nothing and holds no secret: its
@@ -324,7 +324,7 @@ are a self-contained script each, reading the credentials Lantern injects; a use
 Bitbucket or GitHub skill has a different name and is never touched. Edit them here, never in a copy. esbuild
 bundles every folder under `skills/` into `out/skills` (minus `skills/lantern-setup/example-web`). When a
 project is opened in the app (`installOnOpen` in `src/main/bundle.ts`, once per project per run, in
-the background) it installs all sixteen into the selected
+the background) it installs all eighteen into the selected
 provider's native project root: the `skills` folder of the project's `.claude` folder for Claude or of its `.agents` folder for Codex. Claude
 also receives the `agents/*.md` of `lantern-delegate`, of `lantern-delegate-complex` (the Opus and Fable delegate
 types `lantern-delegate-complex-opus-medium|high|xhigh` and `lantern-delegate-complex-fable-medium|high|xhigh`,

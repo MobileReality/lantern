@@ -8,6 +8,8 @@ import { MACRO_SIZED_PR_ID, macroSized } from '../../fixtures/graph/macro-sized-
 import { macroSizeDemo } from '../../fixtures/graph/macro-sizes-demo';
 import { PR_ID, demoGuide, prReviewDemo, readDemoFile, readDemoPrDiff, readDemoPrFile, readDemoPrOverlay, richFlow } from '../../fixtures/graph/pr-review-demo';
 import { RBAC, STATES } from '../../helpers/lantern-sections';
+import { ADR_ACTION, PRIMITIVE_USE, PRIMITIVES_SECTION } from '../../../src/shared/lantern-kinds';
+import type { LanternAdr, PrimitivesSection } from '../../../src/main/lantern';
 
 import macroView from '../../fixtures/lantern-macro-own-view.json';
 import featureTexts from '../../../.lantern/lang/en/features.json';
@@ -20,6 +22,7 @@ type MacroPayload = Omit<Extract<MacroLoad, { ok: true }>, 'ok'>;
 const MIN_STRONG_EDGE = Math.min(...macroView.edges.filter((edge) => edge.strong).map((edge) => edge.count));
 
 declare const __LANTERN_REAL_MAP__: import('../../../src/main/lantern').LanternMap | null;
+declare const __LANTERN_REAL_FACTS__: Record<string, import('../../../src/shared/lantern-facts').LedgerRead>;
 
 installTooltips();
 
@@ -32,13 +35,51 @@ const isMacroSized = fixtureName === 'macro-sized';
 const sizeFixtures = { 'macro-lab-small': 'small', 'macro-lab-large': 'large' } as const;
 const macroSize = fixtureName in sizeFixtures ? macroSizeDemo(sizeFixtures[fixtureName as keyof typeof sizeFixtures]) : null;
 const sized = isMacroSized ? macroSized(Number(params.get('areas') ?? 4), Number(params.get('features') ?? 8)) : null;
-const withFlow = params.get('flow') === 'rich' ? { ...prReviewDemo, prs: prReviewDemo.prs.map((one) => ({ ...one, flow: richFlow })) } : prReviewDemo;
+const demoPrimitives: PrimitivesSection = {
+  id: 'primitives',
+  file: '.lantern/sections/primitives.section',
+  type: PRIMITIVES_SECTION,
+  platform: null,
+  title: null,
+  intro: null,
+  groups: [],
+  primitives: [{ id: 'calculateOrderTotal', text: 'Use for any order total, never add prices by hand', replaces: 'inline reduce over item prices', importance: 'normal', group: null, cites: [{ path: 'src/pricing/calculate-order-total.ts', symbol: 'calculateOrderTotal', mapped: true }] }],
+  notPrimitives: [],
+};
+const demoAdr: LanternAdr = {
+  slug: 'format-money-with-intl',
+  file: '.lantern/adr/format-money-with-intl.adr',
+  opened: '2026-12-10',
+  status: 'accepted',
+  supersededBy: null,
+  features: [],
+  cites: [{ path: 'src/checkout/order-summary.tsx', symbol: 'formatAmount', mapped: true }],
+  title: 'Format money with Intl.NumberFormat',
+  doing: 'Format every amount through Intl.NumberFormat with the order currency',
+  why: 'toFixed drops the currency symbol and the locale separators',
+  notDoing: 'A hand-written money formatter',
+  revisit: 'A second currency needs custom rounding',
+};
+const withDecisions = {
+  ...prReviewDemo,
+  sections: [demoPrimitives],
+  adrs: [demoAdr],
+  prs: prReviewDemo.prs.map((one) => ({ ...one, primitives: [{ use: PRIMITIVE_USE.used, id: 'calculateOrderTotal' }], adrs: [{ action: ADR_ACTION.added, slug: 'format-money-with-intl' }] })),
+};
+const withFlow = params.get('flow') === 'rich' ? { ...withDecisions, prs: withDecisions.prs.map((one) => ({ ...one, flow: richFlow })) } : withDecisions;
 const prReviewMap = params.get('guide') === 'demo' ? { ...withFlow, prs: withFlow.prs.map((one) => ({ ...one, guide: { ...demoGuide, crucial: [{ path: 'src/checkout/use-checkout.ts', why: 'The hook is where checkout takes its total and its currency from the shared pricing helper.' }] }, url: 'https://github.com/example/shop/pull/317' })) } : withFlow;
 const chosen = fixtureName === 'real' ? (__LANTERN_REAL_MAP__ ?? graphFixtures.overview) : isPrReview ? prReviewMap : isAreasPr ? (params.get('guide') === 'demo' ? areasPrGuided : areasPrDemo) : isMacroLab ? macroLabDemo : sized ? sized.map : macroSize ? macroSize.map : graphFixtures[fixtureName as GraphFixtureName];
 const fixture = params.get('sections') === 'demo' ? { ...chosen, sections: [STATES, RBAC] } : chosen;
 const root = document.querySelector('#graph-harness');
 
 if (!(root instanceof HTMLElement)) throw new Error('Graph harness root is missing');
+
+if (params.get('styles') === 'sections') {
+  const sheet = document.createElement('link');
+  sheet.rel = 'stylesheet';
+  sheet.href = '../../../src/renderer/lantern-sections.css';
+  document.head.append(sheet);
+}
 
 document.documentElement.dataset.graphDprMode = params.get('dprMode') ?? 'native';
 if (isPrReview) document.title = 'Lantern — PR review demo';
@@ -48,9 +89,11 @@ async function bootstrap() {
   mountLanternView(root as HTMLElement, fixture, {
     ...(params.get('pr') || isPrReview ? { pr: params.get('pr') || PR_ID } : isAreasPr ? { pr: AREAS_PR_ID } : isMacroLab ? { pr: MACRO_LAB_PR_ID } : isMacroSized ? { pr: MACRO_SIZED_PR_ID } : {}),
     platform: params.get('platform') ?? '',
+    ...(params.get('now') ? { now: () => Date.parse(params.get('now') as string) } : {}),
     ...(params.get('project') ? { project: params.get('project') as string } : {}),
     ...(sized ? { readMacro: async () => ({ ok: true as const, ...sized.payload }) } : macroSize ? { readMacro: async () => ({ ok: true as const, ...macroSize.payload }) } : isMacroLab ? { readMacro: async () => ({ ok: true as const, ...macroLabPayload }) } : params.get('macro') === 'areas' ? { readMacro: async () => ({ ok: true as const, ...(areasPayload as unknown as MacroPayload) }) } : params.get('macro') ? { readMacro: async () => ({ ok: true as const, view: macroView as MacroView, texts: featureTexts.text, blockByPath: {}, systemsByPath: {}, minStrongEdge: MIN_STRONG_EDGE }) } : {}),
     ...(isPrReview ? { readFile: readDemoFile, readPrFile: readDemoPrFile, readPrDiff: readDemoPrDiff, readPrOverlay: readDemoPrOverlay } : {}),
+    ...(fixtureName === 'real' ? { readPrFacts: async (id: string) => __LANTERN_REAL_FACTS__[id] ?? { present: false as const } } : {}),
     ...(isAreasPr || isMacroLab || isMacroSized ? { readFile: readAreasFile, readPrFile: readAreasPrFile, readPrDiff: readAreasPrDiff } : {}),
   });
   if (isPrReview) {

@@ -1,0 +1,41 @@
+lantern-facts 1
+# 211
+#title Show a PR's primitives and decisions on the review screen
+#url https://github.com/MobileReality/lantern/pull/211
+#branch feat/pr-decisions-row
+#base 8a8c9f597ce3e41dffa9b907c6a42ff22c118e5c
+#head 396ebf0dc769e3271889e99f330ada0264c91020
+#purpose A pull request's recorded primitives and decisions show in one row on the review screen, with a copy for each.
+
+fact + row.shown effects domain ticket app
+#say The review pane shows one compact row of the primitives and decisions the pull request recorded, each as verb, id and one sentence, with the full text on hover.
+#why The record already carries these lines; a reviewer needs to see what the change leaned on without opening the Decisions panel.
+@ src/renderer/lib/lanterndecisionrow.ts#decisionRowBlock
+@ src/renderer/lib/lanternreview.ts#decisionRow
+@ src/renderer/lib/lanternview.ts#decisionRowItems
+@ src/renderer/lib/lanternsections/search.ts#DecisionEntry
+@ src/renderer/lib/lanternsections/primitives.ts#entryOf
+@ src/renderer/lib/lanternsections/adr.ts#entryOf
+@ src/renderer/lantern-guide.css#"lt-decision-row"
+@test test/e2e/pr-review-decisions.spec.ts#"shows the primitive the pull request used and the decision it added, with details on hover and a copy per entry"
+
+fact + row.copy-same-text contract decision ticket app
+#say Copy on an entry writes exactly what the Decisions panel writes for it.
+#why The brief asks for one formatter, so what lands in an agent chat is the same from either place.
+@ src/renderer/lib/lanterndecisionrow.ts#itemOf
+@test test/lantern-decision-row.test.ts#"copies the same text the Decisions panel copies"
+
+fact + row.unknown-id errors domain ticket app
+#say An id the map lacks shows as not in the map, with nothing to copy, and a not-a-primitive is never taken for a primitive.
+#why A record can name an entry the map no longer holds, and the review screen must not fail on it.
+@ src/renderer/lib/lanterndecisionrow.ts#itemOf
+@test test/lantern-decision-row.test.ts#"shows an id the map lacks as unknown, with nothing to copy, and does not throw"
+
+fact + row.demo-pr data domain agent tests
+#say The demo pull request records a used primitive and an added decision, and the demo map lists both.
+#why The row needs entries in the harness so the e2e spec can see, hover and copy them.
+@ test/e2e/app/renderer.ts#demoAdr
+
+ceremony e2e-script
+#say The pr-review e2e script lists the new spec.
+@ package.json

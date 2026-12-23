@@ -1,6 +1,6 @@
 ---
 name: lantern-setup
-description: Build or refresh a project's `.lantern/` map — one record per source file (and per markdown skill, agent or instruction file: SKILL.md, protocol.md, references, CLAUDE.md, AGENTS.md) giving its architectural role (from a fixed vocabulary), a one-line purpose, a content hash and its relations to other files (for skill files, the references between them) — so the Lantern desktop app can draw the project's structure without anyone reading the code; plus optional project sections — roles and permissions (RBAC), entity state machines, DB/collection schema, other global notes — shown below the graph, and optional platforms (web, backend, mobile, desktop, infra or an open "other" such as a smartwatch) that get a tab each. Use when asked to "set up Lantern", "map this project", "create the lantern map", "refresh/update .lantern", "which files are stale in the map", to "add RBAC / states / DB sections to Lantern", to "split the map by platform / add platform tabs", to resume an unfinished setup, or to "retag" an existing map's features and outside systems (`ext:` targets) so they read the same in every platform. Works on repos far larger than one context window (chunked by directory, resumable from disk, safe unattended). Writes ONLY `.lantern/` — never comments or annotations in source files. Not for keeping the map in step after a change or during delegate runs (that is `lantern-sync` / `lantern-delegate`).
+description: Build or refresh a project's `.lantern/` map — one record per source file (and per markdown skill, agent or instruction file: SKILL.md, protocol.md, references, CLAUDE.md, AGENTS.md) giving its architectural role (from a fixed vocabulary), a one-line purpose, a content hash and its relations to other files (for skill files, the references between them) — so the Lantern desktop app can draw the project's structure without anyone reading the code; plus optional project sections — roles and permissions (RBAC), entity state machines, DB/collection schema, primitives, other global notes — shown below the graph, and optional platforms (web, backend, mobile, desktop, infra or an open "other" such as a smartwatch) that get a tab each. Use when asked to "set up Lantern", "map this project", "create the lantern map", "refresh/update .lantern", "which files are stale in the map", to "add RBAC / states / DB sections to Lantern", to "split the map by platform / add platform tabs", to resume an unfinished setup, or to "retag" an existing map's features and outside systems (`ext:` targets) so they read the same in every platform. Works on repos far larger than one context window (chunked by directory, resumable from disk, safe unattended). Writes ONLY `.lantern/` — never comments or annotations in source files. Not for keeping the map in step after a change or during delegate runs (that is `lantern-sync` / `lantern-delegate`).
 ---
 
 # Lantern setup — map every source file
@@ -54,6 +54,9 @@ renders it; agents read it only when they must — records are terse on purpose.
   - `node $L/scripts/areas.mjs [root] propose [--json]` | `check [--json] [--allow-unassigned]
     [--input <json>]` | `required [--json]` (exit 1 when the map is over the thresholds and the tree is missing or fails `check`) — the deterministic helper for `.lantern/areas` (Areas helper, below); it
     prints and judges, and writes nothing.
+  - `node $L/scripts/legacy-decisions.mjs . [--json]` — finds a `docs/primitives.md` (or the path the
+    instruction file routes to) and a `docs/adr/` or `docs/decisions/` folder that are not in the map yet,
+    and the instruction-file lines that route to them (Procedure step 4b). Read-only.
   - `node $L/scripts/prs.mjs .` — validates `.lantern/prs/<id>.pr` pull-request records (a
     missing folder is fine); `validate.mjs` runs the same checks.
   - `node $L/scripts/lang-todo.mjs <code>` — the keys language `<code>` still lacks, with the
@@ -247,7 +250,9 @@ older map, grep its `gateway` and `service` records for model SDK imports and re
 
 Optional project-wide blocks shown below the graph: `rbac` (roles × areas matrix, how a role is
 decided, where it is enforced), `states` (per-entity state machines), `db` (tables or collections,
-fields, relations, owning repositories) and `facts` (anything else global). Format, item grammar
+fields, relations, owning repositories), `facts` (anything else global) and `primitives` (the named
+capabilities an agent composes; not written by a setup run: `lantern-primitives` finds, adds, prunes and
+imports them). Format, item grammar
 and text keys: format.md, "Sections".
 
 - **Written by the main agent after mapping** (Procedure step 4) into `.lantern/sections/`, never by chunk workers, under
@@ -510,7 +515,8 @@ step is safe to repeat and an interrupted run resumes by `plan.mjs . retag`.
 ## Hard rules
 
 - **`.lantern/` is the only thing written into the project.** No source comments, no
-  annotations, no edits to any other file. Scratch, if any, goes to `.ai/tmp/` — check it is
+  annotations, no edits to any other file, except what step 4b's imports change (the old decision files
+  and their routing line). Scratch, if any, goes to `.ai/tmp/` — check it is
   gitignored in this project first — and never `git add -A`: stage `.lantern/` by name.
 - **Read every file of a chunk in full** before writing its records. Role, purpose and
   relations come from the code, not from the file name. A `#symbol` must appear literally in its
@@ -576,6 +582,17 @@ unmapped files come back as pending.
    below; anything less writes nothing and leaves today's flat view. Same model floor as step 4.
    `areas.mjs . required` prints which of the two it is. Skipping this step is not possible: step 5
    stays red until the tree exists and passes `check`.
+4b. **Existing decisions.** On a first setup and on every refresh, once the map is settled
+   (`validate.mjs . --settled` exits 0), run `node $L/scripts/legacy-decisions.mjs .`. A `primitives:` line
+   means a primitives document the map does not hold: read `lantern-primitives` in full and run its "Import
+   `docs/primitives.md`". An `adr:` line means an ADR folder: read `lantern-adr` in full and run its "Import an
+   existing `docs/adr/`". Those skills own the procedure, the deletion of the old files and the `CLAUDE.md`
+   line; do not restate or shorten them here. Unattended, with no permission to edit `CLAUDE.md`, report the
+   exact old and new routing line instead of editing it, as they say. A repointed `CLAUDE.md` is a mapped
+   file with a stale hash: re-map it by step 3 before step 5. A run that may only run `node` scripts
+   ("Commands in an unattended run", the Lantern app's Set up and Refresh) cannot delete the old files: it
+   writes nothing here and reports what the helper printed, for an attended or delegate run to migrate.
+   `nothing to migrate` writes nothing. Projects mapped before this step existed migrate on their next refresh.
 5. **Finish.** `validate.mjs . --settled --require-areas` exits 0 with coverage 100% and every purpose present
    in the primary language (and, over the step 4a thresholds, with a tree that passes `areas.mjs . check`;
    exit 1 names step 4a). On a refresh, records for deleted or newly ignored files never show

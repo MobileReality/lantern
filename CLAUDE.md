@@ -1,1 +1,1 @@
-Before changing code, read `docs/primitives.md`: the regression checks a change must keep green and where the permissions for unattended runs live.
+Before changing code, read `.lantern/sections/primitives.section`: the regression checks a change must keep green and where the permissions for unattended runs live. `node <skills>/lantern-setup/scripts/decisions.mjs --file <path>` finds what covers a file.

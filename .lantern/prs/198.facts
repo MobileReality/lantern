@@ -1,0 +1,21 @@
+lantern-facts 1
+# 198
+#title Add the primitives section type to the Lantern map format
+#url https://github.com/MobileReality/lantern/pull/198
+#branch feat/primitives-section-type
+#base fb89bdc4789c3d44a0cb1f21323a147cc64ce205
+#head 6253cefd562a88b2fd2e4c9f7bbcdc63f1334294
+#purpose The map format accepts a primitives section that names the capabilities a job leans on and what is not one.
+
+fact + primitives.accepted contract domain ticket skills
+#say A primitives section with primitives and non-primitives that each cite a mapped file and carry their text passes validation.
+#why Agents will write this section and Lantern will list it, so the map format has to accept it first.
+@ skills/lantern-setup/scripts/sections.mjs#primitives
+@doc skills/lantern-setup/references/format.md
+@test test/lantern-setup-primitives-section.test.ts#"accepts a primitive and a non-primitive that cite a mapped file and carry their texts"
+
+fact + primitives.needs-evidence errors domain ticket skills
+#say A primitive with no cited file, no when-to-use text, or a symbol its file does not hold fails validation.
+#why Evidence that cannot be pointed at is a guess; the same citation and text rules apply as in every other section.
+@ skills/lantern-setup/scripts/sections.mjs#notprim
+@test test/lantern-setup-primitives-section.test.ts#"fails a primitive that cites no file"

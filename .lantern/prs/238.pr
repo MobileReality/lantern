@@ -1,0 +1,77 @@
+lantern-pr 1
+# 238
+#title Keep merged pull requests merged in a shallow clone
+#url https://github.com/MobileReality/lantern/pull/238
+#branch fix/shallow-clone-declined
+#base main
+#opened 2026-12-22
+#head 2860a8edb609432582fb635e40fd2f64c4ef3df7
+#describe what In a shallow clone, a merged pull request whose branch is deleted now reads as merged instead of declined, proven by its record in a base tree on origin. Full clones behave as before, and plan status follows the same rule.
+#describe before In a depth-1 clone, merged pull requests with deleted branches were drawn as declined.
+#describe after They are merged with no merge date; a declined one stays declined, a connected account still wins, and fetching the full history brings the date back on the next load.
+#describe verified pnpm typecheck, pnpm run test:graph:typecheck, pnpm lint and pnpm test, all green.
+#primitive used test-worlds
+#primitive used pr-host-state
+#primitive added history-boundary
++ test/lantern-pr-shallow.test.ts
+~ skills/lantern-plan/scripts/plan-git.mjs
+~ skills/lantern-setup/references/format.md
+~ src/main/lantern-git.ts
+~ src/main/lantern-host-status.ts
+~ src/main/lantern-pr-cache.ts
+~ src/main/lantern-pr-remote.ts
+~ src/main/lantern-prs.ts
+~ src/main/lantern-types.ts
+~ test/lantern-plan-pr-state-parity.test.ts
+#order src/main/lantern-prs.ts
+#order src/main/lantern-git.ts
+#order src/main/lantern-pr-cache.ts
+#order src/main/lantern-types.ts
+#order src/main/lantern-host-status.ts
+#order src/main/lantern-pr-remote.ts
+#order skills/lantern-plan/scripts/plan-git.mjs
+#order test/lantern-pr-shallow.test.ts
+#order test/lantern-plan-pr-state-parity.test.ts
+#order skills/lantern-setup/references/format.md
+#story Merged pull requests in a shallow clone
+#step actor A person with a shallow clone
+#file src/main/lantern-prs.ts
+#step action opens a project's pull requests
+#file src/main/lantern-prs.ts
+#step subject pull requests whose branch was deleted
+#file src/main/lantern-prs.ts
+#file test/lantern-pr-shallow.test.ts
+#below interaction Open a merged pull request instead of seeing it greyed out
+#file src/main/lantern-prs.ts
+#below consequence Older merged pull requests showed as declined => They show as merged, with no merge date
+#file src/main/lantern-prs.ts
+#file test/lantern-pr-shallow.test.ts
+#below consequence Fetching the full history kept old states until restart => The next load shows the merge and its date
+#file src/main/lantern-git.ts
+#file src/main/lantern-pr-cache.ts
+#below consequence Bitbucket was asked about every gone branch => It still is, and its answer still wins
+#file src/main/lantern-host-status.ts
+#below consequence Plan status read such merged work as closed => Plan status counts it as merged
+#file skills/lantern-plan/scripts/plan-git.mjs
+#guide A shallow clone no longer shows merged pull requests with deleted branches as declined.
+#risk medium It changes how a pull request's state is derived, though only in shallow repositories.
+#gstep careful The record on origin proves the merge
+#gwhy History cannot answer in a shallow clone, but a record reaches a base tree only with its merge. Check that nothing local or checked out can count.
+#ghunk src/main/lantern-prs.ts
+#ghunk src/main/lantern-pr-remote.ts
+#ghunk src/main/lantern-types.ts
+#gstep careful Caches follow the history's depth
+#gwhy Fetching the full history moves no ref, so anything cached by commit would keep the short answer.
+#ghunk src/main/lantern-git.ts
+#ghunk src/main/lantern-pr-cache.ts
+#gstep careful The host can still overrule it
+#gwhy A merge read from a record is an inference, so Bitbucket has to be asked even though it is never asked about proven merges.
+#ghunk src/main/lantern-host-status.ts
+#gstep skim Plan status says the same
+#gwhy Plan items are ticked from the same states, so the scripts and their written rule must not disagree with the app.
+#ghunk skills/lantern-plan/scripts/plan-git.mjs
+#ghunk skills/lantern-setup/references/format.md
+#gstep skim Shallow and full clones side by side
+#gwhy Shows the fixed states, the unchanged full-clone ones and the recovery after fetching history.
+#ghunk test/lantern-pr-shallow.test.ts
+#ghunk test/lantern-plan-pr-state-parity.test.ts

@@ -451,6 +451,7 @@ being unattended. Anything `protocol.md` says is read, not restated.
 ## Context
 <only what the repo can't tell you: decisions already made, constraints, why this is being done,
  plus any still-open lesson from `.ai/postmortems/` if the project keeps them>
+<in a project with a map: every primitive and ADR `decisions.mjs` printed for the task's files, by id (a hint; the delegate still runs it)>
 <from a plan: "Plan: <slug>, item <id>" and the item's impacted features and files, nothing more>
 
 ## Verify
@@ -545,10 +546,11 @@ delegate reads it as the scope). **Don't pre-solve** (which files to touch is th
 keep the criterion and cut the candidates, don't justify your instructions. **Carry the lesson, not
 the log**: only what is still open in `.ai/postmortems/` for this area, one line of consequence each.
 A brief over ~40 lines is a symptom: the overflow is almost always reconnaissance you pasted.
-**Where `CLAUDE.md` routes to a primitives map**, `Context` shrinks and `Should not` gains a line
-naming the map and the decision record as off-limits by their real paths (a delegate cannot get the
-agreement writing them needs; a gap it finds is reported, not filled). Don't route the brief to the
-map or paste its entries; it never lowers the effort level or weakens `Verify`.
+**In a project with a map**, run `node $L/scripts/decisions.mjs --file <path>... --feature <id>...` for the
+files and features the task touches (a plan item's impact, or the task) and name in `Context` every primitive
+and ADR it printed, by id, not only one that conflicts (the script caps the list; add nothing more). It is a hint: the delegate runs the lookup
+itself for the files it changes, so never tell it the list is complete. Agents manage primitives and ADRs themselves through `lantern-primitives`
+and `lantern-adr`; the delegate's `protocol.md` says how it records what it used.
 
 ### 5. Dispatch
 
@@ -926,8 +928,7 @@ target branch's version and re-places only its own features.
   never blocks a dispatch. A delegate with a map reports only after `verify --require-pr --require-reason --require-order --require-flow --require-guide` exits 0
   (in every delivery and in local mode: the record is a PR record or, with no host PR, the local one); a red `verify` is not done and goes back to the delegate with the exact output.
   `sync.mjs carry` is the one other `lantern-sync` command you run: it copies a local record out of a worktree.
-- **A delegate never writes to the project's primitives map or decision record** unless the brief
-  names it as the task. A map is never a precondition for delegating.
+- **A map is never a precondition for delegating.**
 - **Every push is a plain push of the delegate's own branch**, never forced, under a conventional name
   (`feat/`, `fix/`, `docs/`, `chore/` plus a slug), never `worktree-agent-<id>`: push plus one PR,
   and with a map a second plain push carrying only `.lantern/`. **In local mode there is none of it**:

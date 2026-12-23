@@ -1,6 +1,11 @@
 lantern 1
 # skills/lantern-setup/scripts
 
+skills/lantern-setup/scripts/adr.mjs . service 4f622a689ccd
+#feature lantern-sections
+  = skills/lantern-setup/scripts/sections.mjs#checkCite
+  = skills/lantern-setup/scripts/texts.mjs
+
 skills/lantern-setup/scripts/areas-file.mjs . service 7a5a4f4d99e6
 #feature product-areas
   = skills/lantern-setup/scripts/lib.mjs
@@ -74,6 +79,14 @@ skills/lantern-setup/scripts/cross-platform.mjs . pure ff13a3f047c8
   < skills/lantern-setup/scripts/macro-stats.mjs#platformOf
   < skills/lantern-setup/scripts/platforms.mjs#SHARED
 
+skills/lantern-setup/scripts/decisions.mjs . script ed7404db3478
+#feature map-setup
+  = skills/lantern-setup/scripts/adr.mjs#loadAdrs
+  = skills/lantern-setup/scripts/cli-args.mjs
+  = skills/lantern-setup/scripts/lib.mjs#loadMap
+  = skills/lantern-setup/scripts/sections.mjs#loadSections
+  = skills/lantern-setup/scripts/texts.mjs#loadScopedTexts
+
 skills/lantern-setup/scripts/enumerate.mjs . script 91f04ba1df8d
 #feature map-setup
   = skills/lantern-setup/scripts/lib.mjs
@@ -95,6 +108,12 @@ skills/lantern-setup/scripts/lang-todo.mjs . script a7540a8c9b92
 skills/lantern-setup/scripts/lang.mjs . script b90a1fd799b8
 #feature map-setup
   = skills/lantern-setup/scripts/lib.mjs
+
+skills/lantern-setup/scripts/legacy-decisions.mjs . script 1956d046bd83
+#feature map-setup
+  = skills/lantern-setup/scripts/cli-args.mjs
+  = skills/lantern-setup/scripts/lib.mjs#toPosix
+  = skills/lantern-setup/scripts/sections.mjs#loadSections
 
 skills/lantern-setup/scripts/lib.mjs . service 3b4b84736a7f
 #feature map-setup
@@ -144,6 +163,11 @@ skills/lantern-setup/scripts/platforms.mjs . service e6f11a43e2e0
   = skills/lantern-setup/scripts/ignore.mjs
   = skills/lantern-setup/scripts/texts.mjs
 
+skills/lantern-setup/scripts/pr-decisions.mjs . pure b0f723de996e
+#feature pull-requests
+  = skills/lantern-setup/scripts/adr.mjs#ADR_SLUG
+  = skills/lantern-setup/scripts/sections.mjs#ITEM_TOKEN
+
 skills/lantern-setup/scripts/prdescribe.mjs . pure 5ad2f81d3f4e
 #feature pull-requests
   = skills/lantern-setup/scripts/lib.mjs#hasControlCharacter
@@ -156,10 +180,11 @@ skills/lantern-setup/scripts/prguide.mjs . pure 592ecec91a40
 #feature pull-requests
   = skills/lantern-setup/scripts/lib.mjs
 
-skills/lantern-setup/scripts/prs.mjs . script dc26f7a62316
+skills/lantern-setup/scripts/prs.mjs . script 97b4da88b135
 #feature pull-requests
   = skills/lantern-setup/scripts/lib.mjs
   < skills/lantern-setup/scripts/plan-ref.mjs#PLAN_REF
+  = skills/lantern-setup/scripts/pr-decisions.mjs#parsePrimitiveRef
   = skills/lantern-setup/scripts/prdescribe.mjs#parseDescribeLines
   = skills/lantern-setup/scripts/prflow.mjs#parseFlowLines
   = skills/lantern-setup/scripts/prguide.mjs#parseGuideLines
@@ -195,7 +220,7 @@ skills/lantern-setup/scripts/retag.mjs . script 33d0a65f2832
   = skills/lantern-setup/scripts/retag-edit.mjs
   = skills/lantern-setup/scripts/vocabulary.mjs
 
-skills/lantern-setup/scripts/sections.mjs . service a342b0af2a48
+skills/lantern-setup/scripts/sections.mjs . service 2735d78d5c39
 #feature lantern-sections
   = skills/lantern-setup/scripts/lib.mjs
   = skills/lantern-setup/scripts/texts.mjs
@@ -209,12 +234,13 @@ skills/lantern-setup/scripts/systems.mjs . script 90a37edf65f4
   = skills/lantern-setup/scripts/lib.mjs
   = skills/lantern-setup/scripts/vocabulary.mjs
 
-skills/lantern-setup/scripts/texts.mjs . service 68f56c63874c
+skills/lantern-setup/scripts/texts.mjs . service 4fc5b83380ff
 #feature map-setup
   = skills/lantern-setup/scripts/lib.mjs
 
-skills/lantern-setup/scripts/validate.mjs . script 4b5ee241c274
+skills/lantern-setup/scripts/validate.mjs . script cddd10ae309d
 #feature map-setup
+  = skills/lantern-setup/scripts/adr.mjs#checkAdrs
   = skills/lantern-setup/scripts/areas-file.mjs
   = skills/lantern-setup/scripts/areas-required.mjs#areasRequirement
   = skills/lantern-setup/scripts/areas-validate.mjs#checkAreas

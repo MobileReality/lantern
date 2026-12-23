@@ -1,10 +1,16 @@
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
+import { renderStages } from './stages.mjs';
 
 export const DEFAULT_CAP_USD = 12;
 export const ESTIMATE_USD = 7;
 export const RECORD_MODES_CAP_USD = 9;
 export const RECORD_MODES_ESTIMATE_USD = 6;
+export const DECISIONS_CAP_USD = 8;
+export const MAP_BUILD_RATE_USD = 0.89;
+export const ORCHESTRATOR_RUN_RATE_USD = 2.11;
+
+export const decisionsEstimate = (projectCount) => projectCount * (MAP_BUILD_RATE_USD + ORCHESTRATOR_RUN_RATE_USD);
 const SETUP_SHARE = 0.3;
 
 export function parseResultLines(text) {
@@ -66,6 +72,7 @@ export function buildReport({ startedAt, capUsd, projects, aborted }) {
       runCostUsd: round(p.runCostUsd),
       checks: p.checks,
       failed: hardFailed.map((c) => c.name),
+      ...(p.stages ? { stages: p.stages } : {}),
     };
   });
   const totalUsd = round(rows.reduce((sum, r) => sum + r.costUsd, 0));
@@ -94,6 +101,7 @@ export function renderReport(report) {
   if (report.aborted) lines.push(`aborted: ${report.aborted}`);
   if (report.realConfig) lines.push(`real extensions config ${report.realConfig.file} sha1 before ${report.realConfig.before}, after ${report.realConfig.after}: ${report.realConfig.unchanged ? 'unchanged' : 'CHANGED'}`);
   lines.push(report.passed ? 'RESULT: PASS' : `RESULT: FAIL (${failedSummary(report)})`);
+  for (const p of report.projects) if (p.stages) lines.push('', renderStages(p.name, p.stages));
   return lines.join('\n');
 }
 

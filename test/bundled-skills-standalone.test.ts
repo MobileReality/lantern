@@ -8,6 +8,7 @@ const SKILLS = path.join(__dirname, '..', 'skills');
 const GENERIC_SKILLS = ['lantern-commit', 'lantern-local-loop', 'lantern-no-comments', 'lantern-code-reviewer'];
 const PLANNING_SKILLS = ['lantern-plan', 'lantern-plan-impact', 'lantern-plan-stages', 'lantern-plan-review', 'lantern-plan-handoff'];
 const INTEGRATION_SKILLS = ['lantern-jira', 'lantern-bitbucket', 'lantern-github'];
+const PRIMITIVES_SKILLS = ['lantern-primitives', 'lantern-adr'];
 const SKILL_LINKER = /skill[- ]?linker/i;
 const LEAVING_LINK = /\]\(\.\.\//;
 const SKILL_LINKER_ALLOWED = (rel: string) => rel.startsWith('lantern-delegate/');
@@ -25,7 +26,7 @@ const offending = (list: string[], pattern: RegExp) => list.filter((f) => patter
 
 describe('bundled skills stand alone', () => {
   it('ships the Lantern skills, the planning skills, the generic ones and the integration skills', () => {
-    expect(BUNDLE_SKILLS.map((s) => s.name)).toEqual(['lantern-setup', 'lantern-sync', 'lantern-delegate', 'lantern-delegate-complex', ...PLANNING_SKILLS, ...GENERIC_SKILLS, ...INTEGRATION_SKILLS]);
+    expect(BUNDLE_SKILLS.map((s) => s.name)).toEqual(['lantern-setup', 'lantern-sync', 'lantern-delegate', 'lantern-delegate-complex', ...PLANNING_SKILLS, ...GENERIC_SKILLS, ...INTEGRATION_SKILLS, ...PRIMITIVES_SKILLS]);
   });
 
   it('has a folder under skills/ for each bundled skill and for nothing else', () => {

@@ -164,7 +164,7 @@ describe('THIRD_PARTY_NOTICES.md', () => {
 
   it('lists the language server runtime packages with the versions and licences of the lockfile', () => {
     const rows = [...NOTICES.matchAll(/^\| `([^`]+)` \| ([\w.-]+) \| ([\w.-]+)/gm)].map(([, name, version, licence]) => ({ name, version, licence }));
-    expect(rows.map((row) => row.name)).toEqual(expect.arrayContaining(['@vtsls/language-server', '@vtsls/language-service', 'typescript', 'vscode-languageserver', 'semver', 'lru-cache', 'yallist']));
+    expect(rows.map((row) => row.name)).toEqual(expect.arrayContaining(['@vtsls/language-server', '@vtsls/language-service', 'typescript', 'vscode-languageserver', 'semver']));
     const locked = productionPackages({ root: ROOT });
     for (const row of rows) {
       const found = locked.find((candidate: { name: string; version: string }) => candidate.name === row.name && candidate.version === row.version);

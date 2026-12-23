@@ -26,6 +26,16 @@ test/helpers/auth-world.ts . test df80416fa57e
   < src/main/auth/token-check.ts#CheckDeps
   < src/main/lantern-host-origin.ts#CodeHost
 
+test/helpers/decisions-world.mjs . test 95fb68e17f95
+#feature skill-checks
+  < scripts/e2e-delegate/checks.mjs#claudeProjectKeys
+  < scripts/e2e-delegate/decisions-fixtures.mjs#DECISION_KIND
+  < scripts/e2e-delegate/decisions-fixtures.mjs#DECISION_SPECS
+  < scripts/e2e-delegate/session.mjs#mapPrompt
+  < skills/lantern-setup/scripts/decisions.mjs#queryDecisions
+  < skills/lantern-setup/scripts/decisions.mjs#renderDecisions
+  < skills/lantern-setup/scripts/lib.mjs#hashContent
+
 test/helpers/diagnostics-world.ts . test 8d47fd445fbb
 #feature app-diagnostics
   = src/main/diagnostics/service.ts#createDiagnosticsService
@@ -35,6 +45,11 @@ test/helpers/diff-text.ts . test 96a23f96c97b
 
 test/helpers/fake-bitbucket.ts . test d7fa43f9088f
 #feature pull-requests
+
+test/helpers/fake-decisions-claude.mjs . test 5c17a5a5ce36
+#feature skill-checks
+  < test/helpers/decisions-world.mjs#playMapPhase
+  < test/helpers/decisions-world.mjs#playRunPhase
 
 test/helpers/fake-github.ts . test c8d91501a98e
 #feature pull-requests
@@ -120,7 +135,7 @@ test/helpers/lantern-macro-fixture.ts . test b156d5b15127
   = src/main/lantern-platforms.ts#parsePlatforms
   = src/main/lantern-pr-parse.ts#parsePrRecord
 
-test/helpers/lantern-map.ts . test fe6eda938da6
+test/helpers/lantern-map.ts . test ba34526465cc
 #feature file-graph
   < src/main/lantern.ts#LanternMap
 

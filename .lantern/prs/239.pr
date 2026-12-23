@@ -1,0 +1,34 @@
+lantern-pr 1
+# 239
+#title chore: release 0.8.0
+#url https://github.com/MobileReality/lantern/pull/239
+#branch chore/release-0.8.0
+#base main
+#opened 2026-12-22
+#head 44651aa9185051a3c9de892046fd1773fdaa7f16
+#describe what Prepares release 0.8.0: the version and the changelog section with its compare links. No tag and no release.
+#describe before Lantern was versioned 0.7.4 and nothing merged since was listed.
+#describe after Lantern is versioned 0.8.0; the changelog lists primitives and ADRs, the Decisions panel, two new skills, the migration and the shallow clone fix.
+#describe verified pnpm typecheck, pnpm lint and the tests that read the version, changelog or release workflow.
+~ CHANGELOG.md
+~ package.json
+#order CHANGELOG.md
+#order package.json
+#story Release 0.8.0 is ready to tag
+#step actor The maintainer
+#step action merges the release and pushes the tag
+#file package.json
+#step subject for people who use Lantern
+#file CHANGELOG.md
+#below interaction They can read what 0.8.0 adds, changes and fixes
+#file CHANGELOG.md
+#below consequence Lantern is versioned 0.7.4 => Lantern is versioned 0.8.0
+#file package.json
+#guide Lantern 0.8.0: the version and the release notes.
+#risk low Release notes and one version field; no code changes.
+#gstep careful What people are told
+#gwhy Each entry is a claim about the product, and the shallow clone fix has a limit that must be stated truthfully.
+#ghunk CHANGELOG.md
+#gstep skim The version the tag is built from
+#gwhy The release is tagged and packaged from this number.
+#ghunk package.json

@@ -20,7 +20,7 @@
   "tr tab-load ready connecting": "the live editor navigates away, restarting the watch",
   "machine pr": "a pull request's state, derived from git on each scan, never stored",
   "state pr open": "its branch still exists on origin and is not merged",
-  "state pr merged": "the merge or its head commit is reachable from the base branch or the default branch, or the host says it was merged, as it does for a squash or rebase",
+  "state pr merged": "the merge or its head commit is reachable from the base branch or the default branch, or in a shallow clone its record is in a base tree on origin and its branch is gone, or the host says it was merged, as it does for a squash or rebase",
   "state pr closed": "declined: not merged and its branch is gone from origin",
   "state pr declined": "the host says the PR was declined, superseded or closed without a merge, whatever git reads from its branch",
   "tr pr open declined": "Bitbucket answers DECLINED or SUPERSEDED, or GitHub answers closed without a merge, for a PR that git still reads as open",

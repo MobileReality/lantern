@@ -1,0 +1,103 @@
+lantern-pr 1
+# 230
+#title feat: add a --decisions variant to the delegate e2e harness
+#url https://github.com/MobileReality/lantern/pull/230
+#branch feat/e2e-decisions-variant
+#base feat/primitives-and-adr
+#opened 2026-12-21
+#head 0e84be14b62841451c329306c7a6a952f85cf20a
+#describe what The delegate end-to-end harness gets a --decisions variant: two projects with old-style primitives and ADR documents, real sessions, and a stage table of where primitives and ADRs are read, used and updated.
+#describe what The prompts and tasks never name primitives, ADRs or the skills that hold them, so a pass comes from the skills alone.
+#describe before No fixture held a primitive or an ADR, so the primitive check was skipped and nothing said at which stage they matter.
+#describe after --decisions --dry-run prints both projects, an estimate of 6 USD and a cap of 8 USD; a live run ends with a table per project, in the text and in the JSON report.
+#describe verified pnpm typecheck, pnpm lint and the three harness test files pass; a well-behaved fake passes every check and each misbehaving fake fails exactly its own check. Nothing ran live.
+#primitive expanded e2e-delegate
++ scripts/e2e-delegate/decisions-fixtures.mjs
++ scripts/e2e-delegate/decisions-verify.mjs
++ scripts/e2e-delegate/stages.mjs
++ test/delegate-e2e-decisions.test.ts
++ test/helpers/decisions-world.mjs
++ test/helpers/fake-decisions-claude.mjs
+~ scripts/e2e-delegate/README.md
+~ scripts/e2e-delegate/checks.mjs
+~ scripts/e2e-delegate/execute.mjs
+~ scripts/e2e-delegate/plan.mjs
+~ scripts/e2e-delegate/projects.mjs
+~ scripts/e2e-delegate/report.mjs
+~ scripts/e2e-delegate/run.mjs
+~ scripts/e2e-delegate/session.mjs
+~ scripts/e2e-delegate/verify.mjs
+~ scripts/e2e-delegate/workspace.mjs
+~ test/support/shard-weights.json
+#order scripts/e2e-delegate/stages.mjs
+#order scripts/e2e-delegate/decisions-fixtures.mjs
+#order scripts/e2e-delegate/checks.mjs
+#order scripts/e2e-delegate/decisions-verify.mjs
+#order scripts/e2e-delegate/projects.mjs
+#order scripts/e2e-delegate/session.mjs
+#order scripts/e2e-delegate/plan.mjs
+#order scripts/e2e-delegate/report.mjs
+#order scripts/e2e-delegate/execute.mjs
+#order scripts/e2e-delegate/run.mjs
+#order scripts/e2e-delegate/verify.mjs
+#order scripts/e2e-delegate/workspace.mjs
+#order test/delegate-e2e-decisions.test.ts
+#order test/helpers/decisions-world.mjs
+#order test/helpers/fake-decisions-claude.mjs
+#order test/support/shard-weights.json
+#order scripts/e2e-delegate/README.md
+#story A person learns where primitives and ADRs are used
+#step actor The person who maintains the delegate skills
+#file scripts/e2e-delegate/plan.mjs
+#step action runs the live harness with the decisions flag
+#file scripts/e2e-delegate/run.mjs
+#file scripts/e2e-delegate/execute.mjs
+#step subject two projects that start with old primitives and ADR documents
+#file scripts/e2e-delegate/decisions-fixtures.mjs
+#file scripts/e2e-delegate/projects.mjs
+#below interaction can read a table of seven stages with what was read, used and updated
+#file scripts/e2e-delegate/stages.mjs
+#file scripts/e2e-delegate/report.mjs
+#below consequence no fixture held a primitive or an ADR, so nothing was checked => every stage passes or fails on evidence from transcripts and the branch
+#file scripts/e2e-delegate/checks.mjs
+#file scripts/e2e-delegate/decisions-verify.mjs
+#story A run with a missing step still reports
+#step actor An agent in a live run
+#file test/helpers/fake-decisions-claude.mjs
+#step action skips reading, recording or superseding a decision
+#file test/helpers/decisions-world.mjs
+#step subject the check for that stage
+#file test/delegate-e2e-decisions.test.ts
+#below consequence a missing step could pass unnoticed => that stage fails alone and the other rows stay filled
+#file scripts/e2e-delegate/decisions-verify.mjs
+#guide The delegate harness can prove, stage by stage, where primitives and ADRs are read, used and updated.
+#risk low Tooling and tests only; nothing runs live and the standard and record-mode runs keep their output.
+#gstep skim The projects and the table
+#gwhy Everything else reads these: two old-style projects and the seven stage rows.
+#ghunk scripts/e2e-delegate/decisions-fixtures.mjs
+#ghunk scripts/e2e-delegate/stages.mjs
+#gstep careful Checks that cannot pass on a claim
+#gwhy Each check must fail when the behaviour is missing, so they read transcripts, diffs and the pushed map.
+#ghunk scripts/e2e-delegate/checks.mjs
+#gstep careful Gathering the evidence
+#gwhy Clones main and the branch, runs the CLI and the validator, and fills the table even when a check fails.
+#ghunk scripts/e2e-delegate/decisions-verify.mjs
+#ghunk scripts/e2e-delegate/verify.mjs
+#gstep skim Wiring the variant into the runner
+#gwhy The flag, the plan, the cap, the prompt and the report ending with the tables.
+#ghunk scripts/e2e-delegate/projects.mjs
+#ghunk scripts/e2e-delegate/session.mjs
+#ghunk scripts/e2e-delegate/plan.mjs
+#ghunk scripts/e2e-delegate/report.mjs
+#ghunk scripts/e2e-delegate/execute.mjs
+#ghunk scripts/e2e-delegate/run.mjs
+#ghunk scripts/e2e-delegate/workspace.mjs
+#gstep skim Offline proof with fake agents
+#gwhy A good fake passes everything and each misbehaving fake fails exactly its own check.
+#ghunk test/delegate-e2e-decisions.test.ts
+#ghunk test/helpers/decisions-world.mjs
+#ghunk test/helpers/fake-decisions-claude.mjs
+#gstep skim Docs and shard weight
+#gwhy The README states the variant and its known gaps; the new test file gets a weight.
+#ghunk scripts/e2e-delegate/README.md
+#ghunk test/support/shard-weights.json

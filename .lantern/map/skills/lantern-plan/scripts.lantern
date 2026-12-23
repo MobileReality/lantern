@@ -1,7 +1,7 @@
 lantern 1
 # skills/lantern-plan/scripts
 
-skills/lantern-plan/scripts/messages.json . config a10381e4c020
+skills/lantern-plan/scripts/messages.json . config aa5ad2ef7dcc
 #feature planning
 
 skills/lantern-plan/scripts/plan-approval.mjs . pure 8730f23b09af
@@ -44,7 +44,7 @@ skills/lantern-plan/scripts/plan-gate.mjs . service 4aa8b3420343
   < skills/lantern-setup/scripts/shell.mjs#siblingSkill
   > skills/lantern-setup/scripts/validate.mjs
 
-skills/lantern-plan/scripts/plan-git.mjs . service 203184e7fc7a
+skills/lantern-plan/scripts/plan-git.mjs . service 6a23a9545c9c
 #feature planning
   = ext:git
   < skills/lantern-plan/scripts/plan-format.mjs#PR_STATE
@@ -56,11 +56,13 @@ skills/lantern-plan/scripts/plan-handoff.mjs . pure a749d2ea7b10
   < skills/lantern-plan/scripts/plan-approval.mjs#isPlanApproved
   < skills/lantern-plan/scripts/plan-messages.mjs#say
 
-skills/lantern-plan/scripts/plan-impact.mjs . pure 3b08e832bede
+skills/lantern-plan/scripts/plan-impact.mjs . pure b395566c8134
 #feature planning
   < skills/lantern-plan/scripts/plan-format.mjs#TARGET_KIND
   < skills/lantern-plan/scripts/plan-map.mjs#describeFile
   < skills/lantern-plan/scripts/plan-messages.mjs#say
+  < skills/lantern-setup/scripts/decisions.mjs#queryDecisions
+  < skills/lantern-setup/scripts/sections.mjs#IMPORTANCE
   < skills/lantern-setup/scripts/shell.mjs#cmp
 
 skills/lantern-plan/scripts/plan-io.mjs . service d7af9f880e2e
@@ -120,7 +122,7 @@ skills/lantern-plan/scripts/plan-write.mjs . pure 458dcbe615f4
   < skills/lantern-setup/scripts/lib.mjs#encodePath
   < skills/lantern-setup/scripts/prflow.mjs#flowRecordLines
 
-skills/lantern-plan/scripts/plan.mjs . script 930d3e4a74d2
+skills/lantern-plan/scripts/plan.mjs . script abedb79bc4ab
 #feature planning
   = skills/lantern-plan/scripts/plan-approval.mjs#planState
   = skills/lantern-plan/scripts/plan-check.mjs#checkPlan

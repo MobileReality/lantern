@@ -110,5 +110,5 @@ function remoteCacheSize() {
   return recordCache.size;
 }
 
-export { listRemoteBranches, scanRemote, remoteCacheSize, MAX_BRANCHES, MAX_CACHED_REFS, REMOTE_PREFIX };
+export { listRemoteBranches, recordBlobs, scanRemote, remoteCacheSize, MAX_BRANCHES, MAX_CACHED_REFS, REMOTE_PREFIX };
 export type { RemoteBranch, RemoteRecord, RemoteScan };

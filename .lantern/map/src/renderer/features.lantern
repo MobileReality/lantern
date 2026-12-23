@@ -37,7 +37,7 @@ src/renderer/features/editor-tab.ts . service 7356a388d6b0
   = src/renderer/features/load-screen.ts
   = src/renderer/lib/editorload.ts
 
-src/renderer/features/lantern.ts . component fa0d695d20f8
+src/renderer/features/lantern.ts . component 5cc609d81840
 #feature file-graph
   < src/main/lantern.ts
   < src/main/setup-progress.ts

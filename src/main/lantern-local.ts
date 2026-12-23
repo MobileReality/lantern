@@ -140,6 +140,8 @@ function recordFields(record: ParsedPr): Partial<LanternPr> {
     ...(record.summary ? { summary: record.summary } : {}),
     ...(record.description ? { description: record.description } : {}),
     ...(record.plans ? { plans: record.plans } : {}),
+    ...(record.primitives ? { primitives: record.primitives } : {}),
+    ...(record.adrs ? { adrs: record.adrs } : {}),
     ...(record.ordered ? { ordered: true } : {}),
     ...(record.flow ? { flow: record.flow } : {}),
     ...(record.flowError ? { flowError: record.flowError } : {}),
