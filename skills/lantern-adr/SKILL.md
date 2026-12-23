@@ -50,7 +50,7 @@ those instead. It writes the ADR in the same PR as the change, and cites the cha
 1. Pick the slug: lowercase kebab-case, the decision as a short phrase, no number. It is the file name
    and line 2. `ls .lantern/adr` first: an existing ADR on the same decision is superseded, not
    duplicated.
-2. Write `.lantern/adr/<slug>.adr` with the Write tool: header, `#opened` today, `#status accepted`
+2. Write `.lantern/adr/<slug>.adr` with your file editing tool (Write in Claude Code, `apply_patch` in Codex): header, `#opened` today, `#status accepted`
    (`proposed` only when the decision is not yet taken), then one `feature <id>` per feature in
    `.lantern/features` the decision concerns and one `file <path>` per mapped file it shapes, with
    `#<symbol>` where one function carries it. Cite only what exists in the map.
@@ -102,9 +102,9 @@ A one-time migration. Do it in one PR.
 6. `node $L/scripts/validate.mjs . --settled` must exit 0.
 7. Compare, then delete: compare each old file with what you wrote and carry every warning, command and
    detail it held into a text or the PR; delete the folder only when nothing is lost: `git rm -r <folder>`.
-   If `CLAUDE.md` or another instruction file routes to `<folder>`, repoint that line to `.lantern/adr/` and `node $L/scripts/decisions.mjs --file <path>`.
+   If the instruction file that routes to `<folder>` (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md` or `.github/copilot-instructions.md`) has such a line, repoint it to `.lantern/adr/` and `node $L/scripts/decisions.mjs --file <path>`.
    An attended agent edits the line and shows it in the PR body. An unattended delegate does not edit
-   `CLAUDE.md` (it is outside its edit permissions): it reports the exact old and new line in its Report.
+   an instruction file: it reports the exact old and new line in its Report.
 
 Anything the old ADRs held that is not a decision (a convention, a how-to) is not moved here; say in
 the PR where it went or that it was dropped.

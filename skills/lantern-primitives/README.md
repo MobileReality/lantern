@@ -14,20 +14,20 @@ citing a mapped file, with the texts in `lang/<primary>/sections/<id>.json`. Age
 step per entry, and a person reads them in Lantern. Each `prim` may carry an importance word (`core`, `niche`)
 and a group (`in:<group>`, groups declared with `group <id>`, needed from 6 entries on), judged by the skill's own test so a reader sees
 which primitives matter and which job each belongs to. The skill also imports an existing `docs/primitives.md`
-once, then deletes it and points `CLAUDE.md` at the section.
+once, then deletes it and points the instruction file that routes to it (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md` or
+`.github/copilot-instructions.md`) at the section.
 
-**Writes** `.lantern/sections/` and `.lantern/lang/<code>/sections/` with the Write and Edit tools, and for an
-import also deletes the old primitives file and changes its routing line in `CLAUDE.md`. Nothing else. It
+**Writes** `.lantern/sections/` and `.lantern/lang/<code>/sections/` with the agent's file editing tool, and for an
+import also deletes the old primitives file and changes its routing line in the instruction file. Nothing else. It
 never commits or pushes, writes no decision (that is `lantern-adr`) and maps no file (that is
 `lantern-setup`).
 
 Needs `lantern-setup` beside it (`../lantern-setup`, in this repo's `skills/` or a project's
-`.claude/skills/`) for the format, the model policy, `validate.mjs` and `decisions.mjs`.
+`.claude/skills/` or `.agents/skills/`) for the format, the model policy, `validate.mjs` and `decisions.mjs`.
 
 `test/lantern-primitives-import.test.ts` writes the section the import procedure prescribes (the two
 fenced blocks of `SKILL.md`) into a fixture project with a mapped file and a small `docs/primitives.md`, and
 checks that `validate.mjs . --settled` exits 0 and that `decisions.mjs --file` finds the entry; the same
 section without its `prim` text fails.
 
-Not yet part of the Lantern bundle: it will be registered in `scripts/lantern-bundle.mjs` together with the
-plan items that wire it into the delegate, reviewer and plan skills.
+Part of the Lantern bundle (`scripts/lantern-bundle.mjs`) for Claude and for Codex.

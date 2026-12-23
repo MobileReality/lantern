@@ -62,7 +62,7 @@ describe('the Codex set stands alone', () => {
   const DOCS = [...PRIMITIVES_SKILLS.map((name) => `${name}/SKILL.md`), ...GUIDES];
   const REFERENCE = /(?:\$[LS]\/|<[\w -]+>\/|(?:\.\.\/)?lantern-[a-z-]+\/)?(?:[\w-]+\/)*[\w-]+\.(?:mjs|md|json|sh)\b/g;
   const FOLDER_PREFIX = /^(?:\.\.\/)?(lantern-[a-z-]+)\/(.+)$/;
-  const PROJECT_PATH = /^(?:\.lantern|\.ai|docs|\.github)\/|^(?:CLAUDE|AGENTS|GEMINI)\.md$|^package\.json$/;
+  const PROJECT_PATH = /^(?:<primary>|\.lantern|\.ai|docs|\.?github)\/|^(?:CLAUDE|AGENTS|GEMINI)\.md$|^package\.json$/;
 
   let project: string;
   let installed: string;

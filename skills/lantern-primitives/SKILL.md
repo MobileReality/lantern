@@ -11,7 +11,8 @@ project's primitives live in one section of the map, `.lantern/sections/<id>.sec
 finds them with a script instead of by luck. Grammar: `../lantern-setup/references/format.md`, "Sections".
 
 `$L` is `lantern-setup`'s folder. Run scripts from the project root, as one plain command with the literal
-path. Read `lantern-setup`'s `## Model` first: the section is written under the same model policy as the map.
+path. Read `lantern-setup`'s `## Model` first (in Codex its `references/codex.md`, which holds the model gate): the
+section is written under the same model policy as the map.
 
 **How tightly you must specify a task measures your primitives.** A long brief is a receipt for
 capabilities the agent could not find, could not use or found worse than its own. This skill moves that
@@ -90,8 +91,8 @@ notprim use-resource in:data @ src/hooks/useResource.ts#useResource
 ```
 
 The first block is `.lantern/sections/primitives.section`, the second
-`.lantern/lang/<primary>/sections/primitives.json`. Both are written with the Write and Edit tools; no
-script owns them. `# primitives` is the type line, so the file may have any id.
+`.lantern/lang/<primary>/sections/primitives.json`. Write both with your file editing tool (Write and Edit in
+Claude Code, `apply_patch` in Codex); no script owns them. `# primitives` is the type line, so the file may have any id.
 
 ## Importance and groups
 
@@ -240,12 +241,13 @@ project already has a `primitives` section. Needs `validate.mjs . --settled` gre
    0. Fix what it names; do not skip.
 6. **Compare, then delete.** Before deleting, compare the old file with what you wrote entry by entry, and
    carry every warning, command and detail it held into a text or the report; delete it only when nothing is
-   lost. **Delete the old file** (`git rm <the file you read>`) and change the line in `CLAUDE.md` that routed to it
-   so it points at the section: "primitives: `.lantern/sections/primitives.section` (`node
+   lost. **Delete the old file** (`git rm <the file you read>`) and change the line that routed to it, in the
+   instruction file that routes to it (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md` or `.github/copilot-instructions.md`;
+   `legacy-decisions.mjs` prints each), so it points at the section: "primitives: `.lantern/sections/primitives.section` (`node
    <skills>/lantern-setup/scripts/decisions.mjs --file <path>` finds what covers a file)". Only the routing
-   line changes in `CLAUDE.md`; the history of the old file stays in git.
+   line changes in that file; the history of the old file stays in git.
    An attended agent edits the line and shows it in the PR body. An unattended delegate does not edit
-   `CLAUDE.md` (it is outside its edit permissions): it reports the exact old and new line in its Report.
+   an instruction file: it reports the exact old and new line in its Report.
 
 The map and the old file are never kept side by side: two sources go stale in different ways.
 
@@ -264,8 +266,8 @@ and the exit of `validate.mjs`.
 - To record a decision (a refusal that clears the hard-to-reverse test, a choice and its reason): that is
   `lantern-adr`.
 - To touch anything outside `.lantern/sections/`, `.lantern/lang/` and, for an import, the old primitives
-  file and its routing line in `CLAUDE.md`. `.lantern/` is written only with the Write and Edit tools and
-  the setup scripts; never `sed -i` or a redirect.
+  file and its routing line in the instruction file. `.lantern/` is written only with your file editing tool (Write
+  and Edit in Claude Code, `apply_patch` in Codex) and the setup scripts; never `sed -i` or a redirect.
 - To keep the old file next to the section after an import.
 - To write a section on a model outside `lantern-setup`'s policy: stop and say so.
 
