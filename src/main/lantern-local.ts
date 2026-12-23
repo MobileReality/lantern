@@ -6,7 +6,7 @@ import type { CompareCommit, CompareRefs, CompareStat, CompareTarget } from '../
 import { regularFileInside } from './filecontent';
 import { git } from './lantern-git';
 import { decodePath } from './lantern-parse';
-import { BRANCH_DIR, branchFileName, parseBranchRecord } from './lantern-pr-parse';
+import { BRANCH_DIR, branchFactsFileName, branchFileName, parseBranchRecord } from './lantern-pr-parse';
 import type { ParsedPr } from './lantern-pr-parse';
 import { REMOTE_PREFIX } from './lantern-pr-remote';
 import { resolveCommit } from './lantern-prs';
@@ -111,9 +111,16 @@ function localPr(id: string, target: CompareTarget, files: LanternPrFile[]): Lan
 
 type StampedRecord = ParsedPr & { stamp: string };
 
+async function recordedBranchName(root: string, head: string) {
+  if (head !== 'HEAD') return head.replace(/^origin\//, '');
+  const res = await git(root, ['symbolic-ref', '--quiet', 'HEAD']);
+  return res.ok ? res.stdout.trim().replace(/^refs\/heads\//, '') : null;
+}
+
 async function branchRecord(root: string, target: CompareTarget, rev: LocalRevisions): Promise<StampedRecord | null> {
   if (!rev.branch) return null;
-  const name = target.head.replace(/^origin\//, '');
+  const name = await recordedBranchName(root, target.head);
+  if (!name) return null;
   const fileName = branchFileName(name);
   let text: string;
   try {
@@ -123,6 +130,21 @@ async function branchRecord(root: string, target: CompareTarget, rev: LocalRevis
   }
   const { pr } = parseBranchRecord(text, fileName);
   return pr && pr.branch === name && pr.head === (rev.source ?? rev.before) ? { ...pr, stamp: createHash('sha1').update(text).digest('hex') } : null;
+}
+
+async function comparisonRecord(root: string, id: string) {
+  const target = parseCompareId(id);
+  const rev = target ? await revisionsOf(root, target) : null;
+  return target && rev ? branchRecord(root, target, rev) : null;
+}
+
+function factsStamp(root: string, branch: string) {
+  try {
+    const stat = fs.statSync(path.join(root, BRANCH_DIR, branchFactsFileName(branch)));
+    return `:${stat.size}:${stat.mtimeMs}`;
+  } catch {
+    return '';
+  }
 }
 
 function withRecord(files: LanternPrFile[], record: ParsedPr): LanternPrFile[] {
@@ -161,7 +183,7 @@ async function localPrs(root: string, ids: string[], mapped: Set<string>, reason
       const files = await changedFiles(root, rev, mapped);
       const record = await branchRecord(root, target, rev);
       const shown = reasons ? withReasons(root, id, rev, files, reasons) : files;
-      prs.push({ ...localPr(id, target, record ? withRecord(shown, record) : shown), ...(record ? recordFields(record) : {}), revision: rev.branch ? `${rev.branch}${record ? `:${record.stamp}` : ''}` : await worktreeStamp(root), ...(rev.branch ? { tip: rev.branch } : {}) });
+      prs.push({ ...localPr(id, target, record ? withRecord(shown, record) : shown), ...(record ? recordFields(record) : {}), revision: rev.branch ? `${rev.branch}${record ? `:${record.stamp}${factsStamp(root, record.branch)}` : ''}` : await worktreeStamp(root), ...(rev.branch ? { tip: rev.branch } : {}) });
     }
   }
   return prs;
@@ -307,5 +329,5 @@ async function compareCommits(root: string, ref: unknown): Promise<CompareCommit
     });
 }
 
-export { compareCommits, compareRefs, compareStat, fileVersion, hasWorktree, recordReasons, isLocalId, localPrs, localRevisions, withLocalPrs, worktreeStamp };
+export { compareCommits, compareRefs, compareStat, comparisonRecord, fileVersion, hasWorktree, recordReasons, isLocalId, localPrs, localRevisions, withLocalPrs, worktreeStamp };
 export type { LocalRevisions };
