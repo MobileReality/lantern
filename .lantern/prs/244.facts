@@ -4,7 +4,7 @@ lantern-facts 1
 #url https://github.com/MobileReality/lantern/pull/244
 #branch feat/pr-decision-entries
 #base 0921eab375abf837c3c75b317c855be777a4797c
-#head dd710c0c7829698ce4dd5a5955423209701dcfa5
+#head e5560b1742c2940957ba338fd8be32008f2b7cd1
 #purpose A reviewer can open, read and copy the primitives and ADRs a pull request adds or changes, whatever branch is checked out.
 
 fact + entries.from-revision rules domain ticket app

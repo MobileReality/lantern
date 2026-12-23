@@ -5,7 +5,7 @@ lantern-pr 1
 #branch feat/pr-decision-entries
 #base main
 #opened 2026-12-23
-#head dd710c0c7829698ce4dd5a5955423209701dcfa5
+#head e5560b1742c2940957ba338fd8be32008f2b7cd1
 #describe what In a pull request review, the primitives and ADRs it adds or changes can be opened, read and copied, whatever branch is checked out.
 #describe before An added primitive was dimmed, marked not in the map, with no click and no copy button.
 #describe after It opens with its full text, says in one line that it comes from the pull request, and its file buttons open the pull request's version.
