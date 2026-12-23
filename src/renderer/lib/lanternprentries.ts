@@ -7,7 +7,7 @@ function reviewEntries(data: LanternMap, pr: LanternPr, found: LanternPrEntries 
   const mapped = new Set(data.nodes.map((n) => n.path));
   const disk = decisionsIn(data, '', mapped);
   if (!found) return disk;
-  const theirs = decisionsIn({ ...data, sections: found.sections, adrs: found.adrs, language: { ...data.language, fallbackKeys: found.fallbackKeys } }, '', mapped, canOpenCode, pr.id);
+  const theirs = decisionsIn({ ...data, sections: found.sections, adrs: found.adrs, language: { ...data.language, fallbackKeys: found.fallbackKeys } }, '', mapped, canOpenCode, { from: pr.id, dropped: !found.newer });
   const refs = [
     ...(pr.adrs ?? []).map((ref) => ({ kind: ADR_KIND, id: ref.slug, changed: true })),
     ...(pr.primitives ?? []).map((ref) => ({ kind: PRIMITIVE_KIND.prim, id: ref.id, changed: ref.use !== PRIMITIVE_USE.used })),

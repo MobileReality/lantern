@@ -1,9 +1,10 @@
 import fs from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { loadGraph } from '../src/main/lantern';
+import { hostStatus } from '../src/main/lantern-host-status';
 import { loadPrOverlay } from '../src/main/lantern-proverlay';
 import { compareId } from '../src/shared/local-review';
-import { branchOff, commitFile, commitRecord, git, makeWorld, mergeNoFf, prRecord, write } from './helpers/git-repo';
+import { branchOff, commitFile, commitRecord, git, makeWorld, mergeNoFf, prRecord, squashMerge, write } from './helpers/git-repo';
 import type { World } from './helpers/git-repo';
 
 vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
@@ -15,6 +16,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.restoreAllMocks();
   fs.rmSync(world.dir, { recursive: true, force: true });
 });
 
@@ -175,6 +177,26 @@ describe('a merged pull request and an old checkout', () => {
     const ov = await loadPrOverlay(world.project, '9');
     expect(ov.entries?.sections ?? []).toEqual([]);
     expect(ov.warnings).toEqual([]);
+  });
+});
+
+describe('a squash-merged pull request the host reports as merged', () => {
+  it('is newer than the checkout only while the checkout does not hold it', async () => {
+    baseEntries();
+    const { project } = world;
+    openBranch(9, 'feat/entries');
+    const old = git(project, ['rev-parse', 'main']);
+    const apply = hostStatus.apply;
+    vi.spyOn(hostStatus, 'apply').mockImplementation((root, prs) => ({ ...apply(root, prs), prs: prs.map((p) => ({ ...p, state: 'merged' as const })) }));
+    await loadGraph(project);
+    squashMerge(project, 'feat/entries', 9);
+    commitFile(project, `${EN}/sections/primitives.json`, texts({ 'group core': 'Core rules', 'prim old-one': 'edited after the merge' }), 'later edit');
+    git(project, ['push', '-q', 'origin', 'main']);
+    expect((await loadPrOverlay(project, '9')).entries?.newer).toBe(false);
+    git(project, ['checkout', '-q', '-b', 'elsewhere', old]);
+    const behind = await loadPrOverlay(project, '9');
+    expect(behind.entries?.newer).toBe(true);
+    expect(primitiveOf(behind, 'old-one')?.text).toBe('expanded text');
   });
 });
 

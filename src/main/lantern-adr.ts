@@ -113,7 +113,7 @@ async function readAdrs(tree: TextTree, warnings: string[], wanted: (slug: strin
     } catch (e) {
       return { file, text: '', error: (e as Error).message };
     }
-  });
+  }, tree.parallel);
   const adrs: ParsedAdr[] = [];
   for (const { file, text, error } of texts) {
     if (error !== null) warnings.push(`${file}: ${error}`);

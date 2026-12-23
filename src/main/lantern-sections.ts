@@ -403,7 +403,7 @@ async function readSections(tree: TextTree, warnings: string[]): Promise<ParsedS
     } catch (e) {
       return { file, text: '', error: (e as Error).message };
     }
-  });
+  }, tree.parallel);
   const sections: ParsedSection[] = [];
   for (const { file, text, error } of texts) {
     if (error !== null) warnings.push(`${file}: ${error}`);

@@ -147,6 +147,13 @@ describe('entries of a pull request that the checked-out map does not have', () 
     expect(openButton(side(root), 'new-one').dataset.tip).toContain('new text');
   });
 
+  it('do not promise an entry the checkout already dropped again', async () => {
+    const { root } = await open({ entries: entriesOf({ newer: false }) });
+    show(side(root));
+    openButton(side(root), 'new-one').click();
+    expect(entry(root, 'prim:primitives:new-one').querySelector('.dx-from')?.textContent).toBe('From this pull request, no longer in the checked-out map.');
+  });
+
   it('stay out of the general panel, its counts and search', async () => {
     const { root } = await open();
     const bar = () => root.querySelector('button[data-section="decisions"]') as HTMLElement;
@@ -190,6 +197,16 @@ describe('entries of a pull request that the checked-out map does not have', () 
   it('are read again after the map is updated', async () => {
     const { view, map, read } = await open();
     view.update({ ...map });
+    await settle();
+    expect(read).toHaveBeenCalledTimes(2);
+  });
+
+  it('are read again when the map is updated while a read is still running', async () => {
+    const answers: (() => void)[] = [];
+    const read = vi.fn((id: string) => new Promise<LanternPrOverlay>((resolve) => answers.push(() => resolve(overlayWith(id, entriesOf())))));
+    const { view, map } = await open({ opts: { readPrOverlay: read } });
+    view.update({ ...map });
+    answers[0]();
     await settle();
     expect(read).toHaveBeenCalledTimes(2);
   });

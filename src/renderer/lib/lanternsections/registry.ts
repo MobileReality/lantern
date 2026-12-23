@@ -13,7 +13,7 @@ import { factsRenderer } from './facts';
 import { rbacRenderer } from './rbac';
 import { statesRenderer } from './states';
 import { fieldText } from './common';
-import type { Renderer, SectionCtx } from './common';
+import type { CiteCtx, Renderer, SectionCtx } from './common';
 import { primitiveGroups } from './primitives';
 import { DECISIONS_PANEL, decisionEntries, decisionsBody, hasDecisions } from './search';
 import type { DecisionEntry, DecisionPanel } from './search';
@@ -47,8 +47,8 @@ function sectionsIn(data: LanternMap, platform: string): Panel[] {
   return hasDecisions(data, platform) ? [...sections, DECISIONS_PANEL] : sections;
 }
 
-function decisionsIn(data: LanternMap, platform: string, mapped: Set<string>, canOpenCode = false, from?: string) {
-  return decisionEntries(data, platform, { mapped, canOpenCode, from });
+function decisionsIn(data: LanternMap, platform: string, mapped: Set<string>, canOpenCode = false, lender: Pick<CiteCtx, 'from' | 'dropped'> = {}) {
+  return decisionEntries(data, platform, { mapped, canOpenCode, ...lender });
 }
 
 function withLent(entries: DecisionEntry[], lent: DecisionEntry | null) {

@@ -10,6 +10,7 @@ import { loadPlatformRules, resolvePlatform } from './lantern-platforms';
 import { loadPrsDetailed } from './lantern-prs';
 import type { PrLoadDetailed } from './lantern-prs';
 import { loadPrEntries } from './lantern-prentries';
+import { PR_DIR, parsePrRecord } from './lantern-pr-parse';
 import { resolvePrRevisions } from './lantern-pr-revisions';
 import { GIT_PARALLEL, showAt, tablesAt } from './lantern-revision';
 import { LangStore, isLangCode, langFileFor, readPrimaryLang } from './lantern-texts';
@@ -77,8 +78,13 @@ async function mergedRevision(root: string, pr: LanternPr, load: PrLoadDetailed 
   return load && pr.state === 'merged' ? ((await resolvePrRevisions(root, pr, load))?.branch ?? '') : '';
 }
 
-async function contains(root: string, revision: string) {
-  return (await git(root, ['merge-base', '--is-ancestor', revision, 'HEAD'])).ok;
+// A squash or rebase merge leaves the branch head outside HEAD's history, so a merged pull request is recognised by its record too.
+async function contains(root: string, pr: LanternPr, revision: string) {
+  if ((await git(root, ['merge-base', '--is-ancestor', revision, 'HEAD'])).ok) return true;
+  if (pr.state !== 'merged') return false;
+  const name = `${pr.id}.pr`;
+  const record = await showAt(root, 'HEAD', `${PR_DIR}/${name}`);
+  return record !== null && parsePrRecord(record, name).pr?.head === pr.head;
 }
 
 async function loadPrOverlay(project: unknown, prId: unknown, lang?: string): Promise<LanternPrOverlay> {
@@ -93,7 +99,7 @@ async function loadPrOverlay(project: unknown, prId: unknown, lang?: string): Pr
     const named = !!(pr.primitives?.length || pr.adrs?.length);
     const revision = open ? (pr.tip ?? (await branchTip(root, pr))) : named ? await mergedRevision(root, pr, load) : '';
     if (!revision) return emptyOverlay(prId);
-    const newer = named && !(await contains(root, revision));
+    const newer = named && !(await contains(root, pr, revision));
     const key = [root, prId, revision, lang ?? '', newer, JSON.stringify([pr.primitives, pr.adrs])].join('\0');
     const cached = overlayCache.get(key);
     if (cached) return cached;

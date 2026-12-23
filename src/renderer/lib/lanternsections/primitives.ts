@@ -59,6 +59,7 @@ function entryOf(data: LanternMap, sec: PrimitivesSection, entry: PrimitiveEntry
       importance: importance === PRIMITIVE_IMPORTANCE.normal ? null : importance,
       where: withGroup ? groupLabel : '',
       from: ctx.from,
+      dropped: ctx.dropped,
     });
   return { key, kind, id: entry.id, path: sec.file, features: [], cites: entry.cites, line: entry.text, text: copyBody(entry, replaces), importance, group, groupLabel, from: ctx.from, render };
 }

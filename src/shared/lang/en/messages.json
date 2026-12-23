@@ -579,6 +579,8 @@
     "unknownDecision": "The map has no decision named {id}",
     "fromPr": "From this pull request, not in the checked-out map yet.",
     "fromComparison": "From this comparison, not in the checked-out map yet.",
+    "droppedFromPr": "From this pull request, no longer in the checked-out map.",
+    "droppedFromComparison": "From this comparison, no longer in the checked-out map.",
     "openRevision": "Open the version from the changes under review",
     "citeAbsent": "{file} is not in the changes under review",
     "listHeading": "Decisions and primitives",

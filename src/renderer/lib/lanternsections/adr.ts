@@ -45,6 +45,7 @@ function entryOf(data: LanternMap, adr: LanternAdr, ctx: CiteCtx): DecisionEntry
     meta: coverageMeta(adr.cites.length, adr.features.length),
     quiet: QUIET_STATUSES.includes(adr.status),
     from: ctx.from,
+    dropped: ctx.dropped,
     detail:
       `<p class="dx-sub">${sub}</p>` +
       field('doing', msg('decisions.doing'), adr.doing) +

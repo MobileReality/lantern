@@ -559,18 +559,20 @@ function mountLanternView(root: HTMLElement, initial: LanternMap, opts: ViewOpti
     const pr = currentPr();
     if (!read || !pr || overlaying.has(key)) return;
     overlaying.add(key);
+    const stale = outdated.delete(key);
     let got: LanternPrOverlay;
     try {
       got = await read(pr.id, source.language.code);
     } catch {
       overlaying.delete(key);
+      if (stale) outdated.add(key);
       return;
     }
     overlaying.delete(key);
     if (disposed) return;
     const shown = overlays.has(key);
     overlays.set(key, got);
-    outdated.delete(key);
+    if (outdated.has(key) && wantedOverlay() === key) void fetchOverlay(key);
     if (wantedOverlay() !== key || !(shown || got.nodes.length || got.entries)) return;
     prOverlay = got;
     composeData();
@@ -1785,6 +1787,7 @@ function mountLanternView(root: HTMLElement, initial: LanternMap, opts: ViewOpti
     update(next) {
       source = next;
       for (const [key, got] of overlays) if (got.entries || !got.tip) outdated.add(key);
+      for (const key of overlaying) outdated.add(key);
       settleFixes();
       prOverlay = null;
       overlayAt = null;

@@ -11,6 +11,7 @@ const GIT_PARALLEL = 6;
 interface TextTree {
   list(dir: string): Promise<string[]>;
   read(file: string): Promise<string>;
+  parallel?: number;
 }
 
 function diskTree(root: string): TextTree {
@@ -34,6 +35,7 @@ async function pathsAt(root: string, revision: string, paths: string[]): Promise
 async function revisionTree(root: string, revision: string, dirs: string[]): Promise<TextTree> {
   const files = await pathsAt(root, revision, dirs);
   return {
+    parallel: GIT_PARALLEL,
     list: async (dir) => files.filter((file) => path.posix.dirname(file) === dir).map((file) => path.posix.basename(file)),
     read: async (file) => {
       const text = await showAt(root, revision, file);
