@@ -1,8 +1,9 @@
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
-import { describe, expect, it } from 'vitest';
-import { BUNDLE_SKILLS } from '../scripts/lantern-bundle.mjs';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { BUNDLE_SKILLS, installBundle } from '../scripts/lantern-bundle.mjs';
 
 const SKILLS = path.join(__dirname, '..', 'skills');
 const GENERIC_SKILLS = ['lantern-commit', 'lantern-local-loop', 'lantern-no-comments', 'lantern-code-reviewer'];
@@ -53,5 +54,63 @@ describe('bundled skills stand alone', () => {
   it('keeps lantern-local-loop/scripts/loop.sh executable', () => {
     const entry = execFileSync('git', ['ls-files', '--stage', '--', 'skills/lantern-local-loop/scripts/loop.sh'], { cwd: path.join(SKILLS, '..'), encoding: 'utf8' });
     expect(entry).toMatch(/^100755 /);
+  });
+});
+
+describe('the Codex set stands alone', () => {
+  const GUIDES = ['lantern-setup', 'lantern-sync', 'lantern-delegate'].map((name) => `${name}/references/codex.md`);
+  const DOCS = [...PRIMITIVES_SKILLS.map((name) => `${name}/SKILL.md`), ...GUIDES];
+  const REFERENCE = /(?:\$[LS]\/|<[\w -]+>\/|(?:\.\.\/)?lantern-[a-z-]+\/)?(?:[\w-]+\/)*[\w-]+\.(?:mjs|md|json|sh)\b/g;
+  const FOLDER_PREFIX = /^(?:\.\.\/)?(lantern-[a-z-]+)\/(.+)$/;
+  const PROJECT_PATH = /^(?:\.lantern|\.ai|docs|\.github)\/|^(?:CLAUDE|AGENTS|GEMINI)\.md$|^package\.json$/;
+
+  let project: string;
+  let installed: string;
+
+  beforeAll(() => {
+    project = fs.mkdtempSync(path.join(os.tmpdir(), 'codex-set-'));
+    installBundle({ project, root: SKILLS, home: path.join(project, 'home'), provider: 'codex' });
+    installed = path.join(project, '.agents', 'skills');
+  });
+
+  afterAll(() => {
+    fs.rmSync(project, { recursive: true, force: true });
+  });
+
+  const installedFiles = () => files(installed).map((file) => path.relative(installed, file).split(path.sep).join('/'));
+  const read = (doc: string) => fs.readFileSync(path.join(installed, doc), 'utf8');
+
+  const isShipped = (doc: string, reference: string, shipped: string[]) => {
+    const own = doc.split('/')[0];
+    const clean = reference.replace(/^\$L\//, 'lantern-setup/').replace(/^\$S\//, `${own}/`).replace(/^<[\w -]+>\//, '');
+    const prefixed = FOLDER_PREFIX.exec(clean);
+    if (prefixed) return shipped.includes(`${prefixed[1]}/${prefixed[2]}`);
+    return shipped.some((file) => file === `${own}/${clean}` || file.endsWith(`/${clean}`));
+  };
+
+  it.each(DOCS)('%s names only scripts and references the Codex set installs', (doc) => {
+    const shipped = installedFiles();
+    const references = [...new Set(read(doc).match(REFERENCE) ?? [])].filter((ref) => !PROJECT_PATH.test(ref));
+    expect(references.filter((ref) => !isShipped(doc, ref, shipped))).toEqual([]);
+  });
+
+  it.each(DOCS)('%s names no bundled skill that Codex does not get', (doc) => {
+    const text = read(doc);
+    const absent = BUNDLE_SKILLS.map((s: { name: string }) => s.name).filter((name: string) => !fs.existsSync(path.join(installed, name)));
+    expect(absent.filter((name: string) => new RegExp(`\\b${name}(?![a-z-])`).test(text))).toEqual([]);
+  });
+
+  it.each([
+    ['lantern-setup', ['legacy-decisions.mjs', 'lantern-primitives', 'lantern-adr']],
+    ['lantern-delegate', ['decisions.mjs', 'lantern-primitives', 'lantern-adr']],
+    ['lantern-sync', ['--primitive', '--adr', 'lantern-primitives', 'lantern-adr']],
+  ])('the Codex guide of %s says when to use primitives and ADRs', (name, words) => {
+    const text = read(`${name}/references/codex.md`);
+    for (const word of words) expect(text, word).toContain(word);
+  });
+
+  it.each(PRIMITIVES_SKILLS)('%s does not assume CLAUDE.md is the only instruction file', (name) => {
+    const lines = read(`${name}/SKILL.md`).split('\n').filter((line) => line.includes('CLAUDE.md'));
+    expect(lines.filter((line) => !line.includes('AGENTS.md'))).toEqual([]);
   });
 });

@@ -13,7 +13,8 @@ vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
 
 const ALL_SKILLS = BUNDLE_SKILLS.map((s) => s.name);
 const INTEGRATION_SKILLS = ['lantern-jira', 'lantern-bitbucket', 'lantern-github'];
-const CODEX_SKILLS = ['lantern-setup', 'lantern-sync', 'lantern-delegate', ...INTEGRATION_SKILLS];
+const PRIMITIVES_SKILLS = ['lantern-primitives', 'lantern-adr'];
+const CODEX_SKILLS = ['lantern-setup', 'lantern-sync', 'lantern-delegate', ...INTEGRATION_SKILLS, ...PRIMITIVES_SKILLS];
 const COMPLEX_FILES = ['fable', 'opus'].flatMap((model) => ['high', 'medium', 'xhigh'].map((effort) => `lantern-delegate-complex-${model}-${effort}.md`));
 
 let tmp: string;
@@ -184,15 +185,36 @@ describe('Codex bundle', () => {
     project = makeRepo(path.join(tmp, 'codex-project'), '.agents/');
   });
 
-  it('installs the three Lantern skills and the integration skills without copying unsupported agent profiles', async () => {
+  it('installs exactly the Codex skills without copying unsupported agent profiles', async () => {
     const first = await installBundleGuarded({ project, root, home, provider: 'codex' });
     expect(first.skills).toEqual(Object.fromEntries(CODEX_SKILLS.map((name) => [name, 'installed'])));
+    expect(fs.readdirSync(path.join(project, '.agents', 'skills')).sort()).toEqual([...CODEX_SKILLS].sort());
+    expect(fs.existsSync(path.join(project, '.claude'))).toBe(false);
     expect(first.agents).toBeNull();
     expect(fs.existsSync(path.join(codexSkillDir('lantern-setup'), 'agents'))).toBe(false);
     expect(fs.existsSync(path.join(codexSkillDir('lantern-delegate'), 'agents'))).toBe(false);
     expect(fs.existsSync(path.join(project, '.codex'))).toBe(false);
     expect((await installBundleGuarded({ project, root, home, provider: 'codex' })).agents).toBeNull();
     expect(git(project, 'status', '--short')).toBe('');
+  });
+
+  it('gives an existing Codex project the primitives and ADR skills on its next install', async () => {
+    const before = CODEX_SKILLS.filter((name) => !PRIMITIVES_SKILLS.includes(name));
+    await installBundleGuarded({ project, root, home, provider: 'codex', skills: before });
+    expect(fs.existsSync(codexSkillDir('lantern-adr'))).toBe(false);
+    const next = await installBundleGuarded({ project, root, home, provider: 'codex' });
+    for (const name of PRIMITIVES_SKILLS) expect(next.skills[name], name).toBe('installed');
+    for (const name of before) expect(next.skills[name], name).toBe('current');
+    expect(git(project, 'status', '--short')).toBe('');
+  });
+
+  it.each(['lantern-primitives', 'lantern-adr'])("leaves a user's own %s folder untouched", async (name) => {
+    fs.mkdirSync(codexSkillDir(name), { recursive: true });
+    fs.writeFileSync(path.join(codexSkillDir(name), 'SKILL.md'), 'mine');
+    const result = await installBundleGuarded({ project, root, home, provider: 'codex' });
+    expect(result.skills[name]).toBe('unmarked');
+    expect(fs.readdirSync(codexSkillDir(name))).toEqual(['SKILL.md']);
+    expect(fs.readFileSync(path.join(codexSkillDir(name), 'SKILL.md'), 'utf8')).toBe('mine');
   });
 
   it('does not use ignored Claude paths as authority for Codex writes', async () => {
