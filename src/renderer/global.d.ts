@@ -97,6 +97,8 @@ interface CcmwsBridge {
   settingsOpenFile(): Promise<string>;
   onSettingsChanged(cb: (change: SettingsChange) => void): void;
   onCommand(cb: (id: string) => void): void;
+  keymapRecord(on: boolean): void;
+  onKeyRecorded(cb: (chord: string) => void): void;
   settingsSetProvider(project: string, provider: ToolsProvider): Promise<AppSettings>;
   onProvider(cb: (value: { project: string; provider: ToolsProvider }) => void): void;
   codexHooksStatus(): Promise<CodexHooksResult>;

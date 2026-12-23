@@ -11,6 +11,7 @@ export const SETTINGS_COMMANDS = {
   title: 'Settings',
   commands: {
     'settings.open': { title: 'Settings', keys: 'mod+,', menu: true },
+    'settings.keymap': { title: 'Keyboard shortcuts', menu: true },
     'settings.openFile': { title: 'Open settings.json' },
   },
 } satisfies CommandsNode;
