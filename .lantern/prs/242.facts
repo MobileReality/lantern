@@ -1,0 +1,96 @@
+lantern-facts 1
+# 242
+#title Show the branch's Ledger in a local comparison and close the command-line gaps
+#url https://github.com/MobileReality/lantern/pull/242
+#branch fix/local-compare-ledger
+#base f2d4c6c48316388618d6f7e514e48064237bbd33
+#head 9e190907c3e5dd82879b7912589acca86e07e4af
+#purpose A local comparison shows everything the branch's local record holds, the Behaviour Ledger included.
+
+fact + ledger.local data domain ticket app
+#say A local comparison of a branch shows the Behaviour Ledger recorded for that branch.
+#why The facts were written for a repository with no pull request and had no way to be read.
+@ src/main/lantern-facts.ts#readPrFacts
+@ src/main/lantern-pr-parse.ts#branchFactsFileName
+@ src/main/lantern-local.ts#comparisonRecord
+@test test/lantern-facts-local.test.ts
+
+fact + ledger.stale rules safety ticket app
+#say Facts are shown only while the branch record and the facts themselves match the branch and its latest commit.
+#why Behaviour of an older commit must not be presented as the current one.
+@ src/main/lantern-facts.ts
+@test test/lantern-facts-local.test.ts
+
+fact ~ head.record rules domain ticket app
+#say Comparing against HEAD shows the record of the checked-out branch.
+#was Comparing against HEAD showed no record.
+#why HEAD is a common way to name the current branch.
+@ src/main/lantern-local.ts
+@test test/lantern-facts-local.test.ts
+
+fact ~ ledger.refresh state domain ticket app
+#say An open comparison picks up newly written facts, and leaves the Ledger when its facts are gone.
+#was Facts were asked for once.
+#why Facts are written while the comparison is open, and commits make them stale.
+@ src/renderer/lib/lanternledgerhost.ts
+@ src/renderer/lib/lanternview.ts
+@test test/lantern-ledger-local.test.ts
+@test test/lantern-ledger-flow-beside.test.ts
+@test test/e2e/pr-review-demo.spec.ts
+
+fact ~ wording.comparison effects domain agent app partial
+#say Review screens name a local comparison by its two sides and call it a comparison.
+#was Several screens said pull request or printed the internal id.
+#why A comparison has no pull request number, and the internal id means nothing to a reader.
+#gap Some wording in the Macro legend, the filter and the diff pop-up still says pull request.
+@ src/shared/local-review.ts#reviewNoun
+@ src/renderer/lib/lanterntoolbar.ts
+@ src/renderer/lib/lanternflow.ts
+@ src/renderer/lib/lanternledgerview.ts
+@ src/renderer/lib/lanternmacroview.ts
+@ src/renderer/lib/lanternledgerdiff.ts
+@ src/renderer/lib/lanternledgercode.ts
+@ src/renderer/lib/lanternmacroside.ts
+@ src/renderer/lib/lanternguideview.ts
+@ src/renderer/lib/lanterncrucial.ts
+@ src/renderer/lib/lanternprpanel.ts
+@ src/renderer/lib/comments/tools.ts
+@ src/renderer/lib/comments/controller.ts
+@ src/renderer/lib/comments/ledger.ts
+@ src/renderer/lib/fixrequests/format.ts
+
+fact ~ cli.unreadable errors domain agent app partial
+#say A comparison value that cannot be read, or an empty one, is reported.
+#was The project opened without the comparison.
+#why Opening the project with no word left the person guessing.
+#gap The Windows script is checked by its text only.
+@ src/main/cli.ts#refusedCompare
+@ src/main/windows.ts#reportRefusedCompare
+@ src/shared/lang/en/messages.json
+@ src/cli/lantern
+@ src/cli/lantern.cmd
+@test test/windows.test.ts
+@test test/cli.test.ts
+@test test/cli-script.test.ts
+@test test/cli-user-install.test.ts
+
+fact ~ sync.copy-failed errors safety agent skills
+#say Writing the facts from a linked worktree says when they did not reach the main checkout.
+#was The failed copy was not mentioned.
+#why The app reads the main checkout, so a silent failure looked like missing facts.
+@ skills/lantern-sync/scripts/sync.mjs#cmdFacts
+@test skills/lantern-sync/scripts/selftest.mjs
+
+fact ~ skills.local-record config domain ticket skills partial
+#say The sync and delegate instructions tell an agent, Codex included, to write the local record and facts for a branch with no pull request.
+#was The Codex route covered only pull requests.
+#why Codex users asked for the same view; the instructions grant no commit, push or pull request.
+#gap Instructions are not run by a test.
+@ skills/lantern-sync/references/codex.md
+@ skills/lantern-delegate/references/codex.md
+@ skills/lantern-sync/SKILL.md
+@ docs/installation.md
+
+ceremony test-harness
+#say The review screen test page can open a local comparison.
+@test test/e2e/app/renderer.ts

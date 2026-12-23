@@ -680,6 +680,35 @@ describe('preflight skill registry', () => {
     expect(res.out).not.toMatch(/Missing BITBUCKET/);
   });
 
+  it('counts lantern-primitives and lantern-adr among the Codex skills when they are installed', () => {
+    const { session, home } = dirs();
+    skills(session, ['lantern-delegate', 'lantern-sync', 'lantern-setup', 'lantern-primitives', 'lantern-adr'], 'codex');
+    const repo = makeRepo({ name: 'codex-primitives', branches: ['main'] });
+    const res = preflight(session, ['--target', 'main', '--repo-dir', repo, '--provider', 'codex', '--local-only'], sessionEnv(home));
+    expect(res.code).toBe(0);
+    expect(line(res.out, 'ok   skills')).toMatch(/5 resolve.*lantern-primitives, lantern-adr/);
+    expect(res.out).not.toMatch(/WARN skills/);
+  });
+
+  it('warns with the remedy, and stays green, when a Codex project has no primitives and ADR skills yet', () => {
+    const { session, home } = dirs();
+    skills(session, ['lantern-delegate', 'lantern-sync', 'lantern-setup'], 'codex');
+    const repo = makeRepo({ name: 'codex-older-install', branches: ['main'] });
+    const res = preflight(session, ['--target', 'main', '--repo-dir', repo, '--provider', 'codex', '--local-only'], sessionEnv(home));
+    expect(res.code).toBe(0);
+    expect(line(res.out, 'WARN skills')).toMatch(/lantern-primitives, lantern-adr/);
+    expect(line(res.out, 'WARN skills')).toMatch(/install-skills -- --provider codex/);
+  });
+
+  it('names the Codex install command when a required Codex skill is missing', () => {
+    const { session, home } = dirs();
+    skills(session, ['lantern-delegate', 'lantern-sync'], 'codex');
+    const repo = makeRepo({ name: 'codex-red', branches: ['main'] });
+    const res = preflight(session, ['--target', 'main', '--repo-dir', repo, '--provider', 'codex', '--local-only'], sessionEnv(home));
+    expect(res.code).toBe(1);
+    expect(line(res.out, 'FAIL skills')).toMatch(/install-skills -- --provider codex <project>/);
+  });
+
   it('passes local-only preflight without a remote or network checks', () => {
     const { session, home } = dirs();
     skills(session, ['lantern-delegate', 'lantern-sync', 'lantern-setup'], 'codex');

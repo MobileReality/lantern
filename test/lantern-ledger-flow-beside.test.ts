@@ -9,6 +9,7 @@ import type { PrFile } from '../src/main/lantern-prfile';
 import type { MacroLoad } from '../src/main/lantern-macro-load';
 import type { LedgerDoc, LedgerRead } from '../src/shared/lantern-facts';
 import { MACRO_MIN_FILES } from '../src/renderer/lib/lanternmacro';
+import { compareId } from '../src/shared/local-review';
 import { touchedSteps } from '../src/renderer/lib/lanternledgerflow';
 import { mountLanternView } from '../src/renderer/lib/lanternview';
 import { macroFixtureBlocks, macroFixtureView, repoFeatureTexts } from './helpers/lantern-macro-fixture';
@@ -304,5 +305,26 @@ describe('the Flow steps a fact touches', () => {
     expect(lit(root)).toEqual([]);
     click(root, '[data-ledger-clear]');
     expect(lit(root)).toEqual([ACTION]);
+  });
+});
+
+describe('an open Ledger whose facts go', () => {
+  it('leaves the screen when a new revision of the comparison has none', async () => {
+    const id = compareId('main', 'feat/x');
+    const mapAt = (revision: string) => mapOf({ nodes: [node('src/a.ts', 'service')], prs: [pr(id, { source: 'local', revision, url: '', files: FILES })] });
+    let answer: LedgerRead = present('117');
+    const root = document.createElement('div');
+    document.body.appendChild(root);
+    const view = mountLanternView(root, mapAt('one'), { pr: id, project: '/demo', readPrFacts: async () => answer, readPrDiff: diffOf, readPrFile: fileOf });
+    views.push(view);
+    await vi.waitFor(() => expect(root.querySelector('[data-view="ledger"]')).not.toBeNull());
+    click(root, '[data-view="ledger"]');
+    expect(ledgerHost(root).hidden).toBe(false);
+    answer = { present: false };
+    view.update(mapAt('two'));
+    await vi.waitFor(() => expect(ledgerHost(root).hidden).toBe(true));
+    expect(main(root).classList.contains('lt-ledger-on')).toBe(false);
+    expect(root.querySelector('.lt-grid')?.classList.contains('lt-ledger-only')).toBe(false);
+    expect(root.querySelector('[data-view="ledger"]')).toBeNull();
   });
 });

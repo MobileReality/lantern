@@ -44,6 +44,9 @@ describe('install-skills', () => {
     project = makeRepo(path.join(tmp, 'codex-project'), '.agents/');
     const { stdout } = await install('--provider', 'codex', project);
     expect(stdout).toMatch(/installed +lantern-setup/);
+    expect(fs.readdirSync(path.join(project, '.agents', 'skills')).sort()).toEqual(
+      ['lantern-adr', 'lantern-bitbucket', 'lantern-delegate', 'lantern-github', 'lantern-jira', 'lantern-primitives', 'lantern-setup', 'lantern-sync'],
+    );
     expect(fs.existsSync(path.join(project, '.agents', 'skills', 'lantern-sync', 'SKILL.md'))).toBe(true);
     expect(fs.existsSync(path.join(project, '.codex'))).toBe(false);
     expect(fs.existsSync(path.join(project, '.claude'))).toBe(false);

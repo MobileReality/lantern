@@ -49,9 +49,10 @@ test/built-bundle.test.ts . test 4be9db1bfd8e
 test/bundle-id.test.ts . test 21fa36f534e1
   < src/main/main.ts
 
-test/bundled-skills-standalone.test.ts . test 112ded6f6ec4
+test/bundled-skills-standalone.test.ts . test 6a624502460a
 #feature skill-installer
   < scripts/lantern-bundle.mjs#BUNDLE_SKILLS
+  = scripts/lantern-bundle.mjs#installBundle
 
 test/ci-workflow.test.ts . test b900623b276f
   < .github/workflows/ci.yml
@@ -94,15 +95,15 @@ test/cli-panel.test.ts . test 92e904c47fed
   = src/renderer/features/cli-panel.ts
   < src/main/cli.ts#CliStatus
 
-test/cli-script.test.ts . test 3b8645f66e88
+test/cli-script.test.ts . test 5cc34d7b357f
 #feature projects-hub
 
-test/cli-user-install.test.ts . test 34ee99250d3a
+test/cli-user-install.test.ts . test e3f9d1932b33
 #feature projects-hub
   = src/main/cli-user-install.ts
   = src/cli/lantern.cmd
 
-test/cli.test.ts . test 8cb1f57cb3cb
+test/cli.test.ts . test b5bb428fcf01
 #feature projects-hub
   = src/main/cli.ts
 
@@ -269,7 +270,7 @@ test/lantern-delegate-lint-transcript.test.ts . test 604538123a1d
   < skills/lantern-code-reviewer/README.md
   < skills/lantern-code-reviewer/SKILL.md
 
-test/lantern-delegate-scripts.test.ts . test beee21e838c1
+test/lantern-delegate-scripts.test.ts . test 0e2b8aee15d6
 #feature delegate-runs
   < scripts/e2e-delegate/shell-path.mjs#shellPath
   < scripts/lantern-bundle.mjs#BUNDLE_SKILLS
@@ -508,7 +509,7 @@ test/idle-tabs.test.ts . test 7dece3b876fc
 #feature serve-web
   = src/renderer/lib/idle-tabs.ts
 
-test/install-skills.test.ts . test a43b9a39ee1d
+test/install-skills.test.ts . test 9616debd19a2
 #feature skill-installer
   = scripts/install-skills.mjs
   = scripts/lantern-bundle.mjs
@@ -647,7 +648,7 @@ test/lantern-bundle-permissions.test.ts . test ea48391d2900
   < skills/lantern-delegate/scripts/skill-linker.mjs#resolveSkillLinker
   = test/support/bundle-fixtures.ts
 
-test/lantern-bundle-switched-off.test.ts . test 32a92c527a1a
+test/lantern-bundle-switched-off.test.ts . test ae43394aafc8
 #feature skill-installer
   = scripts/lantern-bundle.mjs
   = skills/lantern-delegate/scripts/bundled-skills.mjs#offEverywhere
@@ -656,7 +657,7 @@ test/lantern-bundle-switched-off.test.ts . test 32a92c527a1a
   < src/main/main.ts
   = test/support/bundle-fixtures.ts
 
-test/lantern-bundle.test.ts . test 1636d9c40fcc
+test/lantern-bundle.test.ts . test d1d504cd898a
 #feature skill-installer
   = scripts/lantern-bundle.mjs
   = src/main/agent.ts
@@ -756,6 +757,16 @@ test/lantern-enumerate.test.ts . test 294ef8a24301
   = skills/lantern-setup/scripts/enumerate.mjs
   = src/main/lantern-enumerate.ts
   = src/main/lantern.ts
+
+test/lantern-facts-local.test.ts . test 2f47de6ad66a
+#feature review-screen
+  = src/main/lantern-facts.ts#readPrFacts
+  = src/main/lantern-local.ts#localPrs
+  = src/main/lantern-prdiff.ts#readPrFileDiff
+  = src/main/lantern-prfile.ts#readPrFile
+  = src/shared/local-review.ts#compareId
+  < test/helpers/git-repo.ts#copyTemplateFolder
+  < test/helpers/lantern-plan-world.ts#runSync
 
 test/lantern-facts-parse.test.ts . test f206ffaaa242
 #feature review-screen
@@ -900,13 +911,28 @@ test/lantern-ledger-drawer-layout.test.ts . test 07777e547a2e
   = src/renderer/lib/lanternledgercode.ts#createLedgerDrawer
   = src/renderer/lib/lanternledgerview.ts#createLedgerView
 
-test/lantern-ledger-flow-beside.test.ts . test 5a33548340e9
+test/lantern-ledger-flow-beside.test.ts . test 7956db518b50
 #feature review-screen
+  = src/shared/local-review.ts#compareId
   = src/main/lantern-facts-parse.ts#parseFacts
   = src/renderer/lib/lanternledgerflow.ts#touchedSteps
   = src/renderer/lib/lanternview.ts#mountLanternView
   = test/helpers/lantern-macro-fixture.ts
   = test/helpers/lantern-map.ts#mapOf
+
+test/lantern-ledger-local.test.ts . test acbf46effab9
+#feature review-screen
+  = src/renderer/lib/comments/tools.ts#createCommentTools
+  = src/renderer/lib/fixrequests/format.ts#formatFixRequests
+  = src/renderer/lib/lanterncrucial.ts#createCrucialView
+  = src/renderer/lib/lanternflow.ts#flowHtml
+  = src/renderer/lib/lanternguideview.ts#createGuidePane
+  = src/renderer/lib/lanternledgerhost.ts#createLedgerHost
+  = src/renderer/lib/lanternledgerview.ts#createLedgerView
+  = src/renderer/lib/lanternmacroside.ts#prSummaryHtml
+  = src/renderer/lib/lanternprpanel.ts#prPanelHtml
+  = src/renderer/lib/lanterntoolbar.ts#prMarkingHtml
+  < test/helpers/lantern-map.ts#pr
 
 test/lantern-ledger-spans.test.ts . test e1b5edb7a5a6
 #feature review-screen
@@ -1520,6 +1546,19 @@ test/lantern-pr-enter-refresh.test.ts . test 10ad0032c588
 #feature pull-requests
   > src/renderer/features/lantern.ts
   = test/helpers/lantern-map.ts
+
+test/lantern-pr-entries-view.test.ts . test 0c1742ee8515
+#feature pull-requests
+  = src/renderer/lib/lanternview.ts#mountLanternView
+  = test/helpers/lantern-map.ts
+  = test/helpers/lantern-sections.ts#cite
+
+test/lantern-pr-entries.test.ts . test 1e480bd68f3b
+#feature pull-requests
+  = src/main/lantern-proverlay.ts#loadPrOverlay
+  = src/main/lantern-prfile.ts#readPrFile
+  = src/main/lantern.ts#loadGraph
+  = test/helpers/git-repo.ts
 
 test/lantern-pr-flow-parse.test.ts . test b5a5e7f62cd5
 #feature pr-flow
@@ -2764,7 +2803,7 @@ test/window-icon.test.ts . test 3c8059ce8dad
 #feature projects-hub
   = src/main/window-icon.ts#windowIconPath
 
-test/windows.test.ts . test 8c321126c450
+test/windows.test.ts . test f5f402ce0bb0
 #feature projects-hub
   = src/main/projects.ts
   = src/main/windows.ts

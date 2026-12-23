@@ -13,7 +13,7 @@ const run = promisify(execFile);
 const INSTALL = path.join(__dirname, '..', 'scripts', 'install-skills.mjs');
 const MAIN = fs.readFileSync(path.join(__dirname, '..', 'src', 'main', 'main.ts'), 'utf8');
 const EXTENSIONS_IPC = fs.readFileSync(path.join(__dirname, '..', 'src', 'main', 'extensions-ipc.ts'), 'utf8');
-const LOCKED = ['lantern-setup', 'lantern-sync', 'lantern-delegate', 'lantern-plan', 'lantern-bitbucket', 'lantern-github', 'lantern-jira'];
+const LOCKED = ['lantern-setup', 'lantern-sync', 'lantern-delegate', 'lantern-plan', 'lantern-bitbucket', 'lantern-github', 'lantern-jira', 'lantern-primitives', 'lantern-adr'];
 const DELEGATE_ONLY = ['lantern-commit', 'lantern-local-loop'];
 
 let tmp: string;
@@ -85,6 +85,13 @@ describe('the installer and skills switched off', () => {
       expect(result.skills[name]).toBe('off');
     }
     for (const name of LOCKED) expect(present(name), name).toBe(true);
+  });
+
+  it('keeps the primitives and ADR skills on Codex whatever is switched off', async () => {
+    switchOff({ delegate: ['lantern-primitives', 'lantern-adr'], reviewer: ['lantern-primitives', 'lantern-adr'] });
+    const codex = makeRepo(path.join(tmp, 'codex-project'), '.agents/');
+    await installBundleGuarded({ project: codex, root, home, provider: 'codex' });
+    for (const name of ['lantern-primitives', 'lantern-adr']) expect(fs.existsSync(path.join(codex, '.agents', 'skills', name, 'SKILL.md')), name).toBe(true);
   });
 
   it('keeps lantern-no-comments while the reviewer still has it on, and drops the delegate-only ones', async () => {

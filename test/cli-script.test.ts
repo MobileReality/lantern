@@ -154,6 +154,14 @@ describe.skipIf(process.platform === 'win32')('the lantern command', () => {
     expect(result.open.slice(-2)).toEqual([`--project=${folder}`, '--compare=main']);
   });
 
+  it('refuses an empty comparison instead of opening the app without a review', () => {
+    const script = install(['Lantern.app', 'Contents', 'Resources', 'cli']);
+    const spaced = run(script, ['--compare', '']);
+    const joined = run(script, ['--compare=']);
+    expect([spaced.status, joined.status]).toEqual([2, 2]);
+    expect([...spaced.open, ...joined.open]).toEqual([]);
+  });
+
   it('refuses a comparison with shell characters or a missing value, and an unknown option', () => {
     const script = install(['Lantern.app', 'Contents', 'Resources', 'cli']);
     const bad = run(script, ['--compare', 'main;rm -rf ~']);

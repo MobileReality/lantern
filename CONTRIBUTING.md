@@ -324,8 +324,10 @@ are a self-contained script each, reading the credentials Lantern injects; a use
 Bitbucket or GitHub skill has a different name and is never touched. Edit them here, never in a copy. esbuild
 bundles every folder under `skills/` into `out/skills` (minus `skills/lantern-setup/example-web`). When a
 project is opened in the app (`installOnOpen` in `src/main/bundle.ts`, once per project per run, in
-the background) it installs all eighteen into the selected
-provider's native project root: the `skills` folder of the project's `.claude` folder for Claude or of its `.agents` folder for Codex. Claude
+the background) it installs them into the selected
+provider's native project root: all eighteen into the `skills` folder of the project's `.claude` folder for Claude, and eight of them
+(`lantern-setup`, `lantern-sync`, `lantern-delegate`, `lantern-jira`, `lantern-bitbucket`, `lantern-github`, `lantern-primitives` and `lantern-adr`)
+into its `.agents` folder for Codex. Claude
 also receives the `agents/*.md` of `lantern-delegate`, of `lantern-delegate-complex` (the Opus and Fable delegate
 types `lantern-delegate-complex-opus-medium|high|xhigh` and `lantern-delegate-complex-fable-medium|high|xhigh`,
 and `reviewer-complex`) and of `lantern-setup` (`lantern-mapper`) in the `agents` folder of `.claude`; Codex uses native generic

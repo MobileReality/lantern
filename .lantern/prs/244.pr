@@ -1,0 +1,119 @@
+lantern-pr 1
+# 244
+#title feat: open a pull request's primitives and ADRs from its review
+#url https://github.com/MobileReality/lantern/pull/244
+#branch feat/pr-decision-entries
+#base main
+#opened 2026-12-23
+#head e5560b1742c2940957ba338fd8be32008f2b7cd1
+#describe what In a pull request review, the primitives and ADRs it adds or changes can be opened, read and copied, whatever branch is checked out.
+#describe before An added primitive was dimmed, marked not in the map, with no click and no copy button.
+#describe after It opens with its full text, says in one line that it comes from the pull request, and its file buttons open the pull request's version.
+#describe verified pnpm typecheck, pnpm lint, pnpm test (8014 passed, 5 skipped), pnpm run test:pr-review:e2e (41 passed).
+#primitive added revision-texts
+#primitive used message-catalogue
+#primitive used test-worlds
+#primitive used pr-review-e2e
+#primitive used decision-kind-constants
++ src/main/lantern-prentries.ts
++ src/main/lantern-revision.ts
++ src/renderer/lib/lanternprentries.ts
++ test/lantern-pr-entries-view.test.ts
++ test/lantern-pr-entries.test.ts
+~ src/main/lantern-adr.ts
+~ src/main/lantern-prfile.ts
+~ src/main/lantern-proverlay.ts
+~ src/main/lantern-sections.ts
+~ src/main/lantern-texts.ts
+~ src/main/lantern-types.ts
+~ src/main/lantern.ts
+~ src/renderer/lib/lanternctx.ts
+~ src/renderer/lib/lanternoverlay.ts
+~ src/renderer/lib/lanternsections/adr.ts
+~ src/renderer/lib/lanternsections/common.ts
+~ src/renderer/lib/lanternsections/controller.ts
+~ src/renderer/lib/lanternsections/decision-entry.ts
+~ src/renderer/lib/lanternsections/primitives.ts
+~ src/renderer/lib/lanternsections/registry.ts
+~ src/renderer/lib/lanternview.ts
+~ src/shared/lang/en/messages.json
+~ test/e2e/app/renderer.ts
+~ test/e2e/pr-review-decisions.spec.ts
+~ test/support/shard-weights.json
+#order src/main/lantern-types.ts
+#order src/main/lantern-revision.ts
+#order src/main/lantern-sections.ts
+#order src/main/lantern-adr.ts
+#order src/main/lantern-texts.ts
+#order src/main/lantern.ts
+#order src/main/lantern-prentries.ts
+#order src/main/lantern-proverlay.ts
+#order src/main/lantern-prfile.ts
+#order src/renderer/lib/lanternprentries.ts
+#order src/renderer/lib/lanternsections/registry.ts
+#order src/renderer/lib/lanternsections/decision-entry.ts
+#order src/renderer/lib/lanternsections/common.ts
+#order src/renderer/lib/lanternsections/primitives.ts
+#order src/renderer/lib/lanternsections/adr.ts
+#order src/renderer/lib/lanternctx.ts
+#order src/shared/lang/en/messages.json
+#order src/renderer/lib/lanternview.ts
+#order src/renderer/lib/lanternsections/controller.ts
+#order src/renderer/lib/lanternoverlay.ts
+#order test/lantern-pr-entries.test.ts
+#order test/lantern-pr-entries-view.test.ts
+#order test/e2e/pr-review-decisions.spec.ts
+#order test/e2e/app/renderer.ts
+#order test/support/shard-weights.json
+#story Reading what a pull request adds
+#step actor A reviewer on another branch
+#file test/e2e/pr-review-decisions.spec.ts
+#step action opens
+#file src/renderer/lib/lanternview.ts
+#step subject a primitive or decision the pull request adds
+#file src/main/lantern-prentries.ts
+#file src/renderer/lib/lanternprentries.ts
+#below interaction Read its full text and copy it
+#file src/renderer/lib/lanternsections/controller.ts
+#below consequence Dimmed, not in the map, no copy => Opens from the pull request itself
+#file src/main/lantern-proverlay.ts
+#file test/lantern-pr-entries-view.test.ts
+#below consequence Changed entries showed the old disk text => They show the pull request's version
+#file src/renderer/lib/lanternprentries.ts
+#guide A pull request's own primitives and ADRs open in its review, read from its revision, whatever is checked out.
+#risk medium It picks which git revision to read for merged pull requests and which version of an entry the reviewer sees.
+#gstep skim Read the map from a git revision
+#gwhy One parser serves the disk and a revision, so the two can never read a section or decision differently.
+#ghunk src/main/lantern-revision.ts
+#ghunk src/main/lantern-sections.ts
+#ghunk src/main/lantern-adr.ts
+#ghunk src/main/lantern-texts.ts
+#ghunk src/main/lantern.ts
+#gstep careful The entries a record names
+#gwhy A record's head lacks the map commit, so merged pull requests need another revision. File links are offered only where the file reader can open them.
+#ghunk src/main/lantern-types.ts
+#ghunk src/main/lantern-prentries.ts
+#ghunk src/main/lantern-proverlay.ts
+#ghunk src/main/lantern-prfile.ts
+#gstep careful Which version the review shows
+#gwhy A changed entry must show the pull request's text while the checkout lacks it, and say where it comes from.
+#ghunk src/renderer/lib/lanternprentries.ts
+#ghunk src/renderer/lib/lanternsections/registry.ts
+#ghunk src/renderer/lib/lanternsections/decision-entry.ts
+#ghunk src/renderer/lib/lanternsections/common.ts
+#ghunk src/renderer/lib/lanternsections/primitives.ts
+#ghunk src/renderer/lib/lanternsections/adr.ts
+#ghunk src/renderer/lib/lanternctx.ts
+#ghunk src/shared/lang/en/messages.json
+#gstep careful Open it and keep it current
+#gwhy An open entry follows updates and leaves with its pull request, and the general panel stays untouched.
+#ghunk src/renderer/lib/lanternview.ts
+#ghunk src/renderer/lib/lanternsections/controller.ts
+#ghunk src/renderer/lib/lanternoverlay.ts
+#gstep skim Proof on real repositories and in the harness
+#gwhy Open, merged in every way, compared locally and missing commits are each exercised.
+#ghunk test/lantern-pr-entries.test.ts
+#ghunk test/lantern-pr-entries-view.test.ts
+#ghunk test/e2e/pr-review-decisions.spec.ts
+#ghunk test/e2e/app/renderer.ts
+#ghunk test/support/shard-weights.json

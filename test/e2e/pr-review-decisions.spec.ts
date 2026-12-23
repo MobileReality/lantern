@@ -44,12 +44,12 @@ async function resizeWindow(width: number, height: number) {
   await expect.poll(() => harness.page.evaluate(() => window.innerWidth)).toBe(width);
 }
 
-async function openPr(id: string, shownView: 'files' | 'ledger', size = WIDE) {
+async function openPr(id: string, shownView: 'files' | 'ledger', size = WIDE, extra: Record<string, string> = {}) {
   const page = harness.page;
   await resizeWindow(size.width, size.height);
   const pr = prOf(id);
   const now = new Date(Date.parse(pr.mergedAt || pr.opened) + HOUR_MS).toISOString();
-  await loadGraphFixture(harness, 'real', id, '', { now, styles: 'sections' });
+  await loadGraphFixture(harness, 'real', id, '', { now, styles: 'sections', ...extra });
   await expect(page.locator(`.pr-head .pr-id`).first()).toContainText(`#${id}`);
   const wanted = view(page, shownView);
   if (shownView === 'ledger') await expect(wanted).toBeVisible();
@@ -443,6 +443,48 @@ test.describe('real pull requests of this repository', () => {
       await expect(panel).toBeHidden();
       await expect(side(page)).toBeHidden();
       expect(await main.evaluate((node) => node.scrollTop)).toBe(scrolled);
+    });
+  });
+
+  test.describe('an added primitive the checked-out map does not have', () => {
+    const added = () => prOf(SEVERAL).primitives?.[0].id as string;
+
+    async function opensAndReturns(page: Page, list: Locator, shot: string) {
+      const entry = list.locator(`[data-dec-id="${added()}"]`);
+      await expect(entry).toHaveAttribute('data-unknown', 'false');
+      await expect(entry.locator('.lt-decision-note')).toHaveCount(0);
+      await expect(entry.locator('.lt-decision-copy')).toBeVisible();
+      const open = entry.locator('.lt-decision-open');
+      await open.focus();
+      await page.keyboard.press('Enter');
+      const panel = page.locator('.lt-overlay');
+      const key = await entry.getAttribute('data-dec-key');
+      const shownEntry = panel.locator(`[data-dec-key="${key}"]`);
+      await expect(shownEntry.locator('details.dx-fold')).toHaveAttribute('open', '');
+      await expect(shownEntry.locator('.dx-from')).toHaveText('From this pull request, not in the checked-out map yet.');
+      await expect(shownEntry.locator('summary')).toBeInViewport({ ratio: 1 });
+      await shoot(page, shot);
+      await page.keyboard.press('Escape');
+      await expect(panel).toBeHidden();
+      await expect(open).toBeFocused();
+    }
+
+    test('opens from the left panel and comes back', async () => {
+      const page = harness.page;
+      await openPr(SEVERAL, 'files', WIDE, { absent: added() });
+      const list = sideList(page);
+      const more = list.locator('.lt-decisions-more');
+      if (await more.count()) await more.click();
+      await opensAndReturns(page, list, 'added-from-panel');
+    });
+
+    test('opens from the ledger and comes back', async () => {
+      const page = harness.page;
+      await openPr(SEVERAL, 'ledger', WIDE, { absent: added() });
+      const list = ledgerList(page);
+      const more = list.locator('.lt-decisions-more');
+      if (await more.count()) await more.click();
+      await opensAndReturns(page, list, 'added-from-ledger');
     });
   });
 

@@ -75,6 +75,7 @@ import { describeRtk, describeRtkHook, detectRtk, rtkDetectionDisabled } from '.
 const sessionCwd = process.cwd();
 const NO_VALUE_FLAGS = new Set(['no-api', 'init', 'local-only']);
 const CODEX_ALWAYS_SKILLS = ['lantern-delegate', 'lantern-sync', 'lantern-setup'];
+const CODEX_WARNED_SKILLS = ['lantern-primitives', 'lantern-adr'];
 
 const SOURCE_LABEL = Object.freeze({ environment: 'preflight.source.environment', lantern: 'preflight.source.lantern', socket: 'preflight.source.socket' });
 
@@ -271,8 +272,11 @@ function checkSkills() {
     const bundledForRun = BUNDLED_SKILLS.filter((name) => !HOST_SKILL_NAMES.includes(name) && !notInstalled.includes(name));
     const roots = registryRoots();
     const orchestratorSkills = configuredOrchestratorSkills(roots);
-    const always = selectedProvider === 'codex' ? [...CODEX_ALWAYS_SKILLS, ...hostSkills, ...orchestratorSkills] : [...bundledForRun, ...hostSkills, ...orchestratorSkills];
-    const perRun = [...new Set(named)].filter((name) => !always.includes(name));
+    const codexWarned = selectedProvider === 'codex' ? CODEX_WARNED_SKILLS.filter((name) => skillResolves(name, roots)) : [];
+    const codexAbsent = selectedProvider === 'codex' ? CODEX_WARNED_SKILLS.filter((name) => !codexWarned.includes(name)) : [];
+    if (codexAbsent.length) warn('skills', message('preflight.codexSkillsMissing', { names: codexAbsent.join(', ') }));
+    const always = selectedProvider === 'codex' ? [...CODEX_ALWAYS_SKILLS, ...codexWarned, ...hostSkills, ...orchestratorSkills] : [...bundledForRun, ...hostSkills, ...orchestratorSkills];
+    const perRun = [...new Set(named)].filter((name) => !always.includes(name) && !codexAbsent.includes(name));
     const wanted = [...always, ...perRun];
     const hostNote = hostSkills.length ? ` | host: ${hostSkills.join(', ')}` : '';
     const extrasNote = orchestratorSkills.length ? ` | orchestrator extras: ${orchestratorSkills.join(', ')}` : '';
@@ -285,7 +289,8 @@ function checkSkills() {
         const bundled = missing.filter(isBundled);
         const others = missing.filter((name) => !isBundled(name));
         const fixes = [];
-        if (bundled.length) fixes.push(`bundled with Lantern, install them with \`pnpm run install-skills -- <project>\` in the Lantern repo: ${bundled.join(', ')}.`);
+        const providerFlag = selectedProvider === 'codex' ? '--provider codex ' : '';
+        if (bundled.length) fixes.push(`bundled with Lantern, install them with \`pnpm run install-skills -- ${providerFlag}<project>\` in the Lantern repo: ${bundled.join(', ')}.`);
         if (others.length && skillLinker.path) fixes.push(linkHint(others));
         fail(
             'skills',

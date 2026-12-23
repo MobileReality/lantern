@@ -2,6 +2,7 @@ import type { PrFileDiff } from '../../main/lantern-prdiff';
 import type { PrFile } from '../../main/lantern-prfile';
 import { CODE_ROLE } from '../../shared/lantern-facts';
 import type { LedgerAnchor, LedgerFact } from '../../shared/lantern-facts';
+import { isLocalId } from '../../shared/local-review';
 import { parseDiffRows } from './codeview';
 import { symbolHit } from './lanternledgerspans';
 import type { Span, SymbolHit } from './lanternledgerspans';
@@ -45,6 +46,7 @@ interface AnchorSpans {
 }
 
 interface LedgerSource {
+  scope: 'PR' | 'comparison';
   file(path: string): Promise<LedgerFileState>;
 }
 
@@ -110,6 +112,7 @@ function createLedgerSource(pr: string, readers: LedgerReaders): LedgerSource {
     return { changed, rows, text: '', oldText: readable?.version === 'before' ? readable.text : oldTextOf(rows), partial, cut, gone, clipped };
   }
   return {
+    scope: isLocalId(pr) ? 'comparison' : 'PR',
     file(path) {
       const known = files.get(path);
       if (known) return known;
@@ -162,11 +165,11 @@ function pickRows(rows: readonly LedgerRow[], spans: readonly Span[], oldSpans: 
   return out;
 }
 
-function evidenceNote(anchors: readonly LedgerAnchor[], states: readonly LedgerFileState[]) {
+function evidenceNote(anchors: readonly LedgerAnchor[], states: readonly LedgerFileState[], scope: LedgerSource['scope']) {
   if (!anchors.length) return null;
   const changed = states.filter((s) => s.changed).length;
   const roles = [...new Set(anchors.map((a) => a.role))].join(', ');
-  const state = changed === anchors.length ? 'changed in this PR' : changed ? `${changed} changed in this PR, ${anchors.length - changed} unchanged` : 'unchanged in this PR';
+  const state = changed === anchors.length ? `changed in this ${scope}` : changed ? `${changed} changed in this ${scope}, ${anchors.length - changed} unchanged` : `unchanged in this ${scope}`;
   return `Evidence outside the code (${anchors.length} × ${roles}): ${state}. The full code is in the drawer.`;
 }
 
@@ -179,7 +182,7 @@ async function factDiff(fact: LedgerFact, source: LedgerSource): Promise<FactDif
   for (const file of files) {
     const state = await source.file(file);
     if (!state.changed) {
-      notes.push(`${file}: the code is unchanged in this PR`);
+      notes.push(`${file}: the code is unchanged in this ${source.scope}`);
       continue;
     }
     const found = code.filter((a) => a.path === file).map((a) => spansOf(state, a));
@@ -189,7 +192,7 @@ async function factDiff(fact: LedgerFact, source: LedgerSource): Promise<FactDif
     else notes.push(`${file}: the changes in this file do not touch the anchors of this fact`);
   }
   const evidenceStates = await Promise.all(evidence.map((a) => source.file(a.path)));
-  const note = evidenceNote(evidence, evidenceStates);
+  const note = evidenceNote(evidence, evidenceStates, source.scope);
   if (note) notes.push(note);
   const total = segments.reduce((n, s) => n + s.rows.filter(Boolean).length, 0);
   return { segments, notes, total };

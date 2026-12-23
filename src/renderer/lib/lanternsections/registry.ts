@@ -3,7 +3,7 @@ import DATA_ICON from '@renderer/assets/icons/panel-data.svg';
 import DECISIONS_ICON from '@renderer/assets/icons/panel-decisions.svg';
 import FACTS_ICON from '@renderer/assets/icons/panel-facts.svg';
 import STATES_ICON from '@renderer/assets/icons/panel-states.svg';
-import type { LanternMap, LanternSection } from '@main/lantern';
+import type { LanternMap, LanternSection, PrimitiveGroup } from '@main/lantern';
 import { PRIMITIVES_SECTION } from '@shared/lantern-kinds';
 import { esc } from '../lanternctx';
 import { platformLabel } from '../lanternscope';
@@ -13,10 +13,10 @@ import { factsRenderer } from './facts';
 import { rbacRenderer } from './rbac';
 import { statesRenderer } from './states';
 import { fieldText } from './common';
-import type { Renderer, SectionCtx } from './common';
+import type { CiteCtx, Renderer, SectionCtx } from './common';
 import { primitiveGroups } from './primitives';
 import { DECISIONS_PANEL, decisionEntries, decisionsBody, hasDecisions } from './search';
-import type { DecisionPanel } from './search';
+import type { DecisionEntry, DecisionPanel } from './search';
 
 type PanelSection = Exclude<LanternSection, { type: typeof PRIMITIVES_SECTION }>;
 
@@ -47,8 +47,16 @@ function sectionsIn(data: LanternMap, platform: string): Panel[] {
   return hasDecisions(data, platform) ? [...sections, DECISIONS_PANEL] : sections;
 }
 
-function decisionsIn(data: LanternMap, platform: string, mapped: Set<string>, canOpenCode = false) {
-  return decisionEntries(data, platform, { mapped, canOpenCode });
+function decisionsIn(data: LanternMap, platform: string, mapped: Set<string>, canOpenCode = false, lender: Pick<CiteCtx, 'from' | 'dropped'> = {}) {
+  return decisionEntries(data, platform, { mapped, canOpenCode, ...lender });
+}
+
+function withLent(entries: DecisionEntry[], lent: DecisionEntry | null) {
+  return lent ? [...entries.filter((e) => e.kind !== lent.kind || e.id !== lent.id), lent] : entries;
+}
+
+function groupsWith(groups: PrimitiveGroup[], lent: DecisionEntry | null) {
+  return lent?.group && !groups.some((g) => g.id === lent.group) ? [...groups, { id: lent.group, label: lent.groupLabel }] : groups;
 }
 
 function countOf(sec: Panel, data: LanternMap, platform: string) {
@@ -77,10 +85,10 @@ function headHtml(kind: string, title: string, scope: string, count: string) {
   );
 }
 
-function overlayHtml(data: LanternMap, platform: string, sec: Panel, mapped: Set<string>, canOpenCode = false) {
+function overlayHtml(data: LanternMap, platform: string, sec: Panel, mapped: Set<string>, canOpenCode = false, lent: DecisionEntry | null = null) {
   if (sec.type === 'decisions') {
-    const entries = decisionsIn(data, platform, mapped, canOpenCode);
-    return `${headHtml(DECISIONS_LABEL, esc('Primitives and decisions'), '', `${entries.length} entries`)}<div class="sx-body">${decisionsBody(entries, primitiveGroups(data, platform))}</div>`;
+    const entries = withLent(decisionsIn(data, platform, mapped, canOpenCode), lent);
+    return `${headHtml(DECISIONS_LABEL, esc('Primitives and decisions'), '', `${entries.length} entries`)}<div class="sx-body">${decisionsBody(entries, groupsWith(primitiveGroups(data, platform), lent))}</div>`;
   }
   const r = rendererOf(sec);
   const ctx: SectionCtx = { data, sec, mapped, canOpenCode };
@@ -90,4 +98,4 @@ function overlayHtml(data: LanternMap, platform: string, sec: Panel, mapped: Set
   return `${headHtml(r.label, title, scope, `${countOf(sec, data, platform)} ${r.noun}`)}<div class="sx-body">${intro}${r.body(ctx, sec)}</div>`;
 }
 
-export { barHtml, decisionsIn, overlayHtml, sectionsIn };
+export { barHtml, decisionsIn, overlayHtml, sectionsIn, withLent };

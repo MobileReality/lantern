@@ -1,8 +1,9 @@
-import fs from 'node:fs';
 import path from 'node:path';
 import { PRIMITIVE_GROUP_KIND, PRIMITIVE_GROUP_PREFIX, PRIMITIVE_IMPORTANCE, PRIMITIVE_IMPORTANCE_WORDS, PRIMITIVE_KIND, PRIMITIVES_SECTION, SECTIONS_DIR } from '@shared/lantern-kinds';
 import type { PrimitiveImportance } from '@shared/lantern-kinds';
+import { mapInBatches } from './lantern-batch';
 import { decodePath } from './lantern-parse';
+import type { TextTree } from './lantern-revision';
 import type { LangStore } from './lantern-texts';
 import type {
   DbEntity,
@@ -388,30 +389,34 @@ function buildSection(ctx: BuildContext, platformIds: string[] | null): LanternS
   return buildFacts(ctx, items, base);
 }
 
-async function loadSections(root: string, store: LangStore, mapped: Set<string>, platformIds: string[] | null, warnings: string[]): Promise<LanternSection[]> {
+async function readSections(tree: TextTree, warnings: string[]): Promise<ParsedSection[]> {
   let names: string[];
   try {
-    const entries = await fs.promises.readdir(path.join(root, SECTIONS_DIR), { withFileTypes: true });
-    names = entries.filter((e) => e.isFile() && e.name.endsWith(SECTION_EXT)).map((e) => e.name).sort();
+    names = (await tree.list(SECTIONS_DIR)).filter((name) => name.endsWith(SECTION_EXT)).sort();
   } catch {
     return [];
   }
-  const sections: LanternSection[] = [];
-  for (const name of names) {
+  const texts = await mapInBatches(names, async (name) => {
     const file = `${SECTIONS_DIR}/${name}`;
-    let text: string;
     try {
-      text = await fs.promises.readFile(path.join(root, file), 'utf8');
+      return { file, text: await tree.read(file), error: null };
     } catch (e) {
-      warnings.push(`${file}: ${(e as Error).message}`);
-      continue;
+      return { file, text: '', error: (e as Error).message };
     }
-    const parsed = parseSection(text, file, warnings);
-    if (!parsed) continue;
-    const built = buildSection({ section: parsed, store, mapped, warnings }, platformIds);
-    if (built) sections.push(built);
+  }, tree.parallel);
+  const sections: ParsedSection[] = [];
+  for (const { file, text, error } of texts) {
+    if (error !== null) warnings.push(`${file}: ${error}`);
+    const parsed = error === null ? parseSection(text, file, warnings) : null;
+    if (parsed) sections.push(parsed);
   }
+  return sections;
+}
+
+function buildSections(parsed: ParsedSection[], store: LangStore, mapped: Set<string>, platformIds: string[] | null, warnings: string[]): LanternSection[] {
+  const sections = parsed.map((section) => buildSection({ section, store, mapped, warnings }, platformIds)).filter((built) => built !== null);
   return sections.sort((a, b) => TYPE_ORDER.indexOf(a.type) - TYPE_ORDER.indexOf(b.type) || (a.id < b.id ? -1 : 1));
 }
 
-export { SCHEMA, loadSections, parseCite, parseSection };
+export { SCHEMA, buildSections, parseCite, parseSection, readSections };
+export type { ParsedSection };

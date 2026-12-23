@@ -1,0 +1,181 @@
+lantern-pr 1
+# 242
+#title Show the branch's Ledger in a local comparison and close the command-line gaps
+#url https://github.com/MobileReality/lantern/pull/242
+#branch fix/local-compare-ledger
+#base main
+#opened 2026-12-23
+#head 9e190907c3e5dd82879b7912589acca86e07e4af
+#describe what A local comparison now shows the Behaviour Ledger from the branch's local record, and the command-line path around it is fixed.
+#describe what The Codex sync guide covers the local record and facts.
+#describe before A repository with no remote showed description, flow and guide for a comparison, but no Ledger tab.
+#describe before An unreadable --compare value opened the project and said nothing.
+#describe after The Ledger tab appears with the branch's facts, also when the branch is not checked out.
+#describe after An unreadable or empty --compare is reported.
+#describe verified pnpm typecheck, lint and test, the pull request review Playwright specs and the lantern-sync selftest.
+#describe verified The desktop app and lantern.cmd on Windows were not run by hand.
+#primitive added local-branch-record
+#primitive added review-wording
+#primitive used test-worlds
+#primitive used message-catalogue
+#primitive used path-aliases
++ test/lantern-facts-local.test.ts
++ test/lantern-ledger-local.test.ts
+~ docs/installation.md
+~ skills/lantern-delegate/references/codex.md
+~ skills/lantern-sync/SKILL.md
+~ skills/lantern-sync/references/codex.md
+~ skills/lantern-sync/scripts/selftest.mjs
+~ skills/lantern-sync/scripts/sync.mjs
+~ src/cli/lantern
+~ src/cli/lantern.cmd
+~ src/main/cli.ts
+~ src/main/lantern-facts.ts
+~ src/main/lantern-local.ts
+~ src/main/lantern-pr-parse.ts
+~ src/main/windows.ts
+~ src/renderer/lib/comments/controller.ts
+~ src/renderer/lib/comments/ledger.ts
+~ src/renderer/lib/comments/tools.ts
+~ src/renderer/lib/fixrequests/format.ts
+~ src/renderer/lib/lanterncrucial.ts
+~ src/renderer/lib/lanternflow.ts
+~ src/renderer/lib/lanternguideview.ts
+~ src/renderer/lib/lanternledgercode.ts
+~ src/renderer/lib/lanternledgerdiff.ts
+~ src/renderer/lib/lanternledgerhost.ts
+~ src/renderer/lib/lanternledgerview.ts
+~ src/renderer/lib/lanternmacroside.ts
+~ src/renderer/lib/lanternmacroview.ts
+~ src/renderer/lib/lanternprpanel.ts
+~ src/renderer/lib/lanterntoolbar.ts
+~ src/renderer/lib/lanternview.ts
+~ src/shared/lang/en/messages.json
+~ src/shared/local-review.ts
+~ test/cli-script.test.ts
+~ test/cli-user-install.test.ts
+~ test/cli.test.ts
+~ test/e2e/app/renderer.ts
+~ test/e2e/pr-review-demo.spec.ts
+~ test/lantern-ledger-flow-beside.test.ts
+~ test/windows.test.ts
+#order src/main/lantern-pr-parse.ts
+#order src/main/lantern-local.ts
+#order src/main/lantern-facts.ts
+#order src/renderer/lib/lanternledgerhost.ts
+#order src/renderer/lib/lanternview.ts
+#order src/shared/local-review.ts
+#order src/renderer/lib/lanterntoolbar.ts
+#order src/renderer/lib/lanternflow.ts
+#order src/renderer/lib/lanternledgerview.ts
+#order src/renderer/lib/lanternmacroview.ts
+#order src/renderer/lib/lanternledgerdiff.ts
+#order src/renderer/lib/lanternledgercode.ts
+#order src/renderer/lib/lanternmacroside.ts
+#order src/renderer/lib/lanternguideview.ts
+#order src/renderer/lib/lanterncrucial.ts
+#order src/renderer/lib/lanternprpanel.ts
+#order src/renderer/lib/comments/tools.ts
+#order src/renderer/lib/comments/controller.ts
+#order src/renderer/lib/comments/ledger.ts
+#order src/renderer/lib/fixrequests/format.ts
+#order src/main/cli.ts
+#order src/main/windows.ts
+#order src/shared/lang/en/messages.json
+#order src/cli/lantern
+#order src/cli/lantern.cmd
+#order skills/lantern-sync/scripts/sync.mjs
+#order skills/lantern-sync/references/codex.md
+#order skills/lantern-delegate/references/codex.md
+#order skills/lantern-sync/SKILL.md
+#order docs/installation.md
+#order test/lantern-facts-local.test.ts
+#order test/lantern-ledger-local.test.ts
+#order test/lantern-ledger-flow-beside.test.ts
+#order test/windows.test.ts
+#order test/cli.test.ts
+#order test/cli-script.test.ts
+#order test/cli-user-install.test.ts
+#order skills/lantern-sync/scripts/selftest.mjs
+#order test/e2e/pr-review-demo.spec.ts
+#order test/e2e/app/renderer.ts
+#story Reviewing a local comparison
+#step actor A person with a branch that has no pull request
+#step action opens a comparison
+#file src/main/cli.ts
+#file src/main/windows.ts
+#file src/cli/lantern
+#step subject the branch against its base
+#file src/main/lantern-local.ts
+#below interaction Can read the Ledger and open each fact's code
+#file src/main/lantern-facts.ts
+#file src/renderer/lib/lanternledgerhost.ts
+#below consequence No Ledger tab for a local comparison => The Ledger shows the branch's facts
+#file src/main/lantern-facts.ts
+#file test/lantern-facts-local.test.ts
+#below consequence A comparison was called a pull request => It is named by its two sides
+#file src/shared/local-review.ts
+#file src/renderer/lib/lanternmacroside.ts
+#story Typing a value Lantern cannot read
+#step actor A person in a terminal
+#step action mistypes the comparison
+#file src/main/cli.ts
+#file src/cli/lantern.cmd
+#step subject the lantern command
+#below consequence The project opened and nothing was said => Lantern says what it cannot read
+#file src/main/windows.ts
+#file test/windows.test.ts
+#guide A local comparison shows the branch's Behaviour Ledger, and the command line around it no longer fails silently.
+#risk medium A new read of a project file and a new refresh path; numbered pull requests keep their path.
+#gstep careful A comparison reads the branch's facts
+#gwhy The facts must pass the same branch and head check as the record, or stale behaviour would be shown.
+#ghunk src/main/lantern-pr-parse.ts
+#ghunk src/main/lantern-local.ts
+#ghunk src/main/lantern-facts.ts
+#gstep careful The open view follows the facts
+#gwhy Facts are written after the comparison is open, and can go stale while the Ledger is on screen.
+#ghunk src/renderer/lib/lanternledgerhost.ts
+#ghunk src/renderer/lib/lanternview.ts
+#gstep skim A comparison is called a comparison
+#gwhy Review screens printed the internal id or said pull request.
+#ghunk src/shared/local-review.ts
+#ghunk src/renderer/lib/lanterntoolbar.ts
+#ghunk src/renderer/lib/lanternflow.ts
+#ghunk src/renderer/lib/lanternledgerview.ts
+#ghunk src/renderer/lib/lanternmacroview.ts
+#ghunk src/renderer/lib/lanternledgerdiff.ts
+#ghunk src/renderer/lib/lanternledgercode.ts
+#ghunk src/renderer/lib/lanternmacroside.ts
+#ghunk src/renderer/lib/lanternguideview.ts
+#ghunk src/renderer/lib/lanterncrucial.ts
+#ghunk src/renderer/lib/lanternprpanel.ts
+#ghunk src/renderer/lib/comments/tools.ts
+#ghunk src/renderer/lib/comments/controller.ts
+#ghunk src/renderer/lib/comments/ledger.ts
+#ghunk src/renderer/lib/fixrequests/format.ts
+#gstep careful An unreadable --compare is said aloud
+#gwhy Both launchers and the app have to agree on what is refused.
+#ghunk src/main/cli.ts
+#ghunk src/main/windows.ts
+#ghunk src/shared/lang/en/messages.json
+#ghunk src/cli/lantern
+#ghunk src/cli/lantern.cmd
+#gstep skim Sync says more, and Codex is told
+#gwhy A silent failed copy left the app with nothing to show.
+#ghunk skills/lantern-sync/scripts/sync.mjs
+#ghunk skills/lantern-sync/references/codex.md
+#ghunk skills/lantern-delegate/references/codex.md
+#ghunk skills/lantern-sync/SKILL.md
+#ghunk docs/installation.md
+#gstep skim Proof
+#gwhy Tests use files written by the real sync script in a repository with no remote.
+#ghunk test/lantern-facts-local.test.ts
+#ghunk test/lantern-ledger-local.test.ts
+#ghunk test/lantern-ledger-flow-beside.test.ts
+#ghunk test/windows.test.ts
+#ghunk test/cli.test.ts
+#ghunk test/cli-script.test.ts
+#ghunk test/cli-user-install.test.ts
+#ghunk skills/lantern-sync/scripts/selftest.mjs
+#ghunk test/e2e/pr-review-demo.spec.ts
+#ghunk test/e2e/app/renderer.ts

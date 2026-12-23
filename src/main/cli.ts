@@ -37,8 +37,17 @@ function projectArg(argv: readonly string[], cwd: string) {
   return dir ? existingDirectory(path.resolve(cwd, dir)) : null;
 }
 
+function compareSpec(argv: readonly string[]) {
+  return argv.find((arg) => arg.startsWith(COMPARE_FLAG))?.slice(COMPARE_FLAG.length);
+}
+
 function compareArg(argv: readonly string[]) {
-  return parseCompareSpec(argv.find((arg) => arg.startsWith(COMPARE_FLAG))?.slice(COMPARE_FLAG.length));
+  return parseCompareSpec(compareSpec(argv));
+}
+
+function refusedCompare(argv: readonly string[]) {
+  const spec = compareSpec(argv);
+  return spec === undefined || parseCompareSpec(spec) ? null : spec;
 }
 
 function scriptPath(packaged: boolean, resourcesPath: string, mainDirectory: string, platform: NodeJS.Platform = 'darwin') {
@@ -96,4 +105,4 @@ async function install(script: string, link = BIN_LINK) {
 }
 
 export type { CliStatus };
-export { compareArg, projectArg, scriptPath, status, install };
+export { compareArg, projectArg, refusedCompare, scriptPath, status, install };

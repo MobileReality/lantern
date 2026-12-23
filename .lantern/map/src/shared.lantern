@@ -47,7 +47,7 @@ src/shared/lantern-plan-messages.ts . util 4522f3b9c8e6
 #feature planning
   < skills/lantern-plan/scripts/messages.json
 
-src/shared/local-review.ts . pure b109a1fe8011
+src/shared/local-review.ts . pure 3d3f39c5d972
 #feature pull-requests
 
 src/shared/markdown-render.ts . pure e5dce8493ff6

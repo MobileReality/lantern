@@ -13,6 +13,8 @@ All notable changes to Lantern are listed here. The format follows
   command or key. Change records the next shortcut you press, Remove unbinds a command and Reset
   brings back its default. Taking a shortcut another command uses says which command lost it, and
   the shortcuts of the system menus (copy, paste, undo, quit, close and the like) are refused.
+- Codex projects get `lantern-primitives` and `lantern-adr` too, and the Codex guides of
+  `lantern-setup`, `lantern-delegate` and `lantern-sync` say when to use them.
 
 ## [0.8.0] - 2026-12-22
 

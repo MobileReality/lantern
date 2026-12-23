@@ -25,6 +25,7 @@
     "hostSkillOk": "{skill} at {script}. Put it in the brief as: Host skill: {skill}",
     "extraSkillsLine": "the delegate slot of the extensions config resolves: {names}. The delegate gets them from its protocol, which runs required-skills.mjs",
     "switchedOffSkillsLine": "the {slot} slot of the extensions config switches off: {names}. required-skills.mjs leaves them out of the {slot} list, so nothing demands them",
+    "codexSkillsMissing": "not installed for Codex: {names}. The delegate runs without the rules for writing primitives and ADRs; reopen the project in Lantern, or run `pnpm run install-skills -- --provider codex <project>` in the Lantern repo.",
     "reviewerExtraSkillsLine": "the reviewer slot of the extensions config resolves: {names}. The reviewer gets them from its agent definition, which runs required-skills.mjs --role reviewer",
     "identityMismatch": "{problems}. Fix git config (a repo-local `git config user.*`, with the user's agreement) before dispatching.",
     "identityNoEmail": "no commit e-mail found: the Lantern profile for this project did not give one and GIT_COMMIT_EMAIL is not set, so commits would fall back to git config ({author}). Add the account in Lantern (command palette, Integrations; a GitHub account needs a public e-mail) or set GIT_COMMIT_EMAIL.",

@@ -77,5 +77,9 @@ function prRef(id: string) {
   return target ? compareTitle(target) : `#${id}`;
 }
 
-export { compareTitle, isLocalId, prRef, COMPARE_PREFIX, WORKTREE, compareId, isRef, parseCompareId, parseCompareSpec, pointLabel };
+function reviewNoun(id: string) {
+  return isLocalId(id) ? 'comparison' : 'pull request';
+}
+
+export { compareTitle, isLocalId, prRef, reviewNoun, COMPARE_PREFIX, WORKTREE, compareId, isRef, parseCompareId, parseCompareSpec, pointLabel };
 export type { CompareCommit, CompareRef, CompareRefs, CompareStat, CompareTarget };

@@ -24,6 +24,7 @@ prim e2e-delegate niche in:e2e @ package.json#e2e:delegate scripts/e2e-delegate/
 prim provider-table in:accounts @ src/shared/providers.ts#PROVIDERS test/bare-literals.test.ts
 prim pr-host-state in:accounts @ src/main/lantern-host-status.ts#createHostStatus src/main/lantern-host-drivers.ts#DRIVERS src/main/lantern-host-github.ts#fetchGithubState src/main/lantern-host-account.ts#accountLookup test/lantern-host-status.test.ts test/lantern-host-github.test.ts
 prim history-boundary niche in:conventions @ src/main/lantern-git.ts#historyBoundary src/main/lantern-pr-cache.ts#refState test/lantern-pr-shallow.test.ts
+prim revision-texts in:conventions @ src/main/lantern-revision.ts#diskTree src/main/lantern-revision.ts#revisionTree src/main/lantern-revision.ts#tablesAt src/main/lantern-sections.ts#readSections src/main/lantern-adr.ts#readAdrs src/main/lantern-prentries.ts#loadPrEntries
 prim kind-constants in:conventions @ src/shared/auth-kinds.ts#AUTH_ERROR
 prim decision-kind-constants in:conventions @ src/shared/lantern-kinds.ts#PRIMITIVE_KIND skills/lantern-setup/scripts/pr-decisions.mjs test/lantern-pr-parity.test.ts
 prim message-catalogue in:app-ui @ src/shared/lang/messages.ts#createMessages
@@ -37,6 +38,8 @@ prim graph-toolbar in:app-ui @ src/renderer/lib/lanterntoolbar.ts#viewSwitchHtml
 prim icons in:app-ui @ src/renderer/lib/provider-logo.ts#providerLogo test/icons.test.ts test/provider-logos.test.ts
 prim tooltips-popovers in:app-ui @ src/renderer/tooltip/index.ts#installTooltips src/renderer/popover/index.ts#mountPopover src/renderer/floating.css test/no-native-titles.test.ts
 prim dates in:app-ui @ src/renderer/lib/util.ts#formatDay
+prim local-branch-record in:app-ui @ src/main/lantern-local.ts#comparisonRecord src/main/lantern-pr-parse.ts#branchFileName src/main/lantern-pr-parse.ts#branchFactsFileName
+prim review-wording in:app-ui @ src/shared/local-review.ts#prRef src/shared/local-review.ts#reviewNoun
 prim path-aliases in:conventions @ tsconfig.json#paths scripts/aliases.cjs test/path-aliases.test.ts
 prim bare-literal-guard niche in:conventions @ test/bare-literals.test.ts#LOGIC_FILES
 prim extensions-config in:delegates @ skills/lantern-delegate/scripts/extensions.mjs#readExtensions skills/lantern-delegate/scripts/required-skills.mjs#requiredSkills skills/lantern-delegate/scripts/bundled-skills.mjs src/main/extensions.ts#loadExtensionsPanel src/shared/extension-slots.ts test/extensions-config.test.ts test/lantern-delegate-required-skills.test.ts

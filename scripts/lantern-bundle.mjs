@@ -34,7 +34,7 @@ const OBSOLETE_SKILLS = ['commit', 'no-comments', 'local-loop', 'code-reviewer',
 const OBSOLETE_AGENTS = ['delegate-lantern-low.md', 'delegate-lantern-medium.md', 'delegate-lantern-high.md', 'delegate-lantern-xhigh.md'];
 const PROVIDERS = {
   claude: { skills: ['.claude', 'skills'] },
-  codex: { skills: ['.agents', 'skills'], only: ['lantern-setup', 'lantern-sync', 'lantern-delegate', 'lantern-jira', 'lantern-bitbucket', 'lantern-github'] },
+  codex: { skills: ['.agents', 'skills'], only: ['lantern-setup', 'lantern-sync', 'lantern-delegate', 'lantern-jira', 'lantern-bitbucket', 'lantern-github', 'lantern-primitives', 'lantern-adr'] },
 };
 const ALWAYS_IN_PROJECT = ['reviewer.md', 'reviewer-complex.md'];
 const AGENTS_SKILL = 'lantern-delegate';

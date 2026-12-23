@@ -72,7 +72,8 @@ Lantern shows an inline error.
 
 Choose **Lantern tools → Claude or Codex** in the sidebar. Opening a project installs the
 portable skills into its ignored native skill directory: `.claude/skills` for Claude and
-`.agents/skills` for Codex. Every Lantern action uses Codex's configured model; mapping
+`.agents/skills` for Codex (there the setup, sync, delegate, primitives, ADR and integration
+skills). Every Lantern action uses Codex's configured model; mapping
 only writes with a model the lantern-setup model policy accepts (on Codex: `gpt-<version>-sol`, recommended 6.1, `gpt-<version>-astra`, recommended 6, or `gpt-<version>-terra`, with no recommended version, of any version). Follow-up runs resume only a valid session from the
 same provider and project root. Claude keeps its existing resume behavior. Codex forks the
 latest valid context, preserves the parent thread, and runs the child from that project root.
@@ -171,6 +172,11 @@ lantern ~/code/app --compare main..a1b2c3d     # up to a given commit
 
 The reasons an agent leaves with `sync.mjs local` (table above) show under each file of such a
 comparison, the way a pull request carries them.
+
+A comparison that names a branch also shows that branch's local record, when `sync.mjs pr` (without
+an id) wrote one in `.lantern/local/` for its current commit: the description, flow, guide and, after
+`sync.mjs facts`, the Ledger tab. `HEAD` means the branch that is checked out. A commit, a detached
+`HEAD` and the uncommitted changes have no branch record, so they show none of these.
 
 A project window has no project list, so each project can live on its own Space. Running
 `lantern` on a folder that already has a window brings that window to the front. A project

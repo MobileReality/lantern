@@ -1,7 +1,9 @@
 {
   "text": {
     "authority.md": "Limits sync to the mutations the current session authorizes: no commit, push, PR change or worktree removal without consent",
-    "codex.md": "Codex route for sync: find the setup skill, pass --provider codex, refresh dirty trees by plan and validate, finish and verify only after an approved commit",
+    "codex.md": "Codex route for sync: find the setup skill, pass --provider codex, refresh dirty trees by plan and validate, finish and verify only after an approved commit, and for a branch with no pull request write the local record and Ledger facts, with carry when the copy to the main checkout is refused, and give the record the primitives and decisions the change used or wrote",
+    "codex.md @ skills/lantern-adr/SKILL.md": "rules for the decisions a record names",
+    "codex.md @ skills/lantern-primitives/SKILL.md": "rules for the entries a record names",
     "codex.md @ skills/lantern-setup/scripts/plan.mjs": "pending and chunk refresh for uncommitted edits",
     "codex.md @ skills/lantern-setup/scripts/validate.mjs": "settled validation after a refresh",
     "facts.md": "Tells a delegate under record mode ledger or both how to write the Behaviour Ledger facts JSON (say, was, why, block, reason, decider, scope, partial with gap, code and evidence anchors, ceremonies, every changed file anchored) and run the facts command on it",

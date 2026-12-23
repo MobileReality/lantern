@@ -4,9 +4,9 @@ import { applyDbFilters, clearDbFilters, readDbFilters, writeDbFilters } from '.
 import type { DbFilterState } from './db';
 import { cleared } from './decision-filter';
 import type { ClearTarget } from './decision-filter';
-import { barHtml, decisionsIn, overlayHtml, sectionsIn } from './registry';
+import { barHtml, decisionsIn, overlayHtml, sectionsIn, withLent } from './registry';
 import { DECISIONS_PANEL, IMPORTANCE_ANY, KIND_ALL, applyDecisionFilter, copyText } from './search';
-import type { DecisionFilter, ImportanceFilter, KindFilter } from './search';
+import type { DecisionEntry, DecisionFilter, ImportanceFilter, KindFilter } from './search';
 
 const COPIED_MS = 1200;
 const STICKY_HEAD_PX = 40;
@@ -21,13 +21,14 @@ interface SectionsHost {
   overlay: HTMLElement;
   onCite(path: string): void;
   onOpenCode?(path: string, symbol: string): void;
+  onOpenRevision?(pr: string, path: string, symbol: string): void;
   onChange(id: string): void;
 }
 
 interface SectionsController {
   sync(data: LanternMap, platform: string): void;
   close(): void;
-  openDecision(key: string, back?: () => void): void;
+  openDecision(key: string, back?: () => void, lend?: () => DecisionEntry | null | undefined): void;
 }
 
 function mountSections(host: SectionsHost, remembered: string): SectionsController {
@@ -37,6 +38,8 @@ function mountSections(host: SectionsHost, remembered: string): SectionsControll
   let open: string | null = remembered || null;
   let shown: string | null = null;
   let lentPlatform: string | null = null;
+  let lentEntry: DecisionEntry | null = null;
+  let lending: (() => DecisionEntry | null | undefined) | null = null;
   let returnToOpener: (() => void) | null = null;
   let listening = false;
   const dbFilters = new Map<string, DbFilterState>();
@@ -57,6 +60,8 @@ function mountSections(host: SectionsHost, remembered: string): SectionsControll
 
   function forgetOpening() {
     lentPlatform = null;
+    lentEntry = null;
+    lending = null;
     returnToOpener = null;
   }
 
@@ -106,7 +111,7 @@ function mountSections(host: SectionsHost, remembered: string): SectionsControll
     const previous = shown;
     stickyWatcher?.disconnect();
     const scoped = sectionsIn(data, platform);
-    const lent = open === DECISIONS_PANEL.id && lentPlatform !== null;
+    const lent = open === DECISIONS_PANEL.id && (lentPlatform !== null || lentEntry !== null);
     if (open && !lent && !scoped.some((s) => s.id === open)) {
       open = null;
       forgetOpening();
@@ -128,7 +133,7 @@ function mountSections(host: SectionsHost, remembered: string): SectionsControll
       restoreFocus(before, previous, false);
       return;
     }
-    overlay.innerHTML = overlayHtml(data, sec.type === 'decisions' ? decisionsPlatform() : platform, sec, new Set(data.nodes.map((n) => n.path)), !!host.onOpenCode);
+    overlay.innerHTML = overlayHtml(data, sec.type === 'decisions' ? decisionsPlatform() : platform, sec, new Set(data.nodes.map((n) => n.path)), !!host.onOpenCode, lentEntry);
     if (sec.type === 'decisions') {
       filterDecisions(decisionFilter, true);
       trackFilterHeight();
@@ -148,7 +153,7 @@ function mountSections(host: SectionsHost, remembered: string): SectionsControll
   }
 
   function decisionEntriesNow() {
-    return data ? decisionsIn(data, decisionsPlatform(), new Set(data.nodes.map((n) => n.path)), !!host.onOpenCode) : [];
+    return data ? withLent(decisionsIn(data, decisionsPlatform(), new Set(data.nodes.map((n) => n.path)), !!host.onOpenCode), lentEntry) : [];
   }
 
   function filterDecisions(next: DecisionFilter, restore = false) {
@@ -233,6 +238,12 @@ function mountSections(host: SectionsHost, remembered: string): SectionsControll
     setTimeout(() => card.classList.remove('flash'), 1200);
   }
 
+  function openCite(btn: HTMLElement) {
+    const [path, symbol, pr] = ['data-code', 'data-symbol', 'data-pr'].map((name) => btn.getAttribute(name) ?? '');
+    if (pr) host.onOpenRevision?.(pr, path, symbol);
+    else host.onOpenCode?.(path, symbol);
+  }
+
   bar.addEventListener('click', (ev) => {
     const btn = (ev.target as Element).closest('button[data-section]');
     if (!btn) return;
@@ -244,7 +255,7 @@ function mountSections(host: SectionsHost, remembered: string): SectionsControll
     const btn = (ev.target as Element).closest('button');
     if (!btn) return;
     if (btn.hasAttribute('data-close')) dismiss();
-    else if (btn.hasAttribute('data-code')) host.onOpenCode?.(btn.getAttribute('data-code') ?? '', btn.getAttribute('data-symbol') ?? '');
+    else if (btn.hasAttribute('data-code')) openCite(btn);
     else if (btn.hasAttribute('data-copy')) copyDecision(btn);
     else if (btn.hasAttribute('data-dec-clear')) clearDecisionFilter(btn.getAttribute('data-dec-clear') as ClearTarget);
     else if (btn.hasAttribute('data-entity')) jumpToEntity(btn.getAttribute('data-entity') ?? '');
@@ -314,16 +325,21 @@ function mountSections(host: SectionsHost, remembered: string): SectionsControll
       data = next;
       if (nextPlatform !== platform) lentPlatform = null;
       platform = nextPlatform;
+      const again = lending?.();
+      if (again !== undefined) lentEntry = again;
       render();
     },
     close: () => setOpen(null),
-    openDecision(key, back) {
+    openDecision(key, back, lend) {
       if (!data) return;
-      const holder = platformHolding(data, key);
+      const lent = lend?.() ?? null;
+      const holder = lent ? platform : platformHolding(data, key);
       if (holder === undefined) return;
       const opens = open !== DECISIONS_PANEL.id;
       open = DECISIONS_PANEL.id;
       lentPlatform = holder === platform ? null : holder;
+      lentEntry = lent;
+      lending = lent ? (lend ?? null) : null;
       returnToOpener = back ?? null;
       if (opens) host.onChange(open);
       render();

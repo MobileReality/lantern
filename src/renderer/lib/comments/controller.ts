@@ -8,6 +8,7 @@ import { hasRange, isLedgerOnly } from '../fixrequests/model';
 import type { FixItem } from '../fixrequests/model';
 import { createFixStores } from '../fixrequests/store';
 import type { FixBackend, FixStore, FixStores } from '../fixrequests/store';
+import { isLocalId } from '@shared/local-review';
 import { createCommentBox } from './box';
 import { createCardPool, linesLabel, whereLabel } from './card';
 import type { CardPool } from './card';
@@ -120,6 +121,7 @@ function createReviewComments(options: CommentsOptions, host: CommentsHost): Rev
 
   function paintTools() {
     tools.paint({ items: store?.items() ?? [], order: target?.order ?? [], canComment: !!target, choice: copyChoice });
+    tools.word(isLocalId(target?.pr.id));
   }
 
   const followedIntent = () => intentOf({}, copyChoice);
