@@ -28,6 +28,7 @@ All notable changes to Lantern are listed here. The format follows
 ### Fixed
 
 - An unreadable or empty `--compare` value is now reported instead of silently ignored.
+- A comparison that ends in `HEAD` now shows the local record of the branch that is checked out.
 - In a project that is a subfolder of its repository, opening a pull request file no longer says
   that the file is not in that version.
 - The bundled language server uses a release of `semver` without the known advisory.
