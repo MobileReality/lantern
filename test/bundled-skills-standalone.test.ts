@@ -109,6 +109,12 @@ describe('the Codex set stands alone', () => {
     for (const word of words) expect(text, word).toContain(word);
   });
 
+  it('keeps an app-started Codex Set up or Refresh from importing, whatever its sandbox allows', () => {
+    const text = read('lantern-setup/references/codex.md');
+    expect(text).toContain('A Set up or Refresh run that Lantern started writes nothing here, whatever its sandbox allows');
+    expect(text).not.toMatch(/may only run `node` scripts writes nothing/);
+  });
+
   it.each(PRIMITIVES_SKILLS)('%s does not assume CLAUDE.md is the only instruction file', (name) => {
     const lines = read(`${name}/SKILL.md`).split('\n').filter((line) => line.includes('CLAUDE.md'));
     expect(lines.filter((line) => !line.includes('AGENTS.md'))).toEqual([]);

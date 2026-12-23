@@ -10,7 +10,7 @@ After the source commit has explicit approval and exists, `finish --provider cod
 
 ## Primitives and decisions
 
-When the map has a `primitives` section or ADRs, give the `pr` call what the change did with them, for a pull request record and for the local record alike: `--primitive used:<id>` for each listed primitive it composed, `--primitive added:<id>` for each new one it wrote, `--primitive expanded:<id>` for one it extended, and `--adr added:<slug>` or `--adr superseded:<slug>` for each ADR it wrote or replaced (`superseded:` takes the old slug). Name only what the change really did; `verify` fails on an id or slug the map does not have, and on an `added` one that already existed on the base. A re-run keeps the lines unless the flag is given again. Entries are written as `lantern-primitives` and `lantern-adr` say, and `validate.mjs . --settled` must pass with them.
+When the map has a `primitives` section or ADRs, give the `pr` call what the change did with them, for a pull request record and for the local record alike: `--primitive used:<id>` for each listed primitive it composed, `--primitive added:<id>` for each new one it wrote, `--primitive expanded:<id>` for one it extended, and `--adr added:<slug>` or `--adr superseded:<slug>` for each ADR it wrote or replaced (`superseded:` takes the old slug). Name only what the change really did; `verify` fails on an id or slug the map does not have, and on an `added` one that already existed on the base. A re-run keeps the lines unless the flag is given again, and then only what it names, so give all of them again. Entries are written as `lantern-primitives` and `lantern-adr` say, and `validate.mjs . --settled` must pass with them.
 
 ## A branch with no pull request
 

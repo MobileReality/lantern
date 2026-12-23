@@ -102,7 +102,7 @@ A one-time migration. Do it in one PR.
 6. `node $L/scripts/validate.mjs . --settled` must exit 0.
 7. Compare, then delete: compare each old file with what you wrote and carry every warning, command and
    detail it held into a text or the PR; delete the folder only when nothing is lost: `git rm -r <folder>`.
-   If the instruction file that routes to `<folder>` (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md` or `.github/copilot-instructions.md`) has such a line, repoint it to `.lantern/adr/` and `node $L/scripts/decisions.mjs --file <path>`.
+   If an instruction file (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md` or `.github/copilot-instructions.md`) routes to `<folder>`, repoint that line to `.lantern/adr/` and `node $L/scripts/decisions.mjs --file <path>`.
    An attended agent edits the line and shows it in the PR body. An unattended delegate does not edit
    an instruction file: it reports the exact old and new line in its Report.
 
