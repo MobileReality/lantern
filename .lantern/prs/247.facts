@@ -1,0 +1,178 @@
+lantern-facts 1
+# 247
+#title fix: give runs and the editor server the PATH of the user's shell
+#url https://github.com/MobileReality/lantern/pull/247
+#branch fix/agent-run-path
+#base 4727e9fbd755d30aefad936a2964312553a84b5e
+#head bded22b096c39b13c8a77cce3abc730dd05940f6
+#purpose A run started by Lantern finds the tools of the user's shell, such as a Node installed with nvm, also when the app was opened from Finder or the Dock.
+
+fact ~ path.run-env effects compat ticket app
+#say Claude and Codex runs get the folders the user's shell puts on PATH first, then the ones the app already had, each folder once; the rest of their environment is as before.
+#was A run got the app's own PATH, which holds only the system folders when the app is opened from Finder or the Dock.
+#why The first script of a map run stopped with command not found: node on a machine where only the shell startup file adds Node.
+@ src/main/agent.ts#startClaude
+@ src/main/agent.ts#startCodex
+@ src/main/shell-path.ts#withShellPath
+@ src/main/shell-path.ts#mergePaths
+@test test/agent-shell-path.test.ts#"gives a %s run the shell folders first"
+@test test/shell-path.test.ts#"puts the shell folders first and keeps each folder once"
+
+fact + path.ask-once effects performance agent app
+#say The app asks the user's login shell for PATH when it starts, without waiting for the answer, and reuses a successful answer while it runs.
+#why An interactive shell takes seconds to start, so it is asked once, early and asynchronously.
+@ src/main/shell-path.ts#createShellPath
+@ src/main/main.ts#init
+@ src/main/shell-path.ts#useShellPath
+@test test/shell-path.test.ts#"is installed and asked when the app starts, without waiting for the answer"
+@test test/shell-path.test.ts#"asks once, and shares the answer in flight with everyone waiting"
+
+fact + path.which-shell config compat convention app
+#say The shell asked is the one named by SHELL, or zsh on macOS and bash on Linux when it is not set, run as an interactive login shell.
+#why The startup file that adds a version manager is often read only by an interactive shell; the choice matches how the claude CLI is already looked up.
+@ src/main/claude-bin.ts#userShell
+@ src/main/shell-path.ts#readShellPath
+@test test/shell-path.test.ts#"falls back to the usual shell of %s when SHELL is not set"
+
+fact + path.only-path rules safety ticket app
+#say Only PATH is taken from the shell; anything else the startup files print is thrown away, never shown or logged.
+#why Startup files print their own text and may hold secrets.
+@ src/main/shell-path.ts#pathIn
+@ src/main/shell-path.ts#withShellPath
+@test test/shell-path.test.ts#"asks an interactive login shell and ignores what the rc files print around the markers"
+@test test/shell-path.test.ts#"changes PATH only"
+
+fact + path.echo rules safety agent app
+#say A shell that prints each command before running it is not mistaken for one that answered with that command's text.
+#why The command that asks for PATH never contains the marker the answer is found by.
+@ src/main/shell-path.ts#PRINT_PATH
+@test test/shell-path.test.ts#"is not fooled by a shell that echoes the command before running it"
+@test test/shell-path.test.ts#"asks with a command a plain sh turns into the marked PATH"
+
+fact + path.timeout errors safety agent app
+#say A shell that has not answered within 10 seconds is given up on, and it and everything it started are killed.
+#why A hanging startup file must not leave processes behind or hold a run for ever; 10 seconds is well above the 2 to 3 an interactive shell takes.
+@ src/main/shell-path.ts#runShell
+@ src/main/shell-path.ts#stopTree
+@ src/main/shell-path.ts#SHELL_PATH_TIMEOUT_MS
+@test test/shell-path.test.ts#"on timeout leaves nothing it started running, not even a child in its own group"
+
+fact + path.leftover-pipe effects compat agent app
+#say The answer is taken even when a program the startup files left running keeps the shell's output open.
+#why Such a program would otherwise make every lookup run into the timeout.
+@ src/main/shell-path.ts#runShell
+@test test/shell-path.test.ts#"answers %s although a program left behind keeps the pipe open"
+
+fact + path.failure-retry errors compat ticket app
+#say When the shell fails, times out or prints no PATH, the current PATH is used and the shell is asked again after 30 seconds.
+#why A one-off failure must not leave the app without the user's PATH until it is restarted.
+@ src/main/shell-path.ts#createShellPath
+@ src/main/shell-path.ts#readShellPath
+@test test/shell-path.test.ts#"keeps the current PATH after %s"
+@test test/shell-path.test.ts#"asks again after a failure once the wait is over, and then keeps the success"
+
+fact + path.windows rules compat ticket app
+#say On Windows no shell is started for PATH and runs keep the PATH they had.
+#why The brief asks for no change of behaviour there.
+@ src/main/shell-path.ts#readShellPath
+@test test/shell-path.test.ts#"starts no shell on Windows and leaves the environment as it was"
+@test test/agent-shell-path.test.ts#"leaves PATH of a %s run alone on Windows and starts no shell"
+
+fact ~ run.waits state domain ticket app
+#say A run started before the shell has answered waits for the answer, and a second start meanwhile is refused as already running.
+#was A run started its agent at once, with whatever PATH the app had.
+#why Starting with the bare PATH would bring the bug back, and waiting must not allow two runs.
+@ src/main/agent.ts#startWithShellPath
+@ src/main/agent.ts#refusalFor
+@ src/main/agent.ts#isRunning
+@ src/main/agent.ts#runningProvider
+@test test/agent-shell-path.test.ts#"waits for it, and a second %s start is refused meanwhile"
+
+fact + run.cancel-waiting state domain ticket app
+#say A run can be cancelled while it is still waiting: no agent is started and the window shows it as cancelled, not failed.
+#why The wait can last seconds, and the cancel button is already showing.
+@ src/main/agent.ts#cancel
+@ src/main/agent.ts#startWithShellPath
+@ src/renderer/features/agent-run.ts#run
+@ src/renderer/global.d.ts#"cancelled?: boolean"
+@test test/agent-shell-path.test.ts#"can be cancelled while it waits, so no %s agent is ever started"
+@test test/fixpanel.test.ts#"reports a run cancelled while it was still starting as cancelled, not failed"
+
+fact + run.late-answer state safety agent app
+#say The late answer of a cancelled start does not touch a run the user began after it.
+#why Start is now slow enough for another run to begin before the first one answers.
+@ src/renderer/features/agent-run.ts#run
+@test test/fixpanel.test.ts#"keeps the next run busy when the cancelled one answers late"
+
+fact ~ run.owner-while-starting state safety agent app partial
+#say The window that asks for a run owns it from the moment it asks, and gives it up if the start fails.
+#was A window became the owner only after the run had started, which happened at once.
+#why A cancel or another window can act while the start is waiting.
+#gap No test drives the main-process handler; this is a reading of the code.
+@ src/main/main.ts#"if (claims) runOwner = sender;"
+
+fact ~ run.status-push effects domain agent app partial
+#say The agent status shown in the windows is refreshed after a request to start a Codex run, whether or not it started.
+#was It was refreshed only after a successful start.
+#why A start now occupies the run slot while it waits, so a failed one has to be shown as over.
+#gap No test drives the main-process handler; this is a reading of the code.
+@ src/main/main.ts#"if (provider === 'codex') pushAgentStatus();"
+
+fact + node.check errors domain ticket app
+#say A map run that would not find node on its PATH starts no agent, writes nothing into the project and says where Lantern looked and what to do.
+#why The map scripts need Node, and an agent started without it only gives up.
+@ src/main/agent.ts#missingNodeMessage
+@ src/main/agent.ts#startClaude
+@ src/main/agent.ts#startCodex
+@ src/shared/lang/en/messages.json#"noNode"
+@ src/main/claude-bin.ts#pathDirs
+@test test/agent-shell-path.test.ts#"does not start a %s agent, writes nothing and says where it looked"
+@test test/agent-shell-path.test.ts#"does not hold back a run that needs no node of its own"
+
+fact + node.shell-failed errors domain ticket app
+#say When the shell could not be read, the message says so instead of saying Node.js is not installed.
+#why The advice differs: the user may well have Node and only the lookup failed.
+@ src/main/agent.ts#missingNodeMessage
+@ src/shared/lang/en/messages.json#"shellTimeout"
+@ src/main/shell-path.ts#SHELL_PATH_FAILURE
+@test test/agent-shell-path.test.ts#"says the shell failed (%s), not that Node.js is missing"
+
+fact + node.retry errors compat agent app
+#say After a run was held back for a missing Node, the next try asks the shell again.
+#why Installing Node is then enough; the app does not have to be restarted.
+@ src/main/agent.ts#missingNodeMessage
+@ src/main/shell-path.ts#forgetShellPath
+@test test/agent-shell-path.test.ts#"asks the shell again on the next try, so installing Node.js is enough"
+
+fact ~ path.one-shot effects compat ticket app
+#say A one-shot run, such as writing the reasons of local changes, gets the PATH of the user's shell.
+#was It got the app's own PATH.
+#why It starts the same CLI as an agent run and had the same problem.
+@ src/main/one-shot.ts#startOneShot
+@ src/main/local-reasons.ts#"userPath: await shellPath()"
+@test test/one-shot.test.ts#"starts the CLI with the folders the user shell has on PATH"
+
+fact ~ path.session-list effects compat ticket app
+#say The CLI call that lists sessions gets the PATH of the user's shell.
+#was It inherited the app's own PATH.
+#why The claude CLI and what it starts may need tools only the shell's PATH has.
+@ src/main/scanner.ts#scan
+@test test/scanner.test.ts#"gives the CLI the folders the user shell has on PATH"
+
+fact ~ path.editor-server effects compat agent app
+#say The built-in editor server starts with the PATH of the user's shell, so it waits for the shell before it starts.
+#was It started with the app's own PATH.
+#why The server is told it was started from a terminal, so it never asks the shell for PATH itself.
+@ src/main/serveweb.ts#cleanEnv
+@ src/main/serveweb.ts#launch
+@test test/serveweb-launch-wiring.test.ts#"waits for the shell and then carries its folders"
+@test test/serveweb-launch-wiring.test.ts#"starts nothing when the server was recycled while the shell was still answering"
+
+ceremony tests.await-start
+#say Existing run tests now wait for the start, which answers later.
+@test test/agent.test.ts
+@test test/agent-start.test.ts
+@test test/agent-language.test.ts
+@test test/agent-credential-env.test.ts
+@test test/lantern-plan-fix.test.ts
+@test test/lantern-run-flow.test.ts
