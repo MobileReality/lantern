@@ -65,8 +65,8 @@ describe('the environment of a run Lantern starts', () => {
     return dir;
   };
 
-  it('gives a Codex run the bound accounts and says they came from Lantern', () => {
-    expect(agent.start({ project: project(), kind: 'lantern', provider: 'codex', credentialEnv, onEvent: () => {} }).ok).toBe(true);
+  it('gives a Codex run the bound accounts and says they came from Lantern', async () => {
+    expect((await agent.start({ project: project(), kind: 'lantern', provider: 'codex', credentialEnv, onEvent: () => {} })).ok).toBe(true);
     expect(spawned.envs.at(-1)).toMatchObject({
       GITHUB_TOKEN: 'ghp_lantern_token',
       ATLASSIAN_EMAIL: 'me@x.test',
@@ -77,25 +77,25 @@ describe('the environment of a run Lantern starts', () => {
     });
   });
 
-  it('lets a variable the app already has win over the Lantern account', () => {
+  it('lets a variable the app already has win over the Lantern account', async () => {
     process.env.GITHUB_TOKEN = 'explicit-from-the-shell';
-    expect(agent.start({ project: project(), kind: 'lantern', provider: 'codex', credentialEnv, onEvent: () => {} }).ok).toBe(true);
+    expect((await agent.start({ project: project(), kind: 'lantern', provider: 'codex', credentialEnv, onEvent: () => {} })).ok).toBe(true);
     const env = spawned.envs.at(-1);
     expect(env?.GITHUB_TOKEN).toBe('explicit-from-the-shell');
     expect(env?.GLOBAL_ATLASSIAN_TOKEN).toBe('jira_lantern_token');
     expect(env?.[PROVIDERS_VAR]).toBe('jira');
   });
 
-  it('adds nothing when the project has no bound account, and drops a stale marker', () => {
+  it('adds nothing when the project has no bound account, and drops a stale marker', async () => {
     process.env[SOURCE_VAR] = 'lantern';
-    expect(agent.start({ project: project(), kind: 'lantern', provider: 'codex', onEvent: () => {} }).ok).toBe(true);
+    expect((await agent.start({ project: project(), kind: 'lantern', provider: 'codex', onEvent: () => {} })).ok).toBe(true);
     const env = spawned.envs.at(-1);
     expect(env?.GITHUB_TOKEN).toBeUndefined();
     expect(env?.[SOURCE_VAR]).toBeUndefined();
   });
 
-  it.skipIf(!agent.isAvailable())('does the same for a Claude run', () => {
-    expect(agent.start({ project: project(), kind: 'lantern', credentialEnv, onEvent: () => {} }).ok).toBe(true);
+  it.skipIf(!agent.isAvailable())('does the same for a Claude run', async () => {
+    expect((await agent.start({ project: project(), kind: 'lantern', credentialEnv, onEvent: () => {} })).ok).toBe(true);
     expect(spawned.envs.at(-1)).toMatchObject({ GITHUB_TOKEN: 'ghp_lantern_token', [SOURCE_VAR]: 'lantern' });
     expect(spawned.envs.at(-1)?.ELECTRON_RUN_AS_NODE).toBeUndefined();
   });

@@ -26,6 +26,7 @@ prim pr-host-state in:accounts @ src/main/lantern-host-status.ts#createHostStatu
 prim history-boundary niche in:conventions @ src/main/lantern-git.ts#historyBoundary src/main/lantern-pr-cache.ts#refState test/lantern-pr-shallow.test.ts
 prim revision-texts in:conventions @ src/main/lantern-revision.ts#diskTree src/main/lantern-revision.ts#revisionTree src/main/lantern-revision.ts#tablesAt src/main/lantern-sections.ts#readSections src/main/lantern-adr.ts#readAdrs src/main/lantern-prentries.ts#loadPrEntries
 prim kind-constants in:conventions @ src/shared/auth-kinds.ts#AUTH_ERROR
+prim user-shell-path in:conventions @ src/main/shell-path.ts#shellPath src/main/shell-path.ts#withShellPath src/main/shell-path.ts#useShellPath test/shell-path.test.ts
 prim decision-kind-constants in:conventions @ src/shared/lantern-kinds.ts#PRIMITIVE_KIND skills/lantern-setup/scripts/pr-decisions.mjs test/lantern-pr-parity.test.ts
 prim message-catalogue in:app-ui @ src/shared/lang/messages.ts#createMessages
 prim skill-message-catalogue in:delegates @ skills/lantern-delegate/scripts/messages.json skills/lantern-delegate/scripts/messages.mjs#message test/lantern-delegate-messages.test.ts

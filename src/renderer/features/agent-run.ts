@@ -38,10 +38,13 @@ async function run(kind: Kind, target: string | undefined, h: RunHandler) {
   starting = runProvider === 'codex';
   pendingEvents = [];
   const res = await window.ccmws.agentRun(project, kind, target);
+  // A run cancelled while it was still starting can answer after the next one has begun.
+  if (handler !== h) return;
   starting = false;
   if (!res.ok) {
     setBusy(false);
-    h.fail(res.error || 'Failed to start the agent.');
+    if (res.cancelled) h.cancelled();
+    else h.fail(res.error || 'Failed to start the agent.');
     return;
   }
   currentRunId = res.runId ?? null;

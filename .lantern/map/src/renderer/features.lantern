@@ -1,7 +1,7 @@
 lantern 1
 # src/renderer/features
 
-src/renderer/features/agent-run.ts . component 6657f28898dc
+src/renderer/features/agent-run.ts . component 35e6e0736273
 #feature agent-runs
   = src/preload/workspace.ts
   < src/renderer/lib/providers.ts#assistantName

@@ -4,6 +4,7 @@ import { execFile } from 'node:child_process';
 import { resolveBin } from './agent';
 import { planLaunch } from './claude-bin';
 import { readSessionFiles } from './session-files';
+import { shellPath, withShellPath } from './shell-path';
 
 const POLL_TIMEOUT_MS = 10_000;
 const MAX_OUTPUT_BYTES = 1024 * 1024;
@@ -110,11 +111,11 @@ function scan(options: { timeoutMs?: number; files?: () => unknown[] | null } = 
   const launch = planLaunch({ platform: process.platform, env: process.env, home: os.homedir(), exists: fs.existsSync }, bin, ['agents', '--json', '--all'], readText);
   if ('error' in launch) return Promise.resolve(null);
   const timeout = options.timeoutMs ?? POLL_TIMEOUT_MS;
-  return new Promise((resolve) => {
-    execFile(launch.command, launch.args, { encoding: 'utf8', timeout, maxBuffer: MAX_OUTPUT_BYTES, windowsHide: true }, (error, stdout) => {
+  return shellPath().then((found) => new Promise((resolve) => {
+    execFile(launch.command, launch.args, { encoding: 'utf8', env: withShellPath(process.env, found), timeout, maxBuffer: MAX_OUTPUT_BYTES, windowsHide: true }, (error, stdout) => {
       resolve(error ? null : parseSessions(stdout));
     });
-  });
+  }));
 }
 
 export { scan, scannedFromFiles, parseSessions, POLL_TIMEOUT_MS, MAX_OUTPUT_BYTES };

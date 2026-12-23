@@ -1,0 +1,126 @@
+lantern-pr 1
+# 247
+#title fix: give runs and the editor server the PATH of the user's shell
+#url https://github.com/MobileReality/lantern/pull/247
+#branch fix/agent-run-path
+#base main
+#opened 2026-12-23
+#head edb46c34cc205ca43e22d1819f12e7006a701d9c
+#describe what Agent runs, one-shot runs, the claude CLI fallback of the session list and the built-in editor server get the PATH of your shell, so Node installed with nvm is found when Lantern is opened from Finder or the Dock.
+#describe what A map run that still cannot find node does not start an agent: it says where Lantern looked and what to do, and says so differently when the shell itself failed.
+#describe before Opened from the Dock, a run had PATH=/usr/bin:/bin:/usr/sbin:/sbin and the first map script stopped with command not found: node.
+#describe after The run's PATH starts with the folders the interactive login shell adds. Windows is unchanged apart from the node check.
+#describe verified pnpm typecheck, pnpm lint and pnpm test.
+#describe verified The resolver run from a clean environment with the bare PATH found nvm's node folder.
+#describe verified Not checked: the packaged app opened from Finder or the Dock.
+#primitive added user-shell-path
++ src/main/shell-path.ts
++ test/agent-shell-path.test.ts
++ test/shell-path.test.ts
+~ src/main/agent.ts
+~ src/main/claude-bin.ts
+~ src/main/local-reasons.ts
+~ src/main/main.ts
+~ src/main/one-shot.ts
+~ src/main/scanner.ts
+~ src/main/serveweb.ts
+~ src/renderer/features/agent-run.ts
+~ src/renderer/global.d.ts
+~ src/shared/lang/en/messages.json
+~ test/agent-credential-env.test.ts
+~ test/agent-language.test.ts
+~ test/agent-start.test.ts
+~ test/agent.test.ts
+~ test/fixpanel.test.ts
+~ test/lantern-plan-fix.test.ts
+~ test/lantern-run-flow.test.ts
+~ test/one-shot.test.ts
+~ test/scanner.test.ts
+~ test/serveweb-launch-wiring.test.ts
+#order src/main/shell-path.ts
+#order src/main/claude-bin.ts
+#order src/main/agent.ts
+#order src/main/main.ts
+#order src/main/serveweb.ts
+#order src/main/one-shot.ts
+#order src/main/local-reasons.ts
+#order src/main/scanner.ts
+#order src/shared/lang/en/messages.json
+#order src/renderer/features/agent-run.ts
+#order src/renderer/global.d.ts
+#order test/shell-path.test.ts
+#order test/agent-shell-path.test.ts
+#order test/agent.test.ts
+#order test/agent-start.test.ts
+#order test/agent-credential-env.test.ts
+#order test/agent-language.test.ts
+#order test/lantern-run-flow.test.ts
+#order test/lantern-plan-fix.test.ts
+#order test/one-shot.test.ts
+#order test/scanner.test.ts
+#order test/serveweb-launch-wiring.test.ts
+#order test/fixpanel.test.ts
+#story A map run finds Node installed with nvm
+#step actor A person who opened Lantern from the Dock
+#step action starts a map setup
+#file src/main/agent.ts
+#file test/agent-shell-path.test.ts
+#step subject their project
+#below interaction The run starts with the same tools their terminal has
+#file src/main/shell-path.ts
+#file test/shell-path.test.ts
+#below consequence The first script stopped with command not found: node => The scripts run
+#story A missing Node is said up front
+#step actor A person with no Node on their PATH
+#step action starts a map run
+#file src/main/agent.ts
+#step subject their project
+#below interaction They read where Lantern looked and what to do
+#file src/shared/lang/en/messages.json
+#file test/agent-shell-path.test.ts
+#below consequence An agent ran and gave up => No agent starts
+#story The built-in editor gets the same PATH
+#step actor A person who opened Lantern from the Dock
+#step action opens the built-in editor
+#file src/main/serveweb.ts
+#step subject their project
+#below consequence Extensions in it saw only the system folders => They see the folders the shell adds
+#file src/main/serveweb.ts
+#file test/serveweb-launch-wiring.test.ts
+#guide Runs, one-shots, the session list and the built-in editor get your shell's PATH; a map run without node says so instead of starting.
+#risk medium Every run now waits for a shell lookup and starts with a longer PATH; a failed lookup keeps the old PATH.
+#gstep careful Ask the shell for PATH
+#gwhy Everything else uses this answer. It must ignore rc file output, give up safely and never start a shell on Windows.
+#ghunk src/main/shell-path.ts
+#ghunk src/main/claude-bin.ts
+#gstep careful A run waits for the PATH and checks node
+#gwhy Start is now asynchronous, so the single run slot has to be taken before the wait and a cancel must stop it.
+#ghunk src/main/agent.ts
+#ghunk src/shared/lang/en/messages.json
+#gstep careful Ownership of a run while it starts
+#gwhy A cancel or a second window can act during the wait, so who owns the run is decided before it. The app also starts the lookup here.
+#ghunk src/main/main.ts
+#ghunk src/renderer/features/agent-run.ts
+#ghunk src/renderer/global.d.ts
+#gstep skim Other processes that need the same PATH
+#gwhy They run tools or extensions that may live only on the shell PATH. The editor server never resolves it on its own.
+#ghunk src/main/serveweb.ts
+#ghunk src/main/one-shot.ts
+#ghunk src/main/local-reasons.ts
+#ghunk src/main/scanner.ts
+#gstep skim Tests of the new behaviour
+#gwhy An injected runner stands in for the shell, so no test reads the developer's startup files.
+#ghunk test/shell-path.test.ts
+#ghunk test/agent-shell-path.test.ts
+#ghunk test/one-shot.test.ts
+#ghunk test/scanner.test.ts
+#ghunk test/serveweb-launch-wiring.test.ts
+#ghunk test/fixpanel.test.ts
+#gstep skim Existing tests wait for a start
+#gwhy Only the await changed, because starting a run now returns a promise.
+#ghunk test/agent.test.ts
+#ghunk test/agent-start.test.ts
+#ghunk test/agent-credential-env.test.ts
+#ghunk test/agent-language.test.ts
+#ghunk test/lantern-run-flow.test.ts
+#ghunk test/lantern-plan-fix.test.ts

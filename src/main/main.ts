@@ -30,6 +30,7 @@ import { lanternStamp } from './lantern-stamp';
 import { compareCommits, compareRefs, compareStat, hasWorktree, withLocalPrs, worktreeStamp } from './lantern-local';
 import { readProgress } from './setup-progress';
 import { readSetupState, settleSetup } from './setup-state';
+import { createShellPath, shellPath, useShellPath } from './shell-path';
 import { onMigrationProblem } from './metadir';
 import * as agent from './agent';
 import { installOnOpen, reinstallOf, setPermissionConsent, settledFor, syncPermissionsOf } from './bundle';
@@ -187,6 +188,8 @@ function migrateUserData() {
 async function init() {
   migrateUserData();
   startDiagnosticsLog();
+  useShellPath(createShellPath({ platform: process.platform, env: process.env }));
+  void shellPath();
   initWindows({
     preload: path.join(__dirname, 'preload', 'workspace.js'),
     htmlDir: path.join(__dirname, 'renderer'),
@@ -914,7 +917,8 @@ ipcMain.handle('agent:run', fromWorkspace(async (e, { project, kind, target }: {
   const sender = e.sender; // stream back to the window that started the run
   let runnerSessionId = '';
   const credentialEnv = await auth.injectionFor(project).catch(() => ({}));
-  const res = agent.start({
+  const claims = !agent.isRunning();
+  const starting = agent.start({
     project,
     kind,
     target,
@@ -940,14 +944,18 @@ ipcMain.handle('agent:run', fromWorkspace(async (e, { project, kind, target }: {
       if (!sender.isDestroyed()) sender.send('agent:event', event);
     },
   });
+  if (claims) runOwner = sender;
+  const res = await starting;
+  // A cancelled start leaves the owner to whoever claimed the slot after it.
+  if (claims && !res.ok && !res.cancelled && runOwner === sender) runOwner = null;
   if (res.ok) {
-    runOwner = sender;
+    if (sender.isDestroyed() && runOwner === sender) runOwner = null;
     sender.once('destroyed', () => {
       if (runOwner === sender) runOwner = null;
     });
   }
   if (res.ok && isLanternKind) settings.markSetup(project, kind);
-  if (res.ok && provider === 'codex') pushAgentStatus();
+  if (provider === 'codex') pushAgentStatus();
   return { ...res, resumed: !!latest, provider };
 }));
 ipcMain.handle('agent:cancel', fromWorkspace(async (e) => {
