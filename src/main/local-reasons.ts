@@ -7,6 +7,7 @@ import { readPrFileDiff } from './lantern-prdiff';
 import type { LanternPrFile } from './lantern-types';
 import { ONE_SHOT_MODEL, safeLanguage, startOneShot } from './one-shot';
 import type { OneShotDeps } from './one-shot';
+import { shellPath } from './shell-path';
 import { REASON_MAX_CHARS, REASON_RULE } from '../shared/reason';
 
 const REPLY_MARGIN = 1_000;
@@ -213,7 +214,7 @@ function createLocalReasonsService(deps: LocalReasonsDeps) {
       if (!files.length) return { ok: true, written: 0, skipped: empty, left: pending.length - seen };
       const log = rev.branch ? await git(project, ['log', `--max-count=${MAX_COMMITS}`, '--format=%s', `${rev.before}..${rev.branch}`]) : null;
       const prompt = buildReasonsPrompt({ language: deps.language(project), title: pr.title, commits: log?.ok ? log.stdout.split('\n').filter(Boolean) : [], files });
-      const run = startOneShot({ ...deps.run, maxReplyChars: limits.replyChars }, prompt);
+      const run = startOneShot({ ...deps.run, maxReplyChars: limits.replyChars, userPath: await shellPath() }, prompt);
       if ('error' in run) return { ok: false, error: run.error };
       const result = await run.done;
       if (!result.ok) return { ok: false, error: result.error };

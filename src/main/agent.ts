@@ -6,10 +6,11 @@ import type { ChildProcess } from 'node:child_process';
 import { installBundle } from '../../scripts/lantern-bundle.mjs';
 import { applyInjection } from './auth/spawn-env';
 import type { CredentialInjection } from './auth/spawn-env';
-import { binCandidatesFor, describeNotFound, planLaunch, resolveBinFor } from './claude-bin';
+import { binCandidatesFor, describeNotFound, pathDirs, pathScanCandidates, planLaunch, resolveBinFor } from './claude-bin';
 import type { BinContext } from './claude-bin';
 import { readExistingMapLang } from './lantern-texts';
 import { languageCode } from '../shared/languages';
+import { msg } from '../shared/lang/messages';
 import { codexArgs, createCodexDecoder, resolveCodexBin } from './agent-codex';
 import { VIEW, say } from '../shared/lantern-plan-messages';
 import { PROJECT_DATA_DIR } from '../shared/project-data';
@@ -20,6 +21,8 @@ import type { RunWatch } from './lantern-run-gate';
 import { killChildTree } from './prockill';
 import { isSessionId, providerLabel, providerSkillsDir } from './provider';
 import type { Provider } from './provider';
+import { SHELL_PATH_TIMEOUT_MS, forgetShellPath, shellPath, withShellPath } from './shell-path';
+import type { ShellPath } from './shell-path';
 
 interface AgentEvent {
   kind: 'start' | 'text' | 'tool' | 'done' | 'error' | 'cancelled';
@@ -230,6 +233,7 @@ function buildArgs(kind: AgentKind, prompt: string, sessionId?: string | null, t
 }
 
 let child: ChildProcess | null = null;
+let waiting: { provider: Provider; cancel: () => void } | null = null;
 let runCounter = 0;
 let currentRunId = 0;
 let currentProvider: Provider = 'claude';
@@ -253,11 +257,12 @@ function onProcessClose(proc: ChildProcess, onClose: (code: number | null) => vo
 }
 
 function isRunning() {
+  if (waiting) return true;
   return currentProvider === 'claude' ? child !== null : child !== null && !currentTerminal;
 }
 
 function runningProvider(): Provider | null {
-  return child ? currentProvider : null;
+  return waiting?.provider ?? (child ? currentProvider : null);
 }
 
 const DETAIL_MAX = 400;
@@ -320,12 +325,55 @@ function reapFinishedCodex() {
   child = null;
 }
 
-function start(options: StartOptions): { ok: boolean; error?: string; runId?: number } {
-  if (!isAgentKind(options.kind)) return { ok: false, error: `Unknown agent kind: ${String(options.kind)}` };
-  if (options.kind === 'plan-fix' && options.provider === 'codex') return { ok: false, error: say(VIEW.FIX_CODEX) };
+interface StartResult {
+  ok: boolean;
+  error?: string;
+  runId?: number;
+  cancelled?: boolean;
+}
+
+function start(options: StartOptions): Promise<StartResult> {
+  const refused = refusalFor(options);
+  return refused ? Promise.resolve({ ok: false, error: refused }) : startWithShellPath(options);
+}
+
+function refusalFor(options: StartOptions): string | null {
+  if (!isAgentKind(options.kind)) return `Unknown agent kind: ${String(options.kind)}`;
+  if (options.kind === 'plan-fix' && options.provider === 'codex') return say(VIEW.FIX_CODEX);
   reapFinishedCodex();
-  if (child) return { ok: false, error: 'already running' };
-  return options.provider === 'codex' ? startCodex(options) : startClaude(options);
+  return child || waiting ? 'already running' : null;
+}
+
+// The slot is taken before the first await, so a second start is refused and a cancel has something to stop.
+function startWithShellPath(options: StartOptions): Promise<StartResult> {
+  return new Promise((resolve, reject) => {
+    const wait = {
+      provider: options.provider ?? ('claude' as Provider),
+      cancel: () => {
+        waiting = null;
+        resolve({ ok: false, cancelled: true });
+        options.onEvent({ kind: 'cancelled' });
+      },
+    };
+    waiting = wait;
+    shellPath()
+      .then((found) => {
+        if (waiting !== wait) return;
+        waiting = null;
+        resolve(options.provider === 'codex' ? startCodex(options, found) : startClaude(options, found));
+      })
+      .catch(reject);
+  });
+}
+
+function missingNodeMessage(env: NodeJS.ProcessEnv, found: ShellPath): string | null {
+  const ctx = { ...binContext(), env };
+  if (pathScanCandidates(ctx, 'node').some((file) => ctx.exists(file))) return null;
+  forgetShellPath();
+  const folders = pathDirs(ctx).join(', ');
+  if (!found.failure) return msg(ctx.platform === 'win32' ? 'mapRun.noNodeWindows' : 'mapRun.noNode', { folders });
+  const key = found.failure === 'timeout' ? 'mapRun.shellTimeout' : 'mapRun.shellError';
+  return msg(key, { folders, shell: found.shell ?? '', seconds: SHELL_PATH_TIMEOUT_MS / 1000 });
 }
 
 async function settleLanternRun(project: string, done: AgentEvent, watch: RunWatch, languageCode: string): Promise<AgentEvent> {
@@ -336,11 +384,15 @@ async function settleLanternRun(project: string, done: AgentEvent, watch: RunWat
   return done;
 }
 
-function startClaude({ project, kind, target, language, sessionId, credentialEnv, onEvent }: StartOptions): { ok: boolean; error?: string; runId?: number } {
+function startClaude({ project, kind, target, language, sessionId, credentialEnv, onEvent }: StartOptions, found: ShellPath): StartResult {
   const bin = resolveBin();
   if (!bin) return { ok: false, error: claudeNotFoundMessage() };
   const blocked = preflight(project, kind);
   if (blocked) return { ok: false, error: blocked };
+  const env = withShellPath(applyInjection(process.env, credentialEnv), found);
+  delete env.ELECTRON_RUN_AS_NODE;
+  const noNode = isLanternKind(kind) ? missingNodeMessage(env, found) : null;
+  if (noNode) return { ok: false, error: noNode };
   prepareLocalDir(project);
 
   const request = kind === 'plan-fix' ? planFixPrompt(project, target) : { prompt: buildPrompt(kind, language, target, 'claude', project) };
@@ -350,8 +402,6 @@ function startClaude({ project, kind, target, language, sessionId, credentialEnv
   const launch = planLaunch(binContext(), bin, args, readText);
   if ('error' in launch) return { ok: false, error: launch.error };
 
-  const env = applyInjection(process.env, credentialEnv);
-  delete env.ELECTRON_RUN_AS_NODE;
   if (isLanternKind(kind)) {
     env.LANTERN_LANG = runLanguageCode(language, readExistingMapLang(project));
     if (launch.command === bin) env.CLAUDE_BIN = bin;
@@ -437,13 +487,17 @@ function startClaude({ project, kind, target, language, sessionId, credentialEnv
   return { ok: true, runId };
 }
 
-function startCodex({ project, kind, target, language, sessionId, credentialEnv, onSessionId, onEvent }: StartOptions): { ok: boolean; error?: string; runId?: number } {
+function startCodex({ project, kind, target, language, sessionId, credentialEnv, onSessionId, onEvent }: StartOptions, found: ShellPath): StartResult {
   const provider: Provider = 'codex';
   const bin = resolveBin(provider);
   if (!bin) return { ok: false, error: `${providerLabel(provider)} CLI not found` };
   const blocked = preflight(project, kind, provider);
   if (blocked) return { ok: false, error: blocked };
   if (sessionId != null && !isSessionId(sessionId)) return { ok: false, error: 'Invalid session id for context' };
+  const env = withShellPath(applyInjection({ ...process.env, LANTERN_PROVIDER: 'codex' }, credentialEnv), found);
+  delete env.ELECTRON_RUN_AS_NODE;
+  const noNode = isLanternKind(kind) ? missingNodeMessage(env, found) : null;
+  if (noNode) return { ok: false, error: noNode };
   prepareLocalDir(project);
 
   const prompt = buildPrompt(kind as Exclude<AgentKind, 'plan-fix'>, language, target, provider, project);
@@ -468,8 +522,6 @@ function startCodex({ project, kind, target, language, sessionId, credentialEnv,
     return { ok: false, error };
   };
 
-  const env = applyInjection({ ...process.env, LANTERN_PROVIDER: 'codex' }, credentialEnv);
-  delete env.ELECTRON_RUN_AS_NODE;
   if (isLanternKind(kind)) {
     env.LANTERN_LANG = runLanguageCode(language, readExistingMapLang(project));
     try {
@@ -530,6 +582,7 @@ function startCodex({ project, kind, target, language, sessionId, credentialEnv,
 }
 
 async function cancel() {
+  if (waiting) return waiting.cancel();
   if (!child) return;
   if (currentProvider === 'claude') {
     cancelClaude();

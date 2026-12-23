@@ -2,6 +2,8 @@ import fs from 'node:fs';
 import { spawn as nodeSpawn } from 'node:child_process';
 import type { ChildProcess } from 'node:child_process';
 import { isSignalablePid, killChildTree } from './prockill';
+import { withShellPath } from './shell-path';
+import type { ShellPath } from './shell-path';
 
 const ONE_SHOT_MODEL = 'claude-sonnet-5-5';
 const ONE_SHOT_TIMEOUT_MS = 120_000;
@@ -35,6 +37,7 @@ interface OneShotDeps {
   scratchDir: string;
   timeoutMs?: number;
   maxReplyChars?: number;
+  userPath?: ShellPath;
   spawn?: typeof nodeSpawn;
 }
 
@@ -114,7 +117,7 @@ function killRun(proc: ChildProcess) {
 function startOneShot(deps: OneShotDeps, prompt: string): OneShotRun | { error: string } {
   const launch = deps.prepareLaunch(ONE_SHOT_ARGS);
   if ('error' in launch) return launch;
-  const env: NodeJS.ProcessEnv = { ...process.env };
+  const env = withShellPath({ ...process.env }, deps.userPath);
   delete env.ELECTRON_RUN_AS_NODE;
   let proc: ChildProcess;
   try {

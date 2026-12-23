@@ -9,8 +9,8 @@ import { isSessionId } from '../src/main/provider';
 const UNKNOWN_KIND = 'dataflow';
 
 describe('agent kinds', () => {
-  it.each(['claude', 'codex'] as const)('rejects an unknown kind on %s before spawning anything', (provider) => {
-    const res = start({ project: os.tmpdir(), kind: UNKNOWN_KIND as never, provider, onEvent: () => {} });
+  it.each(['claude', 'codex'] as const)('rejects an unknown kind on %s before spawning anything', async (provider) => {
+    const res = await start({ project: os.tmpdir(), kind: UNKNOWN_KIND as never, provider, onEvent: () => {} });
     expect(res).toEqual({ ok: false, error: `Unknown agent kind: ${UNKNOWN_KIND}` });
   });
 });

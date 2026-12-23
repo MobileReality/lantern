@@ -4,6 +4,12 @@
     "save": "Save",
     "rename": "Rename"
   },
+  "mapRun": {
+    "noNode": "Node.js was not found, so the map run was not started: its scripts need it. Lantern looked for node in: {folders}. Install Node.js, or add its folder to PATH in your shell's startup file, check that node -v works in a new terminal, then try again.",
+    "noNodeWindows": "Node.js was not found, so the map run was not started: its scripts need it. Lantern looked for node in: {folders}. Install Node.js, check that node -v works in a new terminal, then restart Lantern.",
+    "shellTimeout": "The map run was not started: {shell} did not print your PATH within {seconds} seconds, so Lantern cannot tell whether Node.js is installed. It looked for node in: {folders}. Make sure a new terminal opens quickly, then try again, or start Lantern from a terminal where node -v works.",
+    "shellError": "The map run was not started: Lantern could not read your PATH from {shell}, so it cannot tell whether Node.js is installed. It looked for node in: {folders}. Check that {shell} -ilc 'echo $PATH' works in a terminal, then try again, or start Lantern from a terminal where node -v works."
+  },
   "overview": {
     "open": "Overview",
     "close": "Close overview",
