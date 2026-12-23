@@ -341,6 +341,8 @@ function removeFacts(root, record) {
     fs.rmSync(path.join(root, factsRel(record)), { force: true });
 }
 
+const NOT_IN_PROJECT = 'it is not in the project yet: the orchestrator copies it with sync.mjs carry before the worktree goes';
+
 function mirrorRecord(root, rel, text, record) {
     const main = mainCheckout(root);
     if (!main) return null;
@@ -1050,7 +1052,7 @@ function cmdPr(root, positional, flags) {
     report.adopted = adopted ? localRel : null;
     report.mirrored = mirrored;
     const next = noPr
-        ? `next: ${rel} is never committed (its folder is ignored); ${mirrored ? `a copy is already in the project at ${mirrored}, so the Lantern app shows it now` : 'it is not in the project yet: the orchestrator copies it with sync.mjs carry before the worktree goes'}.`
+        ? `next: ${rel} is never committed (its folder is ignored); ${mirrored ? `a copy is already in the project at ${mirrored}, so the Lantern app shows it now` : NOT_IN_PROJECT}.`
         : `next: git add ${rel}; commit "chore: record pull request #${id} in the Lantern map"; plain git push (never force).`;
     const human = [`wrote ${rel}: +${cs.added.length} ~${cs.modified.length} -${cs.removed.length}, ${reasons.size}/${entries.length} with a reason, ${order.length}/${entries.length} with a review position, ${flow.length} flow stories (${flowFiles} steps with files), ${report.described} description lines${guide ? `, guide of ${guide.steps.length} steps` : ''}${planned}, #head ${head.slice(0, 9)}`];
     if (adopted) human.push(`adopted the local record ${localRel} (reasons, order, flow, guide, description and plan ticks kept) and removed it`);
@@ -1407,10 +1409,10 @@ function cmdFacts(root, flags) {
     if (semantic.length) throw new SyncError(`refusing to write ${rel}:\n  ${semantic.join('\n  ')}`);
     fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
     fs.writeFileSync(path.join(root, rel), built.text);
-    if (record.kind !== 'pr') mirrorRecord(root, record.file, fs.readFileSync(path.join(root, record.file), 'utf8'), record);
+    const uncopied = record.kind !== 'pr' && mainCheckout(root) !== null && mirrorRecord(root, record.file, fs.readFileSync(path.join(root, record.file), 'utf8'), record) === null;
     const facts = parsed.doc.facts;
     const report = { file: rel, branch, head, facts: facts.length, partial: facts.filter((fact) => fact.partial).length, ceremonies: parsed.ceremonies.length };
-    const next = record.kind === 'pr' ? `next: git add ${rel} together with ${record.file}; commit and plain git push (never force).` : `next: ${rel} is never committed (its folder is ignored).`;
+    const next = record.kind === 'pr' ? `next: git add ${rel} together with ${record.file}; commit and plain git push (never force).` : `next: ${rel} is never committed (its folder is ignored)${uncopied ? `; ${NOT_IN_PROJECT}` : ''}.`;
     return { report, human: [`wrote ${rel}: ${report.facts} facts (${report.partial} partial), ${report.ceremonies} ceremonies, #head ${head.slice(0, 9)}`, next] };
 }
 
