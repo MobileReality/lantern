@@ -9,7 +9,7 @@ import { macroSizeDemo } from '../../fixtures/graph/macro-sizes-demo';
 import { PR_ID, demoGuide, prReviewDemo, readDemoFile, readDemoPrDiff, readDemoPrFile, readDemoPrOverlay, richFlow } from '../../fixtures/graph/pr-review-demo';
 import { RBAC, STATES } from '../../helpers/lantern-sections';
 import { ADR_ACTION, PRIMITIVE_USE, PRIMITIVES_SECTION } from '../../../src/shared/lantern-kinds';
-import type { LanternAdr, PrimitivesSection } from '../../../src/main/lantern';
+import type { LanternAdr, LanternMap, PrimitivesSection } from '../../../src/main/lantern';
 
 import macroView from '../../fixtures/lantern-macro-own-view.json';
 import featureTexts from '../../../.lantern/lang/en/features.json';
@@ -68,7 +68,20 @@ const withDecisions = {
 };
 const withFlow = params.get('flow') === 'rich' ? { ...withDecisions, prs: withDecisions.prs.map((one) => ({ ...one, flow: richFlow })) } : withDecisions;
 const prReviewMap = params.get('guide') === 'demo' ? { ...withFlow, prs: withFlow.prs.map((one) => ({ ...one, guide: { ...demoGuide, crucial: [{ path: 'src/checkout/use-checkout.ts', why: 'The hook is where checkout takes its total and its currency from the shared pricing helper.' }] }, url: 'https://github.com/example/shop/pull/317' })) } : withFlow;
-const chosen = fixtureName === 'real' ? (__LANTERN_REAL_MAP__ ?? graphFixtures.overview) : isPrReview ? prReviewMap : isAreasPr ? (params.get('guide') === 'demo' ? areasPrGuided : areasPrDemo) : isMacroLab ? macroLabDemo : sized ? sized.map : macroSize ? macroSize.map : graphFixtures[fixtureName as GraphFixtureName];
+function withoutPrimitive(map: LanternMap, id: string) {
+  const theirs: PrimitivesSection[] = [];
+  const sections = map.sections.map((sec) => {
+    if (sec.type !== PRIMITIVES_SECTION || !sec.primitives.some((p) => p.id === id)) return sec;
+    theirs.push({ ...sec, primitives: sec.primitives.filter((p) => p.id === id), notPrimitives: [] });
+    return { ...sec, primitives: sec.primitives.filter((p) => p.id !== id) };
+  });
+  const entries = { sections: theirs, adrs: [], fallbackKeys: [], newer: true };
+  return { map: { ...map, sections }, readPrOverlay: async (prId: string) => ({ prId, tip: 'branch', nodes: [], relations: [], missing: [], warnings: [], entries }) };
+}
+
+const absent = params.get('absent');
+const behind = fixtureName === 'real' && absent && __LANTERN_REAL_MAP__ ? withoutPrimitive(__LANTERN_REAL_MAP__, absent) : null;
+const chosen = fixtureName === 'real' ? (behind?.map ?? __LANTERN_REAL_MAP__ ?? graphFixtures.overview) : isPrReview ? prReviewMap : isAreasPr ? (params.get('guide') === 'demo' ? areasPrGuided : areasPrDemo) : isMacroLab ? macroLabDemo : sized ? sized.map : macroSize ? macroSize.map : graphFixtures[fixtureName as GraphFixtureName];
 const fixture = params.get('sections') === 'demo' ? { ...chosen, sections: [STATES, RBAC] } : chosen;
 const root = document.querySelector('#graph-harness');
 
@@ -93,6 +106,7 @@ async function bootstrap() {
     ...(params.get('project') ? { project: params.get('project') as string } : {}),
     ...(sized ? { readMacro: async () => ({ ok: true as const, ...sized.payload }) } : macroSize ? { readMacro: async () => ({ ok: true as const, ...macroSize.payload }) } : isMacroLab ? { readMacro: async () => ({ ok: true as const, ...macroLabPayload }) } : params.get('macro') === 'areas' ? { readMacro: async () => ({ ok: true as const, ...(areasPayload as unknown as MacroPayload) }) } : params.get('macro') ? { readMacro: async () => ({ ok: true as const, view: macroView as MacroView, texts: featureTexts.text, blockByPath: {}, systemsByPath: {}, minStrongEdge: MIN_STRONG_EDGE }) } : {}),
     ...(isPrReview ? { readFile: readDemoFile, readPrFile: readDemoPrFile, readPrDiff: readDemoPrDiff, readPrOverlay: readDemoPrOverlay } : {}),
+    ...(behind ? { readPrOverlay: behind.readPrOverlay, readPrFile: readDemoPrFile } : {}),
     ...(fixtureName === 'real' ? { readPrFacts: async (id: string) => __LANTERN_REAL_FACTS__[id] ?? { present: false as const } } : {}),
     ...(isAreasPr || isMacroLab || isMacroSized ? { readFile: readAreasFile, readPrFile: readAreasPrFile, readPrDiff: readAreasPrDiff } : {}),
   });
