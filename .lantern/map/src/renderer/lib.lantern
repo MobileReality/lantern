@@ -84,7 +84,7 @@ src/renderer/lib/idle-tabs.ts . pure c38696bd40e5
 #feature serve-web
   < src/shared/session-liveness.ts#hasLiveSession
 
-src/renderer/lib/keymap-editor.ts . component 541997323e77
+src/renderer/lib/keymap-editor.ts . component 2eb8a1a3f730
 #feature commands-keymap
   < src/shared/commands/index.ts#COMMANDS
   < src/shared/commands/index.ts#commandTitle

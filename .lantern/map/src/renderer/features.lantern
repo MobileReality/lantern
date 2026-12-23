@@ -37,7 +37,7 @@ src/renderer/features/editor-tab.ts . service 7356a388d6b0
   = src/renderer/features/load-screen.ts
   = src/renderer/lib/editorload.ts
 
-src/renderer/features/keymap.ts . component 38db832eb261
+src/renderer/features/keymap.ts . component 7a89a4cb104d
 #feature commands-keymap
   = src/renderer/lib/keymap-editor.ts#mountKeymapEditor
   < src/renderer/lib/settings-state.ts

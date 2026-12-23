@@ -13,7 +13,7 @@ src/shared/commands/keymap-settings.ts . config 58fc1686c99a
 #feature commands-keymap
   < src/shared/settings-schema.ts#SettingsNode
 
-src/shared/commands/keymap.ts . pure f8ed29a6ea7f
+src/shared/commands/keymap.ts . pure 4e69630833c5
 #feature commands-keymap
   < src/shared/commands/index.ts#COMMANDS
   < src/shared/commands/index.ts#isCommandId

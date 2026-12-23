@@ -1,7 +1,7 @@
 lantern 1
 # src/main/commands
 
-src/main/commands/index.ts . service e015675588af
+src/main/commands/index.ts . service cf3c6871c2e1
 #feature commands-keymap
   < src/shared/commands/keymap.ts#chordForInput
   < src/shared/commands/keymap.ts#resolveUserKeymap
