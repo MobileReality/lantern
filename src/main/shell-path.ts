@@ -16,7 +16,8 @@ const MARK = `${MARK_HEAD}${MARK_TAIL}`;
 const PRINT_PATH = `printf %s ${MARK_HEAD} ${MARK_TAIL} "$PATH" ${MARK_HEAD} ${MARK_TAIL}`;
 
 type ShellContext = Pick<BinContext, 'platform' | 'env'>;
-type ShellPathFailure = 'timeout' | 'error';
+const SHELL_PATH_FAILURE = { timeout: 'timeout', error: 'error' } as const;
+type ShellPathFailure = (typeof SHELL_PATH_FAILURE)[keyof typeof SHELL_PATH_FAILURE];
 type ShellOutput = { out: string } | { failure: ShellPathFailure };
 type ShellPathRun = (shell: string, args: string[], env: NodeJS.ProcessEnv) => Promise<ShellOutput>;
 
@@ -62,7 +63,7 @@ function runShell(shell: string, args: string[], env: NodeJS.ProcessEnv, timeout
     };
     const timer = setTimeout(() => {
       expired = true;
-      void stopTree(child).then(() => done({ failure: 'timeout' }));
+      void stopTree(child).then(() => done({ failure: SHELL_PATH_FAILURE.timeout }));
     }, timeoutMs);
     child.stdout?.on('data', (data: Buffer) => {
       out = `${out}${data}`.slice(-MAX_OUTPUT_CHARS);
@@ -70,7 +71,7 @@ function runShell(shell: string, args: string[], env: NodeJS.ProcessEnv, timeout
     });
     child.on('error', () => {
       clearTimeout(timer);
-      done({ failure: 'error' });
+      done({ failure: SHELL_PATH_FAILURE.error });
     });
     // A program the rc file leaves behind keeps the pipe open, so `close` alone may never come.
     child.on('exit', () => {
@@ -86,10 +87,10 @@ async function readShellPath(ctx: ShellContext, run: ShellPathRun = runShell): P
   const shell = userShell(ctx);
   const env: NodeJS.ProcessEnv = { ...ctx.env };
   delete env.ELECTRON_RUN_AS_NODE;
-  const result = await run(shell, ['-ilc', PRINT_PATH], env).catch((): ShellOutput => ({ failure: 'error' }));
+  const result = await run(shell, ['-ilc', PRINT_PATH], env).catch((): ShellOutput => ({ failure: SHELL_PATH_FAILURE.error }));
   if ('failure' in result) return { path: null, shell, failure: result.failure };
   const path = pathIn(result.out);
-  return { path, shell, failure: path ? null : 'error' };
+  return { path, shell, failure: path ? null : SHELL_PATH_FAILURE.error };
 }
 
 function createShellPath(ctx: ShellContext, run: ShellPathRun = runShell, now: () => number = Date.now): ShellPathSource {
@@ -134,5 +135,5 @@ function withShellPath(env: NodeJS.ProcessEnv, found: ShellPath = NO_SHELL): Nod
   return found.path ? { ...env, PATH: mergePaths(found.path, env.PATH ?? '') } : env;
 }
 
-export { NO_SHELL, SHELL_PATH_MISS_TTL_MS, SHELL_PATH_TIMEOUT_MS, createShellPath, forgetShellPath, mergePaths, readShellPath, runShell, shellPath, useShellPath, withShellPath };
+export { NO_SHELL, SHELL_PATH_FAILURE, SHELL_PATH_MISS_TTL_MS, SHELL_PATH_TIMEOUT_MS, createShellPath, forgetShellPath, mergePaths, readShellPath, runShell, shellPath, useShellPath, withShellPath };
 export type { ShellOutput, ShellPath, ShellPathFailure, ShellPathRun, ShellPathSource };

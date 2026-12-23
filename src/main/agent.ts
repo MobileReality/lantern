@@ -21,7 +21,7 @@ import type { RunWatch } from './lantern-run-gate';
 import { killChildTree } from './prockill';
 import { isSessionId, providerLabel, providerSkillsDir } from './provider';
 import type { Provider } from './provider';
-import { SHELL_PATH_TIMEOUT_MS, forgetShellPath, shellPath, withShellPath } from './shell-path';
+import { SHELL_PATH_FAILURE, SHELL_PATH_TIMEOUT_MS, forgetShellPath, shellPath, withShellPath } from './shell-path';
 import type { ShellPath } from './shell-path';
 
 interface AgentEvent {
@@ -372,7 +372,7 @@ function missingNodeMessage(env: NodeJS.ProcessEnv, found: ShellPath): string | 
   forgetShellPath();
   const folders = pathDirs(ctx).join(', ');
   if (!found.failure) return msg(ctx.platform === 'win32' ? 'mapRun.noNodeWindows' : 'mapRun.noNode', { folders });
-  const key = found.failure === 'timeout' ? 'mapRun.shellTimeout' : 'mapRun.shellError';
+  const key = found.failure === SHELL_PATH_FAILURE.timeout ? 'mapRun.shellTimeout' : 'mapRun.shellError';
   return msg(key, { folders, shell: found.shell ?? '', seconds: SHELL_PATH_TIMEOUT_MS / 1000 });
 }
 
