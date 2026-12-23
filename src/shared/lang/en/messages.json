@@ -593,6 +593,10 @@
     "why": "Why",
     "notDoing": "Not doing",
     "revisit": "Revisit when",
-    "replacedBy": "replaced by"
+    "replacedBy": "replaced by",
+    "fromPr": "From this pull request, not in the checked-out map yet.",
+    "fromComparison": "From this comparison, not in the checked-out map yet.",
+    "openRevision": "Open the version from the changes under review",
+    "citeAbsent": "{file} is not in the changes under review"
   }
 }

@@ -58,8 +58,9 @@ function entryOf(data: LanternMap, sec: PrimitivesSection, entry: PrimitiveEntry
       detail,
       importance: importance === PRIMITIVE_IMPORTANCE.normal ? null : importance,
       where: withGroup ? groupLabel : '',
+      from: ctx.from,
     });
-  return { key, kind, id: entry.id, path: sec.file, features: [], cites: entry.cites, line: entry.text, text: copyBody(entry, replaces), importance, group, groupLabel, render };
+  return { key, kind, id: entry.id, path: sec.file, features: [], cites: entry.cites, line: entry.text, text: copyBody(entry, replaces), importance, group, groupLabel, from: ctx.from, render };
 }
 
 function primitiveEntries(data: LanternMap, platform: string, ctx: CiteCtx): DecisionEntry[] {

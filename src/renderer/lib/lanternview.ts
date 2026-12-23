@@ -32,7 +32,7 @@ import { browserStore } from './lanternpanewidths';
 import { browserRegionStore, createRegions } from './lanternregions';
 import { mountRegionTools } from './lanternregiontools';
 import { mountSections } from './lanternsections/controller';
-import { decisionsIn } from './lanternsections/registry';
+import { reviewEntries } from './lanternprentries';
 import { decisionListBlock, decisionListItems, decisionReturn } from './lanterndecisionlist';
 import { isSelectable, mountPrStrip } from './lanternprs';
 import { fillDescriptions } from './lanternprdescribe';
@@ -155,6 +155,7 @@ function mountLanternView(root: HTMLElement, initial: LanternMap, opts: ViewOpti
   let overlayAt: string | null = null;
   const overlays = new Map<string, LanternPrOverlay>();
   const overlaying = new Set<string>();
+  const outdated = new Set<string>();
   let byPath = new Map<string, LanternNode>();
   let incoming = new Map<string, LanternMap['relations']>();
   const filters: Filters = emptyFilters();
@@ -345,19 +346,30 @@ function mountLanternView(root: HTMLElement, initial: LanternMap, opts: ViewOpti
   });
   const planStrip = mountPlanStrip(root.querySelector('.lt-plans') as HTMLElement, (slug) => openPlan(slug === planSlug ? null : slug));
   const sections = mountSections(
-    { root, bar: root.querySelector('.lt-secs') as HTMLElement, grid: root.querySelector('.lt-grid') as HTMLElement, side, main, overlay: root.querySelector('.lt-overlay') as HTMLElement, onCite: (path) => goTo(path, true), onOpenCode: opts.readFile ? openCode : undefined, onChange: (id) => {
+    { root, bar: root.querySelector('.lt-secs') as HTMLElement, grid: root.querySelector('.lt-grid') as HTMLElement, side, main, overlay: root.querySelector('.lt-overlay') as HTMLElement, onCite: (path) => goTo(path, true), onOpenCode: opts.readFile ? openCode : undefined, onOpenRevision: openRevision, onChange: (id) => {
       if (id) drawer.set(false);
       opts.onSection?.(id);
     } },
     opts.section ?? '',
   );
 
+  function entriesOf(pr: LanternPr) {
+    const key = overlayKey(pr, source.language.code);
+    return reviewEntries(data, pr, key ? overlays.get(key)?.entries : undefined, !!opts.readPrFile);
+  }
+
   function decisionItems(pr: LanternPr) {
-    return pr.primitives?.length || pr.adrs?.length ? decisionListItems(pr, decisionsIn(data, '', new Set(data.nodes.map((n) => n.path)))) : [];
+    return pr.primitives?.length || pr.adrs?.length ? decisionListItems(pr, entriesOf(pr)) : [];
   }
 
   function openDecision(key: string, from: HTMLElement) {
-    sections.openDecision(key, decisionReturn(root, from));
+    const pr = currentPr();
+    const lent = pr && entriesOf(pr).find((e) => e.key === key && e.from);
+    sections.openDecision(key, decisionReturn(root, from), lent);
+  }
+
+  function openRevision(pr: string, path: string, symbol: string) {
+    if (opts.readPrFile) openCodeModal(root, prFileReader(opts.readPrFile, pr), path, symbol, undefined, undefined, opts.readSemantic);
   }
 
   function drawDecisions(pr: LanternPr) {
@@ -534,11 +546,11 @@ function mountLanternView(root: HTMLElement, initial: LanternMap, opts: ViewOpti
 
   function applyOverlay() {
     const key = opts.readPrOverlay ? wantedOverlay() : null;
-    if (key === overlayAt && (!key || prOverlay)) return false;
+    if (key === overlayAt && (!key || (prOverlay && !outdated.has(key)))) return false;
     overlayAt = key;
     prOverlay = key ? (overlays.get(key) ?? null) : null;
     composeData();
-    if (key && !prOverlay) void fetchOverlay(key);
+    if (key && (!prOverlay || outdated.has(key))) void fetchOverlay(key);
     return true;
   }
 
@@ -556,8 +568,10 @@ function mountLanternView(root: HTMLElement, initial: LanternMap, opts: ViewOpti
     }
     overlaying.delete(key);
     if (disposed) return;
+    const shown = overlays.has(key);
     overlays.set(key, got);
-    if (wantedOverlay() !== key || !got.nodes.length) return;
+    outdated.delete(key);
+    if (wantedOverlay() !== key || !(shown || got.nodes.length || got.entries)) return;
     prOverlay = got;
     composeData();
     index();
@@ -1770,6 +1784,7 @@ function mountLanternView(root: HTMLElement, initial: LanternMap, opts: ViewOpti
   return {
     update(next) {
       source = next;
+      for (const [key, got] of overlays) if (got.entries || !got.tip) outdated.add(key);
       settleFixes();
       prOverlay = null;
       overlayAt = null;
