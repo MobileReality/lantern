@@ -111,10 +111,9 @@ function withoutPrimitive(map: LanternMap, id: string) {
 
 const absent = params.get('absent');
 const behind = fixtureName === 'real' && absent && __LANTERN_REAL_MAP__ ? withoutPrimitive(__LANTERN_REAL_MAP__, absent) : null;
-if (behind) Object.assign(fixture, behind.map);
 async function bootstrap() {
   document.documentElement.dataset.graphStartedAt = String(performance.now());
-  mountLanternView(root as HTMLElement, fixture, {
+  mountLanternView(root as HTMLElement, behind?.map ?? fixture, {
     ...(params.get('pr') || isPrReview ? { pr: params.get('pr') || (isLocalLedger ? LOCAL_ID : PR_ID) } : isAreasPr ? { pr: AREAS_PR_ID } : isMacroLab ? { pr: MACRO_LAB_PR_ID } : isMacroSized ? { pr: MACRO_SIZED_PR_ID } : {}),
     platform: params.get('platform') ?? '',
     ...(params.get('now') ? { now: () => Date.parse(params.get('now') as string) } : {}),
