@@ -81,7 +81,7 @@ and nothing else of the PR flow:
    above as usual (it works on the working tree), committed on its own.
 
 A finished branch (a delegate's, in local mode or with no PR wanted) is different: it gets everything a PR
-gets, by step 6 of "The delegate flow" with `pr` called without `<id>`, `--url` and `--title`. That record
+gets, the Ledger facts included (`lantern --compare <b>..<br>` shows them), by step 6 of "The delegate flow" with `pr` called without `<id>`, `--url` and `--title`. That record
 is local too (`.lantern/local/<branch>.branch`, never committed); `verify` takes the same flags on it.
 
 ## Primitives and decisions

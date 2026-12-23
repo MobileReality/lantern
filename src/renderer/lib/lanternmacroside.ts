@@ -1,4 +1,5 @@
 import type { LanternMap, LanternPrFile } from '../../main/lantern';
+import { isLocalId, prRef, reviewNoun } from '@shared/local-review';
 import { esc } from './lanternctx';
 import { FOUNDATION_HEADING, FOUNDATION_KEY, SYSTEM_KEY, plural } from './lanternmacro';
 import type { GraphBlock, GraphSystem, MacroGraph } from './lanternmacro';
@@ -58,7 +59,7 @@ function chipGroup(title: string, blocks: GraphBlock[], selected: string | null,
 function changedFilesHtml(pr: MacroSidePr, blockId: string, mark: BlockMark) {
   const sequence = reviewSequence(pr.view.pr);
   const rowsOf = (files: readonly LanternPrFile[]) => `<ul class="pr-files pr-ordered">${files.map((file) => fileRow(pr.rows, file)).join('')}</ul>`;
-  const heading = `<h2 class="pr-review lt-pr-changed"><span>Changed in this pull request</span><em>${markCaption(mark)}</em></h2>`;
+  const heading = `<h2 class="pr-review lt-pr-changed"><span>Changed in this ${reviewNoun(pr.view.pr.id)}</span><em>${markCaption(mark)}</em></h2>`;
   const features = pr.view.members.get(blockId);
   if (!features) return heading + rowsOf(pr.view.impact.blocks.get(blockId) ?? []);
   const groups = features.map((feature) => ({ feature, files: pr.view.impact.blocks.get(feature) ?? [] })).filter((group) => group.files.length);
@@ -80,9 +81,10 @@ function prSummaryHtml({ view }: MacroSidePr, graph: MacroGraph) {
   const note = parts.length ? `<p class="lt-pr-other" role="note"><b>Other files, ${outsideCount(other)}:</b> ${parts.join(' · ')}.</p>` : '';
   const systems = graph.systems.filter((system) => view.marks.systems.has(system.key));
   const touched = systems.length ? `<p class="lt-sentence">Outside systems it touches: ${joinWords(systems.map((system) => `<button data-macro-go="${esc(system.key)}">${esc(system.name)}</button>`))}. Click one to see it.</p>` : '';
+  const name = isLocalId(pr.id) ? 'Comparison' : 'Pull request';
   return (
-    '<section class="lt-prsum" aria-label="Pull request on the Macro view">' +
-    `<h2>Pull request #${esc(pr.id)}</h2><p class="lt-pr-title">${esc(pr.title)}</p>` +
+    `<section class="lt-prsum" aria-label="${name} on the Macro view">` +
+    `<h2>${name} ${esc(prRef(pr.id))}</h2><p class="lt-pr-title">${esc(pr.title)}</p>` +
     `<p class="lt-pr-lit">${impact.changed} of ${plural(pr.files.length, 'changed file')} sit in ${plural(lit, graph.level === 'areas' ? 'card' : 'block')}, lit on the graph. ${plural(impact.edges.size, 'link')} and ${plural(view.marks.systems.size, 'outside system')} carry a changed file.</p>` +
     touched +
     note +
@@ -248,5 +250,5 @@ function macroSideHtml(data: LanternMap, frame: MacroFrame, selected: string | n
   );
 }
 
-export { macroSideHtml };
+export { macroSideHtml, prSummaryHtml };
 export type { MacroSidePr };

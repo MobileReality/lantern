@@ -1,4 +1,5 @@
 import type { LanternGuide, LanternGuideStep, LanternPr } from '../../main/lantern';
+import { prRef, reviewNoun } from '@shared/local-review';
 import { fileLabelHtml } from './file-label';
 import { NO_STEP, guideOf, pathsOf } from './lanternguide';
 import type { GuideStop } from './lanternguide';
@@ -154,7 +155,7 @@ function createGuidePane(opts: GuidePaneOptions): GuidePane {
     const rest = state.stops.filter((stop) => stop.step === NO_STEP).map((stop) => stop.path);
     if (rest.length) steps.append(restItem(rest));
     root.replaceChildren(head, steps);
-    root.setAttribute('aria-label', `Guide of pull request #${id}`);
+    root.setAttribute('aria-label', `Guide of ${reviewNoun(id)} ${prRef(id)}`);
   }
 
   function markCrucial(next: LanternGuide) {

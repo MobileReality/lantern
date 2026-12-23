@@ -1,8 +1,9 @@
 lantern 1
 # src/renderer/lib/fixrequests
 
-src/renderer/lib/fixrequests/format.ts . pure 1792fd0c78c8
+src/renderer/lib/fixrequests/format.ts . pure b1535b70131d
 #feature review-comments
+  = src/shared/local-review.ts#prRef
   < src/renderer/lib/fixrequests/intent.ts#intentOf
   < src/renderer/lib/fixrequests/model.ts#hasRange
   < src/renderer/lib/fixrequests/place.ts#placeText

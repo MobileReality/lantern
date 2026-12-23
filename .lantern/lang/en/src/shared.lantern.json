@@ -41,7 +41,7 @@
   "tray-keys.ts": "Decides what a key does in the menu bar popover: arrows and Tab move with wrap-around, Home and End jump, Enter opens the selected item and Escape closes, and keeps the selection on the same item when the list changes",
   "tray-model.ts": "Turns the projects and their sessions into what the menu bar popover shows: sections for what needs you, what is working, what finished and the rest, each project on its most urgent state with the count of sessions in it, a shortened path, the number of sessions needing you and the colour of the most urgent one, whether anything can be cleared, and the test cards on offer",
   "shell-quote.ts": "Wraps a value in single quotes for a POSIX shell command, escaping embedded quotes",
-  "local-review.ts": "Defines the local comparison id, its parsing from an id or a typed spec, ref validation and the shapes of a comparison stat, ref list and commit",
+  "local-review.ts": "Defines the local comparison id, its parsing from an id or a typed spec, ref validation, how a comparison or pull request is named and worded in the UI and the shapes of a comparison stat, ref list and commit",
   "settings-reasons.ts": "Declares the Generated reasons category: the longest reply and the most diff characters one reasons run may use, with defaults and limits",
   "reason.ts": "Holds the longest allowed reason, 160 characters, and the rule text telling Claude to write one plain sentence saying why a file changed, not what changed",
   "platform.ts": "Defines the windows, mac or linux platform name, VS Code's without Web, and turns Node's platform string into it, so key labels and shortcut dispatch agree on the operating system."

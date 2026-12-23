@@ -119,7 +119,7 @@ test/e2e/pr-review-decisions.spec.ts . test 3ab9c325957b
   = test/e2e/support/graph-harness.ts
   = test/e2e/support/real-map.ts#writeRealMap
 
-test/e2e/pr-review-demo.spec.ts . test a2d34ef77bc0
+test/e2e/pr-review-demo.spec.ts . test abb9725beaf0
 #feature review-screen
   = test/e2e/support/graph-harness.ts
 

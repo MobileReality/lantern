@@ -1,8 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { app, BrowserWindow } from 'electron';
+import { app, BrowserWindow, dialog } from 'electron';
 import type { NativeImage, WebContents } from 'electron';
+import { msg } from '@shared/lang/messages';
 import { installOnOpen } from './bundle';
 import * as cli from './cli';
 import * as projects from './projects';
@@ -179,8 +180,18 @@ function openProjectWindow(cwd: string, compare: string | null = null) {
 
 function openFromArgv(argv: readonly string[], cwd: string, fallback?: () => void) {
   const dir = cli.projectArg(argv, cwd);
-  if (dir) openProjectWindow(dir, cli.compareArg(argv));
-  else fallback?.();
+  if (!dir) return fallback?.();
+  openProjectWindow(dir, cli.compareArg(argv));
+  const refused = cli.refusedCompare(argv);
+  if (refused !== null) reportRefusedCompare(refused);
+}
+
+function reportRefusedCompare(spec: string) {
+  void dialog.showMessageBox({
+    type: 'warning',
+    message: msg('compare.refusedTitle'),
+    detail: msg('compare.refusedDetail', { spec }),
+  });
 }
 
 function ownsProject(wc: WebContents, dir: string) {

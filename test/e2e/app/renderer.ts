@@ -10,6 +10,8 @@ import { PR_ID, demoGuide, prReviewDemo, readDemoFile, readDemoPrDiff, readDemoP
 import { RBAC, STATES } from '../../helpers/lantern-sections';
 import { ADR_ACTION, PRIMITIVE_USE, PRIMITIVES_SECTION } from '../../../src/shared/lantern-kinds';
 import type { LanternAdr, PrimitivesSection } from '../../../src/main/lantern';
+import type { LedgerRead } from '../../../src/shared/lantern-facts';
+import { compareId } from '../../../src/shared/local-review';
 
 import type { LanternMap } from '../../../src/main/lantern';
 import macroView from '../../fixtures/lantern-macro-own-view.json';
@@ -69,7 +71,18 @@ const withDecisions = {
 };
 const withFlow = params.get('flow') === 'rich' ? { ...withDecisions, prs: withDecisions.prs.map((one) => ({ ...one, flow: richFlow })) } : withDecisions;
 const prReviewMap = params.get('guide') === 'demo' ? { ...withFlow, prs: withFlow.prs.map((one) => ({ ...one, guide: { ...demoGuide, crucial: [{ path: 'src/checkout/use-checkout.ts', why: 'The hook is where checkout takes its total and its currency from the shared pricing helper.' }] }, url: 'https://github.com/example/shop/pull/317' })) } : withFlow;
-const chosen = fixtureName === 'real' ? (__LANTERN_REAL_MAP__ ?? graphFixtures.overview) : isPrReview ? prReviewMap : isAreasPr ? (params.get('guide') === 'demo' ? areasPrGuided : areasPrDemo) : isMacroLab ? macroLabDemo : sized ? sized.map : macroSize ? macroSize.map : graphFixtures[fixtureName as GraphFixtureName];
+const isLocalLedger = params.get('ledger') === 'local';
+const LOCAL_ID = compareId('main', 'feat/order-total');
+const localReviewMap = { ...prReviewMap, prs: prReviewMap.prs.map((one) => ({ ...one, id: LOCAL_ID, source: 'local' as const, url: '', title: 'main → feat/order-total', branch: 'feat/order-total' })) };
+const localLedger: LedgerRead = {
+  present: true,
+  ok: true,
+  doc: {
+    id: '', title: '', url: '', branch: 'feat/order-total', base: 'main', head: 'a'.repeat(40), purpose: 'Checkout adds up any list of prices.',
+    facts: [{ id: 'total.items', change: '+', block: 'rules', reason: 'domain', decided: 'ticket', decidedGuess: false, scope: 'app', partial: false, say: 'The order total adds up every item price.', was: '', why: 'An order can hold any number of items.', gap: '', anchors: [{ role: 'code', path: 'src/pricing/calculate-order-total.ts', symbol: 'calculateOrderTotal' }] }],
+  },
+};
+const chosen = fixtureName === 'real' ? (__LANTERN_REAL_MAP__ ?? graphFixtures.overview) : isPrReview ? (isLocalLedger ? localReviewMap : prReviewMap) : isAreasPr ? (params.get('guide') === 'demo' ? areasPrGuided : areasPrDemo) : isMacroLab ? macroLabDemo : sized ? sized.map : macroSize ? macroSize.map : graphFixtures[fixtureName as GraphFixtureName];
 const fixture = params.get('sections') === 'demo' ? { ...chosen, sections: [STATES, RBAC] } : chosen;
 const root = document.querySelector('#graph-harness');
 
@@ -102,7 +115,7 @@ if (behind) Object.assign(fixture, behind.map);
 async function bootstrap() {
   document.documentElement.dataset.graphStartedAt = String(performance.now());
   mountLanternView(root as HTMLElement, fixture, {
-    ...(params.get('pr') || isPrReview ? { pr: params.get('pr') || PR_ID } : isAreasPr ? { pr: AREAS_PR_ID } : isMacroLab ? { pr: MACRO_LAB_PR_ID } : isMacroSized ? { pr: MACRO_SIZED_PR_ID } : {}),
+    ...(params.get('pr') || isPrReview ? { pr: params.get('pr') || (isLocalLedger ? LOCAL_ID : PR_ID) } : isAreasPr ? { pr: AREAS_PR_ID } : isMacroLab ? { pr: MACRO_LAB_PR_ID } : isMacroSized ? { pr: MACRO_SIZED_PR_ID } : {}),
     platform: params.get('platform') ?? '',
     ...(params.get('now') ? { now: () => Date.parse(params.get('now') as string) } : {}),
     ...(params.get('project') ? { project: params.get('project') as string } : {}),
@@ -110,6 +123,7 @@ async function bootstrap() {
     ...(behind ? { readPrOverlay: behind.readPrOverlay, readPrFile: readDemoPrFile } : {}),
     ...(isPrReview ? { readFile: readDemoFile, readPrFile: readDemoPrFile, readPrDiff: readDemoPrDiff, readPrOverlay: readDemoPrOverlay } : {}),
     ...(fixtureName === 'real' ? { readPrFacts: async (id: string) => __LANTERN_REAL_FACTS__[id] ?? { present: false as const } } : {}),
+    ...(isLocalLedger ? { readPrFacts: async () => localLedger } : {}),
     ...(isAreasPr || isMacroLab || isMacroSized ? { readFile: readAreasFile, readPrFile: readAreasPrFile, readPrDiff: readAreasPrDiff } : {}),
   });
   if (isPrReview) {

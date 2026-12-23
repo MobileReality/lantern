@@ -159,7 +159,7 @@ function createLedgerDrawer(source: LedgerSource, commentLines?: DrawerLines): L
     code.replaceChildren(path, el('p', 'lt-ledger-clip', 'Loading the code…'));
     const state = await source.file(anchor.path);
     if (shown !== at || !fact) return;
-    if (state.text === null) return code.replaceChildren(path, el('p', 'lt-ledger-clip', 'This file cannot be read in this pull request.'));
+    if (state.text === null) return code.replaceChildren(path, el('p', 'lt-ledger-clip', `This file cannot be read in this ${source.scope === 'PR' ? 'pull request' : source.scope}.`));
     const found = spansOf(state, anchor);
     const unloaded = state.clipped || state.cut;
     const missing = unloaded ? BEYOND_LOADED : `The symbol ${anchorLabel(anchor)} is not in this file.`;

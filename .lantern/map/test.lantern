@@ -79,15 +79,15 @@ test/cli-panel.test.ts . test 92e904c47fed
   = src/renderer/features/cli-panel.ts
   < src/main/cli.ts#CliStatus
 
-test/cli-script.test.ts . test 3b8645f66e88
+test/cli-script.test.ts . test 5cc34d7b357f
 #feature projects-hub
 
-test/cli-user-install.test.ts . test 34ee99250d3a
+test/cli-user-install.test.ts . test e3f9d1932b33
 #feature projects-hub
   = src/main/cli-user-install.ts
   = src/cli/lantern.cmd
 
-test/cli.test.ts . test 8cb1f57cb3cb
+test/cli.test.ts . test b5bb428fcf01
 #feature projects-hub
   = src/main/cli.ts
 
@@ -742,6 +742,16 @@ test/lantern-enumerate.test.ts . test 294ef8a24301
   = src/main/lantern-enumerate.ts
   = src/main/lantern.ts
 
+test/lantern-facts-local.test.ts . test 2f47de6ad66a
+#feature review-screen
+  = src/main/lantern-facts.ts#readPrFacts
+  = src/main/lantern-local.ts#localPrs
+  = src/main/lantern-prdiff.ts#readPrFileDiff
+  = src/main/lantern-prfile.ts#readPrFile
+  = src/shared/local-review.ts#compareId
+  < test/helpers/git-repo.ts#copyTemplateFolder
+  < test/helpers/lantern-plan-world.ts#runSync
+
 test/lantern-facts-parse.test.ts . test f206ffaaa242
 #feature review-screen
   = src/main/lantern-facts-parse.ts#parseFacts
@@ -885,13 +895,28 @@ test/lantern-ledger-drawer-layout.test.ts . test 07777e547a2e
   = src/renderer/lib/lanternledgercode.ts#createLedgerDrawer
   = src/renderer/lib/lanternledgerview.ts#createLedgerView
 
-test/lantern-ledger-flow-beside.test.ts . test 5a33548340e9
+test/lantern-ledger-flow-beside.test.ts . test 7956db518b50
 #feature review-screen
+  = src/shared/local-review.ts#compareId
   = src/main/lantern-facts-parse.ts#parseFacts
   = src/renderer/lib/lanternledgerflow.ts#touchedSteps
   = src/renderer/lib/lanternview.ts#mountLanternView
   = test/helpers/lantern-macro-fixture.ts
   = test/helpers/lantern-map.ts#mapOf
+
+test/lantern-ledger-local.test.ts . test acbf46effab9
+#feature review-screen
+  = src/renderer/lib/comments/tools.ts#createCommentTools
+  = src/renderer/lib/fixrequests/format.ts#formatFixRequests
+  = src/renderer/lib/lanterncrucial.ts#createCrucialView
+  = src/renderer/lib/lanternflow.ts#flowHtml
+  = src/renderer/lib/lanternguideview.ts#createGuidePane
+  = src/renderer/lib/lanternledgerhost.ts#createLedgerHost
+  = src/renderer/lib/lanternledgerview.ts#createLedgerView
+  = src/renderer/lib/lanternmacroside.ts#prSummaryHtml
+  = src/renderer/lib/lanternprpanel.ts#prPanelHtml
+  = src/renderer/lib/lanterntoolbar.ts#prMarkingHtml
+  < test/helpers/lantern-map.ts#pr
 
 test/lantern-ledger-spans.test.ts . test e1b5edb7a5a6
 #feature review-screen
@@ -2749,7 +2774,7 @@ test/window-icon.test.ts . test 3c8059ce8dad
 #feature projects-hub
   = src/main/window-icon.ts#windowIconPath
 
-test/windows.test.ts . test 8c321126c450
+test/windows.test.ts . test f5f402ce0bb0
 #feature projects-hub
   = src/main/projects.ts
   = src/main/windows.ts

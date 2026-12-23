@@ -1,6 +1,7 @@
 import type { LanternNode, LanternPr, LanternPrFile, LanternPrFileKind } from '../../main/lantern';
 import type { PrFileStats } from '../../main/lantern-prdiff';
 import { providerOfRecordUrl } from '@shared/providers';
+import { reviewNoun } from '@shared/local-review';
 import { esc } from './lanternctx';
 import { providerLogo } from './provider-logo';
 import CHEVRON_ICON from '@renderer/assets/icons/chevron-down.svg';
@@ -72,7 +73,7 @@ function statHtml(ctx: PrPanelContext, path: string) {
 }
 
 function newTag(f: LanternPrFile) {
-  return f.kind === 'added' ? '<span class="pr-tag" data-tip="Its map record comes from the pull request branch">new</span>' : '';
+  return f.kind === 'added' ? '<span class="pr-tag" data-tip="Its map record comes from the branch">new</span>' : '';
 }
 
 function reviewSequence(pr: LanternPr): LanternPrFile[] {
@@ -146,7 +147,7 @@ function headOpenNow(ctx: PrPanelContext) {
 }
 
 function headBarHtml(ctx: PrPanelContext, id: string, badge: string, link: string, open: boolean) {
-  const label = open ? 'Hide the pull request overview' : 'Show the pull request overview';
+  const label = `${open ? 'Hide' : 'Show'} the ${reviewNoun(ctx.pr.id)} overview`;
   return (
     `<div class="pr-head-bar"><div class="pr-id">${id}${badge}</div><h1 class="pr-title" data-tip="${esc(ctx.pr.title)}">${esc(ctx.pr.title)}</h1>${link}` +
     `<button class="pr-head-toggle" data-pr-head-toggle aria-expanded="${open}" aria-controls="pr-head-more" aria-label="${label}" data-tip="${label}">${CHEVRON_ICON}</button></div>`
@@ -199,7 +200,7 @@ function prHeadHtml(ctx: PrPanelContext) {
 }
 
 function prPanelHtml(ctx: PrPanelContext) {
-  const clear = ctx.activeFilters ? `<button class="clear-all" data-clear-all data-tip="Reset every filter and leave the pull request">Clear all filters · ${ctx.activeFilters}</button>` : '';
+  const clear = ctx.activeFilters ? `<button class="clear-all" data-clear-all data-tip="Reset every filter and leave the ${reviewNoun(ctx.pr.id)}">Clear all filters · ${ctx.activeFilters}</button>` : '';
   return (
     prHeadHtml(ctx) +
     clear +

@@ -27,6 +27,7 @@ interface CommentTools {
   el: HTMLElement;
   fileButton: HTMLButtonElement;
   paint(state: ToolsState): void;
+  word(local: boolean): void;
   say(text: string): void;
   copied(ok: boolean): void;
   closePopover(): boolean;
@@ -39,12 +40,14 @@ const TEXT = {
   fileLabel: 'Comment on this file',
   list: 'Comments',
   listTitle: 'All comments in this pull request',
+  localListTitle: 'All comments in this comparison',
   copy: 'Copy all',
   choice: 'Copy all, default intent',
   choiceTitle: 'The intent copied for comments that have none of their own',
   perComment: 'Per comment',
   copied: 'Copied',
   popover: 'Comments in this pull request',
+  localPopover: 'Comments in this comparison',
   empty: 'No comments yet. Select code and press Comment, or use the + in the gutter.',
   copyFailed: 'The comments could not be copied.',
 } as const;
@@ -197,6 +200,10 @@ function createCommentTools(handlers: ToolsHandlers): CommentTools {
       tipChoice();
       file.disabled = !state.canComment;
       paintPopover(state.items, state.order);
+    },
+    word(local) {
+      list.dataset.tip = local ? TEXT.localListTitle : TEXT.listTitle;
+      pop.setAttribute('aria-label', local ? TEXT.localPopover : TEXT.popover);
     },
     say(text) {
       live.textContent = text;

@@ -2,6 +2,7 @@ import type { LedgerDoc, LedgerFact, LedgerRead } from '../../shared/lantern-fac
 import { TEST_ROLE } from '../../shared/lantern-facts';
 import VERIFY_DONE_ICON from '@renderer/assets/icons/verify-done.svg';
 import VERIFY_OPEN_ICON from '@renderer/assets/icons/verify-open.svg';
+import { prRef } from '../../shared/local-review';
 import { createLedgerComments } from './comments/ledger';
 import type { FixItem, SlotPlace } from './fixrequests/model';
 import type { FixStores } from './fixrequests/store';
@@ -267,10 +268,10 @@ function createLedgerView(opts: LedgerViewOptions): LedgerView {
     const visible = doc.facts.filter((f) => matches(f, active, verified));
     const head = el('header', 'lt-ledger-head');
     const tag = el('p', 'lt-ledger-id');
-    tag.append(el('b', 'lt-ledger-number', `#${doc.id || opts.pr}`));
+    tag.append(el('b', 'lt-ledger-number', doc.id ? `#${doc.id}` : prRef(opts.pr)));
     if (identity?.state) tag.append(el('span', `pr-badge ${identity.stateClass}`, identity.state));
     tag.insertAdjacentHTML('beforeend', openLinkHtml({ url: identity?.url ?? '' }));
-    head.append(tag, el('h1', 'lt-ledger-title', doc.title || identity?.title || `#${opts.pr}`));
+    head.append(tag, el('h1', 'lt-ledger-title', doc.title || identity?.title || prRef(opts.pr)));
     if (doc.purpose) head.append(el('p', 'lt-ledger-purpose', doc.purpose));
     const decisions = decisionsEl();
     if (decisions) head.append(decisions);

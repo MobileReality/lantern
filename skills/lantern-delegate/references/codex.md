@@ -10,4 +10,6 @@ The delegate prepares and verifies the change. It stops ready for each commit un
 
 When the project has a map and source edits are still uncommitted, use the sync Codex reference's `status` plus setup refresh and settled-validation path. Use `finish` and `verify` only after an authorized source commit exists. Do not fabricate model provenance.
 
+For a branch that will have no pull request, have the local record and, when the record mode asks for them, the Ledger facts written as the sync Codex reference says, so `lantern --compare <base>..<branch>` shows them.
+
 Push and pull-request stages run only under explicit user authority. The recorded PR delivery (`scripts/preferences.mjs`) never widens it: when publication was authorized, the pull request is opened through the host skill (`lantern-bitbucket` or `lantern-github` from `.agents/skills`) and its credentials come from the environment or the running Lantern, never from a token this skill reads. Atlassian, Rovo, and Jira remain read-only when the user's rules require it, even if credentials are present. Never merge remotely. Keep any worktree with uncommitted changes; report it instead of deleting it.

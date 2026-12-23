@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { compareArg, install, projectArg, scriptPath, status } from '../src/main/cli';
+import { compareArg, install, projectArg, refusedCompare, scriptPath, status } from '../src/main/cli';
 
 describe('projectArg', () => {
   let tmp: string;
@@ -151,5 +151,15 @@ describe('compareArg', () => {
     expect(compareArg(argv('-x..main'))).toBeNull();
     expect(compareArg(argv('@..main'))).toBeNull();
     expect(compareArg(argv('a|b'))).toBeNull();
+  });
+});
+
+describe('refusedCompare', () => {
+  it('names a --compare value the app cannot read, and nothing else', () => {
+    expect(refusedCompare(['app', '--compare=a..b..c'])).toBe('a..b..c');
+    expect(refusedCompare(['app', '--compare='])).toBe('');
+    expect(refusedCompare(['app', '--compare=main..HEAD'])).toBeNull();
+    expect(refusedCompare(['app'])).toBeNull();
+    expect(compareArg(['app', '--compare=a..b..c'])).toBeNull();
   });
 });
