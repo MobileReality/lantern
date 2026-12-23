@@ -336,6 +336,14 @@ interface LanternPrOverlay {
   relations: LanternRelation[];
   missing: string[];
   warnings: string[];
+  entries?: LanternPrEntries;
+}
+
+interface LanternPrEntries {
+  sections: PrimitivesSection[];
+  adrs: LanternAdr[];
+  fallbackKeys: string[];
+  newer: boolean;
 }
 
 interface LanternMap {
@@ -395,6 +403,7 @@ export type {
   LanternPr,
   LanternPrDescription,
   LanternPrDescriptionSection,
+  LanternPrEntries,
   LanternPrFile,
   LanternPrFileKind,
   LanternPrInfo,

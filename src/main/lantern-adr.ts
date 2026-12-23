@@ -1,7 +1,8 @@
-import fs from 'node:fs';
 import path from 'node:path';
 import { ADR_DIR, ADR_SLUG, ADR_STATUS, ADR_STATUSES } from '@shared/lantern-kinds';
 import type { LanternAdrStatus } from '@shared/lantern-kinds';
+import { mapInBatches } from './lantern-batch';
+import type { TextTree } from './lantern-revision';
 import { parseCite } from './lantern-sections';
 import type { LangStore } from './lantern-texts';
 import type { LanternAdr, LanternCite } from './lantern-types';
@@ -97,30 +98,33 @@ function parseAdr(text: string, file: string, warnings: string[]): ParsedAdr | n
   return { slug, file, opened, status: resolved.status, supersededBy: resolved.supersededBy, features, cites };
 }
 
-async function loadAdrs(root: string, store: LangStore, mapped: Set<string>, featureIds: Set<string>, warnings: string[]): Promise<LanternAdr[]> {
+async function readAdrs(tree: TextTree, warnings: string[], wanted: (slug: string) => boolean = () => true) {
   let names: string[];
   try {
-    const entries = await fs.promises.readdir(path.join(root, ADR_DIR), { withFileTypes: true });
-    names = entries.filter((e) => e.isFile() && e.name.endsWith(ADR_EXT)).map((e) => e.name).sort();
+    names = (await tree.list(ADR_DIR)).filter((name) => name.endsWith(ADR_EXT)).sort();
   } catch (e) {
     if ((e as NodeJS.ErrnoException).code !== 'ENOENT') warnings.push(`${ADR_DIR}: ${(e as Error).message}`);
-    return [];
+    names = [];
   }
-  const parsedAdrs: ParsedAdr[] = [];
-  for (const name of names) {
+  const texts = await mapInBatches(names.filter((name) => wanted(path.basename(name, ADR_EXT))), async (name) => {
     const file = `${ADR_DIR}/${name}`;
-    let text: string;
     try {
-      text = await fs.promises.readFile(path.join(root, file), 'utf8');
+      return { file, text: await tree.read(file), error: null };
     } catch (e) {
-      warnings.push(`${file}: ${(e as Error).message}`);
-      continue;
+      return { file, text: '', error: (e as Error).message };
     }
-    const parsed = parseAdr(text, file, warnings);
-    if (parsed) parsedAdrs.push(parsed);
+  });
+  const adrs: ParsedAdr[] = [];
+  for (const { file, text, error } of texts) {
+    if (error !== null) warnings.push(`${file}: ${error}`);
+    const parsed = error === null ? parseAdr(text, file, warnings) : null;
+    if (parsed) adrs.push(parsed);
   }
-  const slugs = new Set(parsedAdrs.map((a) => a.slug));
-  return parsedAdrs.map((adr) => build(adr, slugs, store, mapped, featureIds, warnings));
+  return { adrs, slugs: names.map((name) => path.basename(name, ADR_EXT)) };
+}
+
+function buildAdrs(parsed: ParsedAdr[], slugs: Set<string>, store: LangStore, mapped: Set<string>, featureIds: Set<string>, warnings: string[]): LanternAdr[] {
+  return parsed.map((adr) => build(adr, slugs, store, mapped, featureIds, warnings));
 }
 
 function build(adr: ParsedAdr, slugs: Set<string>, store: LangStore, mapped: Set<string>, featureIds: Set<string>, warnings: string[]): LanternAdr {
@@ -160,4 +164,5 @@ function build(adr: ParsedAdr, slugs: Set<string>, store: LangStore, mapped: Set
   };
 }
 
-export { loadAdrs, parseAdr };
+export { buildAdrs, parseAdr, readAdrs };
+export type { ParsedAdr };

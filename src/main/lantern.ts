@@ -16,8 +16,9 @@ import type { MacroData } from './lantern-macro-load';
 import { loadPrs } from './lantern-prs';
 import { fetchAndWarmPrs as fetchPrs } from './lantern-pr-warm';
 import { loadPlans } from './lantern-plans';
-import { loadAdrs } from './lantern-adr';
-import { loadSections } from './lantern-sections';
+import { buildAdrs, readAdrs } from './lantern-adr';
+import { diskTree } from './lantern-revision';
+import { buildSections, readSections } from './lantern-sections';
 import { buildNodes } from './lantern-nodes';
 import { LangStore, loadFeatures } from './lantern-texts';
 import type { ParsedLangFile } from './lantern-texts';
@@ -224,8 +225,10 @@ async function buildGraph(projectPath: string, lang?: string): Promise<LanternMa
     }
   }
   const platforms = tabbed ? summarizePlatforms(rules, counts, store) : [];
-  const sections = await loadSections(root, store, mapped, tabbed ? rules.map((r) => r.id) : null, warnings);
-  const adrs = await loadAdrs(root, store, mapped, new Set(features.map((f) => f.id)), warnings);
+  const tree = diskTree(root);
+  const sections = buildSections(await readSections(tree, warnings), store, mapped, tabbed ? rules.map((r) => r.id) : null, warnings);
+  const read = await readAdrs(tree, warnings);
+  const adrs = buildAdrs(read.adrs, new Set(read.adrs.map((a) => a.slug)), store, mapped, new Set(features.map((f) => f.id)), warnings);
   const pulls = await loadPrsSafely(root, mapped);
   warnings.push(...pulls.warnings);
   const planned = await loadPlans(root, pulls.prs);
