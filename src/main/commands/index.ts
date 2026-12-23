@@ -35,7 +35,6 @@ export function createCommandKeys<T extends CommandTarget>({ platform, bindings,
       else recording.delete(contents);
     },
     attach(contents: KeyedContents & T) {
-      // A page that reloads or crashes mid-recording has no editor left to receive the chords.
       for (const gone of ['did-navigate', 'render-process-gone', 'destroyed'] as const) contents.on(gone, () => recording.delete(contents));
       contents.on('before-input-event', (event, input) => {
         if (contents.hostWebContents) return;

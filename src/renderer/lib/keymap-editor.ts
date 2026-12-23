@@ -71,7 +71,6 @@ export function mountKeymapEditor(host: HTMLElement, initial: SettingsSnapshot, 
   host.replaceChildren(root);
 
   const userBindings = () => snapshot.values[BINDINGS_KEY];
-  // An invalid list reads as empty, so saving an edit made from it would replace what the person wrote.
   const listIgnored = () => snapshot.problems.some((problem) => problem.includes(`"${BINDINGS_KEY}"`));
   const editable = () => snapshot.writable && !listIgnored();
   const takenFrom = (key: string, command: CommandId) => {
@@ -161,7 +160,6 @@ export function mountKeymapEditor(host: HTMLElement, initial: SettingsSnapshot, 
     empty.hidden = shown > 0;
   }
 
-  // Focus that moves to another dialog (the palette opened on top) would otherwise keep losing its keys to the recording.
   root.addEventListener('focusout', (e) => {
     if (e.relatedTarget instanceof Node && !root.contains(e.relatedTarget)) setRecording(null);
   });

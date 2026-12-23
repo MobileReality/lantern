@@ -112,7 +112,6 @@ function withoutCommand(bindings: readonly KeyBinding[], command: CommandId): Ke
   return bindings.filter((b) => (b.command.startsWith('-') ? b.command.slice(1) : b.command) !== command);
 }
 
-// Later entries win, so a default key that another user entry already took has to be written out again.
 export function withBinding(bindings: readonly KeyBinding[], command: CommandId, key: string): KeyBinding[] {
   const next = withoutCommand(bindings, command);
   const fallback = defaultKeyFor(command);

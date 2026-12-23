@@ -20,7 +20,6 @@ function openKeymap(opener: Element | null): void {
     active = editor;
     editor.focusSearch();
     return {
-      // While recording, main keeps every chord (Escape included) and sends it back as keymap:recorded.
       keepsEscape: () => editor.recording,
       dispose() {
         unsubscribe();
