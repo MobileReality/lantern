@@ -99,7 +99,7 @@ src/renderer/lib/lanterncrucialmodel.ts . pure d2bc29717b2d
 #feature review-screen
   < src/main/lantern.ts
 
-src/renderer/lib/lanternctx.ts . component 878d66715247
+src/renderer/lib/lanternctx.ts . component ae1cf484e5de
 #feature file-graph
   < src/main/lantern.ts
   < src/renderer/lib/lanternlayout.ts#Filters
@@ -500,7 +500,7 @@ src/renderer/lib/lanternmacroview.ts . state e188eb50465a
 
 src/renderer/lib/lanternmove.ts . util 5fe2bbf4ca42
 
-src/renderer/lib/lanternoverlay.ts . pure 566ddc4dbb02
+src/renderer/lib/lanternoverlay.ts . pure 48f00efc7837
 #feature pull-requests
   < src/main/lantern.ts
 
@@ -644,14 +644,21 @@ src/renderer/lib/lanterntoolbar.ts . component 41c24fcc020f
   = src/shared/local-review.ts#reviewNoun
   = src/renderer/lib/lanternctx.ts#esc
 
-src/renderer/lib/lanternview.ts . component 9da86ed391c4
+src/renderer/lib/lanternprentries.ts . pure 1239f77db34c
+#feature pull-requests
+  < src/main/lantern.ts
+  = src/renderer/lib/lanternsections/registry.ts#decisionsIn
+  < src/renderer/lib/lanternsections/search.ts#DecisionEntry
+  < src/shared/lantern-kinds.ts#PRIMITIVE_USE
+
+src/renderer/lib/lanternview.ts . component be8cdc0b753b
 #feature file-graph
+  = src/renderer/lib/lanternprentries.ts#reviewEntries
   = src/shared/local-review.ts#reviewNoun
   < src/main/lantern.ts
   = src/renderer/lib/lanterndecisionlist.ts#decisionListBlock
   = src/renderer/lib/lanterndecisionlist.ts#decisionListItems
   = src/renderer/lib/lanterndecisionlist.ts#decisionReturn
-  = src/renderer/lib/lanternsections/registry.ts#decisionsIn
   = src/renderer/lib/fixrequests/store.ts#createFixStores
   = src/renderer/lib/lanternledgerhost.ts#createLedgerHost
   = src/renderer/lib/lanternledgerflow.ts#syncTouched

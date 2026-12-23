@@ -113,7 +113,7 @@ test/e2e/pr-host-state.spec.ts . test 1efbf92f70f9
   = test/helpers/fake-github.ts
   = test/helpers/git-repo.ts
 
-test/e2e/pr-review-decisions.spec.ts . test 3ab9c325957b
+test/e2e/pr-review-decisions.spec.ts . test 67389fdcd781
 #feature review-screen
   < src/main/lantern.ts
   = test/e2e/support/graph-harness.ts

@@ -1531,6 +1531,19 @@ test/lantern-pr-enter-refresh.test.ts . test 10ad0032c588
   > src/renderer/features/lantern.ts
   = test/helpers/lantern-map.ts
 
+test/lantern-pr-entries-view.test.ts . test 0c1742ee8515
+#feature pull-requests
+  = src/renderer/lib/lanternview.ts#mountLanternView
+  = test/helpers/lantern-map.ts
+  = test/helpers/lantern-sections.ts#cite
+
+test/lantern-pr-entries.test.ts . test 1e480bd68f3b
+#feature pull-requests
+  = src/main/lantern-proverlay.ts#loadPrOverlay
+  = src/main/lantern-prfile.ts#readPrFile
+  = src/main/lantern.ts#loadGraph
+  = test/helpers/git-repo.ts
+
 test/lantern-pr-flow-parse.test.ts . test b5a5e7f62cd5
 #feature pr-flow
   = src/main/lantern-flow-parse.ts#FLOW_TEXT_MAX

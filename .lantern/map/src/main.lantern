@@ -163,8 +163,10 @@ src/main/hooks.ts . service e15a93bf9c04
   = src/main/hook-cleanup.ts#removeInstalledHooks
   < src/shared/config.ts
 
-src/main/lantern-adr.ts . service 090269b99ffa
+src/main/lantern-adr.ts . service 8eeb65778580
 #feature lantern-sections
+  = src/main/lantern-batch.ts
+  < src/main/lantern-revision.ts#TextTree
   < src/main/lantern-sections.ts#parseCite
   < src/main/lantern-texts.ts#LangStore
   < src/main/lantern-types.ts#LanternAdr
@@ -433,7 +435,21 @@ src/main/lantern-prdiff.ts . service 847a3f0f9554
   < src/shared/code-highlighting.ts
   = src/main/lantern-local.ts
 
-src/main/lantern-prfile.ts . service 0dba1674df27
+src/main/lantern-prentries.ts . service cb473db8af88
+#feature pull-requests
+  = src/main/filecontent.ts#isEscaping
+  = src/main/lantern-adr.ts#readAdrs
+  = src/main/lantern-adr.ts#buildAdrs
+  = src/main/lantern-platforms.ts
+  = src/main/lantern-revision.ts#revisionTree
+  = src/main/lantern-revision.ts#tablesAt
+  = src/main/lantern-sections.ts#readSections
+  = src/main/lantern-sections.ts#buildSections
+  = src/main/lantern-texts.ts#LangStore
+  < src/main/lantern-types.ts#LanternPrEntries
+  < src/shared/lantern-kinds.ts#SECTIONS_DIR
+
+src/main/lantern-prfile.ts . service dd63651300b6
 #feature pull-requests
   = src/main/filecontent.ts
   = src/main/lantern-git.ts
@@ -446,8 +462,12 @@ src/main/lantern-prfile.ts . service 0dba1674df27
   < src/shared/code-highlighting.ts
   = src/main/lantern-local.ts
 
-src/main/lantern-proverlay.ts . service 0442b90dfd9c
+src/main/lantern-proverlay.ts . service df34dcbb4d1d
 #feature pull-requests
+  = src/main/lantern-prentries.ts#loadPrEntries
+  = src/main/lantern-revision.ts#showAt
+  = src/main/lantern-pr-parse.ts#parsePrRecord
+  = src/main/lantern-pr-revisions.ts#resolvePrRevisions
   = src/main/lantern-batch.ts
   = src/main/lantern-git.ts
   = src/main/lantern-nodes.ts
@@ -470,11 +490,19 @@ src/main/lantern-prs.ts . service 55050535ea57
   < src/main/lantern-pr-revisions.ts#PrRevisions
   < src/main/lantern-types.ts
 
+src/main/lantern-revision.ts . util 75540e2776d3
+#feature pull-requests
+  = src/main/lantern-batch.ts
+  = src/main/lantern-git.ts
+  = src/main/lantern-texts.ts#parseLangFile
+
 src/main/lantern-run-gate.ts . service 64842994cbf5
 #feature agent-runs
 
-src/main/lantern-sections.ts . service e5cf3be85673
+src/main/lantern-sections.ts . service 21e7e5d03fef
 #feature lantern-sections
+  = src/main/lantern-batch.ts
+  < src/main/lantern-revision.ts#TextTree
   = src/main/lantern-parse.ts
   < src/main/lantern-texts.ts
   < src/main/lantern-types.ts
@@ -486,22 +514,24 @@ src/main/lantern-stamp.ts . service 1fff989778cd
   < src/main/lantern-host-status.ts
   < src/shared/project-data.ts
 
-src/main/lantern-texts.ts . service 18029fc1c004
+src/main/lantern-texts.ts . service e8a53f8371d1
 #feature file-graph
   = src/main/lantern-batch.ts
   < src/main/lantern-cache.ts
   = src/main/lantern-parse.ts
   < src/main/lantern-types.ts
 
-src/main/lantern-types.ts . model 45d30a58f232
+src/main/lantern-types.ts . model 99b40ff36dee
 #feature file-graph
   < src/main/lantern-plan-view-types.ts#LanternPlanView
   < src/shared/lantern-kinds.ts#AdrAction
   < src/shared/lantern-plan-fix.ts#LanternBrokenPlan
 
-src/main/lantern.ts . service 28590abd13c5
+src/main/lantern.ts . service d58685c953c9
 #feature file-graph
-  = src/main/lantern-adr.ts#loadAdrs
+  = src/main/lantern-adr.ts#readAdrs
+  = src/main/lantern-adr.ts#buildAdrs
+  = src/main/lantern-revision.ts#diskTree
   = src/main/lantern-batch.ts
   = src/main/lantern-cache.ts
   = src/main/lantern-enumerate.ts

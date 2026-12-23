@@ -1,7 +1,7 @@
 lantern 1
 # src/renderer/lib/lanternsections
 
-src/renderer/lib/lanternsections/adr.ts . component ce05882fac2c
+src/renderer/lib/lanternsections/adr.ts . component f70eecbc3f72
 #feature lantern-sections
   < src/main/lantern-types.ts#LanternAdr
   < src/renderer/lib/lanternctx.ts#textHtml
@@ -13,14 +13,15 @@ src/renderer/lib/lanternsections/adr.ts . component ce05882fac2c
   < src/shared/lang/messages.ts#msg
   < src/shared/lantern-kinds.ts#ADR_KIND
   < src/shared/lantern-kinds.ts#ADR_STATUS
-src/renderer/lib/lanternsections/common.ts . component c9a152bf85a8
+src/renderer/lib/lanternsections/common.ts . component 9f9b86638b49
 #feature lantern-sections
+  < src/shared/local-review.ts#isLocalId
   < src/main/lantern-types.ts#LanternCite
   < src/renderer/lib/lanternctx.ts#textHtml
   < src/renderer/lib/lanternctx.ts#codeButton
   < src/shared/lang/messages.ts#msg
   < src/shared/lang/messages.ts#msgCount
-src/renderer/lib/lanternsections/controller.ts . hook d9c063b432cc
+src/renderer/lib/lanternsections/controller.ts . hook 825cd2199528
 #feature lantern-sections
   < src/main/lantern-types.ts#LanternMap
   < src/renderer/lib/lanternsections/db.ts#applyDbFilters
@@ -46,7 +47,7 @@ src/renderer/lib/lanternsections/decision-bands.ts . component 397b5ac4d359
   < src/shared/lantern-kinds.ts#ADR_KIND
   < src/shared/lantern-kinds.ts#PRIMITIVE_IMPORTANCE
   < src/shared/lantern-kinds.ts#PRIMITIVE_KIND
-src/renderer/lib/lanternsections/decision-entry.ts . schema f645ddb506e1
+src/renderer/lib/lanternsections/decision-entry.ts . schema c0c95c21bf73
 #feature lantern-sections
   < src/main/lantern-types.ts#LanternCite
   < src/shared/lantern-kinds.ts#DecisionKind
@@ -63,7 +64,7 @@ src/renderer/lib/lanternsections/facts.ts . component 08cfa97360a5
 #feature lantern-sections
   < src/main/lantern-types.ts#FactsSection
   < src/renderer/lib/lanternsections/common.ts#noteHtml
-src/renderer/lib/lanternsections/primitives.ts . component e8dd7e87c150
+src/renderer/lib/lanternsections/primitives.ts . component e47374eefa94
 #feature lantern-sections
   < src/main/lantern-types.ts#PrimitivesSection
   < src/renderer/lib/lanternctx.ts#textHtml
@@ -80,11 +81,12 @@ src/renderer/lib/lanternsections/rbac.ts . component 2f03eb91f60f
   < src/main/lantern-types.ts#RbacSection
   < src/renderer/lib/lanternsections/common.ts#noteHtml
   < src/renderer/lib/lanternsections/common.ts#citesHtml
-src/renderer/lib/lanternsections/registry.ts . component 235e81cb6af0
+src/renderer/lib/lanternsections/registry.ts . component bf851f3ffe49
 #feature lantern-sections
   < src/main/lantern-types.ts#LanternSection
   < src/renderer/lib/lanternscope.ts#platformLabel
   < src/renderer/lib/lanternsections/common.ts#fieldText
+  < src/renderer/lib/lanternsections/common.ts#CiteCtx
   < src/renderer/lib/lanternsections/db.ts#dbRenderer
   < src/renderer/lib/lanternsections/facts.ts#factsRenderer
   < src/renderer/lib/lanternsections/primitives.ts#primitiveGroups
