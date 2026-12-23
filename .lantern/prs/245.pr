@@ -1,0 +1,109 @@
+lantern-pr 1
+# 245
+#title feat: give Codex the primitives and ADR skills
+#url https://github.com/MobileReality/lantern/pull/245
+#branch feat/codex-primitives-adr
+#base main
+#opened 2026-12-23
+#head 158037ce24f1f28247ac1c17ffd9fe68a622ee2d
+#describe what An agent working through Codex gets the primitives and decision-record skills and is told when to use them.
+#describe what The pre-run check warns, and does not fail, when a Codex project does not have them yet.
+#describe before A Codex install had six skills and its guides did not mention primitives or decisions.
+#describe after A Codex install has eight skills, and the setup, delegate and sync guides say when to use the two new ones.
+#describe verified pnpm typecheck, lint and test, and a dry run with only the eight Codex skills installed.
+#describe verified Codex CLI is not installed on the build machine, so nothing was run inside Codex.
+#primitive used skill-message-catalogue
+~ CHANGELOG.md
+~ CONTRIBUTING.md
+~ docs/architecture.md
+~ docs/installation.md
+~ scripts/install-skills.mjs
+~ scripts/lantern-bundle.mjs
+~ skills/lantern-adr/README.md
+~ skills/lantern-adr/SKILL.md
+~ skills/lantern-delegate/references/codex.md
+~ skills/lantern-delegate/scripts/messages.json
+~ skills/lantern-delegate/scripts/preflight.mjs
+~ skills/lantern-primitives/README.md
+~ skills/lantern-primitives/SKILL.md
+~ skills/lantern-setup/references/codex.md
+~ skills/lantern-sync/references/codex.md
+~ test/bundled-skills-standalone.test.ts
+~ test/install-skills.test.ts
+~ test/lantern-bundle-switched-off.test.ts
+~ test/lantern-bundle.test.ts
+~ test/lantern-delegate-scripts.test.ts
+#order scripts/lantern-bundle.mjs
+#order skills/lantern-delegate/references/codex.md
+#order skills/lantern-setup/references/codex.md
+#order skills/lantern-sync/references/codex.md
+#order skills/lantern-delegate/scripts/preflight.mjs
+#order skills/lantern-delegate/scripts/messages.json
+#order skills/lantern-primitives/SKILL.md
+#order skills/lantern-adr/SKILL.md
+#order scripts/install-skills.mjs
+#order test/bundled-skills-standalone.test.ts
+#order test/lantern-bundle.test.ts
+#order test/lantern-delegate-scripts.test.ts
+#order test/install-skills.test.ts
+#order test/lantern-bundle-switched-off.test.ts
+#order skills/lantern-primitives/README.md
+#order skills/lantern-adr/README.md
+#order CONTRIBUTING.md
+#order docs/architecture.md
+#order docs/installation.md
+#order CHANGELOG.md
+#story Primitives and decisions in a Codex run
+#step actor A person who works through Codex
+#file scripts/lantern-bundle.mjs
+#step action opens or updates their project
+#file scripts/lantern-bundle.mjs
+#file scripts/install-skills.mjs
+#step subject their Codex agent
+#file skills/lantern-delegate/references/codex.md
+#file skills/lantern-setup/references/codex.md
+#file skills/lantern-sync/references/codex.md
+#below interaction The agent looks up and records primitives and decisions
+#file skills/lantern-delegate/references/codex.md
+#file skills/lantern-sync/references/codex.md
+#file test/bundled-skills-standalone.test.ts
+#below consequence Codex had no rules for primitives or decisions => Codex gets the same two skills as Claude
+#file scripts/lantern-bundle.mjs
+#file test/lantern-bundle.test.ts
+#below consequence A missing skill went unnoticed => The pre-run check warns and names the fix
+#file skills/lantern-delegate/scripts/preflight.mjs
+#file test/lantern-delegate-scripts.test.ts
+#guide Codex now gets the primitives and decision-record skills and is told when to use them.
+#risk low Two names join an install list, the pre-run check only warns, and the rest is guidance text and tests.
+#gstep careful Codex installs the two skills
+#gwhy Everything else assumes the skills are in the project.
+#ghunk scripts/lantern-bundle.mjs
+#ghunk scripts/install-skills.mjs
+#gstep careful Codex is told when to use them
+#gwhy These guides set what an unattended Codex agent may write, so authority limits matter here.
+#ghunk skills/lantern-setup/references/codex.md
+#ghunk skills/lantern-delegate/references/codex.md
+#ghunk skills/lantern-sync/references/codex.md
+#gstep skim The skills no longer assume Claude
+#gwhy The same files now serve both assistants, so instruction file and tool names must fit either.
+#ghunk skills/lantern-primitives/SKILL.md
+#ghunk skills/lantern-adr/SKILL.md
+#ghunk skills/lantern-primitives/README.md
+#ghunk skills/lantern-adr/README.md
+#gstep careful A missing skill only warns
+#gwhy Failing would block projects whose skills Lantern has not updated yet.
+#ghunk skills/lantern-delegate/scripts/preflight.mjs
+#ghunk skills/lantern-delegate/scripts/messages.json
+#gstep skim Tests for the Codex set
+#gwhy They keep the guides from naming files or skills Codex does not get.
+#ghunk test/bundled-skills-standalone.test.ts
+#ghunk test/lantern-bundle.test.ts
+#ghunk test/lantern-delegate-scripts.test.ts
+#ghunk test/install-skills.test.ts
+#ghunk test/lantern-bundle-switched-off.test.ts
+#gstep skim Docs list the new set
+#gwhy The stated skill list had gone stale.
+#ghunk CONTRIBUTING.md
+#ghunk docs/architecture.md
+#ghunk docs/installation.md
+#ghunk CHANGELOG.md

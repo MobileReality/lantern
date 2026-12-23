@@ -1,0 +1,69 @@
+lantern-facts 1
+# 245
+#title feat: give Codex the primitives and ADR skills
+#url https://github.com/MobileReality/lantern/pull/245
+#branch feat/codex-primitives-adr
+#base 0921eab375abf837c3c75b317c855be777a4797c
+#head 158037ce24f1f28247ac1c17ffd9fe68a622ee2d
+#purpose An agent working through Codex gets the primitives and decision-record skills and is told when to use them.
+
+fact ~ codex.installs config domain ticket skills
+#say A Codex project gets the primitives and decision-record skills, the same files Claude gets, on its next open or install.
+#was A Codex project got neither skill.
+#why The user decided both assistants use the same skill files.
+@ scripts/lantern-bundle.mjs#PROVIDERS
+@ scripts/install-skills.mjs#USAGE
+@test test/lantern-bundle.test.ts
+@test test/install-skills.test.ts
+@test test/lantern-bundle-switched-off.test.ts
+@doc docs/installation.md
+@doc docs/architecture.md
+@doc CONTRIBUTING.md
+@doc CHANGELOG.md
+
+fact + preflight.warns errors compat agent skills
+#say The pre-run check for Codex warns and stays green when the two skills are missing, and says how to install them.
+#why A project whose skills were not updated yet must still be able to delegate.
+@ skills/lantern-delegate/scripts/preflight.mjs#checkSkills
+@ skills/lantern-delegate/scripts/messages.json#codexSkillsMissing
+@test test/lantern-delegate-scripts.test.ts
+
+fact ~ preflight.remedy errors domain agent skills
+#say A missing required skill on Codex names the Codex install command.
+#was The message named the install command without the Codex option.
+#why The old command installed the Claude set and would not fix a Codex project.
+@ skills/lantern-delegate/scripts/preflight.mjs#providerFlag
+@test test/lantern-delegate-scripts.test.ts
+
+fact + guide.import rules safety ticket skills
+#say On setup or refresh Codex imports old primitive and decision documents, except in a run Lantern started.
+#why An unattended app run may only write the map.
+@ skills/lantern-setup/references/codex.md
+@test test/bundled-skills-standalone.test.ts
+
+fact + guide.delegate rules domain ticket skills
+#say On a mapped project a Codex run looks up what covers its files, registers shared capabilities and has the reviewer check both.
+#why Codex should follow the same duties Claude already has.
+@ skills/lantern-delegate/references/codex.md
+@test test/bundled-skills-standalone.test.ts
+
+fact + guide.record rules domain ticket skills
+#say The Codex record of a change names the primitives and decisions it used, added or replaced.
+#why The person reviewing must see them in the pull request or local record.
+@ skills/lantern-sync/references/codex.md
+@test test/bundled-skills-standalone.test.ts
+
+fact ~ skills.neutral rules domain ticket skills
+#say The two skills read correctly for either assistant: any instruction file, either editing tool, and the model check of that assistant.
+#was The skills assumed Claude instruction files and tools.
+#why One set of files serves both.
+@ skills/lantern-primitives/SKILL.md
+@ skills/lantern-adr/SKILL.md
+@doc skills/lantern-primitives/README.md
+@doc skills/lantern-adr/README.md
+@test test/bundled-skills-standalone.test.ts
+
+ceremony readmes
+#say The two skill notes state they are bundled for both assistants.
+@ skills/lantern-primitives/README.md
+@ skills/lantern-adr/README.md
