@@ -1,14 +1,15 @@
 lantern 1
 # skills/lantern-adr
 
-skills/lantern-adr/README.md . skill e807353c5eee
+skills/lantern-adr/README.md . skill c4be17a2320d
 #feature map-setup
   @ skills/lantern-setup/references/adr-format.md
   @ skills/lantern-setup/scripts/decisions.mjs
 
-skills/lantern-adr/SKILL.md . skill 93641427cf8e
+skills/lantern-adr/SKILL.md . skill c04276d9f96e
 #feature map-setup
   @ skills/lantern-setup/references/adr-format.md
   @ skills/lantern-setup/scripts/decisions.mjs
   @ skills/lantern-setup/scripts/lang.mjs
+  @ skills/lantern-setup/scripts/legacy-decisions.mjs
   @ skills/lantern-setup/scripts/validate.mjs

@@ -3,8 +3,10 @@ lantern 1
 
 skills/lantern-sync/references/authority.md . skill 5d18cd3c2b2b
 #feature map-sync
-skills/lantern-sync/references/codex.md . skill 472311bbf1e3
+skills/lantern-sync/references/codex.md . skill 800feef3bdaf
 #feature map-sync
+  @ skills/lantern-adr/SKILL.md
+  @ skills/lantern-primitives/SKILL.md
   @ skills/lantern-setup/references/codex.md
   @ skills/lantern-setup/scripts/plan.mjs
   @ skills/lantern-setup/scripts/validate.mjs
