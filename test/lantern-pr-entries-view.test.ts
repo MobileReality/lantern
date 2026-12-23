@@ -202,13 +202,48 @@ describe('entries of a pull request that the checked-out map does not have', () 
   });
 
   it('give way to the disk version once a map update brings the open entry in', async () => {
-    const { root, view, map } = await open();
+    let newer = true;
+    const readPrOverlay = async (id: string) => overlayWith(id, entriesOf({ newer }));
+    const { root, view, map } = await open({ opts: { readPrOverlay } });
     show(side(root));
     openButton(side(root), 'new-one').click();
     view.update({ ...map });
+    await settle();
     expect(entry(root, 'prim:primitives:new-one').querySelector('.dx-from')).not.toBeNull();
+    newer = false;
     view.update({ ...map, sections: [section([...DISK.primitives, prim('new-one', 'new text', { replaces: 'the old way' })])] });
+    await settle();
     expect(entry(root, 'prim:primitives:new-one').querySelector('.dx-from')).toBeNull();
+  });
+
+  it('keep the open entry on the pull request version across a map update', async () => {
+    const { root, view, map } = await open();
+    show(side(root));
+    openButton(side(root), 'old-adr').click();
+    view.update({ ...map });
+    await settle();
+    expect(entry(root, 'adr:old-adr').querySelector('.dx-status')?.textContent).toBe('superseded');
+    expect(entry(root, 'adr:old-adr').querySelector('.dx-from')).not.toBeNull();
+  });
+
+  it('follow a new tip of the pull request while the entry is open', async () => {
+    let text = 'new text';
+    const readPrOverlay = async (id: string) => overlayWith(id, entriesOf({ sections: [section([prim('new-one', text)])] }));
+    const { root, view, map } = await open({ opts: { readPrOverlay } });
+    show(side(root));
+    openButton(side(root), 'new-one').click();
+    text = 'newer text';
+    view.update({ ...map, prs: map.prs.map((p) => ({ ...p, tip: 'next' })) });
+    await settle();
+    expect(entry(root, 'prim:primitives:new-one').textContent).toContain('newer text');
+  });
+
+  it('take the entry away once the pull request is no longer selected', async () => {
+    const { root } = await open();
+    show(side(root));
+    openButton(side(root), 'new-one').click();
+    (root.querySelector('[data-pr-back]') as HTMLElement).click();
+    expect(entry(root, 'prim:primitives:new-one')).toBeNull();
   });
 
   it('are read again when the map is updated while a read is still running', async () => {

@@ -82,8 +82,9 @@ async function recordsPr(root: string, revision: string, pr: LanternPr) {
 
 // A record's head is the last commit outside .lantern, so without a merge commit the entries are only in a commit that already holds the record.
 async function recordRevision(root: string, pr: LanternPr, load: PrLoadDetailed) {
-  const tips = [`${REMOTE_PREFIX}${pr.branch}`, ...(load.baseTips.get(pr.base) ?? []).map((tip) => tip.sha), 'HEAD'];
-  for (const tip of tips) {
+  const own = await branchTip(root, pr);
+  if (own && (await recordsPr(root, own, pr))) return own;
+  for (const tip of [...(load.baseTips.get(pr.base) ?? []).map((base) => base.sha), 'HEAD']) {
     const res = await git(root, ['log', '-1', '--format=%H', tip, '--', `${PR_DIR}/${pr.id}.pr`]);
     const commit = res.ok ? res.stdout.trim() : '';
     if (commit && (await recordsPr(root, commit, pr))) return commit;
@@ -121,7 +122,10 @@ async function loadPrOverlay(project: unknown, prId: unknown, lang?: string): Pr
     if (cached) return cached;
     const overlay = emptyOverlay(prId, revision);
     if (open) await addNodes(root, pr, revision, lang, overlay);
-    if (named) overlay.entries = { ...(await loadPrEntries(root, pr, revision, lang, overlay.warnings)), newer };
+    if (named) {
+      const files = load ? ((await resolvePrRevisions(root, pr, load))?.branch ?? '') : revision;
+      overlay.entries = { ...(await loadPrEntries(root, pr, { entries: revision, files }, lang, overlay.warnings)), newer };
+    }
     remember(key, overlay);
     return overlay;
   } catch (e) {

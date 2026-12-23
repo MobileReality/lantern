@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { loadGraph } from '../src/main/lantern';
 import { hostStatus } from '../src/main/lantern-host-status';
+import { readPrFile } from '../src/main/lantern-prfile';
 import { loadPrOverlay } from '../src/main/lantern-proverlay';
 import { compareId } from '../src/shared/local-review';
 import { branchOff, commitFile, commitRecord, git, makeWorld, makeWorldFrom, mergeNoFf, prRecord, squashMerge, write } from './helpers/git-repo';
@@ -212,6 +213,58 @@ describe('a pull request merged without a merge commit', () => {
     expect(behind.entries?.newer).toBe(true);
     expect(primitiveOf(behind, 'new-one')?.text).toBe('new text');
     expect(primitiveOf(behind, 'old-one')?.text).toBe('expanded text');
+  });
+});
+
+describe('a map edit on the branch after its record', () => {
+  it.each([
+    ['squashed', (root: string) => squashMerge(root, 'feat/entries', 9)],
+    ['fast-forwarded', (root: string) => git(root, ['checkout', '-q', 'main']) && git(root, ['merge', '-q', '--ff-only', 'feat/entries'])],
+  ])('%s: shows the text the branch ended with', async (_name, merge) => {
+    baseEntries();
+    const { project } = world;
+    openBranch(9, 'feat/entries');
+    const old = git(project, ['rev-parse', 'main']);
+    git(project, ['checkout', '-q', 'feat/entries']);
+    commitFile(project, `${EN}/sections/primitives.json`, texts({ 'group core': 'Core rules', 'prim new-one': 'final text' }), 'exact texts');
+    git(project, ['push', '-q', 'origin', 'feat/entries']);
+    git(project, ['checkout', '-q', 'main']);
+    const apply = hostStatus.apply;
+    vi.spyOn(hostStatus, 'apply').mockImplementation((root, prs) => ({ ...apply(root, prs), prs: prs.map((p) => ({ ...p, state: 'merged' as const })) }));
+    await loadGraph(project);
+    merge(project);
+    git(project, ['push', '-q', 'origin', 'main']);
+    git(project, ['checkout', '-q', '-b', 'elsewhere', old]);
+    const ov = await loadPrOverlay(project, '9');
+    expect(primitiveOf(ov, 'new-one')?.text).toBe('final text');
+  });
+});
+
+describe('the citations of a pull request whose commits are only partly here', () => {
+  it('are inactive when the file reader cannot read the pull request', async () => {
+    baseEntries();
+    const { project } = world;
+    openBranch(9, 'feat/entries');
+    squashMerge(project, 'feat/entries', 9);
+    git(project, ['push', '-q', 'origin', 'main']);
+    const apply = hostStatus.apply;
+    vi.spyOn(hostStatus, 'apply').mockImplementation((root, prs) => ({ ...apply(root, prs), prs: prs.map((p) => ({ ...p, state: 'merged' as const, head: p.head })) }));
+    const fresh = `${world.dir}/fresh`;
+    git(world.dir, ['clone', '-q', '--single-branch', '--branch', 'main', `file://${world.dir}/origin.git`, fresh]);
+    const ov = await loadPrOverlay(fresh, '9');
+    expect(primitiveOf(ov, 'new-one')?.cites.map((c) => c.mapped)).toEqual([false, false]);
+    expect((await readPrFile(fresh, '9', 'src/new.ts')).ok).toBe(false);
+  });
+});
+
+describe('a project in a subfolder of the repository', () => {
+  it('reads a file of the pull request', async () => {
+    const { project } = world;
+    branchOff(project, 'feat/sub');
+    const head = commitFile(project, 'app/src/x.ts', 'export const x = 1;\n', 'work');
+    commitFile(project, 'app/.lantern/prs/9.pr', prRecord({ id: 9, branch: 'feat/sub', head, files: ['+ src/x.ts'] }), 'record');
+    git(project, ['push', '-q', 'origin', 'feat/sub']);
+    expect(await readPrFile(`${project}/app`, '9', 'src/x.ts')).toMatchObject({ ok: true, text: 'export const x = 1;\n' });
   });
 });
 

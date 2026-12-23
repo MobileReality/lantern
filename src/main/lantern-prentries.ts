@@ -25,7 +25,12 @@ async function featureIdsAt(root: string, revision: string, adrs: ParsedAdr[], w
   return new Set(parseFeatures((await showAt(root, revision, FEATURES_FILE)) ?? '', warnings).keys());
 }
 
-async function loadPrEntries(root: string, pr: LanternPr, revision: string, lang: string | undefined, warnings: string[]): Promise<Omit<LanternPrEntries, 'newer'>> {
+interface PrEntryRevisions {
+  entries: string;
+  files: string;
+}
+
+async function loadPrEntries(root: string, pr: LanternPr, { entries: revision, files: fileRevision }: PrEntryRevisions, lang: string | undefined, warnings: string[]): Promise<Omit<LanternPrEntries, 'newer'>> {
   const ids = new Set((pr.primitives ?? []).map((ref) => ref.id));
   const slugs = new Set((pr.adrs ?? []).map((ref) => ref.slug));
   const tree = await revisionTree(root, revision, [...(ids.size ? [SECTIONS_DIR] : []), ...(slugs.size ? [ADR_DIR] : [])]);
@@ -40,7 +45,7 @@ async function loadPrEntries(root: string, pr: LanternPr, revision: string, lang
   const store = LangStore.of(primary, code, primaryTables, codeTables);
 
   const cited = [...sections.flatMap((s) => s.items.flatMap((i) => i.cites)), ...read.adrs.flatMap((a) => a.cites)];
-  const present = new Set(await pathsAt(root, revision, [...new Set(cited.map((c) => c.path))].filter((rel) => !isEscaping(rel))));
+  const present = new Set(fileRevision ? await pathsAt(root, fileRevision, [...new Set(cited.map((c) => c.path))].filter((rel) => !isEscaping(rel))) : []);
   const rules = await loadPlatformRules(root, warnings);
   const built = buildSections(sections, store, present, rules.length >= 2 ? rules.map((r) => r.id) : null, warnings);
   const adrs = buildAdrs(read.adrs, new Set(read.slugs), store, present, await featureIdsAt(root, revision, read.adrs, warnings), warnings);

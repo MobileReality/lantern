@@ -362,10 +362,18 @@ function mountLanternView(root: HTMLElement, initial: LanternMap, opts: ViewOpti
     return pr.primitives?.length || pr.adrs?.length ? decisionListItems(pr, entriesOf(pr)) : [];
   }
 
+  function lender(key: string, id: string | undefined) {
+    return () => {
+      const pr = currentPr();
+      if (!pr || pr.id !== id) return null;
+      const at = overlayKey(pr, source.language.code);
+      if (at && !overlays.has(at)) return undefined;
+      return entriesOf(pr).find((e) => e.key === key && e.from) ?? null;
+    };
+  }
+
   function openDecision(key: string, from: HTMLElement) {
-    const pr = currentPr();
-    const lent = pr && entriesOf(pr).find((e) => e.key === key && e.from);
-    sections.openDecision(key, decisionReturn(root, from), lent);
+    sections.openDecision(key, decisionReturn(root, from), lender(key, currentPr()?.id));
   }
 
   function openRevision(pr: string, path: string, symbol: string) {

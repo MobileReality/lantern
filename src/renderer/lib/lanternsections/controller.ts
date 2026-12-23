@@ -28,7 +28,7 @@ interface SectionsHost {
 interface SectionsController {
   sync(data: LanternMap, platform: string): void;
   close(): void;
-  openDecision(key: string, back?: () => void, lent?: DecisionEntry): void;
+  openDecision(key: string, back?: () => void, lend?: () => DecisionEntry | null | undefined): void;
 }
 
 function mountSections(host: SectionsHost, remembered: string): SectionsController {
@@ -39,6 +39,7 @@ function mountSections(host: SectionsHost, remembered: string): SectionsControll
   let shown: string | null = null;
   let lentPlatform: string | null = null;
   let lentEntry: DecisionEntry | null = null;
+  let lending: (() => DecisionEntry | null | undefined) | null = null;
   let returnToOpener: (() => void) | null = null;
   let listening = false;
   const dbFilters = new Map<string, DbFilterState>();
@@ -60,6 +61,7 @@ function mountSections(host: SectionsHost, remembered: string): SectionsControll
   function forgetOpening() {
     lentPlatform = null;
     lentEntry = null;
+    lending = null;
     returnToOpener = null;
   }
 
@@ -323,18 +325,21 @@ function mountSections(host: SectionsHost, remembered: string): SectionsControll
       data = next;
       if (nextPlatform !== platform) lentPlatform = null;
       platform = nextPlatform;
-      if (lentEntry && decisionsIn(next, '', new Set()).some((e) => e.key === lentEntry?.key && e.line === lentEntry.line)) lentEntry = null;
+      const again = lending?.();
+      if (again !== undefined) lentEntry = again;
       render();
     },
     close: () => setOpen(null),
-    openDecision(key, back, lent) {
+    openDecision(key, back, lend) {
       if (!data) return;
+      const lent = lend?.() ?? null;
       const holder = lent ? platform : platformHolding(data, key);
       if (holder === undefined) return;
       const opens = open !== DECISIONS_PANEL.id;
       open = DECISIONS_PANEL.id;
       lentPlatform = holder === platform ? null : holder;
-      lentEntry = lent ?? null;
+      lentEntry = lent;
+      lending = lent ? (lend ?? null) : null;
       returnToOpener = back ?? null;
       if (opens) host.onChange(open);
       render();
