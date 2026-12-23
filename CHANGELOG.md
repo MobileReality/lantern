@@ -6,10 +6,32 @@ All notable changes to Lantern are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-23
+
 ### Added
 
+- A local comparison of a branch (`lantern <folder> --compare base..head`) shows the Behaviour
+  Ledger from the branch's local record, when that record and its facts are for the branch's latest
+  commit.
+- The primitives and ADRs a pull request adds or changes can be opened, read and copied from its
+  review, whatever branch is checked out.
 - Codex projects get `lantern-primitives` and `lantern-adr` too, and the Codex guides of
   `lantern-setup`, `lantern-delegate` and `lantern-sync` say when to use them.
+
+### Changed
+
+- Review screens name a local comparison by its two sides and call it a comparison. A few labels
+  still say pull request.
+- The Codex guides of `lantern-sync` and `lantern-delegate` say how to write the local record and
+  Ledger facts for a branch with no pull request.
+
+### Fixed
+
+- An unreadable or empty `--compare` value is now reported instead of silently ignored.
+- A comparison that ends in `HEAD` now shows the local record of the branch that is checked out.
+- In a project that is a subfolder of its repository, opening a pull request file no longer says
+  that the file is not in that version.
+- The bundled language server uses a release of `semver` without the known advisory.
 
 ## [0.8.0] - 2026-12-22
 
@@ -364,7 +386,8 @@ All notable changes to Lantern are listed here. The format follows
 - Issue templates and a pull request template.
 - GitHub pull request state in the review view.
 
-[Unreleased]: https://github.com/MobileReality/lantern/compare/v0.8.0...HEAD
+[Unreleased]: https://github.com/MobileReality/lantern/compare/v0.8.1...HEAD
+[0.8.1]: https://github.com/MobileReality/lantern/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/MobileReality/lantern/compare/v0.7.4...v0.8.0
 [0.7.4]: https://github.com/MobileReality/lantern/compare/v0.7.3...v0.7.4
 [0.7.3]: https://github.com/MobileReality/lantern/compare/v0.7.2...v0.7.3
