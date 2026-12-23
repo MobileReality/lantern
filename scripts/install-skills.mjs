@@ -12,7 +12,8 @@ const USAGE = `usage: node scripts/install-skills.mjs <project-dir>
   Copies the bundled skills (lantern-setup, lantern-sync, lantern-delegate, lantern-delegate-complex, the planning skills
   lantern-plan, lantern-plan-impact, lantern-plan-stages, lantern-plan-review, lantern-plan-handoff, the
   skills a delegate works by: lantern-commit, lantern-local-loop, lantern-no-comments, lantern-code-reviewer, and the
-  default integration skills lantern-jira, lantern-bitbucket, lantern-github) into <project-dir>/.claude/skills/ and the lantern-delegate
+  default integration skills lantern-jira, lantern-bitbucket, lantern-github, and lantern-primitives and lantern-adr)
+  into <project-dir>/.claude/skills/ and the lantern-delegate
   and lantern-delegate-complex agent types (the Opus and Fable delegates and reviewer-complex) into <project-dir>/.claude/agents/ (the Lantern app does the same when a project
   is opened in it). In a git project where git does not ignore them, their paths are first added to
   the repo-local .git/info/exclude (never .gitignore, never duplicated). A directory outside any git
@@ -23,7 +24,8 @@ const USAGE = `usage: node scripts/install-skills.mjs <project-dir>
   A marked copy is refreshed when the bundle changes; delete its marker to pin it.
   A bundled skill the user switched off in the Skills window for every role that lists it is not installed, and a marked copy of it already in the project is removed
   ("skipped" / "removed" lines); switching it back on installs it on the next run.
-  --provider codex installs the three Lantern skills and the three integration skills into <project-dir>/.agents/skills/ instead (no agent types).
+  --provider codex installs lantern-setup, lantern-sync, lantern-delegate, lantern-jira, lantern-bitbucket, lantern-github,
+  lantern-primitives and lantern-adr into <project-dir>/.agents/skills/ instead (no agent types).
   The last line reports whether the optional RTK tool is on this machine (read only; nothing is installed or written for it).`;
 
 const SKILL_NOTES = {
