@@ -2189,7 +2189,7 @@ test/notifycard.test.ts . test c16cef4225d0
   = src/main/notifycard.ts
   = src/main/projectroot.ts
 
-test/one-shot.test.ts . test 1ca4df21ebf9
+test/one-shot.test.ts . test dc60307c0b24
 #feature pull-requests
   = src/main/one-shot.ts
   = test/helpers/fake-claude.ts
