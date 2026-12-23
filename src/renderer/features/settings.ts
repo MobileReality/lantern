@@ -6,7 +6,7 @@ import { onSettingsChanged, settingsSnapshot } from '../lib/settings-state';
 import { el } from '../lib/util';
 import { trapTab } from '@renderer/lib/modal-focus';
 import CLOSE_ICON from '@renderer/assets/icons/close.svg';
-import { registerCommand } from '../commands';
+import { registerCommand, runCommand } from '../commands';
 import type { SettingKey, SettingsUpdateResult } from '../../shared/settings-registry';
 import { type NotificationTimbre, SOUND_SETTING_FOR_KIND } from '../../shared/settings-notifications';
 import { playSound, type SoundKind } from '../lib/notification-sound';
@@ -22,7 +22,7 @@ function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
-async function saveSetting(key: SettingKey, value: unknown, status: HTMLElement): Promise<void> {
+export async function saveSetting(key: SettingKey, value: unknown, status: HTMLElement): Promise<void> {
   const result = await window.ccmws
     .settingsUpdate(key, value)
     .catch((error: unknown): SettingsUpdateResult => ({ ok: false, error: errorMessage(error) }));
@@ -49,43 +49,44 @@ export function closeModals(): boolean {
   return !document.querySelector(OPEN_MODAL);
 }
 
-function openSettings(opener: Element | null): void {
-  const modal = el('div', 'modal st-modal');
+export interface DialogSpec {
+  className: string;
+  titleId: string;
+  title: string;
+  closeLabel: string;
+}
+
+export interface DialogContent {
+  dispose(): void;
+  keepsEscape?(): boolean;
+}
+
+export function openDialog(spec: DialogSpec, opener: Element | null, mount: (host: HTMLElement, status: HTMLElement) => DialogContent): void {
+  const modal = el('div', `modal ${spec.className}`);
   modal.setAttribute('role', 'dialog');
   modal.setAttribute('aria-modal', 'true');
-  modal.setAttribute('aria-labelledby', TITLE_ID);
+  modal.setAttribute('aria-labelledby', spec.titleId);
   const card = el('div', 'modal-card st-card');
   const head = el('div', 'modal-head');
-  const title = el('span', 'modal-title', 'Settings');
-  title.id = TITLE_ID;
+  const title = el('span', 'modal-title', spec.title);
+  title.id = spec.titleId;
   const status = el('p', 'st-status');
   status.setAttribute('role', 'status');
   const close = el('button', 'modal-close');
   close.type = 'button';
   close.dataset.tip = 'Close (Esc)';
-  close.setAttribute('aria-label', 'Close settings');
+  close.setAttribute('aria-label', spec.closeLabel);
   close.innerHTML = CLOSE_ICON;
   head.append(title, status, close);
   const host = el('div', 'st-host');
   card.append(head, host);
   modal.append(card);
   document.body.append(modal);
-
-  const editor = mountSettingsEditor(host, settingsSnapshot(), {
-    update: (key, value) => saveSetting(key, value, status),
-    openFile: () => void openSettingsFile(status),
-    preview: (key, value) => {
-      const kind = SOUND_FOR_SETTING.get(key);
-      if (kind) playSound(kind, value as NotificationTimbre, settingsSnapshot().values['notifications.volume'] / 100);
-    },
-    panels: [cliPanel, rtkPanel, recordPanel],
-  });
-  const unsubscribe = onSettingsChanged(() => editor.refresh(settingsSnapshot()));
+  const content = mount(host, status);
 
   function dismiss(): void {
     window.removeEventListener('keydown', onKey, true);
-    unsubscribe();
-    focusActiveSearch = null;
+    content.dispose();
     modal.remove();
     if (opener instanceof HTMLElement && opener.isConnected) opener.focus();
   }
@@ -93,19 +94,41 @@ function openSettings(opener: Element | null): void {
     const owner = e.target instanceof Element ? e.target.closest('.modal') : null;
     if (owner && owner !== modal) return;
     if (e.key === 'Tab') return trapTab(e, modal);
-    if (e.key !== 'Escape' || isClearingSearch(e.target) || isRevertingEdit(e.target)) return;
+    if (e.key !== 'Escape' || isClearingSearch(e.target) || isRevertingEdit(e.target) || content.keepsEscape?.()) return;
     e.preventDefault();
     e.stopImmediatePropagation();
     dismiss();
   }
 
-  focusActiveSearch = () => editor.focusSearch();
   window.addEventListener('keydown', onKey, true);
   close.addEventListener('click', dismiss);
   modal.addEventListener('click', (e) => {
     if (e.target === modal) dismiss();
   });
-  editor.focusSearch();
+}
+
+function openSettings(opener: Element | null): void {
+  openDialog({ className: 'st-modal', titleId: TITLE_ID, title: 'Settings', closeLabel: 'Close settings' }, opener, (host, status) => {
+    const editor = mountSettingsEditor(host, settingsSnapshot(), {
+      update: (key, value) => saveSetting(key, value, status),
+      openFile: () => void openSettingsFile(status),
+      openKeymap: () => runCommand('settings.keymap'),
+      preview: (key, value) => {
+        const kind = SOUND_FOR_SETTING.get(key);
+        if (kind) playSound(kind, value as NotificationTimbre, settingsSnapshot().values['notifications.volume'] / 100);
+      },
+      panels: [cliPanel, rtkPanel, recordPanel],
+    });
+    const unsubscribe = onSettingsChanged(() => editor.refresh(settingsSnapshot()));
+    focusActiveSearch = () => editor.focusSearch();
+    editor.focusSearch();
+    return {
+      dispose() {
+        unsubscribe();
+        focusActiveSearch = null;
+      },
+    };
+  });
 }
 
 function showSettings(opener: Element | null): void {

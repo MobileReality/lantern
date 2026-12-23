@@ -37,6 +37,15 @@ src/renderer/features/editor-tab.ts . service 7356a388d6b0
   = src/renderer/features/load-screen.ts
   = src/renderer/lib/editorload.ts
 
+src/renderer/features/keymap.ts . component 7a89a4cb104d
+#feature commands-keymap
+  = src/renderer/lib/keymap-editor.ts#mountKeymapEditor
+  < src/renderer/lib/settings-state.ts
+  < src/renderer/lib/util.ts#currentPlatform
+  = src/renderer/commands/index.ts#registerCommand
+  = src/renderer/features/settings.ts
+  = src/preload/workspace.ts#keymapRecord
+
 src/renderer/features/lantern.ts . component 5cc609d81840
 #feature file-graph
   < src/main/lantern.ts
@@ -114,7 +123,7 @@ src/renderer/features/server-load.ts . component aa84e39c548a
   = src/renderer/features/load-screen.ts
   = src/renderer/lib/editorload.ts
 
-src/renderer/features/settings.ts . component 77e6ed8ad755
+src/renderer/features/settings.ts . component c511bc2839d7
   < src/renderer/features/cli-panel.ts#cliPanel
   < src/renderer/features/record-panel.ts#recordPanel
   < src/renderer/features/rtk-panel.ts#rtkPanel
@@ -127,6 +136,7 @@ src/renderer/features/settings.ts . component 77e6ed8ad755
   = src/renderer/lib/modal-focus.ts#trapTab
   = src/renderer/commands/index.ts#registerCommand
   = src/preload/workspace.ts#settingsOpenFile
+  = src/renderer/commands/index.ts#runCommand
 
 src/renderer/features/skills-extras-step.ts . component 1c9018ac8fe0
 #feature skill-installer

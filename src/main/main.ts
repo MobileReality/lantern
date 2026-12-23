@@ -1012,6 +1012,7 @@ ipcMain.handle(
     typeof arg === 'object' && arg !== null && 'key' in arg && 'value' in arg ? settingsStore.update(arg.key, arg.value) : MALFORMED_SETTINGS_UPDATE,
   ),
 );
+ipcMain.on('keymap:record', fromWorkspace((e, on: unknown) => commandKeys.record(e.sender, on === true)));
 ipcMain.handle(
   'settings:open-file',
   fromWorkspace(() => {

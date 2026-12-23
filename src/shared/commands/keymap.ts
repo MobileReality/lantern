@@ -83,16 +83,58 @@ function inputKey(input: KeyInput): string {
   return key;
 }
 
-export function commandForInput(input: KeyInput, byKey: Keymap['byKey'], platform: PlatformName): CommandId | undefined {
+const MODIFIER_KEYS = ['meta', 'control', 'alt', 'shift', 'altgraph', 'capslock', 'fn'];
+
+export function chordForInput(input: KeyInput, platform: PlatformName): string | undefined {
   if (input.type !== 'keyDown' || input.isAutoRepeat) return undefined;
   const mac = platform === 'mac';
   if (mac ? input.control : input.meta) return undefined;
+  const key = inputKey(input);
+  if (MODIFIER_KEYS.includes(key)) return undefined;
   const parts: string[] = [];
   if (mac ? input.meta : input.control) parts.push('mod');
   if (input.alt) parts.push('alt');
   if (input.shift) parts.push('shift');
-  parts.push(inputKey(input));
-  return byKey.get(parts.join('+'));
+  parts.push(key);
+  return parts.join('+');
+}
+
+export function commandForInput(input: KeyInput, byKey: Keymap['byKey'], platform: PlatformName): CommandId | undefined {
+  const chord = chordForInput(input, platform);
+  return chord === undefined ? undefined : byKey.get(chord);
+}
+
+function defaultKeyFor(command: CommandId): string | undefined {
+  return COMMANDS.find((c) => c.id === command)?.schema.keys;
+}
+
+function withoutCommand(bindings: readonly KeyBinding[], command: CommandId): KeyBinding[] {
+  return bindings.filter((b) => (b.command.startsWith('-') ? b.command.slice(1) : b.command) !== command);
+}
+
+export function withBinding(bindings: readonly KeyBinding[], command: CommandId, key: string): KeyBinding[] {
+  const next = withoutCommand(bindings, command);
+  const fallback = defaultKeyFor(command);
+  if (fallback === key && !next.some((b) => normalizeKey(b.key) === key)) return next;
+  if (fallback && fallback !== key) next.push({ key: fallback, command: `-${command}` });
+  next.push({ key, command });
+  return next;
+}
+
+export function withoutBinding(bindings: readonly KeyBinding[], command: CommandId): KeyBinding[] {
+  const next = withoutCommand(bindings, command);
+  const fallback = defaultKeyFor(command);
+  if (fallback) next.push({ key: fallback, command: `-${command}` });
+  return next;
+}
+
+export function withDefaultBinding(bindings: readonly KeyBinding[], command: CommandId): KeyBinding[] {
+  const fallback = defaultKeyFor(command);
+  return fallback ? withBinding(bindings, command, fallback) : withoutCommand(bindings, command);
+}
+
+export function isCustomized(bindings: readonly KeyBinding[], command: CommandId): boolean {
+  return withoutCommand(bindings, command).length !== bindings.length;
 }
 
 function named(keys: string, labels: ModifierLabels): string[] {
