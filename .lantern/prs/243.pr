@@ -9,7 +9,7 @@ lantern-pr 1
 #describe what A Keyboard shortcuts screen, opened from the command palette, the application menu or the key bindings row in Settings. It lists every command with its shortcut; Change records the next shortcut pressed, Remove unbinds and Reset restores the default.
 #describe before A shortcut could only be changed by writing the keymap.bindings list in settings.json by hand.
 #describe after The screen writes that same list. It refuses the shortcuts the system menus own, says which command lost a key that was taken, and stays read-only while the list in settings.json is invalid.
-#describe verified pnpm run typecheck and pnpm run lint are green. pnpm test: 7975 passed; the update check menu test was fixed afterwards, and one one-shot test fails on untouched main on the same machine. The full suite was not re-run after the fixes and the merge of main.
+#describe verified pnpm run typecheck and pnpm run lint are green. pnpm test on the branch head: 7978 passed, 2 skipped, 1 failed; the failure is a one-shot test that fails the same way on untouched main on that machine. Every CI check on the pull request passed.
 + src/renderer/features/keymap.ts
 + src/renderer/lib/keymap-editor.ts
 + test/keymap-dialog.test.ts
