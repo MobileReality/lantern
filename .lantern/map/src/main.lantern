@@ -66,7 +66,7 @@ src/main/cli-user-port.ts . gateway 616cb65b26f3
   < src/main/cli-user-install.ts#CliPort
   = ext:windows-registry
 
-src/main/cli.ts . service bf77819ee91a
+src/main/cli.ts . service 9d9f0adff2e9
 #feature projects-hub
   < src/main/platform-path.ts#pathFor
   < src/shared/shell-quote.ts#shellQuote
@@ -194,8 +194,12 @@ src/main/lantern-facts-parse.ts . pure 7f81f2bbc62c
 #feature review-screen
   < src/shared/lantern-facts.ts
 
-src/main/lantern-facts.ts . service 68507b3f1804
+src/main/lantern-facts.ts . service 9c324cd3e4f2
 #feature review-screen
+  = src/main/filecontent.ts#regularFileInside
+  = src/main/lantern-local.ts#comparisonRecord
+  = src/main/lantern-pr-parse.ts#branchFactsFileName
+  = src/shared/local-review.ts#isLocalId
   < src/shared/project-data.ts#LANTERN_DIR
   = src/main/lantern-facts-parse.ts#parseFacts
   = src/main/lantern-git.ts#git
@@ -374,7 +378,7 @@ src/main/lantern-pr-cache.ts . service d2cf15f302f8
   = src/main/lantern-git.ts#historyBoundary
   < src/main/lantern-pr-parse.ts#PR_DIR
 
-src/main/lantern-pr-parse.ts . pure 2bb90cbd6eb8
+src/main/lantern-pr-parse.ts . pure b20dfd9d0d5e
 #feature pull-requests
   < src/shared/control-characters.ts#hasControlCharacter
   < src/shared/lantern-kinds.ts#ADR_SLUG
@@ -912,8 +916,9 @@ src/main/window-icon.ts . pure 5d6f89e23e28
 #feature projects-hub
   < src/main/platform-path.ts#pathFor
 
-src/main/windows.ts . service 5b94adb45c50
+src/main/windows.ts . service b1da2155c7f4
 #feature projects-hub
+  = src/shared/lang/messages.ts#msg
   > src/main/bundle.ts#installOnOpen
   > src/main/projects.ts
   < src/main/projectroot.ts#checkoutTop
@@ -925,7 +930,7 @@ src/main/windows.ts . service 5b94adb45c50
 src/main/webview-permissions.ts . service a8d4b567a662
 #feature serve-web
 
-src/main/lantern-local.ts . service 0a3e131b070d
+src/main/lantern-local.ts . service 2ae362f183b0
 #feature pull-requests
   = src/main/filecontent.ts#regularFileInside
   = src/main/lantern-git.ts#git
