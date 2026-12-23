@@ -25,8 +25,8 @@ compare=
 while [ $# -gt 0 ]; do
   case $1 in
     -h | --help) usage; exit 0 ;;
-    --compare) [ $# -ge 2 ] || { usage >&2; exit 2; }; compare=$2; shift ;;
-    --compare=*) compare=${1#--compare=} ;;
+    --compare) [ -n "${2:-}" ] || { usage >&2; exit 2; }; compare=$2; shift ;;
+    --compare=*) compare=${1#--compare=}; [ -n "$compare" ] || { usage >&2; exit 2; } ;;
     -) [ -z "$folder" ] || { usage >&2; exit 2; }; folder=./- ;;
     -*) echo "lantern: unknown option: $1" >&2; usage >&2; exit 2 ;;
     *) [ -z "$folder" ] || { usage >&2; exit 2; }; folder=$1 ;;

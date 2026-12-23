@@ -11,7 +11,7 @@ const fake = vi.hoisted(() => {
     destroyed = false;
     maximized = false;
     handlers = new Map<string, Handler[]>();
-    webContents = { id: FakeWindow.all.length + 1, on: vi.fn() };
+    webContents = { id: FakeWindow.all.length + 1, on: vi.fn(), send: vi.fn() };
     show = vi.fn();
     focus = vi.fn();
     loadFile = vi.fn();
@@ -54,13 +54,14 @@ const fake = vi.hoisted(() => {
 
   const dock = { show: vi.fn(), hide: vi.fn(), setIcon: vi.fn() };
   const app: { dock?: typeof dock; focus: ReturnType<typeof vi.fn>; getPath: () => string } = { focus: vi.fn(), getPath: () => os.tmpdir() };
-  return { FakeWindow, app, dock, providers: new Map<string, string>() };
+  return { FakeWindow, app, dock, providers: new Map<string, string>(), showMessageBox: vi.fn().mockResolvedValue({ response: 0 }) };
 });
 
-vi.mock('electron', () => ({ app: fake.app, BrowserWindow: fake.FakeWindow }));
+vi.mock('electron', () => ({ app: fake.app, BrowserWindow: fake.FakeWindow, dialog: { showMessageBox: fake.showMessageBox } }));
 vi.mock('../src/main/bundle', () => ({ installOnOpen: vi.fn() }));
 vi.mock('../src/main/settings', () => ({
   provider: (root: string) => fake.providers.get(root) ?? 'claude',
+  addLocalReview: vi.fn(),
 }));
 
 type Windows = typeof import('../src/main/windows');
@@ -248,6 +249,22 @@ describe('opening from the command line arguments', () => {
     windows.openFromArgv(argv(alias), '/');
     expect(fake.FakeWindow.all).toHaveLength(1);
     expect(win.show).toHaveBeenCalled();
+  });
+
+  it('says so when it cannot read the comparison, and still opens the project', () => {
+    const root = repo('alpha');
+    fake.showMessageBox.mockClear();
+    windows.openFromArgv([...argv(root), '--compare=a..b..c'], '/');
+    expect(fake.FakeWindow.all).toHaveLength(1);
+    expect(fake.showMessageBox).toHaveBeenCalledWith(expect.objectContaining({ type: 'warning', detail: expect.stringContaining('a..b..c') }));
+  });
+
+  it('says nothing for a comparison it can read, or for none', () => {
+    const root = repo('alpha');
+    fake.showMessageBox.mockClear();
+    windows.openFromArgv(argv(root), '/');
+    windows.openFromArgv([...argv(root), '--compare=main..feat/x'], '/');
+    expect(fake.showMessageBox).not.toHaveBeenCalled();
   });
 
   it('falls back instead of opening a window for a missing folder or a file', () => {
