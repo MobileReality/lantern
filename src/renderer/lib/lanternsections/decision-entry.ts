@@ -13,6 +13,7 @@ interface DecisionEntry {
   importance: PrimitiveImportance | null;
   group: string | null;
   groupLabel: string;
+  from?: string;
   render(withGroup: boolean): string;
 }
 

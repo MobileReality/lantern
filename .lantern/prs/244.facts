@@ -1,0 +1,81 @@
+lantern-facts 1
+# 244
+#title feat: open a pull request's primitives and ADRs from its review
+#url https://github.com/MobileReality/lantern/pull/244
+#branch feat/pr-decision-entries
+#base 0921eab375abf837c3c75b317c855be777a4797c
+#head e5560b1742c2940957ba338fd8be32008f2b7cd1
+#purpose A reviewer can open, read and copy the primitives and ADRs a pull request adds or changes, whatever branch is checked out.
+
+fact + entries.from-revision rules domain ticket app
+#say The primitives and ADRs a pull request names are read from the pull request's own revision, in the chosen language or else the primary one.
+#why Entries added on the pull request's branch are not in the checked-out files.
+@ src/main/lantern-prentries.ts#loadPrEntries
+@ src/main/lantern-revision.ts#revisionTree
+@ src/main/lantern-sections.ts#readSections
+@ src/main/lantern-adr.ts#readAdrs
+@ src/main/lantern-texts.ts
+@ src/main/lantern.ts
+@ src/main/lantern-types.ts#LanternPrEntries
+@test test/lantern-pr-entries.test.ts#"come from the branch with their texts, cites and group"
+
+fact + entries.merged rules compat agent app partial
+#say A merged pull request's entries come from its merge commit or else a commit that holds its record, and count as newer only while the checkout lacks them.
+#why A record's head is the last commit before the map changes, and a squash merge leaves no ancestry to check.
+#gap A rebase merge has no test of its own, and after a fast-forward with the branch deleted later map-only edits are not read.
+@ src/main/lantern-proverlay.ts#recordRevision
+@test test/lantern-pr-entries.test.ts#"a pull request merged without a merge commit"
+
+fact + entries.version rules domain ticket app
+#say While the checkout lacks a pull request, an expanded primitive or superseded ADR shows the pull request's version; a used one keeps the version on disk.
+#why The reviewer judges what the pull request says, not an older copy.
+@ src/renderer/lib/lanternprentries.ts#reviewEntries
+@ src/renderer/lib/lanternsections/registry.ts#decisionsIn
+@test test/lantern-pr-entries-view.test.ts#"show the pull request version of a changed entry, and the disk version of a used one"
+
+fact ~ entry.open effects domain ticket app
+#say Such an entry can be clicked and copied; it opens in the decisions panel, follows updates and leaves when the pull request is no longer selected.
+#was An entry that only the pull request's branch had was dimmed as not in the map, with no click and no copy.
+#why The brief asks for added entries to be readable whatever branch is checked out.
+@ src/renderer/lib/lanternview.ts#lender
+@ src/renderer/lib/lanternsections/controller.ts
+@test test/e2e/pr-review-decisions.spec.ts#"an added primitive the checked-out map does not have"
+@test test/lantern-pr-entries-view.test.ts#"take the entry away once the pull request is no longer selected"
+
+fact + entry.origin-line effects domain ticket app
+#say An opened entry taken from a pull request or comparison says in one line that the checked-out map does not have it.
+#why The reviewer must not mistake it for part of the checked-out map.
+@ src/renderer/lib/lanternsections/common.ts#fromHtml
+@ src/shared/lang/en/messages.json
+@ src/renderer/lib/lanternsections/primitives.ts
+@ src/renderer/lib/lanternsections/adr.ts
+@ src/renderer/lib/lanternsections/decision-entry.ts
+@test test/lantern-pr-entries-view.test.ts#"open with the full content and one line saying where they come from, and closing returns focus"
+
+fact + entry.files effects safety ticket app
+#say A file cited by such an entry opens the pull request's version, or is inactive when that version cannot be read.
+#why A citation must never open a wrong or missing file.
+@ src/renderer/lib/lanternsections/common.ts#revisionCiteHtml
+@ src/renderer/lib/lanternctx.ts#codeButton
+@test test/lantern-pr-entries-view.test.ts#"open the pull request version of a file, never the one on disk"
+@test test/lantern-pr-entries.test.ts#"are inactive when the file reader cannot read the pull request"
+
+fact ~ files.subfolder errors compat agent app
+#say A pull request file opens in a project that is a subfolder of its repository.
+#was In a project that is a subfolder of its repository, opening a pull request file said it was not in that version.
+#why The new citation buttons use this reader.
+@ src/main/lantern-prfile.ts#show
+@test test/lantern-pr-entries.test.ts#"reads a file of the pull request"
+
+fact ~ entries.overlay-refresh state domain agent app
+#say The pull request overlay is read again after a map update, also when a read is still running, and merged pull requests with entries have one.
+#was A map update during a running overlay read could leave the older answer in place.
+#why The entries shown must follow the pull request and the checkout.
+@ src/renderer/lib/lanternview.ts#fetchOverlay
+@ src/renderer/lib/lanternoverlay.ts#overlayKey
+@test test/lantern-pr-entries-view.test.ts#"are read again when the map is updated while a read is still running"
+
+ceremony harness
+#say The review harness and shard weights cover the new tests.
+@test test/e2e/app/renderer.ts
+@ test/support/shard-weights.json

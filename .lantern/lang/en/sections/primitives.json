@@ -8,6 +8,8 @@
     "group e2e": "End-to-end checks",
     "prim pnpm-test": "The regression set every change keeps green with pnpm run typecheck: use for any change to src/, scripts/ or a skill's scripts; add the failing test next to the module's own, a new module gets test/<module>.test.ts. Node environment by default; a DOM test opts in with // @vitest-environment jsdom at the top of the file.",
     "prim pnpm-test replaces": "ad-hoc checks and tests placed away from the module they cover",
+    "prim revision-texts": "Use when the app must read .lantern sections or decisions as they are at a git revision: revisionTree or diskTree feed readSections and readAdrs, one parser for both, and tablesAt gives the language tables. Pass a commit that holds the .lantern change; a record's #head does not.",
+    "prim revision-texts replaces": "a second section or ADR parser, or git show calls written next to a view",
     "prim process-guard": "Installed for every test: throws when a test signals pid 0, 1 or -1. Never fake a child's pid as 1 and never disable it; a mocked pid-1 child once ran kill(-1, SIGKILL) and closed every app on the machine.",
     "prim process-guard replaces": "faking a child's pid in a test that kills or cancels",
     "prim event-loop-yield": "Keep both the end-of-test event-loop turn and the maxWorkers cap of 6: without them long runs of synchronous process-spawning tests starve vitest's worker channel and a full pnpm test fails with Timeout calling onTaskUpdate and 5 s timeouts. A test that spawns many processes builds its repos from a copied template, not one git init each.",

@@ -58,10 +58,11 @@ function textHtml(data: LanternMap, key: string, text: string) {
   return `<span class="fb" data-tip="Not translated yet; shown in ${esc(lang)}">${esc(text)}<sup>${esc(lang)}</sup></span>`;
 }
 
-function codeButton(path: string, symbol: string | null = '', title = 'Open code') {
+function codeButton(path: string, symbol: string | null = '', title = 'Open code', pr = '') {
   symbol = symbol ?? '';
   const label = symbol ? `${path}#${symbol}` : path;
-  return `<button class="code-open" data-code="${esc(path)}" data-symbol="${esc(symbol)}" data-tip="${esc(title)}" aria-label="${esc(title === 'Open code' ? `Open code of ${label}` : `${title}: ${label}`)}">&lt;/&gt;</button>`;
+  const from = pr ? ` data-pr="${esc(pr)}"` : '';
+  return `<button class="code-open"${from} data-code="${esc(path)}" data-symbol="${esc(symbol)}" data-tip="${esc(title)}" aria-label="${esc(title === 'Open code' ? `Open code of ${label}` : `${title}: ${label}`)}">&lt;/&gt;</button>`;
 }
 
 export { ARROWS, codeButton, FLIP, GLYPH, KIND, KIND_TEXT, breakable, esc, textHtml };

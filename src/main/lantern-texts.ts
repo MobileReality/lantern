@@ -173,6 +173,10 @@ class LangStore {
     private readonly codeTables: LangTables,
   ) {}
 
+  static of(primary: string, code: string, primaryTables: LangTables, codeTables: LangTables): LangStore {
+    return new LangStore(primary, code, [...new Set([primary, code])], primaryTables, codeTables);
+  }
+
   static async open(root: string, requested: string | undefined, cache: LangFileCache): Promise<LangStore> {
     const warnings: string[] = [];
     const primary = await readPrimaryLang(root);
@@ -228,4 +232,4 @@ async function loadFeatures(root: string, store: LangStore, warnings: string[]):
 }
 
 export { LangStore, isLangCode, langFileFor, loadFeatures, parseFeatures, parseLangFile, readExistingMapLang, readPrimaryLang };
-export type { LangFileCache, ParsedLangFile };
+export type { LangFileCache, LangTables, ParsedLangFile };

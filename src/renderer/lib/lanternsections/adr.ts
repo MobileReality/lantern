@@ -44,6 +44,8 @@ function entryOf(data: LanternMap, adr: LanternAdr, ctx: CiteCtx): DecisionEntry
     tip: adr.title,
     meta: coverageMeta(adr.cites.length, adr.features.length),
     quiet: QUIET_STATUSES.includes(adr.status),
+    from: ctx.from,
+    dropped: ctx.dropped,
     detail:
       `<p class="dx-sub">${sub}</p>` +
       field('doing', msg('decisions.doing'), adr.doing) +
@@ -52,7 +54,7 @@ function entryOf(data: LanternMap, adr: LanternAdr, ctx: CiteCtx): DecisionEntry
       field('revisit', msg('decisions.revisit'), adr.revisit) +
       coversHtml(ctx, adr.cites, adr.features),
   });
-  return { key, kind: ADR_KIND, id: adr.slug, path: adr.file, features: adr.features, cites: adr.cites, line: adr.title, text: copyBody(adr), importance: null, group: null, groupLabel: '', render: () => html };
+  return { key, kind: ADR_KIND, id: adr.slug, path: adr.file, features: adr.features, cites: adr.cites, line: adr.title, text: copyBody(adr), importance: null, group: null, groupLabel: '', from: ctx.from, render: () => html };
 }
 
 function adrEntries(data: LanternMap, ctx: CiteCtx): DecisionEntry[] {

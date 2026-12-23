@@ -24,6 +24,7 @@ prim e2e-delegate niche in:e2e @ package.json#e2e:delegate scripts/e2e-delegate/
 prim provider-table in:accounts @ src/shared/providers.ts#PROVIDERS test/bare-literals.test.ts
 prim pr-host-state in:accounts @ src/main/lantern-host-status.ts#createHostStatus src/main/lantern-host-drivers.ts#DRIVERS src/main/lantern-host-github.ts#fetchGithubState src/main/lantern-host-account.ts#accountLookup test/lantern-host-status.test.ts test/lantern-host-github.test.ts
 prim history-boundary niche in:conventions @ src/main/lantern-git.ts#historyBoundary src/main/lantern-pr-cache.ts#refState test/lantern-pr-shallow.test.ts
+prim revision-texts in:conventions @ src/main/lantern-revision.ts#diskTree src/main/lantern-revision.ts#revisionTree src/main/lantern-revision.ts#tablesAt src/main/lantern-sections.ts#readSections src/main/lantern-adr.ts#readAdrs src/main/lantern-prentries.ts#loadPrEntries
 prim kind-constants in:conventions @ src/shared/auth-kinds.ts#AUTH_ERROR
 prim decision-kind-constants in:conventions @ src/shared/lantern-kinds.ts#PRIMITIVE_KIND skills/lantern-setup/scripts/pr-decisions.mjs test/lantern-pr-parity.test.ts
 prim message-catalogue in:app-ui @ src/shared/lang/messages.ts#createMessages

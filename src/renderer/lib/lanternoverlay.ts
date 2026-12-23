@@ -2,8 +2,14 @@ import type { LanternMap, LanternNode, LanternPlatform, LanternPr, LanternPrOver
 
 const SHARED = 'shared';
 
+function overlayVersion(pr: LanternPr) {
+  if (pr.state === 'open') return pr.tip;
+  return pr.state === 'merged' && (pr.primitives?.length || pr.adrs?.length) ? pr.head : undefined;
+}
+
 function overlayKey(pr: LanternPr | undefined, lang: string) {
-  return pr && pr.state === 'open' && pr.tip ? `${pr.id}\0${pr.tip}\0${lang}` : null;
+  const version = pr && overlayVersion(pr);
+  return pr && version ? `${pr.id}\0${version}\0${pr.revision ?? ''}\0${lang}` : null;
 }
 
 function platformsWith(base: LanternMap, counts: Map<string, number>): LanternPlatform[] {

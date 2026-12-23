@@ -47,7 +47,7 @@ function clip(text: string) {
 }
 
 async function show(root: string, commit: string, rel: string, version: PrFileVersion): Promise<PrFile> {
-  const res = await git(root, ['show', `${commit}:${rel}`]);
+  const res = await git(root, ['show', `${commit}:./${rel}`]);
   const overflow = res.code === 'ERR_CHILD_PROCESS_STDIO_MAXBUFFER';
   if (!res.ok && !(overflow && res.stdout)) return unavailable('the file is not in that version of the pull request', version);
   if (res.stdout.includes('\0')) return { ok: true, text: '', truncated: false, binary: true, version };

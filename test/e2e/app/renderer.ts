@@ -13,6 +13,7 @@ import type { LanternAdr, PrimitivesSection } from '../../../src/main/lantern';
 import type { LedgerRead } from '../../../src/shared/lantern-facts';
 import { compareId } from '../../../src/shared/local-review';
 
+import type { LanternMap } from '../../../src/main/lantern';
 import macroView from '../../fixtures/lantern-macro-own-view.json';
 import featureTexts from '../../../.lantern/lang/en/features.json';
 import type { MacroView } from '../../../src/main/lantern-macro';
@@ -97,14 +98,28 @@ if (params.get('styles') === 'sections') {
 document.documentElement.dataset.graphDprMode = params.get('dprMode') ?? 'native';
 if (isPrReview) document.title = 'Lantern — PR review demo';
 
+function withoutPrimitive(map: LanternMap, id: string) {
+  const theirs: PrimitivesSection[] = [];
+  const sections = map.sections.map((sec) => {
+    if (sec.type !== PRIMITIVES_SECTION || !sec.primitives.some((p) => p.id === id)) return sec;
+    theirs.push({ ...sec, primitives: sec.primitives.filter((p) => p.id === id), notPrimitives: [] });
+    return { ...sec, primitives: sec.primitives.filter((p) => p.id !== id) };
+  });
+  const entries = { sections: theirs, adrs: [], fallbackKeys: [], newer: true };
+  return { map: { ...map, sections }, readPrOverlay: async (prId: string) => ({ prId, tip: 'branch', nodes: [], relations: [], missing: [], warnings: [], entries }) };
+}
+
+const absent = params.get('absent');
+const behind = fixtureName === 'real' && absent && __LANTERN_REAL_MAP__ ? withoutPrimitive(__LANTERN_REAL_MAP__, absent) : null;
 async function bootstrap() {
   document.documentElement.dataset.graphStartedAt = String(performance.now());
-  mountLanternView(root as HTMLElement, fixture, {
+  mountLanternView(root as HTMLElement, behind?.map ?? fixture, {
     ...(params.get('pr') || isPrReview ? { pr: params.get('pr') || (isLocalLedger ? LOCAL_ID : PR_ID) } : isAreasPr ? { pr: AREAS_PR_ID } : isMacroLab ? { pr: MACRO_LAB_PR_ID } : isMacroSized ? { pr: MACRO_SIZED_PR_ID } : {}),
     platform: params.get('platform') ?? '',
     ...(params.get('now') ? { now: () => Date.parse(params.get('now') as string) } : {}),
     ...(params.get('project') ? { project: params.get('project') as string } : {}),
     ...(sized ? { readMacro: async () => ({ ok: true as const, ...sized.payload }) } : macroSize ? { readMacro: async () => ({ ok: true as const, ...macroSize.payload }) } : isMacroLab ? { readMacro: async () => ({ ok: true as const, ...macroLabPayload }) } : params.get('macro') === 'areas' ? { readMacro: async () => ({ ok: true as const, ...(areasPayload as unknown as MacroPayload) }) } : params.get('macro') ? { readMacro: async () => ({ ok: true as const, view: macroView as MacroView, texts: featureTexts.text, blockByPath: {}, systemsByPath: {}, minStrongEdge: MIN_STRONG_EDGE }) } : {}),
+    ...(behind ? { readPrOverlay: behind.readPrOverlay, readPrFile: readDemoPrFile } : {}),
     ...(isPrReview ? { readFile: readDemoFile, readPrFile: readDemoPrFile, readPrDiff: readDemoPrDiff, readPrOverlay: readDemoPrOverlay } : {}),
     ...(fixtureName === 'real' ? { readPrFacts: async (id: string) => __LANTERN_REAL_FACTS__[id] ?? { present: false as const } } : {}),
     ...(isLocalLedger ? { readPrFacts: async () => localLedger } : {}),
