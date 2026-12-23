@@ -1,4 +1,5 @@
 import PR_ICON from '@renderer/assets/icons/pull-request.svg';
+import { isLocalId, prRef } from '../../shared/local-review';
 import { esc } from './lanternctx';
 
 type ViewName = 'files' | 'macro' | 'flow' | 'ledger';
@@ -29,15 +30,17 @@ function viewSwitchHtml(segments: readonly ViewSegment[], after = '') {
 }
 
 function prMarkingHtml(pr: string, on: boolean) {
-  const label = `Pull request #${esc(pr)}`;
-  return `<div class="lt-prctx" role="group" aria-label="${label}"><span class="lt-prctx-id" aria-hidden="true">${PR_ICON}#${esc(pr)}</span><button class="lt-prmark" data-prmark aria-pressed="${on}" data-tip="${on ? MARK_ON_TITLE : MARK_OFF_TITLE}"><i class="lt-switch" aria-hidden="true"></i>Mark changes</button></div>`;
+  const ref = esc(prRef(pr));
+  const label = `${isLocalId(pr) ? 'Comparison' : 'Pull request'} ${ref}`;
+  return `<div class="lt-prctx" role="group" aria-label="${label}"><span class="lt-prctx-id" aria-hidden="true">${PR_ICON}${ref}</span><button class="lt-prmark" data-prmark aria-pressed="${on}" data-tip="${on ? MARK_ON_TITLE : MARK_OFF_TITLE}"><i class="lt-switch" aria-hidden="true"></i>Mark changes</button></div>`;
 }
 
-const BESIDE_ON_TITLE = 'The Flow of this pull request sits beside the Ledger. Hover or select a fact to light its steps.';
-const BESIDE_OFF_TITLE = 'Show the Flow of this pull request beside the Ledger';
+const besideOnTitle = (what: string) => `The Flow of this ${what} sits beside the Ledger. Hover or select a fact to light its steps.`;
+const besideOffTitle = (what: string) => `Show the Flow of this ${what} beside the Ledger`;
 
-function besideFlowHtml(on: boolean) {
-  return `<button class="lt-seg lt-seg-beside" data-beside-flow aria-pressed="${on}" data-tip="${on ? BESIDE_ON_TITLE : BESIDE_OFF_TITLE}"><i class="lt-switch" aria-hidden="true"></i>Flows</button>`;
+function besideFlowHtml(on: boolean, local = false) {
+  const what = local ? 'branch' : 'pull request';
+  return `<button class="lt-seg lt-seg-beside" data-beside-flow aria-pressed="${on}" data-tip="${on ? besideOnTitle(what) : besideOffTitle(what)}"><i class="lt-switch" aria-hidden="true"></i>Flows</button>`;
 }
 
 interface PanelToggle {

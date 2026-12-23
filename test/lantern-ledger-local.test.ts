@@ -1,0 +1,86 @@
+// @vitest-environment jsdom
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { LedgerDoc, LedgerRead } from '../src/shared/lantern-facts';
+import { compareId } from '../src/shared/local-review';
+import { formatFixRequests } from '../src/renderer/lib/fixrequests/format';
+import { flowHtml } from '../src/renderer/lib/lanternflow';
+import { createLedgerHost, ledgerSegment } from '../src/renderer/lib/lanternledgerhost';
+import { createLedgerView } from '../src/renderer/lib/lanternledgerview';
+import { besideFlowHtml, prMarkingHtml } from '../src/renderer/lib/lanterntoolbar';
+import { pr } from './helpers/lantern-map';
+
+const ID = compareId('main', 'feat/limit');
+const DOC: LedgerDoc = {
+  id: '', title: '', url: '', branch: 'feat/limit', base: 'main', head: 'a'.repeat(40), purpose: 'The limit is five.',
+  facts: [{ id: 'a.cap', change: '+', block: 'rules', reason: 'domain', decided: 'ticket', decidedGuess: false, scope: 'app', partial: false, say: 'At most five.', was: '', why: 'Asked.', gap: '', anchors: [{ role: 'code', path: 'src/a.ts', symbol: null }] }],
+};
+const READ: LedgerRead = { present: true, ok: true, doc: DOC };
+const local = (revision: string) => pr(ID, { source: 'local', revision, branch: 'feat/limit', title: 'main → feat/limit', url: '' });
+
+afterEach(() => {
+  document.body.replaceChildren();
+  localStorage.clear();
+});
+
+describe('the Ledger tab of a local comparison', () => {
+  it('appears once the revision of the comparison changes, and goes when the facts do', async () => {
+    let answer: LedgerRead = { present: false };
+    const read = vi.fn(async () => answer);
+    const onChange = vi.fn();
+    const host = createLedgerHost({ read, onChange });
+    host.request(local('one'));
+    await vi.waitFor(() => expect(read).toHaveBeenCalledTimes(1));
+    host.request(local('one'));
+    expect(read).toHaveBeenCalledTimes(1);
+    answer = READ;
+    host.request(local('two'));
+    await vi.waitFor(() => expect(host.available(local('two'))).toBe(true));
+    answer = { present: false };
+    host.request(local('three'));
+    await vi.waitFor(() => expect(host.available(local('three'))).toBe(false));
+    host.dispose();
+  });
+
+  it('keeps the latest answer when an older read returns late', async () => {
+    const settle: ((value: LedgerRead) => void)[] = [];
+    const host = createLedgerHost({ read: () => new Promise<LedgerRead>((resolve) => settle.push(resolve)), onChange: vi.fn() });
+    host.request(local('one'));
+    host.request(local('two'));
+    await vi.waitFor(() => expect(settle).toHaveLength(2));
+    settle[1](READ);
+    settle[0]({ present: false });
+    await vi.waitFor(() => expect(host.available(local('two'))).toBe(true));
+    host.dispose();
+  });
+
+  it('still reads a numbered pull request once, whatever its revision', async () => {
+    const read = vi.fn(async () => READ);
+    const host = createLedgerHost({ read, onChange: vi.fn() });
+    host.request(pr('7', { revision: 'one' }));
+    host.request(pr('7', { revision: 'two' }));
+    await vi.waitFor(() => expect(read).toHaveBeenCalledTimes(1));
+    host.dispose();
+  });
+
+  it('does not call the comparison a pull request', () => {
+    expect(ledgerSegment({ on: false, local: true }).tip).toBe('The behaviour this branch changes, fact by fact');
+    expect(ledgerSegment({ on: false }).tip).toBe('The behaviour this pull request changes, fact by fact');
+    expect(besideFlowHtml(false, true)).not.toContain('pull request');
+    expect(besideFlowHtml(false)).toContain('pull request');
+    expect(prMarkingHtml(ID, false)).toContain('Comparison main → feat/limit');
+    expect(prMarkingHtml(ID, false)).not.toContain('local:cmp');
+    expect(prMarkingHtml('7', false)).toContain('aria-label="Pull request #7"');
+    expect(flowHtml({ ...local('one'), flow: [{ title: 'A story', steps: [], below: [] }] }, 'u')).not.toContain('local:cmp');
+    expect(formatFixRequests({ id: ID, title: 'main → feat/limit', branch: 'feat/limit' }, []).split('\n')[0]).toBe('Review comments for main → feat/limit (feat/limit)');
+  });
+
+  it('heads the ledger with the two sides, not with an internal id', () => {
+    const view = createLedgerView({ pr: ID, readDiff: async () => ({ ok: true, diff: '', truncated: false, binary: false }), readFile: async () => ({ ok: true, text: '', truncated: false, binary: false, version: 'branch' }) });
+    document.body.append(view.el);
+    view.show(READ);
+    expect(view.el.querySelector('.lt-ledger-number')?.textContent).toBe('main → feat/limit');
+    expect(view.el.querySelector('.lt-ledger-title')?.textContent).toBe('main → feat/limit');
+    expect(view.el.textContent).not.toContain('local:cmp');
+    view.dispose();
+  });
+});

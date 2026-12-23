@@ -1,4 +1,5 @@
 import type { LanternFlowKind, LanternFlowStep, LanternFlowStory, LanternPr, LanternPrFileKind } from '../../main/lantern';
+import { isLocalId, prRef } from '../../shared/local-review';
 import { esc } from './lanternctx';
 import type { ViewSegment } from './lanterntoolbar';
 
@@ -25,7 +26,7 @@ interface FlowDraw {
   label: string;
 }
 
-const reviewDraw = (id: string): FlowDraw => ({ pickable: true, label: `Flow of pull request #${id}` });
+const reviewDraw = (id: string): FlowDraw => ({ pickable: true, label: `Flow of ${isLocalId(id) ? 'comparison' : 'pull request'} ${prRef(id)}` });
 
 const KIND_LABEL: Record<LanternFlowKind, string> = { actor: 'Who', action: 'Does', subject: 'To', interaction: 'In the app', consequence: 'Changes' };
 const FILE_KIND_LABEL: Record<LanternPrFileKind, string> = { added: 'Added', modified: 'Modified', removed: 'Removed' };
