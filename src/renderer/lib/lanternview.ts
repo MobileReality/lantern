@@ -1,4 +1,5 @@
 import type { Arrow, LanternMap, LanternNode } from '../../main/lantern';
+import { reviewNoun } from '../../shared/local-review';
 import { activeGroups, arrangeLayout, collapseLayout, dirGroups, emptyFilters, isVisible, layoutGraph, resetFilters } from './lanternlayout';
 import { collapseActive, collapsedGroups } from './lanterncollapse';
 import { createScroller, motionOn } from './lanternmove';
@@ -1030,9 +1031,9 @@ function mountLanternView(root: HTMLElement, initial: LanternMap, opts: ViewOpti
   function emptyMessage() {
     if (!filters.only) return 'No file matches these filters. Clear a role or directory to bring files back.';
     if (!filters.only.size && !currentPr()) return say(VIEW.PLANONLY_EMPTY);
-    if (!filters.only.size) return 'None of this pull request’s files are in the map, so there is nothing to show. Turn off “Show only PR files” to bring the graph back.';
+    if (!filters.only.size) return `None of this ${reviewNoun(currentPr()!.id)}’s files are in the map, so there is nothing to show. Turn off “Show only PR files” to bring the graph back.`;
     if (!currentPr()) return say(VIEW.PLANONLY_NO_MATCH);
-    return 'No file of this pull request matches these filters. Turn off “Show only PR files” or clear a filter to bring files back.';
+    return `No file of this ${reviewNoun(currentPr()!.id)} matches these filters. Turn off “Show only PR files” or clear a filter to bring files back.`;
   }
 
 

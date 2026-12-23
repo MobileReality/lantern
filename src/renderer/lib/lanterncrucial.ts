@@ -1,4 +1,5 @@
 import type { LanternGuideCrucial, LanternPr, LanternRelation } from '@main/lantern';
+import { reviewNoun } from '../../shared/local-review';
 import type { ReadDiff } from './prdiffmodal';
 import { crucialModelOf } from './lanterncrucialmodel';
 import { setTipCard } from '@renderer/tooltip';
@@ -261,7 +262,7 @@ function createCrucialView(crucial: CrucialEntry, deps: CrucialDeps): CrucialVie
   head.type = 'button';
   head.className = 'lt-crucial-head';
   head.id = headId;
-  head.setAttribute('aria-label', `Where this pull request joins up: ${name}`);
+  head.setAttribute('aria-label', `Where this ${reviewNoun(deps.pr)} joins up: ${name}`);
   head.innerHTML = `<span class="lt-crucial-chev">${CHEVRON_ICON}</span><span class="lt-crucial-mark" aria-hidden="true">\u25c6</span>`;
   const title = document.createElement('span');
   title.className = 'lt-crucial-title';

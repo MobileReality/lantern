@@ -1,5 +1,5 @@
 import PR_ICON from '@renderer/assets/icons/pull-request.svg';
-import { isLocalId, prRef } from '../../shared/local-review';
+import { isLocalId, prRef, reviewNoun } from '../../shared/local-review';
 import { esc } from './lanternctx';
 
 type ViewName = 'files' | 'macro' | 'flow' | 'ledger';
@@ -31,7 +31,7 @@ function viewSwitchHtml(segments: readonly ViewSegment[], after = '') {
 
 function prMarkingHtml(pr: string, on: boolean) {
   const ref = esc(prRef(pr));
-  const what = isLocalId(pr) ? 'comparison' : 'pull request';
+  const what = reviewNoun(pr);
   const label = `${isLocalId(pr) ? 'Comparison' : 'Pull request'} ${ref}`;
   return `<div class="lt-prctx" role="group" aria-label="${label}"><span class="lt-prctx-id" aria-hidden="true">${PR_ICON}${ref}</span><button class="lt-prmark" data-prmark aria-pressed="${on}" data-tip="${on ? markOnTitle(what) : markOffTitle(what)}"><i class="lt-switch" aria-hidden="true"></i>Mark changes</button></div>`;
 }

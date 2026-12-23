@@ -8,6 +8,10 @@ import { flowBar, flowHtml, flowSegment } from '../src/renderer/lib/lanternflow'
 import { createLedgerHost, ledgerSegment } from '../src/renderer/lib/lanternledgerhost';
 import { createLedgerView } from '../src/renderer/lib/lanternledgerview';
 import { besideFlowHtml, prMarkingHtml } from '../src/renderer/lib/lanterntoolbar';
+import { createCrucialView } from '../src/renderer/lib/lanterncrucial';
+import { createGuidePane } from '../src/renderer/lib/lanternguideview';
+import { prSummaryHtml } from '../src/renderer/lib/lanternmacroside';
+import { prPanelHtml } from '../src/renderer/lib/lanternprpanel';
 import { pr } from './helpers/lantern-map';
 
 const ID = compareId('main', 'feat/limit');
@@ -94,6 +98,26 @@ describe('the Ledger tab of a local comparison', () => {
     const full = flowBar({ ...local('one'), flow: [{ title: 'A story', steps: [], below: [] }] }, false);
     expect(flowSegment(full!, 'u').tip).toBe('What this comparison changes for people, as blocks');
     expect(flowBar(pr('7'), false)?.reason).toBe('No flow recorded for this pull request.');
+  });
+
+  it('words the Macro overview and the pull request panel for a comparison', () => {
+    const view = { pr: local('one'), impact: { other: { unmapped: [], tests: [], unplaced: [], foundation: [] }, changed: 0, edges: new Set() }, marks: { blocks: new Map(), systems: new Set() } };
+    const overview = prSummaryHtml({ view } as unknown as Parameters<typeof prSummaryHtml>[0], { systems: [], level: 'flat' } as unknown as Parameters<typeof prSummaryHtml>[1]);
+    expect(overview).toContain('<h2>Comparison main → feat/limit</h2>');
+    expect(overview).not.toContain('Pull request');
+    const panel = prPanelHtml({ pr: local('one'), byPath: new Map(), selected: null, canOpenCode: false, activeFilters: 1 });
+    expect(panel).not.toContain('pull request');
+    expect(panel).toContain('the comparison overview');
+  });
+
+  it('names the guide pane and the joins-up diagram after the comparison', () => {
+    const pane = createGuidePane({ onFile: vi.fn(), onStep: vi.fn() } as unknown as Parameters<typeof createGuidePane>[0]);
+    const guide = { summary: 'S', risk: { level: 'low', why: 'w' }, steps: [{ title: 't', why: 'w', careful: false, hunks: [] }] };
+    pane.show({ ...local('one'), guide } as unknown as Parameters<typeof pane.show>[0], { stops: [], at: -1 } as unknown as Parameters<typeof pane.show>[1]);
+    expect(pane.el.getAttribute('aria-label')).toBe('Guide of comparison main → feat/limit');
+    pane.dispose();
+    const crucial = createCrucialView({ entry: { path: 'src/a.ts', why: 'w' }, diagram: { nodes: [], edges: [] } } as unknown as Parameters<typeof createCrucialView>[0], { pr: ID, readDiff: async () => ({ ok: true, diff: '', truncated: false, binary: false }), jump: vi.fn() });
+    expect(crucial.el.querySelector('.lt-crucial-head')?.getAttribute('aria-label')).toBe('Where this comparison joins up: a.ts');
   });
 
   it('heads the ledger with the two sides, not with an internal id', () => {
