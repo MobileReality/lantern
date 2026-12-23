@@ -4,7 +4,7 @@ import { loadGraph } from '../src/main/lantern';
 import { hostStatus } from '../src/main/lantern-host-status';
 import { loadPrOverlay } from '../src/main/lantern-proverlay';
 import { compareId } from '../src/shared/local-review';
-import { branchOff, commitFile, commitRecord, git, makeWorld, mergeNoFf, prRecord, squashMerge, write } from './helpers/git-repo';
+import { branchOff, commitFile, commitRecord, git, makeWorld, makeWorldFrom, mergeNoFf, prRecord, squashMerge, write } from './helpers/git-repo';
 import type { World } from './helpers/git-repo';
 
 vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
@@ -61,7 +61,7 @@ function openBranch(id: number, branch: string, extra: () => void = prEntries, r
   const { project } = world;
   branchOff(project, branch);
   extra();
-  const head = git(project, ['rev-parse', 'HEAD']);
+  const head = git(project, ['rev-list', '-1', 'HEAD', '--', '.', ':(exclude).lantern']);
   commitRecord(project, { id, branch, head, files: [...refs, '+ src/new.ts'] });
   git(project, ['push', '-q', 'origin', branch]);
   git(project, ['checkout', '-q', 'main']);
@@ -76,8 +76,12 @@ const adrOf = (overlay: Awaited<ReturnType<typeof loadPrOverlay>>, slug: string)
 
 describe('the primitives and ADRs of a pull request whose branch is not checked out', () => {
   beforeEach(() => {
-    baseEntries();
-    openBranch(9, 'feat/entries');
+    fs.rmSync(world.dir, { recursive: true, force: true });
+    world = makeWorldFrom('pr-entries', (template) => {
+      world = template;
+      baseEntries();
+      openBranch(9, 'feat/entries');
+    });
   });
 
   it('come from the branch with their texts, cites and group', async () => {
@@ -180,8 +184,18 @@ describe('a merged pull request and an old checkout', () => {
   });
 });
 
-describe('a squash-merged pull request the host reports as merged', () => {
-  it('is newer than the checkout only while the checkout does not hold it', async () => {
+describe('a pull request merged without a merge commit', () => {
+  const squash = () => squashMerge(world.project, 'feat/entries', 9);
+  const forward = () => {
+    git(world.project, ['checkout', '-q', 'main']);
+    git(world.project, ['merge', '-q', '--ff-only', 'feat/entries']);
+  };
+
+  it.each([
+    ['squashed', squash, false],
+    ['fast-forwarded', forward, false],
+    ['squashed, its branch deleted', squash, true],
+  ])('%s: has its entries, and is newer only while the checkout does not hold it', async (_name, merge, deleted) => {
     baseEntries();
     const { project } = world;
     openBranch(9, 'feat/entries');
@@ -189,13 +203,14 @@ describe('a squash-merged pull request the host reports as merged', () => {
     const apply = hostStatus.apply;
     vi.spyOn(hostStatus, 'apply').mockImplementation((root, prs) => ({ ...apply(root, prs), prs: prs.map((p) => ({ ...p, state: 'merged' as const })) }));
     await loadGraph(project);
-    squashMerge(project, 'feat/entries', 9);
-    commitFile(project, `${EN}/sections/primitives.json`, texts({ 'group core': 'Core rules', 'prim old-one': 'edited after the merge' }), 'later edit');
+    merge();
     git(project, ['push', '-q', 'origin', 'main']);
+    if (deleted) git(project, ['push', '-q', 'origin', '--delete', 'feat/entries']);
     expect((await loadPrOverlay(project, '9')).entries?.newer).toBe(false);
     git(project, ['checkout', '-q', '-b', 'elsewhere', old]);
     const behind = await loadPrOverlay(project, '9');
     expect(behind.entries?.newer).toBe(true);
+    expect(primitiveOf(behind, 'new-one')?.text).toBe('new text');
     expect(primitiveOf(behind, 'old-one')?.text).toBe('expanded text');
   });
 });

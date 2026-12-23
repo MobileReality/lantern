@@ -323,6 +323,7 @@ function mountSections(host: SectionsHost, remembered: string): SectionsControll
       data = next;
       if (nextPlatform !== platform) lentPlatform = null;
       platform = nextPlatform;
+      if (lentEntry && decisionsIn(next, '', new Set()).some((e) => e.key === lentEntry?.key && e.line === lentEntry.line)) lentEntry = null;
       render();
     },
     close: () => setOpen(null),

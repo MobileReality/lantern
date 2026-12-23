@@ -22,7 +22,7 @@ function diskTree(root: string): TextTree {
 }
 
 async function showAt(root: string, revision: string, file: string): Promise<string | null> {
-  const res = await git(root, ['show', `${revision}:${file}`]);
+  const res = await git(root, ['show', `${revision}:./${file}`]);
   return res.ok ? res.stdout : null;
 }
 

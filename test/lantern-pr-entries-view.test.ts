@@ -201,6 +201,16 @@ describe('entries of a pull request that the checked-out map does not have', () 
     expect(read).toHaveBeenCalledTimes(2);
   });
 
+  it('give way to the disk version once a map update brings the open entry in', async () => {
+    const { root, view, map } = await open();
+    show(side(root));
+    openButton(side(root), 'new-one').click();
+    view.update({ ...map });
+    expect(entry(root, 'prim:primitives:new-one').querySelector('.dx-from')).not.toBeNull();
+    view.update({ ...map, sections: [section([...DISK.primitives, prim('new-one', 'new text', { replaces: 'the old way' })])] });
+    expect(entry(root, 'prim:primitives:new-one').querySelector('.dx-from')).toBeNull();
+  });
+
   it('are read again when the map is updated while a read is still running', async () => {
     const answers: (() => void)[] = [];
     const read = vi.fn((id: string) => new Promise<LanternPrOverlay>((resolve) => answers.push(() => resolve(overlayWith(id, entriesOf())))));

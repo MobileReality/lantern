@@ -74,17 +74,33 @@ async function addNodes(root: string, pr: LanternPr, tip: string, lang: string |
   overlay.missing = [...kinds.keys()].filter((p) => !found.has(p));
 }
 
+async function recordsPr(root: string, revision: string, pr: LanternPr) {
+  const name = `${pr.id}.pr`;
+  const record = await showAt(root, revision, `${PR_DIR}/${name}`);
+  return record !== null && parsePrRecord(record, name).pr?.head === pr.head;
+}
+
+// A record's head is the last commit outside .lantern, so without a merge commit the entries are only in a commit that already holds the record.
+async function recordRevision(root: string, pr: LanternPr, load: PrLoadDetailed) {
+  const tips = [`${REMOTE_PREFIX}${pr.branch}`, ...(load.baseTips.get(pr.base) ?? []).map((tip) => tip.sha), 'HEAD'];
+  for (const tip of tips) {
+    const res = await git(root, ['log', '-1', '--format=%H', tip, '--', `${PR_DIR}/${pr.id}.pr`]);
+    const commit = res.ok ? res.stdout.trim() : '';
+    if (commit && (await recordsPr(root, commit, pr))) return commit;
+  }
+  return '';
+}
+
 async function mergedRevision(root: string, pr: LanternPr, load: PrLoadDetailed | null) {
-  return load && pr.state === 'merged' ? ((await resolvePrRevisions(root, pr, load))?.branch ?? '') : '';
+  if (!load || pr.state !== 'merged') return '';
+  if (!load.mergeCommits.has(pr.id)) return recordRevision(root, pr, load);
+  return (await resolvePrRevisions(root, pr, load))?.branch ?? '';
 }
 
 // A squash or rebase merge leaves the branch head outside HEAD's history, so a merged pull request is recognised by its record too.
 async function contains(root: string, pr: LanternPr, revision: string) {
   if ((await git(root, ['merge-base', '--is-ancestor', revision, 'HEAD'])).ok) return true;
-  if (pr.state !== 'merged') return false;
-  const name = `${pr.id}.pr`;
-  const record = await showAt(root, 'HEAD', `${PR_DIR}/${name}`);
-  return record !== null && parsePrRecord(record, name).pr?.head === pr.head;
+  return pr.state === 'merged' && (await recordsPr(root, 'HEAD', pr));
 }
 
 async function loadPrOverlay(project: unknown, prId: unknown, lang?: string): Promise<LanternPrOverlay> {
