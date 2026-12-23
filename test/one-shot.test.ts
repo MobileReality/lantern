@@ -5,7 +5,7 @@ import { ONE_SHOT_MODEL, cleanReply, safeLanguage, startOneShot } from '../src/m
 import type { OneShotDeps, OneShotRun } from '../src/main/one-shot';
 import { installFakeClaude, isAlive } from './helpers/fake-claude';
 import type { FakeClaude } from './helpers/fake-claude';
-import { makeTmp } from './helpers/git-repo';
+import { makeTmp, removeTmp } from './helpers/git-repo';
 
 vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
 
@@ -35,10 +35,10 @@ beforeEach(() => {
   process.env.FAKE_CLAUDE_REPLY = 'A short answer.';
 });
 
-afterEach(() => {
+afterEach(async () => {
   delete process.env.FAKE_CLAUDE_MODE;
   delete process.env.FAKE_CLAUDE_REPLY;
-  fs.rmSync(tools, { recursive: true, force: true });
+  await removeTmp(tools);
 });
 
 describe('safeLanguage', () => {
