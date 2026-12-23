@@ -15,8 +15,8 @@ interface ViewSegment {
   after?: string;
 }
 
-const MARK_ON_TITLE = 'Showing what the pull request touches. Hide it to see the plain Macro view.';
-const MARK_OFF_TITLE = 'Show the blocks, links and outside systems the pull request touches';
+const markOnTitle = (what: string) => `Showing what the ${what} touches. Hide it to see the plain Macro view.`;
+const markOffTitle = (what: string) => `Show the blocks, links and outside systems the ${what} touches`;
 
 function segmentHtml(segment: ViewSegment) {
   const count = segment.count === undefined ? '' : ` <em>${segment.count}</em>`;
@@ -31,8 +31,9 @@ function viewSwitchHtml(segments: readonly ViewSegment[], after = '') {
 
 function prMarkingHtml(pr: string, on: boolean) {
   const ref = esc(prRef(pr));
+  const what = isLocalId(pr) ? 'comparison' : 'pull request';
   const label = `${isLocalId(pr) ? 'Comparison' : 'Pull request'} ${ref}`;
-  return `<div class="lt-prctx" role="group" aria-label="${label}"><span class="lt-prctx-id" aria-hidden="true">${PR_ICON}${ref}</span><button class="lt-prmark" data-prmark aria-pressed="${on}" data-tip="${on ? MARK_ON_TITLE : MARK_OFF_TITLE}"><i class="lt-switch" aria-hidden="true"></i>Mark changes</button></div>`;
+  return `<div class="lt-prctx" role="group" aria-label="${label}"><span class="lt-prctx-id" aria-hidden="true">${PR_ICON}${ref}</span><button class="lt-prmark" data-prmark aria-pressed="${on}" data-tip="${on ? markOnTitle(what) : markOffTitle(what)}"><i class="lt-switch" aria-hidden="true"></i>Mark changes</button></div>`;
 }
 
 const besideOnTitle = (what: string) => `The Flow of this ${what} sits beside the Ledger. Hover or select a fact to light its steps.`;

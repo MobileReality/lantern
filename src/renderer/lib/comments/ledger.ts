@@ -8,6 +8,7 @@ import { itemKey, placeHeading, placeKey } from '../fixrequests/place';
 import { createFixStores } from '../fixrequests/store';
 import type { FixStores } from '../fixrequests/store';
 import { el } from '../util';
+import { isLocalId } from '../../../shared/local-review';
 import { createCommentBox } from './box';
 import { createCardPool, linesLabel, whereLabel } from './card';
 import { copyFixRequests } from './copy';
@@ -76,6 +77,7 @@ function createLedgerComments(options: LedgerCommentsOptions): LedgerComments {
   const box = createCommentBox({ onSave: save, onCancel: () => closeBox(true) });
   const tools = createCommentTools({ onCopy: () => void copyAll(), onChoice: chooseCopyIntent, onOpen: options.onOpen });
   const unsubscribe = store.onChange(paintAll);
+  tools.word(isLocalId(options.pr));
 
   const find = (id: string) => store.items().find((item) => item.id === id);
   const say = (text: string) => tools.say(text);

@@ -128,6 +128,11 @@ describe('lantern.cmd', () => {
     expect(source.match(/%~dp0/g)).toHaveLength(1);
     expect(source.indexOf('%~dp0')).toBeLessThan(source.search(/^\s*shift/m));
   });
+
+  it('refuses an empty --compare in both spellings instead of opening without the comparison', () => {
+    expect(source).toContain('if "%~2"=="" goto usage_error');
+    expect(source).toContain('if "%arg:~10%"=="" goto usage_error');
+  });
 });
 
 describe('macOS and the command script path', () => {

@@ -2,8 +2,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { LedgerDoc, LedgerRead } from '../src/shared/lantern-facts';
 import { compareId } from '../src/shared/local-review';
+import { createCommentTools } from '../src/renderer/lib/comments/tools';
 import { formatFixRequests } from '../src/renderer/lib/fixrequests/format';
-import { flowHtml } from '../src/renderer/lib/lanternflow';
+import { flowBar, flowHtml, flowSegment } from '../src/renderer/lib/lanternflow';
 import { createLedgerHost, ledgerSegment } from '../src/renderer/lib/lanternledgerhost';
 import { createLedgerView } from '../src/renderer/lib/lanternledgerview';
 import { besideFlowHtml, prMarkingHtml } from '../src/renderer/lib/lanterntoolbar';
@@ -74,6 +75,27 @@ describe('the Ledger tab of a local comparison', () => {
     expect(formatFixRequests({ id: ID, title: 'main → feat/limit', branch: 'feat/limit' }, []).split('\n')[0]).toBe('Review comments for main → feat/limit (feat/limit)');
   });
 
+  it('words the comment list for what is open', () => {
+    const tools = createCommentTools({ onCopy: vi.fn(), onChoice: vi.fn(), onOpen: vi.fn() });
+    const words = () => [tools.el.querySelector<HTMLElement>('[data-cm-tool="list"]')?.dataset.tip, tools.el.querySelector('.lt-cm-pop')?.getAttribute('aria-label')];
+    tools.word(true);
+    expect(words()).toEqual(['All comments in this comparison', 'Comments in this comparison']);
+    tools.word(false);
+    expect(words()).toEqual(['All comments in this pull request', 'Comments in this pull request']);
+    tools.dispose();
+  });
+
+  it('words the marking switch and the Flow tab for a comparison', () => {
+    expect(prMarkingHtml(ID, false)).not.toContain('pull request');
+    expect(prMarkingHtml(ID, true)).not.toContain('pull request');
+    expect(prMarkingHtml('7', true)).toContain('what the pull request touches');
+    const empty = flowBar(local('one'), false);
+    expect(empty?.reason).toBe('No flow recorded for this comparison.');
+    const full = flowBar({ ...local('one'), flow: [{ title: 'A story', steps: [], below: [] }] }, false);
+    expect(flowSegment(full!, 'u').tip).toBe('What this comparison changes for people, as blocks');
+    expect(flowBar(pr('7'), false)?.reason).toBe('No flow recorded for this pull request.');
+  });
+
   it('heads the ledger with the two sides, not with an internal id', () => {
     const view = createLedgerView({ pr: ID, readDiff: async () => ({ ok: true, diff: '', truncated: false, binary: false }), readFile: async () => ({ ok: true, text: '', truncated: false, binary: false, version: 'branch' }) });
     document.body.append(view.el);
@@ -81,6 +103,8 @@ describe('the Ledger tab of a local comparison', () => {
     expect(view.el.querySelector('.lt-ledger-number')?.textContent).toBe('main → feat/limit');
     expect(view.el.querySelector('.lt-ledger-title')?.textContent).toBe('main → feat/limit');
     expect(view.el.textContent).not.toContain('local:cmp');
+    expect(view.el.querySelector<HTMLElement>('[data-cm-tool="list"]')?.dataset.tip).toBe('All comments in this comparison');
+    expect(view.el.querySelector('.lt-cm-pop')?.getAttribute('aria-label')).toBe('Comments in this comparison');
     view.dispose();
   });
 });

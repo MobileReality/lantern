@@ -6,7 +6,7 @@ import { localPrs } from '../src/main/lantern-local';
 import { readPrFileDiff } from '../src/main/lantern-prdiff';
 import { readPrFile } from '../src/main/lantern-prfile';
 import { compareId, parseCompareSpec } from '../src/shared/local-review';
-import { git, makeTmp, removeTmp, write } from './helpers/git-repo';
+import { copyTemplateFolder, git, makeTmp, removeTmp, write } from './helpers/git-repo';
 import { runSync } from './helpers/lantern-plan-world';
 
 const BRANCH = 'feat/limit';
@@ -50,10 +50,9 @@ async function shown(id: string, cwd = root) {
   return pr;
 }
 
-beforeEach(() => {
-  extra = [];
-  root = fs.realpathSync.native(makeTmp('lantern-facts-local-'));
-  git(root, ['init', '-q', '-b', 'main']);
+function buildRepo(dir: string) {
+  root = dir;
+  git(root, ['init', '-q', '--template=', '-b', 'main']);
   write(root, '.git/info/exclude', '.ai/tmp/\n');
   write(root, '.lantern/features', 'core\n');
   write(root, 'src/a.ts', 'export const LIMIT = 1;\n');
@@ -62,6 +61,13 @@ beforeEach(() => {
   write(root, 'src/a.ts', 'export const LIMIT = 5;\n');
   commitAll('cap', 'src/a.ts');
   writeRecordAndFacts();
+}
+
+beforeEach(() => {
+  extra = [];
+  const to = fs.realpathSync.native(makeTmp('lantern-facts-local-'));
+  copyTemplateFolder('lantern-facts-local', buildRepo, to);
+  root = to;
 });
 
 afterEach(async () => {

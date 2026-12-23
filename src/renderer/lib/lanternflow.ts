@@ -6,6 +6,7 @@ import type { ViewSegment } from './lanterntoolbar';
 interface FlowBar {
   on: boolean;
   reason: string;
+  title: string;
 }
 
 type FlowRow = 'steps' | 'below';
@@ -26,12 +27,13 @@ interface FlowDraw {
   label: string;
 }
 
-const reviewDraw = (id: string): FlowDraw => ({ pickable: true, label: `Flow of ${isLocalId(id) ? 'comparison' : 'pull request'} ${prRef(id)}` });
+const reviewNoun = (id: string) => (isLocalId(id) ? 'comparison' : 'pull request');
+const reviewDraw = (id: string): FlowDraw => ({ pickable: true, label: `Flow of ${reviewNoun(id)} ${prRef(id)}` });
 
 const KIND_LABEL: Record<LanternFlowKind, string> = { actor: 'Who', action: 'Does', subject: 'To', interaction: 'In the app', consequence: 'Changes' };
 const FILE_KIND_LABEL: Record<LanternPrFileKind, string> = { added: 'Added', modified: 'Modified', removed: 'Removed' };
-const NO_FLOW_REASON = 'No flow recorded for this pull request.';
-const FLOW_TITLE = 'What this pull request changes for people, as blocks';
+const noFlowReason = (what: string) => `No flow recorded for this ${what}.`;
+const flowTitle = (what: string) => `What this ${what} changes for people, as blocks`;
 const PICK_TITLE = 'Mark the files of this step in the list, the graph and Macro (Esc clears)';
 const READING_TEXT = 'READING';
 const READING_LABEL = 'Reading: this step mentions the file open in the review pane';
@@ -43,18 +45,18 @@ function flowOf(pr: Pick<FlowSubject, 'flow'> | undefined): LanternFlowStory[] |
 
 function flowReason(pr: LanternPr) {
   if (flowOf(pr)) return '';
-  return pr.flowError ? `The flow in this record could not be read: ${pr.flowError}` : NO_FLOW_REASON;
+  return pr.flowError ? `The flow in this record could not be read: ${pr.flowError}` : noFlowReason(reviewNoun(pr.id));
 }
 
 function flowBar(pr: LanternPr | undefined, on: boolean): FlowBar | null {
-  return pr ? { on: on && !!flowOf(pr), reason: flowReason(pr) } : null;
+  return pr ? { on: on && !!flowOf(pr), reason: flowReason(pr), title: flowTitle(reviewNoun(pr.id)) } : null;
 }
 
 const flowReasonId = (uid: string) => `lt-flow-reason-${uid}`;
 
 function flowSegment(bar: FlowBar, uid: string): ViewSegment {
   const disabled = bar.reason !== '';
-  return { view: 'flow', label: 'Flow', on: bar.on, pr: true, tip: disabled ? bar.reason : FLOW_TITLE, ...(disabled ? { describedBy: flowReasonId(uid) } : {}) };
+  return { view: 'flow', label: 'Flow', on: bar.on, pr: true, tip: disabled ? bar.reason : bar.title, ...(disabled ? { describedBy: flowReasonId(uid) } : {}) };
 }
 
 function flowAsideHtml(bar: FlowBar, uid: string) {

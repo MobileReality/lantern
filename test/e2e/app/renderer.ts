@@ -24,7 +24,6 @@ type MacroPayload = Omit<Extract<MacroLoad, { ok: true }>, 'ok'>;
 const MIN_STRONG_EDGE = Math.min(...macroView.edges.filter((edge) => edge.strong).map((edge) => edge.count));
 
 declare const __LANTERN_REAL_MAP__: import('../../../src/main/lantern').LanternMap | null;
-
 declare const __LANTERN_REAL_FACTS__: Record<string, import('../../../src/shared/lantern-facts').LedgerRead>;
 
 installTooltips();
