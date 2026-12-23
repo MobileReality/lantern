@@ -34,7 +34,7 @@ describe('generated reasons settings', () => {
   it('shows both rows in the settings editor', () => {
     const host = document.createElement('div');
     document.body.replaceChildren(host);
-    mountSettingsEditor(host, { values: SETTING_DEFAULTS, modified: [], problems: [], writable: true }, { update: vi.fn(), openFile: vi.fn() });
+    mountSettingsEditor(host, { values: SETTING_DEFAULTS, modified: [], problems: [], writable: true }, { update: vi.fn(), openFile: vi.fn(), openKeymap: vi.fn() });
     expect(host.querySelector(`.st-row[data-key="${REPLY}"] .st-title`)?.textContent).toBe('Max reply characters');
     expect(host.querySelector(`.st-row[data-key="${DIFF}"] .st-title`)?.textContent).toBe('Max diff characters');
   });

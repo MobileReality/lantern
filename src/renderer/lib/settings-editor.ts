@@ -14,6 +14,7 @@ export interface SettingsPanel {
 export interface SettingsEditorDeps {
   update(key: SettingKey, value: unknown): Promise<void>;
   openFile(): void;
+  openKeymap(): void;
   preview?(key: SettingKey, value: unknown): void;
   panels?: readonly SettingsPanel[];
 }
@@ -26,6 +27,7 @@ export interface SettingsEditor {
 interface RowActions {
   write(value: unknown): void;
   openFile(): void;
+  openKeymap(): void;
   preview?(value: unknown): void;
 }
 
@@ -160,6 +162,11 @@ function controlFor(setting: RegisteredSetting, actions: ControlActions): HTMLEl
       range.max = String(maximum);
       range.addEventListener('change', () => actions.write(Number(range.value)));
       return range;
+    }
+    case 'bindings': {
+      const open = button('st-edit', 'Open Keyboard shortcuts', () => actions.openKeymap());
+      open.setAttribute('aria-label', `Open the Keyboard shortcuts screen to change ${settingTitle(setting.key)}`);
+      return open;
     }
   }
   const edit = button('st-edit', 'Edit in settings.json', () => actions.openFile());
@@ -330,6 +337,7 @@ export function mountSettingsEditor(
       const view: RowView = buildRow(setting, {
         write: (value) => void deps.update(setting.key, value).catch(() => showRow(view, snapshot)),
         openFile: () => deps.openFile(),
+        openKeymap: () => deps.openKeymap(),
         preview: deps.preview ? (value) => deps.preview?.(setting.key, value) : undefined,
       });
       return view;

@@ -556,7 +556,7 @@ src/main/lantern.ts . service d58685c953c9
 src/main/last-window.ts . util 4467717adf73
 #feature projects-hub
 
-src/main/main.ts . entry 23fcb381a6e3
+src/main/main.ts . entry ab40a4e0b1ca
   = src/main/shell-path.ts
   = src/main/cli-user-install.ts
   < src/main/cli-user-port.ts#cliPort

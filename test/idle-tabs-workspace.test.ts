@@ -57,6 +57,8 @@ async function boot(groups: Group[], overrides: Partial<SettingValues> = {}) {
     cliStatus: resolved(null),
     onSettingsChanged: vi.fn(),
     onCommand: vi.fn(),
+    onKeyRecorded: vi.fn(),
+    keymapRecord: vi.fn(),
     onProjects: vi.fn(),
     onInfo: vi.fn(),
     onOpen: vi.fn(),

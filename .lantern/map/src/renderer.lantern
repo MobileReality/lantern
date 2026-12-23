@@ -3,7 +3,7 @@ lantern 1
 
 src/renderer/svg.d.ts . schema 0f5231031c58
 
-src/renderer/global.d.ts . schema e8226cfcd1b7
+src/renderer/global.d.ts . schema 384b12628bfe
   < src/main/cli.ts#CliStatus
   < src/main/dev-instance.ts#DevInstance
   < src/main/extensions.ts#ExtensionsPanel
@@ -96,7 +96,7 @@ src/renderer/overlay.ts . entry f8eb3b4d6a60
   > src/renderer/lib/overlay-cards.ts#mountOverlay
   < src/renderer/lib/util.ts#byId
 
-src/renderer/settings.css . style a51a62a1b495
+src/renderer/settings.css . style 6395e55d06aa
 
 src/renderer/state.ts . state bf29ac895333
   < src/renderer/lib/editorload.ts
@@ -145,7 +145,7 @@ src/renderer/workspace.html . entry 8280731623bd
   > src/renderer/workspace.ts
   < src/renderer/integrations.css
 
-src/renderer/workspace.ts . entry 91cba6fd319f
+src/renderer/workspace.ts . entry a4388e9ed1e1
   = ext:vscode-serve-web
   > src/renderer/features/diagnostics-notice.ts
   > src/renderer/features/update-notice.ts
@@ -176,6 +176,7 @@ src/renderer/workspace.ts . entry 91cba6fd319f
   > src/renderer/features/integrations.ts
   = src/renderer/project-ident/index.ts#mountProjectIdent
   = src/renderer/commands/index.ts
+  > src/renderer/features/keymap.ts
 
 src/renderer/integrations.css . style 78029c94fea7
 #feature integrations
