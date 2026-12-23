@@ -1,1 +1,0 @@
-Plan unreviewed (unattended run). Cause read from the code: the fake agent runs as node.exe directly (planLaunch replaces the .cmd shim), with cwd tools/scratch; the pid reports gone before Windows releases the folder. No live process leak found.
