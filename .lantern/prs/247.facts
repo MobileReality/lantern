@@ -3,8 +3,8 @@ lantern-facts 1
 #title fix: give runs and the editor server the PATH of the user's shell
 #url https://github.com/MobileReality/lantern/pull/247
 #branch fix/agent-run-path
-#base 4727e9fbd755d30aefad936a2964312553a84b5e
-#head bded22b096c39b13c8a77cce3abc730dd05940f6
+#base 1612669caf1772424107088af6d906459216a674
+#head edb46c34cc205ca43e22d1819f12e7006a701d9c
 #purpose A run started by Lantern finds the tools of the user's shell, such as a Node installed with nvm, also when the app was opened from Finder or the Dock.
 
 fact ~ path.run-env effects compat ticket app

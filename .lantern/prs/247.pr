@@ -5,7 +5,7 @@ lantern-pr 1
 #branch fix/agent-run-path
 #base main
 #opened 2026-12-23
-#head bded22b096c39b13c8a77cce3abc730dd05940f6
+#head edb46c34cc205ca43e22d1819f12e7006a701d9c
 #describe what Agent runs, one-shot runs, the claude CLI fallback of the session list and the built-in editor server get the PATH of your shell, so Node installed with nvm is found when Lantern is opened from Finder or the Dock.
 #describe what A map run that still cannot find node does not start an agent: it says where Lantern looked and what to do, and says so differently when the shell itself failed.
 #describe before Opened from the Dock, a run had PATH=/usr/bin:/bin:/usr/sbin:/sbin and the first map script stopped with command not found: node.
