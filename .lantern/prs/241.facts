@@ -1,0 +1,15 @@
+lantern-facts 1
+# 241
+#title fix: retry the one-shot test temp folder removal on Windows
+#url https://github.com/MobileReality/lantern/pull/241
+#branch fix/one-shot-windows-cleanup
+#base a4cf538b9e9edd1911d8a04bd399cd1f9fb09910
+#head b66781929c1df4c31dc79d89199af48e8f688810
+#purpose A briefly held temp folder no longer fails the one-shot tests on Windows.
+
+fact ~ one-shot-tests.cleanup-retries errors compat ticket tests partial
+#say Removing the one-shot tests' temp folder retries while the system still holds it.
+#was A folder still held failed the test run at the first attempt.
+#why The goal is to stop a Windows-only CI failure without weakening any test.
+#gap The flake does not reproduce on macOS; only Windows CI runs can show it is gone.
+@ test/one-shot.test.ts#removeTmp
