@@ -577,6 +577,10 @@
     "unknownLine": "not in the map",
     "unknownPrimitive": "The map has no primitive named {id}",
     "unknownDecision": "The map has no decision named {id}",
+    "fromPr": "From this pull request, not in the checked-out map yet.",
+    "fromComparison": "From this comparison, not in the checked-out map yet.",
+    "openRevision": "Open the version from the changes under review",
+    "citeAbsent": "{file} is not in the changes under review",
     "listHeading": "Decisions and primitives",
     "listLabel": "Decisions and primitives this pull request records",
     "showAll": "Show all {count}",
@@ -593,10 +597,6 @@
     "why": "Why",
     "notDoing": "Not doing",
     "revisit": "Revisit when",
-    "replacedBy": "replaced by",
-    "fromPr": "From this pull request, not in the checked-out map yet.",
-    "fromComparison": "From this comparison, not in the checked-out map yet.",
-    "openRevision": "Open the version from the changes under review",
-    "citeAbsent": "{file} is not in the changes under review"
+    "replacedBy": "replaced by"
   }
 }
