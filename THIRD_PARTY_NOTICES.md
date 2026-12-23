@@ -2908,9 +2908,7 @@ The packages that end up in `out/lsp-runtime/app/node_modules` (versions of the 
 | `vscode-uri` | 3.2.0 | MIT | https://github.com/microsoft/vscode-uri |
 | `jsonc-parser` | 3.3.1 | MIT | https://github.com/microsoft/node-jsonc-parser |
 | `@vscode/l10n` | 0.0.18 | MIT (declared in its `package.json`; the package ships no licence file) | https://github.com/Microsoft/vscode-l10n |
-| `semver` | 7.5.2 | ISC | https://github.com/npm/node-semver |
-| `lru-cache` | 6.0.0 | ISC | https://github.com/isaacs/node-lru-cache |
-| `yallist` | 4.0.0 | ISC | https://github.com/isaacs/yallist |
+| `semver` | 7.8.6 | ISC | https://github.com/npm/node-semver |
 
 ## Electron and Chromium (application runtime)
 
