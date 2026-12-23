@@ -1,7 +1,7 @@
 import type { LanternNode, LanternPr, LanternPrFile, LanternPrFileKind } from '../../main/lantern';
 import type { PrFileStats } from '../../main/lantern-prdiff';
 import { providerOfRecordUrl } from '@shared/providers';
-import { reviewNoun } from '../../shared/local-review';
+import { reviewNoun } from '@shared/local-review';
 import { esc } from './lanternctx';
 import { providerLogo } from './provider-logo';
 import CHEVRON_ICON from '@renderer/assets/icons/chevron-down.svg';

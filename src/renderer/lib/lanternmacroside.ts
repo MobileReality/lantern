@@ -1,5 +1,5 @@
 import type { LanternMap, LanternPrFile } from '../../main/lantern';
-import { isLocalId, prRef, reviewNoun } from '../../shared/local-review';
+import { isLocalId, prRef, reviewNoun } from '@shared/local-review';
 import { esc } from './lanternctx';
 import { FOUNDATION_HEADING, FOUNDATION_KEY, SYSTEM_KEY, plural } from './lanternmacro';
 import type { GraphBlock, GraphSystem, MacroGraph } from './lanternmacro';

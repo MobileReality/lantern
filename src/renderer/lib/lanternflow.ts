@@ -1,5 +1,5 @@
 import type { LanternFlowKind, LanternFlowStep, LanternFlowStory, LanternPr, LanternPrFileKind } from '../../main/lantern';
-import { prRef, reviewNoun } from '../../shared/local-review';
+import { prRef, reviewNoun } from '@shared/local-review';
 import { esc } from './lanternctx';
 import type { ViewSegment } from './lanterntoolbar';
 

@@ -1,5 +1,5 @@
 import type { LanternGuideCrucial, LanternPr, LanternRelation } from '@main/lantern';
-import { reviewNoun } from '../../shared/local-review';
+import { reviewNoun } from '@shared/local-review';
 import type { ReadDiff } from './prdiffmodal';
 import { crucialModelOf } from './lanterncrucialmodel';
 import { setTipCard } from '@renderer/tooltip';

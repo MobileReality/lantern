@@ -1,5 +1,5 @@
 import type { LanternGuide, LanternGuideStep, LanternPr } from '../../main/lantern';
-import { prRef, reviewNoun } from '../../shared/local-review';
+import { prRef, reviewNoun } from '@shared/local-review';
 import { fileLabelHtml } from './file-label';
 import { NO_STEP, guideOf, pathsOf } from './lanternguide';
 import type { GuideStop } from './lanternguide';

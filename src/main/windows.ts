@@ -3,6 +3,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { app, BrowserWindow, dialog } from 'electron';
 import type { NativeImage, WebContents } from 'electron';
+import { msg } from '@shared/lang/messages';
 import { installOnOpen } from './bundle';
 import * as cli from './cli';
 import * as projects from './projects';
@@ -188,8 +189,8 @@ function openFromArgv(argv: readonly string[], cwd: string, fallback?: () => voi
 function reportRefusedCompare(spec: string) {
   void dialog.showMessageBox({
     type: 'warning',
-    message: 'Lantern could not open that comparison',
-    detail: `"${spec}" is not a comparison. Write <base>..<head>, where each side is a branch, HEAD or a commit, and leave out <head> for the uncommitted changes.`,
+    message: msg('compare.refusedTitle'),
+    detail: msg('compare.refusedDetail', { spec }),
   });
 }
 

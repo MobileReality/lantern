@@ -1,5 +1,5 @@
 import PR_ICON from '@renderer/assets/icons/pull-request.svg';
-import { isLocalId, prRef, reviewNoun } from '../../shared/local-review';
+import { isLocalId, prRef, reviewNoun } from '@shared/local-review';
 import { esc } from './lanternctx';
 
 type ViewName = 'files' | 'macro' | 'flow' | 'ledger';

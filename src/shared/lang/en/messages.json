@@ -594,5 +594,9 @@
     "notDoing": "Not doing",
     "revisit": "Revisit when",
     "replacedBy": "replaced by"
+  },
+  "compare": {
+    "refusedTitle": "Lantern could not open that comparison",
+    "refusedDetail": "\"{spec}\" is not a comparison. Write <base>..<head>, where each side is a branch, HEAD or a commit, and leave out <head> for the uncommitted changes."
   }
 }

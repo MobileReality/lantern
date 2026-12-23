@@ -1,5 +1,5 @@
 import type { Arrow, LanternMap, LanternNode } from '../../main/lantern';
-import { reviewNoun } from '../../shared/local-review';
+import { reviewNoun } from '@shared/local-review';
 import { activeGroups, arrangeLayout, collapseLayout, dirGroups, emptyFilters, isVisible, layoutGraph, resetFilters } from './lanternlayout';
 import { collapseActive, collapsedGroups } from './lanterncollapse';
 import { createScroller, motionOn } from './lanternmove';
@@ -310,8 +310,10 @@ function mountLanternView(root: HTMLElement, initial: LanternMap, opts: ViewOpti
     readFile: opts.readPrFile,
     onChange: () => {
       if (disposed) return;
+      const wasOn = ledgerOn;
       drawTabs();
       if (ledgerOn) paintLedger();
+      else if (wasOn) refresh();
     },
     onFact: () => {
       if (!disposed) syncLedgerTouch();
