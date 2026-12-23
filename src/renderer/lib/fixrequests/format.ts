@@ -1,5 +1,6 @@
 import { INTENT_IDS, copyTexts } from '../../../shared/lang/fix-requests';
 import type { CopyTexts, IntentId } from '../../../shared/lang/fix-requests';
+import { isLocalId, prRef } from '../../../shared/local-review';
 import { PER_COMMENT, intentOf } from './intent';
 import type { CopyChoice } from './intent';
 import { hasRange } from './model';
@@ -27,7 +28,8 @@ function oneLine(text: string) {
 function headerOf(pr: FixPrInfo, texts: CopyTexts) {
   const title = oneLine(pr.title);
   const branch = oneLine(pr.branch);
-  const named = title ? `PR #${pr.id}: ${title}` : `PR #${pr.id}`;
+  const ref = isLocalId(pr.id) ? prRef(pr.id) : `PR #${pr.id}`;
+  const named = title && title !== ref ? `${ref}: ${title}` : ref;
   return [`${texts.header} ${branch ? `${named} (${branch})` : named}`, texts.scope].join('\n');
 }
 

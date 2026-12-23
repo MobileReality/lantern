@@ -1,5 +1,6 @@
 import type { LanternPr } from '../../main/lantern';
 import type { LedgerFact, LedgerRead } from '../../shared/lantern-facts';
+import { isLocalId } from '../../shared/local-review';
 import { stateClass, stateLabel } from '@renderer/pr-info';
 import type { FixStores } from './fixrequests/store';
 import type { DecisionListItem } from './lanterndecisionlist';
@@ -11,6 +12,7 @@ import type { ViewSegment } from './lanterntoolbar';
 
 interface LedgerBar {
   on: boolean;
+  local?: boolean;
 }
 
 interface LedgerHostOptions {
@@ -38,10 +40,11 @@ interface LedgerHost {
 }
 
 const LEDGER_TITLE = 'The behaviour this pull request changes, fact by fact';
+const LOCAL_LEDGER_TITLE = 'The behaviour this branch changes, fact by fact';
 const UNREADABLE = 'this window cannot read it';
 
 function ledgerSegment(bar: LedgerBar): ViewSegment {
-  return { view: 'ledger', label: 'Ledger', on: bar.on, pr: true, tip: LEDGER_TITLE };
+  return { view: 'ledger', label: 'Ledger', on: bar.on, pr: true, tip: bar.local ? LOCAL_LEDGER_TITLE : LEDGER_TITLE };
 }
 
 function createLedgerHost(opts: LedgerHostOptions): LedgerHost {
@@ -50,6 +53,7 @@ function createLedgerHost(opts: LedgerHostOptions): LedgerHost {
   host.hidden = true;
   const reads = new Map<string, LedgerRead>();
   const asked = new Set<string>();
+  const latest = new Map<string, string>();
   const views = new Map<string, LedgerView>();
   let disposed = false;
 
@@ -60,20 +64,24 @@ function createLedgerHost(opts: LedgerHostOptions): LedgerHost {
   };
 
   function request(pr: LanternPr | undefined, fresh = false) {
-    if (!pr || !opts.read || (!fresh && asked.has(pr.id))) return;
-    asked.add(pr.id);
+    if (!pr || !opts.read) return;
+    const key = isLocalId(pr.id) ? `${pr.id}\0${pr.revision ?? ''}` : pr.id;
+    const current = latest.get(pr.id) === key;
+    latest.set(pr.id, key);
+    if (!fresh && current && asked.has(key)) return;
+    asked.add(key);
     const read = opts.read;
     void Promise.resolve()
       .then(() => read(pr.id))
       .then(
       (read) => {
-        if (disposed) return;
+        if (disposed || latest.get(pr.id) !== key) return;
         const before = reads.get(pr.id);
         reads.set(pr.id, read);
         if (JSON.stringify(before) !== JSON.stringify(read)) opts.onChange();
       },
       () => {
-        asked.delete(pr.id);
+        asked.delete(key);
       },
     );
   }
@@ -103,7 +111,7 @@ function createLedgerHost(opts: LedgerHostOptions): LedgerHost {
       view.show(read, { state: stateLabel(pr), stateClass: stateClass(pr), title: pr.title, branch: pr.branch, url: pr.url, decisions: opts.decisions?.(pr) ?? [] });
       host.replaceChildren(view.el);
     },
-    bar: (pr, on) => (available(pr) ? { on } : null),
+    bar: (pr, on) => (available(pr) ? { on, local: pr?.source === 'local' } : null),
     fact: (pr) => (pr && available(pr) ? viewFor(pr).current() : null),
     dispose() {
       disposed = true;

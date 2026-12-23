@@ -37,6 +37,8 @@ prim graph-toolbar in:app-ui @ src/renderer/lib/lanterntoolbar.ts#viewSwitchHtml
 prim icons in:app-ui @ src/renderer/lib/provider-logo.ts#providerLogo test/icons.test.ts test/provider-logos.test.ts
 prim tooltips-popovers in:app-ui @ src/renderer/tooltip/index.ts#installTooltips src/renderer/popover/index.ts#mountPopover src/renderer/floating.css test/no-native-titles.test.ts
 prim dates in:app-ui @ src/renderer/lib/util.ts#formatDay
+prim local-branch-record in:app-ui @ src/main/lantern-local.ts#comparisonRecord src/main/lantern-pr-parse.ts#branchFileName src/main/lantern-pr-parse.ts#branchFactsFileName
+prim review-wording in:app-ui @ src/shared/local-review.ts#prRef src/shared/local-review.ts#reviewNoun
 prim path-aliases in:conventions @ tsconfig.json#paths scripts/aliases.cjs test/path-aliases.test.ts
 prim bare-literal-guard niche in:conventions @ test/bare-literals.test.ts#LOGIC_FILES
 prim extensions-config in:delegates @ skills/lantern-delegate/scripts/extensions.mjs#readExtensions skills/lantern-delegate/scripts/required-skills.mjs#requiredSkills skills/lantern-delegate/scripts/bundled-skills.mjs src/main/extensions.ts#loadExtensionsPanel src/shared/extension-slots.ts test/extensions-config.test.ts test/lantern-delegate-required-skills.test.ts

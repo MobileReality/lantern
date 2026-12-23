@@ -16,6 +16,7 @@ const PR_DIR = '.lantern/prs';
 const BRANCH_FORMAT_HEADER = 'lantern-branch 1';
 const BRANCH_DIR = '.lantern/local';
 const BRANCH_EXT = '.branch';
+const FACTS_EXT = '.facts';
 const REQUIRED = ['title', 'url', 'branch', 'base', 'opened', 'head'] as const;
 const BRANCH_REQUIRED = ['branch', 'base', 'opened', 'head'] as const;
 const ID_LINE = /^#[ \t]+(\d+)[ \t]*$/;
@@ -72,6 +73,10 @@ const BRANCH_SPEC: RecordSpec = { header: BRANCH_FORMAT_HEADER, required: BRANCH
 
 function branchFileName(branch: string) {
   return `${branch.replace(/\//g, '__').replace(/[^\w.-]+/g, '_')}${BRANCH_EXT}`;
+}
+
+function branchFactsFileName(branch: string) {
+  return `${branchFileName(branch).slice(0, -BRANCH_EXT.length)}${FACTS_EXT}`;
 }
 
 function isSafePath(rel: string) {
@@ -218,5 +223,5 @@ function parseBranchRecord(text: string, fileName: string): PrParseResult {
   return parseRecord(text, fileName, BRANCH_SPEC);
 }
 
-export { BRANCH_DIR, BRANCH_FORMAT_HEADER, PR_DIR, PR_FORMAT_HEADER, branchFileName, parseBranchRecord, parsePrRecord };
+export { BRANCH_DIR, BRANCH_FORMAT_HEADER, FACTS_EXT, PR_DIR, PR_FORMAT_HEADER, branchFactsFileName, branchFileName, parseBranchRecord, parsePrRecord };
 export type { ParsedPr, ParsedPrFile, PrParseResult };

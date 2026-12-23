@@ -18,6 +18,7 @@ if /i "%~1"=="--compare" (
 )
 set "arg=%~1"
 if /i "%arg:~0,10%"=="--compare=" (
+  if "%arg:~10%"=="" goto usage_error
   set "compare=%arg:~10%"
   shift
   goto parse

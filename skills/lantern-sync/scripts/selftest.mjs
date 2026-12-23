@@ -695,6 +695,12 @@ function localRecordFacts() {
     check('local facts: carry copies nothing when the source has no facts and drops a stale copy', carriedBare.status === 0 && exists(recordRel) && !exists(factsRel), carriedBare.stderr);
     const refacts = sync('facts', '--base', 'main', '--branch', 'feat/solo', '--facts-file', factsJson, '--root', wt);
     check('local facts: facts writes them again and the mirror follows', refacts.status === 0 && exists(factsRel), refacts.stderr);
+    check('local facts: a mirrored write says nothing about a missing copy', !/not in the project yet/.test(refacts.stdout), refacts.stdout);
+    fs.rmSync(path.join(repo, factsRel));
+    fs.mkdirSync(path.join(repo, factsRel));
+    const unmirrored = sync('facts', '--base', 'main', '--branch', 'feat/solo', '--facts-file', factsJson, '--root', wt);
+    check('local facts: a failed mirror copy is said, with carry as the remedy', unmirrored.status === 0 && /not in the project yet: .*sync\.mjs carry/.test(unmirrored.stdout), unmirrored.stdout + unmirrored.stderr);
+    fs.rmdirSync(path.join(repo, factsRel));
     const localFacts = fs.readFileSync(path.join(wt, factsRel), 'utf8');
     const adopted = sync('pr', '77', '--url', 'https://github.com/acme/p/pull/77', '--title', 'feat: cap b', '--base', 'main', '--branch', 'feat/solo', '--root', wt);
     const prFacts = path.join(wt, '.lantern/prs/77.facts');

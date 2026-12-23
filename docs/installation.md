@@ -172,6 +172,11 @@ lantern ~/code/app --compare main..a1b2c3d     # up to a given commit
 The reasons an agent leaves with `sync.mjs local` (table above) show under each file of such a
 comparison, the way a pull request carries them.
 
+A comparison that names a branch also shows that branch's local record, when `sync.mjs pr` (without
+an id) wrote one in `.lantern/local/` for its current commit: the description, flow, guide and, after
+`sync.mjs facts`, the Ledger tab. `HEAD` means the branch that is checked out. A commit, a detached
+`HEAD` and the uncommitted changes have no branch record, so they show none of these.
+
 A project window has no project list, so each project can live on its own Space. Running
 `lantern` on a folder that already has a window brings that window to the front. A project
 window keeps a toolbar with the Lantern map, Skills, the microphone fix, the project's
