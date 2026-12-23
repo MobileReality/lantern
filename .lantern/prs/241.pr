@@ -1,0 +1,27 @@
+lantern-pr 1
+# 241
+#title fix: retry the one-shot test temp folder removal on Windows
+#url https://github.com/MobileReality/lantern/pull/241
+#branch fix/one-shot-windows-cleanup
+#base main
+#opened 2026-12-23
+#head b66781929c1df4c31dc79d89199af48e8f688810
+#describe what Stops a Windows flake in the one-shot test and re-maps three files changed by Dependabot.
+#describe before The temp folder was removed in one attempt.
+#describe after The removal retries while Windows still holds the folder.
+#describe verified Typecheck, lint and the full test suite pass on macOS; the flake itself can only be confirmed by Windows CI.
+#primitive used test-worlds
+~ test/one-shot.test.ts
+#order test/one-shot.test.ts
+#story CI runs the Windows tests
+#step actor A maintainer
+#step action runs the tests on Windows
+#step subject the one-shot agent checks
+#file test/one-shot.test.ts
+#below interaction Read a red run as a real problem
+#below consequence A busy temp folder could fail a passing test => The clean-up retries until the folder is free
+#guide The one-shot test removes its temp folder with retries, so Windows holding it briefly no longer fails the run.
+#risk low One test clean-up hook; no product code.
+#gstep skim Clean-up waits out a briefly held folder
+#gwhy Windows can keep the run folder busy after the fake agent is gone; a single removal attempt then fails a test that passed.
+#ghunk test/one-shot.test.ts
