@@ -49,9 +49,10 @@ test/built-bundle.test.ts . test 4be9db1bfd8e
 test/bundle-id.test.ts . test 21fa36f534e1
   < src/main/main.ts
 
-test/bundled-skills-standalone.test.ts . test 112ded6f6ec4
+test/bundled-skills-standalone.test.ts . test 6a624502460a
 #feature skill-installer
   < scripts/lantern-bundle.mjs#BUNDLE_SKILLS
+  = scripts/lantern-bundle.mjs#installBundle
 
 test/ci-workflow.test.ts . test b900623b276f
   < .github/workflows/ci.yml
@@ -254,7 +255,7 @@ test/lantern-delegate-lint-transcript.test.ts . test 604538123a1d
   < skills/lantern-code-reviewer/README.md
   < skills/lantern-code-reviewer/SKILL.md
 
-test/lantern-delegate-scripts.test.ts . test beee21e838c1
+test/lantern-delegate-scripts.test.ts . test 0e2b8aee15d6
 #feature delegate-runs
   < scripts/e2e-delegate/shell-path.mjs#shellPath
   < scripts/lantern-bundle.mjs#BUNDLE_SKILLS
@@ -493,7 +494,7 @@ test/idle-tabs.test.ts . test 7dece3b876fc
 #feature serve-web
   = src/renderer/lib/idle-tabs.ts
 
-test/install-skills.test.ts . test a43b9a39ee1d
+test/install-skills.test.ts . test 9616debd19a2
 #feature skill-installer
   = scripts/install-skills.mjs
   = scripts/lantern-bundle.mjs
@@ -632,7 +633,7 @@ test/lantern-bundle-permissions.test.ts . test ea48391d2900
   < skills/lantern-delegate/scripts/skill-linker.mjs#resolveSkillLinker
   = test/support/bundle-fixtures.ts
 
-test/lantern-bundle-switched-off.test.ts . test 32a92c527a1a
+test/lantern-bundle-switched-off.test.ts . test ae43394aafc8
 #feature skill-installer
   = scripts/lantern-bundle.mjs
   = skills/lantern-delegate/scripts/bundled-skills.mjs#offEverywhere
@@ -641,7 +642,7 @@ test/lantern-bundle-switched-off.test.ts . test 32a92c527a1a
   < src/main/main.ts
   = test/support/bundle-fixtures.ts
 
-test/lantern-bundle.test.ts . test 1636d9c40fcc
+test/lantern-bundle.test.ts . test d1d504cd898a
 #feature skill-installer
   = scripts/lantern-bundle.mjs
   = src/main/agent.ts

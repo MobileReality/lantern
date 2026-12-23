@@ -50,7 +50,7 @@ scripts/fuses.js . script ea9ed396b874
 
 scripts/inline-json-reads.mjs . script aece13182c41
 
-scripts/install-skills.mjs . script 5f4ffd03709a
+scripts/install-skills.mjs . script a64b48c2811a
 #feature skill-installer
   < scripts/lantern-bundle.mjs#BUNDLE_SKILLS
   = scripts/lantern-bundle.mjs#installBundleGuarded
@@ -60,7 +60,7 @@ scripts/install-skills.mjs . script 5f4ffd03709a
 scripts/lantern-bundle.d.mts . schema 9b4b011f0bab
 #feature skill-installer
 
-scripts/lantern-bundle.mjs . service c497f1e52ed2
+scripts/lantern-bundle.mjs . service 9c947ce956f1
 #feature skill-installer
   = ext:git
   < skills/lantern-delegate/scripts/bundled-skills.mjs#offEverywhere

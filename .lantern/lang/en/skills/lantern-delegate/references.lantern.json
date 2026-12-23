@@ -1,7 +1,10 @@
 {
   "text": {
     "authority.md": "Limits delegation to the mutations the current session authorizes: no commit, push, PR change or worktree removal without consent",
-    "codex.md": "Replaces the Claude dispatch route for Codex: scope one goal, spawn a checked-model worker and reviewer, stay local unless publication is authorized",
+    "codex.md": "Replaces the Claude dispatch route for Codex: scope one goal, spawn a checked-model worker and reviewer, stay local unless publication is authorized, and on a mapped project the parent, worker and reviewer duties for primitives and decisions",
+    "codex.md @ skills/lantern-adr/SKILL.md": "rules for a decision the run records or supersedes",
+    "codex.md @ skills/lantern-primitives/SKILL.md": "rules for an entry the run adds or expands",
+    "codex.md @ skills/lantern-setup/scripts/decisions.mjs": "parent and worker look up what covers the files",
     "codex.md @ skills/lantern-delegate/references/authority.md": "read first",
     "codex.md @ skills/lantern-delegate/scripts/preflight.mjs": "run with --provider codex, local-only unless publishing",
     "codex.md @ skills/lantern-setup/references/codex.md": "mapping reference the worker reads",

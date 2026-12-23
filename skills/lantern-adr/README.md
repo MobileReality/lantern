@@ -13,10 +13,9 @@ what was decided before changing something, and how to import an existing `docs/
 
 **Writes** `.lantern/adr/*.adr` and `.lantern/lang/<primary>/adr/*.json`, nothing else (plus the
 one-time deletion of `docs/adr/` and a repointed instruction-file line on import). The delegate edit
-permission for `.lantern/adr/*.adr` is in `../lantern-delegate/scripts/permissions.mjs`.
+permission of Claude delegates for `.lantern/adr/*.adr` is in `../lantern-delegate/scripts/permissions.mjs`.
 
 Tested by `test/lantern-adr-skill.test.ts`, which writes the files the import procedure prescribes
 and runs `validate.mjs --settled` on them.
 
-Not registered in the bundle yet (`scripts/lantern-bundle.mjs`) and not wired into the delegate,
-reviewer or plan skills.
+Part of the Lantern bundle (`scripts/lantern-bundle.mjs`) for Claude and for Codex.

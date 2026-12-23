@@ -3,10 +3,13 @@ lantern 1
 
 skills/lantern-delegate/references/authority.md . skill 5d18cd3c2b2b
 #feature delegate-runs
-skills/lantern-delegate/references/codex.md . skill f03cd4c5e22b
+skills/lantern-delegate/references/codex.md . skill 16c3e091c10b
 #feature delegate-runs
+  @ skills/lantern-adr/SKILL.md
   @ skills/lantern-delegate/references/authority.md
   @ skills/lantern-delegate/scripts/preflight.mjs
+  @ skills/lantern-primitives/SKILL.md
   @ skills/lantern-setup/references/codex.md
+  @ skills/lantern-setup/scripts/decisions.mjs
   @ skills/lantern-setup/scripts/model.mjs
   @ skills/lantern-sync/references/codex.md

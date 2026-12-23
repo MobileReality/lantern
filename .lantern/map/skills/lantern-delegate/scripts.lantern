@@ -75,7 +75,7 @@ skills/lantern-delegate/scripts/pr-create.mjs . script aa69a1c51c8d
   < skills/lantern-delegate/scripts/messages.mjs#message
   < skills/lantern-delegate/scripts/permissions.mjs#PUSH_BRANCH_TYPES
 
-skills/lantern-delegate/scripts/preflight.mjs . script ec2bb13239e8
+skills/lantern-delegate/scripts/preflight.mjs . script c9902aaec826
 #feature delegate-runs
   = ext:git
   < skills/lantern-delegate/scripts/github/identity.mjs
@@ -151,7 +151,7 @@ skills/lantern-delegate/scripts/lantern-account.mjs . util b640cf1476fb
   > skills/lantern-bitbucket/scripts/lantern-socket.mjs#askLantern
   > skills/lantern-github/scripts/lantern-socket.mjs#askLantern
 
-skills/lantern-delegate/scripts/messages.json . config 4dffa5c0e034
+skills/lantern-delegate/scripts/messages.json . config 4d9b08363684
 #feature integrations
 
 skills/lantern-delegate/scripts/messages.mjs . util 93f01451bf01

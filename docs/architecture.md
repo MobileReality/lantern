@@ -152,7 +152,8 @@ that project in Integrations.
 
 When a project is opened, `installOnOpen` in `src/main/bundle.ts` installs them into the project's
 native skill folder (`.claude/skills` for Claude, `.agents/skills` for Codex), only where git
-ignores that folder, and never over a skill that is not marked as the bundle's. Claude also gets
+ignores that folder, and never over a skill that is not marked as the bundle's. Codex gets the
+setup, sync, delegate, primitives, ADR and integration skills. Claude also gets
 the agent types of `lantern-delegate` and `lantern-delegate-complex` in `.claude/agents`.
 `lantern-delegate-complex` is the same delegate flow on Opus or Fable for hard tasks, dispatched only after the
 user chose that model for the task (Sonnet is the default). The Opus or Fable delegate does the whole run,
