@@ -73,7 +73,7 @@ function statHtml(ctx: PrPanelContext, path: string) {
 }
 
 function newTag(f: LanternPrFile) {
-  return f.kind === 'added' ? '<span class="pr-tag" data-tip="Its map record comes from the pull request branch">new</span>' : '';
+  return f.kind === 'added' ? '<span class="pr-tag" data-tip="Its map record comes from the branch">new</span>' : '';
 }
 
 function reviewSequence(pr: LanternPr): LanternPrFile[] {
