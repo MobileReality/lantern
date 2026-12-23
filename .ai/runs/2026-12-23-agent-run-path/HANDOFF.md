@@ -1,6 +1,6 @@
 # Handoff
 
-State: code and tests written; full suite, review, map and PR still to do.
+State: review round 1 found one blocking bug (the command text held both markers, so an echoing shell was read as the answer), fixed; round 2, map and PR still to do.
 
 Decisions:
 - `code serve-web` sets `VSCODE_CLI=1`, so the editor server never resolves the shell environment itself: it gets the same PATH.
@@ -12,3 +12,7 @@ Decisions:
 Checked by hand: resolver bundled and run with `env -i` and the bare PATH; found nvm's `node` in about 2 s; a timed out real zsh left no process behind.
 
 Not checked: the packaged app opened from Finder or the Dock; Windows and Linux outside CI.
+
+Review round 1, non-blocking, left as they are:
+- Quitting Lantern while a startup file hangs can leave the shell behind: its timer dies with the app.
+- Git helpers looked up on PATH (git-lfs, a credential helper by bare name) are still missed by the git calls listed above.

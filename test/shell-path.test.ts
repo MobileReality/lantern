@@ -24,6 +24,17 @@ describe('reading PATH from the user shell', () => {
     expect(env).not.toHaveProperty('ELECTRON_RUN_AS_NODE');
   });
 
+  it('is not fooled by a shell that echoes the command before running it', async () => {
+    const script = `process.stdout.write(process.argv[1]); setTimeout(() => process.stdout.write('${printed('/real/bin')}'), 200)`;
+    const found = await readShellPath(mac(), (_shell, args, env) => runShell(process.execPath, ['-e', script, args[1]], env));
+    expect(found.path).toBe('/real/bin');
+  });
+
+  it.skipIf(!POSIX)('asks with a command a plain sh turns into the marked PATH', async () => {
+    const found = await readShellPath(mac(), (_shell, args) => runShell('/bin/sh', ['-c', args[1]], { PATH: '/first:/second folder' }));
+    expect(found.path).toBe('/first:/second folder');
+  });
+
   it.each([
     ['darwin', '/bin/zsh'],
     ['linux', '/bin/bash'],

@@ -9,8 +9,11 @@ const SHELL_PATH_TIMEOUT_MS = 10_000;
 const SHELL_PATH_MISS_TTL_MS = 30_000;
 const OUTPUT_DRAIN_MS = 500;
 const MAX_OUTPUT_CHARS = 1_000_000;
-const MARK = '__LANTERN_PATH__';
-const PRINT_PATH = `printf %s ${MARK} "$PATH" ${MARK}`;
+const MARK_HEAD = '__LANTERN_';
+const MARK_TAIL = 'PATH__';
+const MARK = `${MARK_HEAD}${MARK_TAIL}`;
+// The command must not contain the mark: a shell that echoes it would be read as the answer.
+const PRINT_PATH = `printf %s ${MARK_HEAD} ${MARK_TAIL} "$PATH" ${MARK_HEAD} ${MARK_TAIL}`;
 
 type ShellContext = Pick<BinContext, 'platform' | 'env'>;
 type ShellPathFailure = 'timeout' | 'error';
