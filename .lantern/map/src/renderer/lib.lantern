@@ -84,6 +84,19 @@ src/renderer/lib/idle-tabs.ts . pure c38696bd40e5
 #feature serve-web
   < src/shared/session-liveness.ts#hasLiveSession
 
+src/renderer/lib/keymap-editor.ts . component 541997323e77
+#feature commands-keymap
+  < src/shared/commands/index.ts#COMMANDS
+  < src/shared/commands/index.ts#commandTitle
+  < src/shared/commands/key-syntax.ts#bindableKey
+  < src/shared/commands/key-syntax.ts#isReservedKey
+  = src/shared/commands/keymap.ts
+  < src/shared/platform.ts#PlatformName
+  < src/shared/settings-registry.ts#SettingsSnapshot
+  = src/renderer/lib/keycaps.ts#keyCaps
+  = src/renderer/lib/settings-search.ts#matchesWords
+  < src/renderer/lib/util.ts#el
+
 src/renderer/lib/lanterncollapse.ts . pure cf5bebec596e
 #feature file-graph
 
@@ -794,7 +807,7 @@ src/renderer/lib/semantic-limit-notice.ts . component b0a8ff5b5628
 #feature code-insight
   < src/shared/code-highlighting.ts#SemanticHighlightResult
 
-src/renderer/lib/settings-editor.ts . component f7c7c37c8147
+src/renderer/lib/settings-editor.ts . component 42aa8695414e
   = src/renderer/lib/settings-search.ts
   < src/shared/settings-registry.ts#SETTINGS
   < src/shared/settings-schema.ts#NumberSetting

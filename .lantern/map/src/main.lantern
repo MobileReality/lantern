@@ -520,7 +520,7 @@ src/main/lantern.ts . service 28590abd13c5
 src/main/last-window.ts . util 4467717adf73
 #feature projects-hub
 
-src/main/main.ts . entry e709092539f2
+src/main/main.ts . entry ab40a4e0b1ca
   = src/main/cli-user-install.ts
   < src/main/cli-user-port.ts#cliPort
   = src/main/last-window.ts#createLastWindowHandler

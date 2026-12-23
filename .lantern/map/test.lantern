@@ -32,7 +32,7 @@ test/app-identity.test.ts . test 3a1768cab8a0
   < src/main/main.ts
   < package.json
 
-test/app-menu.test.ts . test 92c147868cdd
+test/app-menu.test.ts . test faf5e1b4589b
   = src/main/app-menu.ts
   < src/shared/commands/keymap.ts#defaultBindings
   < src/shared/commands/keymap.ts#resolveKeymap
@@ -56,6 +56,21 @@ test/bundled-skills-standalone.test.ts . test 112ded6f6ec4
 test/ci-workflow.test.ts . test b900623b276f
   < .github/workflows/ci.yml
   < package.json
+
+test/keymap-dialog.test.ts . test 2c32fc6dff45
+#feature commands-keymap
+  = src/renderer/features/keymap.ts
+  = src/renderer/features/settings.ts
+  = src/renderer/commands/index.ts#runCommand
+  = src/renderer/lib/settings-state.ts#replaceSettings
+  < src/shared/settings-registry.ts#SETTING_DEFAULTS
+
+test/keymap-editor.test.ts . test f674a0806f58
+#feature commands-keymap
+  = src/renderer/lib/keymap-editor.ts
+  < src/shared/commands/keymap.ts#KeyBinding
+  < src/shared/platform.ts#PlatformName
+  < src/shared/settings-registry.ts#SETTING_DEFAULTS
 
 test/workflow-hygiene.test.ts . test 6d4a7d006d82
   < .github/workflows/ci.yml
@@ -115,7 +130,7 @@ test/codeview.test.ts . test df90ac8c51d8
   = src/renderer/lib/codeview.ts
   = src/renderer/lib/syntax-highlighting.ts
 
-test/command-keys.test.ts . test 59b273de14b9
+test/command-keys.test.ts . test ca0acc1d5f05
 #feature commands-keymap
   = src/main/commands/index.ts
   < src/shared/commands/keymap.ts
@@ -483,7 +498,7 @@ test/hook-cleanup.test.ts . test a010b288b34a
   = src/main/notifier.ts#uninstallFrom
   < test/helpers/platform.ts#POSIX
 
-test/idle-tabs-workspace.test.ts . test 3bf566fb45c0
+test/idle-tabs-workspace.test.ts . test f83505aac8cb
 #feature serve-web
   = src/renderer/lib/idle-tabs.ts
   = src/renderer/workspace.ts
@@ -499,7 +514,7 @@ test/install-skills.test.ts . test a43b9a39ee1d
   = scripts/lantern-bundle.mjs
   = test/support/bundle-fixtures.ts
 
-test/keymap.test.ts . test 9be78c2eccf2
+test/keymap.test.ts . test b597330df952
 #feature commands-keymap
   = src/shared/commands/keymap.ts
   = src/shared/commands/key-syntax.ts
@@ -2262,7 +2277,7 @@ test/project-release.test.ts . test fcaf35dd232c
 test/project-ident.test.ts . test c98778ad4b70
 #feature projects-hub
   = src/main/project-ident/index.ts#projectIdent
-test/project-window.test.ts . test 6fcf18688acc
+test/project-window.test.ts . test 37beb699944d
 #feature projects-hub
   = src/renderer/commands/index.ts
   < src/shared/commands/index.ts#COMMANDS
@@ -2432,7 +2447,7 @@ test/settings-dialog.test.ts . test cdc8c66bb62c
   = src/renderer/command-palette/index.ts
   < src/shared/settings-registry.ts#SETTING_DEFAULTS
 
-test/settings-editor.test.ts . test 3919d67246ca
+test/settings-editor.test.ts . test 091652ef5cc6
   = src/renderer/lib/settings-editor.ts
   < src/renderer/settings.css
   < src/shared/settings-registry.ts#SETTING_DEFAULTS
@@ -2441,7 +2456,7 @@ test/settings-model.test.ts . test 7898a525b8ed
   = src/main/settings-model.ts
   < src/shared/settings-registry.ts#SETTING_DEFAULTS
 
-test/settings-reasons.test.ts . test 0e80ff22534f
+test/settings-reasons.test.ts . test 6d14ab63e389
 #feature pull-requests
   = src/renderer/lib/settings-editor.ts#mountSettingsEditor
   < src/shared/settings-reasons.ts#REASONS_SETTINGS
@@ -2474,7 +2489,7 @@ test/settings-store.test.ts . test 631485ab21fe
   = src/main/settings-store.ts
   < src/shared/settings-registry.ts#SETTING_DEFAULTS
 
-test/settings-tabs.test.ts . test ebee55ba0882
+test/settings-tabs.test.ts . test f5f3786aad51
 #feature serve-web
   = src/main/settings-model.ts#isValidValue
   = src/renderer/lib/settings-editor.ts
@@ -2530,7 +2545,7 @@ test/setup-view.test.ts . test ffb4448ce2d1
   < src/main/setup-progress.ts
   = src/renderer/lib/setupprogress.ts
 
-test/sidebar.test.ts . test 49c5ebf747de
+test/sidebar.test.ts . test 7ade3a7e0275
 #feature projects-hub
   > src/renderer/features/agent-run.ts
   > src/renderer/features/provider-control.ts

@@ -6,14 +6,14 @@ src/shared/commands/index.ts . pure 6655fc895d9e
   < src/shared/commands/key-syntax.ts#isDispatchableKey
   < src/shared/commands/nodes.ts
 
-src/shared/commands/key-syntax.ts . pure 564269f9be1b
+src/shared/commands/key-syntax.ts . pure c2849efa0d60
 #feature commands-keymap
 
-src/shared/commands/keymap-settings.ts . config 35601cea9359
+src/shared/commands/keymap-settings.ts . config 58fc1686c99a
 #feature commands-keymap
   < src/shared/settings-schema.ts#SettingsNode
 
-src/shared/commands/keymap.ts . pure c552a080fbc5
+src/shared/commands/keymap.ts . pure f8ed29a6ea7f
 #feature commands-keymap
   < src/shared/commands/index.ts#COMMANDS
   < src/shared/commands/index.ts#isCommandId
@@ -21,6 +21,6 @@ src/shared/commands/keymap.ts . pure c552a080fbc5
   < src/shared/platform.ts#PlatformName
   < src/shared/settings-schema.ts#KeyBinding
 
-src/shared/commands/nodes.ts . config 400b2a889a9c
+src/shared/commands/nodes.ts . config 1ae2e4eab746
 #feature commands-keymap
   < src/shared/commands/index.ts#CommandsNode
