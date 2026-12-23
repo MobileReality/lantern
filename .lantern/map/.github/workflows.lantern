@@ -5,7 +5,7 @@ lantern 1
   > scripts/ci-shard-summary.mjs
   > scripts/check-linux-package.sh
 
-.github/workflows/codeql.yml . infra c76a567079d1
+.github/workflows/codeql.yml . infra 46597c6f2493
 
 .github/workflows/deploy-docs.yml . infra 4acbe4e21a4a
   > website/package.json
