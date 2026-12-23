@@ -2718,7 +2718,7 @@ test/updater-service.test.ts . test 87ec06bb9651
   = src/main/updater/service.ts
   < test/helpers/updater-world.ts#updaterWorld
 
-test/updater-surface.test.ts . test 82d5f8107907
+test/updater-surface.test.ts . test 869684d632a1
 #feature app-updates
   = src/main/app-menu.ts
   = src/main/updater/controller.ts
