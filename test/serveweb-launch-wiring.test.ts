@@ -186,6 +186,44 @@ describe('how the embedded server is started', () => {
   });
 });
 
+describe('the PATH the server gets', () => {
+  async function startWithShell(answer: Promise<{ out: string }>) {
+    vi.resetModules();
+    spawned.length = 0;
+    const { createShellPath, useShellPath } = await import('../src/main/shell-path');
+    useShellPath(createShellPath({ platform: 'darwin', env: {} }, () => answer));
+    const serveweb = await import('../src/main/serveweb');
+    serveweb.start(undefined, undefined, { reclaimIdleHosts: false, license: licence(true).consent, askLicense: false, stateFile: STATE_FILE });
+    await vi.advanceTimersByTimeAsync(0);
+    return serveweb;
+  }
+
+  function deferredAnswer() {
+    let release: () => void = () => {};
+    const answer = new Promise<{ out: string }>((resolve) => (release = () => resolve({ out: '__LANTERN_PATH__/nvm/bin__LANTERN_PATH__' })));
+    return { answer, release };
+  }
+
+  it.skipIf(process.platform === 'win32')('waits for the shell and then carries its folders', async () => {
+    const { answer, release } = deferredAnswer();
+    await startWithShell(answer);
+    expect(spawned).toHaveLength(0);
+    release();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(spawned).toHaveLength(1);
+    expect(spawned[0].env?.PATH?.split(':')[0]).toBe('/nvm/bin');
+  });
+
+  it('starts nothing when the server was recycled while the shell was still answering', async () => {
+    const { answer, release } = deferredAnswer();
+    const serveweb = await startWithShell(answer);
+    serveweb.recycle();
+    release();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(spawned).toHaveLength(0);
+  });
+});
+
 describe('keeping the editor on one address across restarts', () => {
   it('saves the fallback port and starts the next run on it, so the editor keeps what the user answered there', async () => {
     pageByPort[9888] = 'other';

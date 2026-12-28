@@ -31,8 +31,8 @@ function project(lang?: string) {
   return dir;
 }
 
-function runLang(dir: string, language?: string, kind: 'lantern' | 'lantern-refresh' = 'lantern-refresh') {
-  const res = agent.start({ project: dir, kind, language, onEvent: () => {} });
+async function runLang(dir: string, language?: string, kind: 'lantern' | 'lantern-refresh' = 'lantern-refresh') {
+  const res = await agent.start({ project: dir, kind, language, onEvent: () => {} });
   expect(res.ok).toBe(true);
   const env = spawned.calls.at(-1)?.env.LANTERN_LANG;
   agent.cancel();
@@ -78,25 +78,25 @@ describe('readExistingMapLang', () => {
 });
 
 describe('agent.start picks LANTERN_LANG for a Lantern run', () => {
-  it('uses the map language when no language was requested', () => {
-    expect(runLang(project('pl'))).toBe('pl');
-    expect(runLang(project('pl'), undefined, 'lantern')).toBe('pl');
+  it('uses the map language when no language was requested', async () => {
+    expect(await runLang(project('pl'))).toBe('pl');
+    expect(await runLang(project('pl'), undefined, 'lantern')).toBe('pl');
   });
 
-  it('lets an explicit language win', () => {
-    expect(runLang(project('pl'), 'English')).toBe('en');
-    expect(runLang(project('en'), 'German')).toBe('de');
+  it('lets an explicit language win', async () => {
+    expect(await runLang(project('pl'), 'English')).toBe('en');
+    expect(await runLang(project('en'), 'German')).toBe('de');
   });
 
-  it('keeps English for a project without a map', () => {
-    expect(runLang(project())).toBe('en');
+  it('keeps English for a project without a map', async () => {
+    expect(await runLang(project())).toBe('en');
   });
 
-  it('falls back to English when the map has no readable language', () => {
+  it('falls back to English when the map has no readable language', async () => {
     const dir = project();
     fs.mkdirSync(path.join(dir, '.lantern'));
     fs.writeFileSync(path.join(dir, '.lantern', 'map'), 'not a folder');
-    expect(runLang(dir)).toBe('en');
+    expect(await runLang(dir)).toBe('en');
   });
 });
 

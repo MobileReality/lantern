@@ -14,8 +14,10 @@ src/main/agent-request.ts . middleware b627bc966b04
   < src/shared/lantern-plan-fix.ts#isPlanFixTarget
   < src/main/projectroot.ts#samePath
 
-src/main/agent.ts . ai 1d87dd0a869d
+src/main/agent.ts . ai 8548faa5ffb0
 #feature agent-runs
+  = src/main/shell-path.ts
+  < src/shared/lang/messages.ts#msg
   = src/main/auth/spawn-env.ts#applyInjection
   = src/main/agent-codex.ts
   = src/main/claude-bin.ts
@@ -49,7 +51,7 @@ src/main/bundle.ts . service 053ccd160c7b
   = scripts/lantern-bundle.mjs
   < src/shared/config.ts#DEV_PROFILE
 
-src/main/claude-bin.ts . service cb5a5217908a
+src/main/claude-bin.ts . service 9a9a913f19b2
 #feature agent-runs
   < src/main/platform-path.ts#pathFor
 
@@ -554,7 +556,8 @@ src/main/lantern.ts . service d58685c953c9
 src/main/last-window.ts . util 4467717adf73
 #feature projects-hub
 
-src/main/main.ts . entry ab40a4e0b1ca
+src/main/main.ts . entry cebd186138c8
+  = src/main/shell-path.ts
   = src/main/cli-user-install.ts
   < src/main/cli-user-port.ts#cliPort
   = src/main/last-window.ts#createLastWindowHandler
@@ -735,8 +738,9 @@ src/main/notifycard.ts . pure e144cf5bbcec
 #feature notifications
   = src/main/subagent.ts
 
-src/main/one-shot.ts . ai 7cc68c987546
+src/main/one-shot.ts . ai 10119ce874c6
 #feature pull-requests
+  = src/main/shell-path.ts#withShellPath
   > src/main/prockill.ts#killChildTree
   < src/main/prockill.ts#isSignalablePid
   = ext:claude-code-cli
@@ -779,8 +783,9 @@ src/main/rtk-status.ts . service 3ed572649287
   = src/main/agent-request.ts#registeredProject
   < src/shared/rtk.ts#RtkStatus
 
-src/main/scanner.ts . gateway 18ee6227c788
+src/main/scanner.ts . gateway 30db6735d3fa
 #feature session-monitoring
+  = src/main/shell-path.ts
   = src/main/agent.ts#resolveBin
   = src/main/claude-bin.ts#planLaunch
   = ext:claude-code-cli
@@ -833,8 +838,9 @@ src/main/serveweb-settings.ts . service 6d46124a3736
 src/main/serveweb-state.ts . service 5423c4a1e0f0
 #feature serve-web
 
-src/main/serveweb.ts . service df042b35a112
+src/main/serveweb.ts . service a5d005d5a25c
 #feature serve-web
+  = src/main/shell-path.ts
   > src/main/diagnostics/editor-server.ts#createServerOutputReporter
   > src/main/diagnostics/editor-server.ts#describeServerStop
   > src/main/diagnostics/index.ts#reportDiagnostic
@@ -852,6 +858,12 @@ src/main/serveweb.ts . service df042b35a112
   = src/main/serveweb-leftover.ts
   = ext:vscode-serve-web
   < src/shared/config.ts#DEV_PROFILE
+
+src/main/shell-path.ts . service e3274e379802
+#feature agent-runs
+  = src/main/claude-bin.ts#userShell
+  > src/main/prockill.ts#killChildTree
+  < src/main/prockill.ts#isSignalablePid
 
 src/main/session-context.ts . service 72eb08df7ba2
 #feature notifications
@@ -972,8 +984,9 @@ src/main/lantern-local.ts . service 2ae362f183b0
   < src/main/local-reasons.ts#ReasonLookup
   < src/shared/local-review.ts
 
-src/main/local-reasons.ts . ai 94ca5c93b683
+src/main/local-reasons.ts . ai 73e7d5d41291
 #feature pull-requests
+  = src/main/shell-path.ts#shellPath
   = src/main/lantern-git.ts#git
   = src/main/lantern-local.ts
   = src/main/lantern-prdiff.ts#readPrFileDiff

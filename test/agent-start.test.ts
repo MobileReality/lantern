@@ -39,11 +39,11 @@ describe('agent.start for lantern', () => {
     for (const d of dirs.splice(0)) fs.rmSync(d, { recursive: true, force: true });
   });
 
-  it.skipIf(!agent.isAvailable())('runs an unlinked project with both bundled skills and LANTERN_LANG from the language', () => {
+  it.skipIf(!agent.isAvailable())('runs an unlinked project with both bundled skills and LANTERN_LANG from the language', async () => {
     const project = fs.mkdtempSync(path.join(os.tmpdir(), 'ccm-start-'));
     dirs.push(project);
     const events: string[] = [];
-    const res = agent.start({ project, kind: 'lantern', language: 'Polish', onEvent: (e) => e.text && events.push(e.text) });
+    const res = await agent.start({ project, kind: 'lantern', language: 'Polish', onEvent: (e) => e.text && events.push(e.text) });
     expect(res.ok).toBe(true);
     expect(spawned.calls.at(-1)?.env.LANTERN_LANG).toBe('pl');
     const inHome = (name: string) => !!fs.lstatSync(path.join(os.homedir(), '.claude', 'skills', name), { throwIfNoEntry: false });
@@ -57,21 +57,21 @@ describe('agent.start for lantern', () => {
     );
   });
 
-  it.skipIf(!agent.isAvailable())('still refuses a plan fix when its skill is not linked', () => {
+  it.skipIf(!agent.isAvailable())('still refuses a plan fix when its skill is not linked', async () => {
     const project = fs.mkdtempSync(path.join(os.tmpdir(), 'ccm-start-'));
     dirs.push(project);
-    const res = agent.start({ project, kind: 'plan-fix', onEvent: () => {} });
+    const res = await agent.start({ project, kind: 'plan-fix', onEvent: () => {} });
     expect(res.ok).toBe(false);
     expect(res.error).toMatch(/not linked/);
   });
 
-  it.skipIf(!agent.isAvailable())('never signals process group -1 when the child pid is 1', () => {
+  it.skipIf(!agent.isAvailable())('never signals process group -1 when the child pid is 1', async () => {
     const kill = vi.spyOn(process, 'kill').mockImplementation(() => true);
     try {
       const project = fs.mkdtempSync(path.join(os.tmpdir(), 'ccm-start-'));
       dirs.push(project);
       spawned.pid = 1;
-      expect(agent.start({ project, kind: 'lantern', onEvent: () => {} }).ok).toBe(true);
+      expect((await agent.start({ project, kind: 'lantern', onEvent: () => {} })).ok).toBe(true);
       agent.cancel();
       expect(kill).not.toHaveBeenCalled();
     } finally {
@@ -82,32 +82,32 @@ describe('agent.start for lantern', () => {
   it('keeps the Codex runner slot until the cancelled child closes', async () => {
     const project = fs.mkdtempSync(path.join(os.tmpdir(), 'ccm-start-'));
     dirs.push(project);
-    expect(agent.start({ project, kind: 'lantern', provider: 'codex', onEvent: () => {} }).ok).toBe(true);
+    expect((await agent.start({ project, kind: 'lantern', provider: 'codex', onEvent: () => {} })).ok).toBe(true);
     const first = spawned.processes.at(-1) as EventEmitter;
     let settled = false;
     const cancelling = agent.cancel().then(() => (settled = true));
     await Promise.resolve();
     expect(settled).toBe(false);
-    expect(agent.start({ project, kind: 'lantern', provider: 'codex', onEvent: () => {} })).toMatchObject({ ok: false, error: 'already running' });
+    expect(await agent.start({ project, kind: 'lantern', provider: 'codex', onEvent: () => {} })).toMatchObject({ ok: false, error: 'already running' });
     first.emit('close', null);
     await cancelling;
     expect(settled).toBe(true);
-    expect(agent.start({ project, kind: 'lantern', provider: 'codex', onEvent: () => {} }).ok).toBe(true);
+    expect((await agent.start({ project, kind: 'lantern', provider: 'codex', onEvent: () => {} })).ok).toBe(true);
   });
 
-  it('reaps a Codex child that lingers after turn.completed instead of refusing the next run', () => {
+  it('reaps a Codex child that lingers after turn.completed instead of refusing the next run', async () => {
     const kill = vi.spyOn(process, 'kill').mockImplementation(() => true);
     const project = fs.mkdtempSync(path.join(os.tmpdir(), 'ccm-start-'));
     dirs.push(project);
     spawned.pid = 4242;
     const events: string[] = [];
-    expect(agent.start({ project, kind: 'lantern', provider: 'codex', onEvent: (e) => events.push(e.kind) }).ok).toBe(true);
+    expect((await agent.start({ project, kind: 'lantern', provider: 'codex', onEvent: (e) => events.push(e.kind) })).ok).toBe(true);
     const first = spawned.processes.at(-1) as EventEmitter & { stdout: EventEmitter };
     first.stdout.emit('data', `${JSON.stringify({ type: 'turn.completed' })}\n`);
     expect(events).toContain('done');
     expect(agent.isRunning()).toBe(false);
     const reap = vi.spyOn(first as EventEmitter & { kill: () => boolean }, 'kill');
-    expect(agent.start({ project, kind: 'lantern', provider: 'codex', onEvent: () => {} }).ok).toBe(true);
+    expect((await agent.start({ project, kind: 'lantern', provider: 'codex', onEvent: () => {} })).ok).toBe(true);
     if (process.platform === 'win32') expect(reap).toHaveBeenCalled();
     else expect(kill).toHaveBeenCalledWith(-4242, 'SIGKILL');
     first.emit('close', null);

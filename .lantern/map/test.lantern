@@ -12,16 +12,24 @@ test/agent-request.test.ts . test 68a36038d3fe
 #feature agent-runs
   = src/main/agent-request.ts
 
-test/agent-language.test.ts . test e4fe049afb74
+test/agent-language.test.ts . test 3a5cc7a2d60c
 #feature agent-runs
   = src/main/agent.ts
   = src/main/lantern-texts.ts
 
-test/agent-start.test.ts . test 988ab2de466a
+test/agent-shell-path.test.ts . test 7fd0c1a1b9e5
+#feature agent-runs
+  = src/main/agent.ts
+  = src/main/shell-path.ts
+  < src/main/auth/spawn-env.ts#injectionOf
+  < src/shared/lantern-plan-messages.ts#say
+  < test/helpers/platform.ts#POSIX
+
+test/agent-start.test.ts . test 997882972f75
 #feature agent-runs
   = src/main/agent.ts
 
-test/agent.test.ts . test 2819cf830585
+test/agent.test.ts . test 3cf81fb6c22e
 #feature agent-runs
   = src/main/agent.ts
   < src/main/provider.ts#isSessionId
@@ -483,7 +491,7 @@ test/fix-requests-texts.test.ts . test 5e0265df2c42
   < src/shared/languages/index.ts#LANGUAGES
   = src/shared/languages/index.ts#languageCode
 
-test/fixpanel.test.ts . test 8ac6096c8e9d
+test/fixpanel.test.ts . test 0441d75f2506
 #feature agent-runs
   = src/renderer/features/agent-run.ts
   > src/renderer/lib/providers.ts
@@ -1330,7 +1338,7 @@ test/lantern-plan-fix-view.test.ts . test deae12d1ef30
   = test/helpers/lantern-map.ts
   = test/helpers/lantern-plan-world.ts
 
-test/lantern-plan-fix.test.ts . test 7f465385a61d
+test/lantern-plan-fix.test.ts . test 779cd7fdfd2e
 #feature planning
   = skills/lantern-plan/scripts/plan-parse.mjs
   = src/main/agent-request.ts#safeAgentRequest
@@ -1821,7 +1829,7 @@ test/lantern-review-version.test.ts . test 7a9f71e8da65
 #feature review-screen
   = src/renderer/lib/lanternreview.ts#createReviewPane
 
-test/lantern-run-flow.test.ts . test c0648bf70b22
+test/lantern-run-flow.test.ts . test f41bc0839467
 #feature agent-runs
   = scripts/skill-test/areas-fixtures.mjs
   = skills/lantern-setup/scripts/areas.mjs
@@ -2228,7 +2236,7 @@ test/notifycard.test.ts . test c16cef4225d0
   = src/main/notifycard.ts
   = src/main/projectroot.ts
 
-test/one-shot.test.ts . test dc60307c0b24
+test/one-shot.test.ts . test 03ecb5768dd2
 #feature pull-requests
   = src/main/one-shot.ts
   = test/helpers/fake-claude.ts
@@ -2390,9 +2398,10 @@ test/run-cost.test.ts . test fe5914d7599d
   = scripts/run-cost/transcripts.mjs#readRunTree
   < test/helpers/run-cost-fixture.ts#writeRun
 
-test/scanner.test.ts . test 20fe19609f1f
+test/scanner.test.ts . test d7a52911aca1
 #feature session-monitoring
   = src/main/scanner.ts
+  = src/main/shell-path.ts
   < test/helpers/fake-bin.ts#installNodeBin
 
 test/semantic-highlight.test.ts . test f2fdeb455239
@@ -2414,9 +2423,18 @@ test/serveweb-code-paths.test.ts . test af3267820172
 #feature serve-web
   = src/main/serveweb-code-paths.ts
 
-test/serveweb-launch-wiring.test.ts . test d3a269ef3100
+test/serveweb-launch-wiring.test.ts . test a483fbf42e21
 #feature serve-web
   = src/main/serveweb.ts
+  = src/main/shell-path.ts
+
+test/shell-path.test.ts . test 4679c891f028
+#feature agent-runs
+  = src/main/shell-path.ts
+  < src/main/main.ts
+  < test/helpers/fake-claude.ts#isAlive
+  < test/helpers/platform.ts#POSIX
+  = test/helpers/source-blocks.ts#functionBody
 
 test/serveweb-launch.test.ts . test 4f1d62185dd6
 #feature serve-web
@@ -2817,7 +2835,7 @@ test/macro-sizes-fixture.test.ts . test 35a228e5c0bc
   = test/fixtures/lantern-macro-sizes.json
   = test/helpers/macro-sizes-world.ts#sizesFixtureJson
 
-test/agent-credential-env.test.ts . test 4ad1ce7e0576
+test/agent-credential-env.test.ts . test 07bdb4a1881d
 #feature integrations
   = src/main/agent.ts
   > src/main/auth/spawn-env.ts#injectionOf

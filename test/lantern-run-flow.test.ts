@@ -54,15 +54,16 @@ describe('a Lantern map run on a project over the Areas thresholds', () => {
   function run(kind: 'lantern' | 'lantern-refresh') {
     const events: agent.AgentEvent[] = [];
     const finished = new Promise<agent.AgentEvent>((resolve) => {
-      const res = agent.start({
+      void agent.start({
         project,
         kind,
         onEvent: (event) => {
           events.push(event);
           if (event.kind === 'done' || event.kind === 'error') resolve(event);
         },
+      }).then((res) => {
+        if (!res.ok) resolve({ kind: 'error', text: res.error });
       });
-      if (!res.ok) resolve({ kind: 'error', text: res.error });
     });
     return { events, finished };
   }

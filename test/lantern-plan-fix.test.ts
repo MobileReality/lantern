@@ -223,7 +223,7 @@ describe('Fix with an agent starts the agent on that text through the one agent 
   function run(overrides: Partial<Parameters<typeof agent.start>[0]> = {}) {
     const events: agent.AgentEvent[] = [];
     const finished = new Promise<agent.AgentEvent>((resolve) => {
-      const res = agent.start({
+      void agent.start({
         project,
         kind: 'plan-fix',
         target: FILE,
@@ -232,8 +232,9 @@ describe('Fix with an agent starts the agent on that text through the one agent 
           if (event.kind === 'done' || event.kind === 'error') resolve(event);
         },
         ...overrides,
+      }).then((res) => {
+        if (!res.ok) resolve({ kind: 'error', text: res.error });
       });
-      if (!res.ok) resolve({ kind: 'error', text: res.error });
     });
     return { events, finished };
   }
@@ -293,7 +294,7 @@ describe('Fix with an agent starts the agent on that text through the one agent 
 
   it('does not start a second run while one is going', async () => {
     vi.stubEnv('FAKE_CLAUDE_MODE', 'hang');
-    expect(agent.start({ project, kind: 'plan-fix', target: FILE, onEvent: () => undefined }).ok).toBe(true);
+    expect((await agent.start({ project, kind: 'plan-fix', target: FILE, onEvent: () => undefined })).ok).toBe(true);
     expect(await run().finished).toEqual({ kind: 'error', text: 'already running' });
   });
 });
