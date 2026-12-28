@@ -1,0 +1,27 @@
+lantern-pr 1
+# 251
+#title chore: update third-party notices for electron 45.8.2
+#url https://github.com/MobileReality/lantern/pull/251
+#branch chore/notices-electron-45-8-2
+#base dependabot/npm_and_yarn/npm-minor-and-patch-0e11f80861
+#opened 2026-12-28
+#head e09fc586c2a31836517cd7f70dc03299d8beb967
+#describe what The third-party notices name Electron 45.8.2, so pull request 250 passes. Stacked on 250 and merged into its branch before it goes to main.
+#describe before The notices name Electron 45.7.0.
+#describe after The notices name Electron 45.8.2.
+#describe verified Frozen install, typecheck, lint and the licences test are green.
+#primitive used pnpm-test
+~ THIRD_PARTY_NOTICES.md
+#order THIRD_PARTY_NOTICES.md
+#story Maintainer merges the dependency bump
+#step actor Maintainer
+#file THIRD_PARTY_NOTICES.md
+#step action merges this fix into the Dependabot branch
+#step subject the notices check
+#below interaction The notices name the Electron version that ships.
+#below consequence Notices name Electron 45.7.0 => Notices name Electron 45.8.2
+#guide The third-party notices name the Electron version that pull request 250 brings in.
+#risk low Notice text only; no code or dependency changes.
+#gstep skim Name Electron 45.8.2
+#gwhy The notices must match the Electron version that ships, or the licences check on the bump fails.
+#ghunk THIRD_PARTY_NOTICES.md
