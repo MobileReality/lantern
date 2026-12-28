@@ -29,6 +29,9 @@ All notable changes to Lantern are listed here. The format follows
   still say pull request.
 - The Codex guides of `lantern-sync` and `lantern-delegate` say how to write the local record and
   Ledger facts for a branch with no pull request.
+- Dependency updates: Electron 45.8.2, which brings security fixes in Chromium and Node.js, marked
+  18.4.4 for the Markdown renderer, pixi.js 8.24 for the graph and shiki 4.8 for syntax
+  highlighting.
 
 ### Fixed
 
