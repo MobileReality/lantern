@@ -1,0 +1,14 @@
+lantern-facts 1
+# 251
+#title chore: update third-party notices for electron 45.8.2
+#url https://github.com/MobileReality/lantern/pull/251
+#branch chore/notices-electron-45-8-2
+#base 2e5a9c63e2e58acffa54b5cf2f9f2119256489f9
+#head e09fc586c2a31836517cd7f70dc03299d8beb967
+#purpose The third-party notices name the Electron version that ships.
+
+fact ~ notices.electron-version dependencies compat ticket docs
+#say The third-party notices name Electron 45.8.2.
+#was The third-party notices name Electron 45.7.0.
+#why The dependency bump ships Electron 45.8.2, and the licences check requires the notices to match.
+@ THIRD_PARTY_NOTICES.md
