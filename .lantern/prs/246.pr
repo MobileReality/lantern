@@ -5,11 +5,11 @@ lantern-pr 1
 #branch chore/release-0.8.1
 #base origin/main
 #opened 2026-12-23
-#head bc44fed66333711da8dcce560bb5776d019ca382
-#describe what Prepares Lantern 0.8.1: the version number and release notes for everything merged since 0.8.0, including the Keyboard shortcuts screen and the shell PATH fix. No tag and no release.
+#head 1696a9b849297b6c32accfd87c000b8b8d966591
+#describe what Prepares Lantern 0.8.1: the version number and release notes for everything merged since 0.8.0, including the Keyboard shortcuts screen, the shell PATH fix and the dependency updates. No tag and no release.
 #describe before The version was 0.8.0 and the branch's 0.8.1 notes were dated 2026-12-23, without the changes merged after that.
-#describe after The version is 0.8.1, its notes are dated 2026-12-28 and list the Keyboard shortcuts screen and the shell PATH fix, and Unreleased is empty.
-#describe verified pnpm typecheck, pnpm lint and 23 related test files (445 tests), all green. The app was not run.
+#describe after The version is 0.8.1, its notes are dated 2026-12-28 and list the Keyboard shortcuts screen, the shell PATH fix and the dependency updates (Electron 45.8.2, marked, pixi.js and shiki), and Unreleased is empty.
+#describe verified pnpm install --frozen-lockfile, pnpm typecheck, pnpm lint and 23 related test files (445 tests), all green. The app was not run.
 #primitive used pnpm-test
 ~ CHANGELOG.md
 ~ package.json

@@ -3,9 +3,9 @@ lantern-facts 1
 #title chore: release 0.8.1
 #url https://github.com/MobileReality/lantern/pull/246
 #branch chore/release-0.8.1
-#base 3e88f24eb8f54f20e1f91182c333244ed2c74828
-#head bc44fed66333711da8dcce560bb5776d019ca382
-#purpose Lantern is set to version 0.8.1 and its release notes are written.
+#base bd9033554d078b6f4b697877f9c23eec17c903e1
+#head 1696a9b849297b6c32accfd87c000b8b8d966591
+#purpose Lantern is set to version 0.8.1 and its release notes, dependency updates included, are written.
 
 fact ~ release.version config domain ticket app partial
 #say Lantern reports version 0.8.1.
