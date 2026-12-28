@@ -34,7 +34,8 @@ All notable changes to Lantern are listed here. The format follows
 
 - Agent runs, map runs included, and the built-in editor now see the PATH of your shell on macOS
   and Linux, so Node installed with nvm is found when Lantern is opened from Finder or the Dock.
-  One-shot runs and the session list use it too.
+  Writing the reasons for local changes uses it too, and so does the session list when it has to
+  ask the `claude` command.
 - A map run that still cannot find Node says so and does not start, instead of failing inside the
   agent.
 - An unreadable or empty `--compare` value is now reported instead of silently ignored.
