@@ -6,7 +6,7 @@ All notable changes to Lantern are listed here. The format follows
 
 ## [Unreleased]
 
-## [0.8.1] - 2026-12-23
+## [0.8.1] - 2026-12-28
 
 ### Added
 
@@ -15,6 +15,11 @@ All notable changes to Lantern are listed here. The format follows
   commit.
 - The primitives and ADRs a pull request adds or changes can be opened, read and copied from its
   review, whatever branch is checked out.
+- A Keyboard shortcuts screen, opened from the command palette, the application menu or the
+  Keyboard shortcuts row in Settings. It lists every command with its shortcut, with a search by
+  command or key. Change records the next shortcut you press, Remove unbinds a command and Reset
+  brings back its default. Taking a shortcut another command uses says which command lost it, and
+  the shortcuts of the system menus (copy, paste, undo, quit, close and the like) are refused.
 - Codex projects get `lantern-primitives` and `lantern-adr` too, and the Codex guides of
   `lantern-setup`, `lantern-delegate` and `lantern-sync` say when to use them.
 
@@ -27,6 +32,11 @@ All notable changes to Lantern are listed here. The format follows
 
 ### Fixed
 
+- Agent runs, map runs included, and the built-in editor now see the PATH of your shell on macOS
+  and Linux, so Node installed with nvm is found when Lantern is opened from Finder or the Dock.
+  One-shot runs and the session list use it too.
+- A map run that still cannot find Node says so and does not start, instead of failing inside the
+  agent.
 - An unreadable or empty `--compare` value is now reported instead of silently ignored.
 - A comparison that ends in `HEAD` now shows the local record of the branch that is checked out.
 - In a project that is a subfolder of its repository, opening a pull request file no longer says

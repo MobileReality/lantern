@@ -97,12 +97,14 @@ interface CcmwsBridge {
   settingsOpenFile(): Promise<string>;
   onSettingsChanged(cb: (change: SettingsChange) => void): void;
   onCommand(cb: (id: string) => void): void;
+  keymapRecord(on: boolean): void;
+  onKeyRecorded(cb: (chord: string) => void): void;
   settingsSetProvider(project: string, provider: ToolsProvider): Promise<AppSettings>;
   onProvider(cb: (value: { project: string; provider: ToolsProvider }) => void): void;
   codexHooksStatus(): Promise<CodexHooksResult>;
   codexHooksInstall(): Promise<CodexHooksResult>;
   codexHooksUninstall?(): Promise<CodexHooksResult>;
-  agentRun(project: string, kind: 'plan-fix' | 'lantern' | 'lantern-refresh', target?: string): Promise<{ ok: boolean; error?: string; resumed?: boolean; runId?: number; provider?: ToolsProvider }>;
+  agentRun(project: string, kind: 'plan-fix' | 'lantern' | 'lantern-refresh', target?: string): Promise<{ ok: boolean; error?: string; resumed?: boolean; runId?: number; cancelled?: boolean; provider?: ToolsProvider }>;
   agentCancel(): Promise<boolean>;
   agentStatus(project: string | null): Promise<{ running: boolean; available: boolean; provider: ToolsProvider }>;
   onAgentEvent(cb: (event: AgentEvent) => void): void;

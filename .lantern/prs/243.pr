@@ -1,0 +1,129 @@
+lantern-pr 1
+# 243
+#title feat: a Keyboard shortcuts screen to record, remove and reset shortcuts
+#url https://github.com/MobileReality/lantern/pull/243
+#branch feat/shortcut-editor
+#base main
+#opened 2026-12-23
+#head 07fd66c90186c8199de264faf3889f5e539109c7
+#describe what A Keyboard shortcuts screen, opened from the command palette, the application menu or the key bindings row in Settings. It lists every command with its shortcut; Change records the next shortcut pressed, Remove unbinds and Reset restores the default.
+#describe before A shortcut could only be changed by writing the keymap.bindings list in settings.json by hand.
+#describe after The screen writes that same list. It refuses the shortcuts the system menus own, says which command lost a key that was taken, and stays read-only while the list in settings.json is invalid.
+#describe verified pnpm run typecheck and pnpm run lint are green. pnpm test on the branch head: 7978 passed, 2 skipped, 1 failed; the failure is a one-shot test that fails the same way on untouched main on that machine. Every CI check on the pull request passed.
++ src/renderer/features/keymap.ts
++ src/renderer/lib/keymap-editor.ts
++ test/keymap-dialog.test.ts
++ test/keymap-editor.test.ts
+~ CHANGELOG.md
+~ src/main/commands/index.ts
+~ src/main/main.ts
+~ src/preload/workspace.ts
+~ src/renderer/features/settings.ts
+~ src/renderer/global.d.ts
+~ src/renderer/lib/settings-editor.ts
+~ src/renderer/settings.css
+~ src/renderer/workspace.ts
+~ src/shared/commands/key-syntax.ts
+~ src/shared/commands/keymap-settings.ts
+~ src/shared/commands/keymap.ts
+~ src/shared/commands/nodes.ts
+~ test/app-menu.test.ts
+~ test/command-keys.test.ts
+~ test/idle-tabs-workspace.test.ts
+~ test/keymap.test.ts
+~ test/project-window.test.ts
+~ test/settings-editor.test.ts
+~ test/settings-reasons.test.ts
+~ test/settings-tabs.test.ts
+~ test/sidebar.test.ts
+~ test/updater-surface.test.ts
+#order src/shared/commands/key-syntax.ts
+#order src/shared/commands/keymap.ts
+#order src/main/commands/index.ts
+#order src/main/main.ts
+#order src/preload/workspace.ts
+#order src/renderer/global.d.ts
+#order src/renderer/features/settings.ts
+#order src/renderer/lib/keymap-editor.ts
+#order src/renderer/features/keymap.ts
+#order src/renderer/workspace.ts
+#order src/renderer/settings.css
+#order src/shared/commands/nodes.ts
+#order src/shared/commands/keymap-settings.ts
+#order src/renderer/lib/settings-editor.ts
+#order test/app-menu.test.ts
+#order test/command-keys.test.ts
+#order test/idle-tabs-workspace.test.ts
+#order test/keymap-dialog.test.ts
+#order test/keymap-editor.test.ts
+#order test/keymap.test.ts
+#order test/project-window.test.ts
+#order test/settings-editor.test.ts
+#order test/settings-reasons.test.ts
+#order test/settings-tabs.test.ts
+#order test/sidebar.test.ts
+#order test/updater-surface.test.ts
+#order CHANGELOG.md
+#story A person changes a command's shortcut
+#step actor A person using Lantern
+#step action opens Keyboard shortcuts and presses a new key for
+#file src/renderer/features/keymap.ts
+#file src/renderer/lib/keymap-editor.ts
+#file src/main/commands/index.ts
+#step subject a command
+#file src/shared/commands/keymap.ts
+#below interaction Record, remove or reset a shortcut without editing settings.json
+#file src/renderer/lib/keymap-editor.ts
+#file test/keymap-editor.test.ts
+#below consequence Shortcuts changed only by hand in settings.json => A screen writes the same list
+#file src/shared/commands/keymap.ts
+#file test/keymap.test.ts
+#below consequence The key bindings row opened settings.json => It opens Keyboard shortcuts
+#file src/renderer/lib/settings-editor.ts
+#file src/renderer/features/settings.ts
+#below consequence Copy, paste or quit keys could be given away => The screen refuses them
+#file src/shared/commands/key-syntax.ts
+#guide A Keyboard shortcuts screen lists every command and lets a person record, remove or reset its shortcut.
+#risk medium While a shortcut is recorded, main swallows every key of that window; a recording left on would leave the window without shortcuts.
+#crucial src/renderer/features/keymap.ts The dialog shell, the shortcuts table, the settings save and main's recording switch meet here.
+#gstep careful Which keys may be bound, and edits of the user layer
+#gwhy Every button of the screen ends in one of these edits. Later entries win, so a default key another entry took has to be written out again.
+#ghunk src/shared/commands/key-syntax.ts
+#ghunk src/shared/commands/keymap.ts
+#gstep careful Main hands every chord to a recording window
+#gwhy A key is matched in main before the page sees it, so recording has to live there. Check that every way out turns it off.
+#ghunk src/main/commands/index.ts
+#ghunk src/main/main.ts
+#ghunk src/preload/workspace.ts
+#ghunk src/renderer/global.d.ts
+#gstep skim One dialog shell for Settings and Keyboard shortcuts
+#gwhy Settings' dialog is split into a shell and its content so the new screen gets the same focus and Escape rules.
+#ghunk src/renderer/features/settings.ts
+#gstep careful The shortcuts table and its dialog
+#gwhy The screen itself. An ignored bindings list reads as empty here, so editing from it would overwrite what the person wrote.
+#ghunk src/renderer/lib/keymap-editor.ts
+#ghunk src/renderer/features/keymap.ts
+#ghunk src/renderer/workspace.ts
+#ghunk src/renderer/settings.css
+#gstep skim Ways in: the command, the menu and the Settings row
+#gwhy Registers the command and points the key bindings row at the screen instead of settings.json.
+#ghunk src/shared/commands/nodes.ts
+#ghunk src/shared/commands/keymap-settings.ts
+#ghunk src/renderer/lib/settings-editor.ts
+#gstep skim Tests
+#gwhy Cover the edits, recording in main, the table and the dialog; the window suites only gain the two new bridge methods.
+#ghunk test/app-menu.test.ts
+#ghunk test/command-keys.test.ts
+#ghunk test/idle-tabs-workspace.test.ts
+#ghunk test/keymap-dialog.test.ts
+#ghunk test/keymap-editor.test.ts
+#ghunk test/keymap.test.ts
+#ghunk test/project-window.test.ts
+#ghunk test/settings-editor.test.ts
+#ghunk test/settings-reasons.test.ts
+#ghunk test/settings-tabs.test.ts
+#ghunk test/sidebar.test.ts
+#ghunk test/updater-surface.test.ts
+#gstep skim Changelog
+#gwhy Says what a person can now do.
+#ghunk CHANGELOG.md

@@ -142,7 +142,7 @@
   "providers.ts": "Holds each project's chosen Lantern tools assistant, defaulting to Claude, and names it for display",
   "semantic-highlight.ts": "Overlays semantic token styles on lexical code markup",
   "semantic-limit-notice.ts": "Renders deduplicated status notices for historical semantic preview limits",
-  "settings-editor.ts": "Renders the searchable settings list with toggles, selects, sliders with their value, text and number boxes that check their range before saving, optional sound preview buttons, a three-way screen-position picker, reset buttons, category filter, panels that can remove themselves when they turn out unavailable, and settings.json problem notices",
+  "settings-editor.ts": "Renders the searchable settings list with toggles, selects, sliders with their value, text and number boxes that check their range before saving, optional sound preview buttons, a three-way screen-position picker, reset buttons, category filter, panels that can remove themselves when they turn out unavailable, and settings.json problem notices. The key bindings row opens the Keyboard shortcuts screen.",
   "settings-search.ts": "Parses settings search queries, filters and groups registered settings and derives titles and counts",
   "settings-state.ts": "Keeps the renderer copy of the user settings and announces which keys changed, so a startup snapshot older than a push can be dropped",
   "setupprogress.ts": "Derives mapping progress, phase, activity and cautious time estimates",
@@ -167,6 +167,8 @@
   "copymenu.ts": "Opens a small keyboard-navigable menu of copy choices under a trigger or at the pointer and hands the chosen entry back to be copied",
   "keycaps.ts": "Draws a shortcut as a row of key caps, with plus signs between them where the platform writes them, hidden from screen readers",
   "lanternreview.ts = src/renderer/lib/lanternguide.ts#markRows": "Highlights the hunks of the current guide step in the diff, one frame per block, and returns them so the first scrolls into view",
-  "lanternreview.ts < src/renderer/lib/lanternguide.ts#GuideNote": "The current guide step shown as the note above the code, in place of the file reason"
+  "lanternreview.ts < src/renderer/lib/lanternguide.ts#GuideNote": "The current guide step shown as the note above the code, in place of the file reason",
+  "keymap-editor.ts": "Renders the searchable table of commands with their shortcuts and the Change, Remove and Reset actions, records the next chord for a command, refuses system shortcuts and keys that cannot be dispatched, and says which command lost a key that was taken.",
+  "keymap-editor.ts gotcha": "An invalid keymap.bindings list reads as empty, so editing stays off: a save would overwrite it."
  }
 }

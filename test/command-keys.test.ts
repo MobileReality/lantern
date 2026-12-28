@@ -81,6 +81,47 @@ describe('createCommandKeys', () => {
     expect(host.sent).toEqual([]);
   });
 
+  it('sends every chord to a recording target instead of running commands, until recording ends', () => {
+    const host = new FakeContents();
+    const { keys } = setup();
+    keys.attach(host);
+    keys.record(host, true);
+    expect(press(host, 'P', 'KeyP', { meta: true, shift: true })).toHaveBeenCalled();
+    expect(press(host, 'r', 'KeyR', { shift: true })).toHaveBeenCalled();
+    expect(press(host, 'Escape', 'Escape')).toHaveBeenCalled();
+    expect(press(host, 'Shift', 'ShiftLeft', { shift: true })).not.toHaveBeenCalled();
+    expect(host.sent).toEqual([
+      ['keymap:recorded', 'mod+shift+p'],
+      ['keymap:recorded', 'shift+r'],
+      ['keymap:recorded', 'escape'],
+    ]);
+    keys.record(host, false);
+    press(host, 'P', 'KeyP', { meta: true, shift: true });
+    expect(host.sent.at(-1)).toEqual(['command:run', 'palette.open']);
+  });
+
+  it('stops recording when the page navigates away or its renderer is gone', () => {
+    const host = new FakeContents();
+    const { keys } = setup();
+    keys.attach(host);
+    keys.record(host, true);
+    host.emit('did-navigate');
+    expect(press(host, 'r', 'KeyR', { shift: true })).not.toHaveBeenCalled();
+    keys.record(host, true);
+    host.emit('render-process-gone');
+    expect(press(host, 'r', 'KeyR', { shift: true })).not.toHaveBeenCalled();
+    expect(host.sent).toEqual([]);
+  });
+
+  it('never records for an untrusted target', () => {
+    const host = new FakeContents();
+    const { keys } = setup([], [host]);
+    keys.attach(host);
+    keys.record(host, true);
+    expect(press(host, 'P', 'KeyP', { meta: true, shift: true })).not.toHaveBeenCalled();
+    expect(host.sent).toEqual([]);
+  });
+
   it('picks up user overrides and removals on refresh', () => {
     const host = new FakeContents();
     const { keys, setBindings } = setup();

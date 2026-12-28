@@ -18,7 +18,7 @@ function snapshot(overrides: Partial<SettingsSnapshot> = {}): SettingsSnapshot {
 const unfolded = () => snapshot({ values: { ...SETTING_DEFAULTS, [KEY]: false }, modified: [KEY] });
 
 function mount(initial = snapshot(), panels: SettingsPanel[] = []) {
-  const deps = { update: vi.fn().mockResolvedValue(undefined), openFile: vi.fn(), panels };
+  const deps = { update: vi.fn().mockResolvedValue(undefined), openFile: vi.fn(), openKeymap: vi.fn(), panels };
   const host = document.createElement('div');
   document.body.replaceChildren(host);
   const editor = mountSettingsEditor(host, initial, deps);
@@ -32,7 +32,7 @@ async function mountWith(extra: unknown) {
     return { ...actual, SETTINGS: [...actual.SETTINGS, extra] };
   });
   const { mountSettingsEditor: mountWithExtra } = await import('../src/renderer/lib/settings-editor');
-  const deps = { update: vi.fn().mockResolvedValue(undefined), openFile: vi.fn() };
+  const deps = { update: vi.fn().mockResolvedValue(undefined), openFile: vi.fn(), openKeymap: vi.fn() };
   const host = document.createElement('div');
   document.body.replaceChildren(host);
   const editor = mountWithExtra(host, snapshot(), deps);
@@ -264,7 +264,7 @@ describe('settings editor', () => {
     const preview = vi.fn();
     const host = document.createElement('div');
     document.body.replaceChildren(host);
-    mountSettingsEditor(host, snapshot(), { update: vi.fn().mockResolvedValue(undefined), openFile: vi.fn(), preview });
+    mountSettingsEditor(host, snapshot(), { update: vi.fn().mockResolvedValue(undefined), openFile: vi.fn(), openKeymap: vi.fn(), preview });
     const soundRow = $<HTMLElement>('.st-row[data-key="notifications.permissionSound"]');
     soundRow.querySelector<HTMLSelectElement>('select')!.value = 'bell';
     soundRow.querySelector<HTMLButtonElement>('.st-preview')!.click();
@@ -320,16 +320,17 @@ describe('settings editor', () => {
     expect(openFile).not.toHaveBeenCalled();
   });
 
-  it('renders the key bindings row with the edit-in-settings.json control', () => {
+  it('renders the key bindings row with a control that opens the Keyboard shortcuts screen', () => {
     const { deps } = mount();
     const bindingsRow = $<HTMLElement>('.st-row[data-key="keymap.bindings"]');
     expect(bindingsRow.dataset.type).toBe('bindings');
     expect(bindingsRow.querySelector('.st-desc')!.textContent).toContain('"mod+shift+l"');
     expect($('.st-toc-item[data-category="keymap"]').textContent).toBe('Keyboard shortcuts');
-    const edit = bindingsRow.querySelector<HTMLButtonElement>('.st-edit')!;
-    expect(edit.getAttribute('aria-label')).toBe('Edit Bindings in settings.json');
-    edit.click();
-    expect(deps.openFile).toHaveBeenCalledTimes(1);
+    const open = bindingsRow.querySelector<HTMLButtonElement>('.st-edit')!;
+    expect(open.textContent).toBe('Open Keyboard shortcuts');
+    open.click();
+    expect(deps.openKeymap).toHaveBeenCalledTimes(1);
+    expect(deps.openFile).not.toHaveBeenCalled();
     expect(deps.update).not.toHaveBeenCalled();
   });
 

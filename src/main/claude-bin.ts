@@ -27,7 +27,7 @@ const DEFAULT_PATHEXT = ['.com', '.exe', '.bat', '.cmd'];
 const LOOKUP_TIMEOUT_MS = 3000;
 const LOOKUP_MISS_TTL_MS = 30000;
 
-function envValue(ctx: BinContext, name: string) {
+function envValue(ctx: Pick<BinContext, 'platform' | 'env'>, name: string) {
   if (ctx.platform !== 'win32') return ctx.env[name] || '';
   const key = Object.keys(ctx.env).find((k) => k.toLowerCase() === name.toLowerCase());
   return (key && ctx.env[key]) || '';
@@ -130,12 +130,15 @@ function lookupLines(out: string | null) {
     .filter(Boolean);
 }
 
+function userShell(ctx: Pick<BinContext, 'platform' | 'env'>) {
+  return envValue(ctx, 'SHELL') || (ctx.platform === 'darwin' ? '/bin/zsh' : '/bin/bash');
+}
+
 function shellLookup(ctx: BinContext, run: ShellRun): string | null {
   if (ctx.platform === 'win32') {
     return lookupLines(run('where', ['claude'])).find((l) => lookupRunnable(ctx, l)) ?? null;
   }
-  const shell = envValue(ctx, 'SHELL') || (ctx.platform === 'darwin' ? '/bin/zsh' : '/bin/bash');
-  return lookupLines(run(shell, ['-ilc', 'command -v claude']))
+  return lookupLines(run(userShell(ctx), ['-ilc', 'command -v claude']))
     .reverse()
     .find((l) => lookupRunnable(ctx, l)) ?? null;
 }
@@ -223,10 +226,12 @@ export {
   describeNotFound,
   knownLocations,
   parseShimTarget,
+  pathDirs,
   pathScanCandidates,
   planLaunch,
   resetShellLookupCache,
   resolveBinFor,
   shellLookup,
+  userShell,
 };
 export type { BinContext, Launch, ShellRun };

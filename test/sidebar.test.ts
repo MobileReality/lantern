@@ -68,6 +68,8 @@ function mockBridge(settings: BootSettings) {
     settingsOpenFile: resolved(''),
     onSettingsChanged: vi.fn(),
     onCommand: vi.fn(),
+    onKeyRecorded: vi.fn(),
+    keymapRecord: vi.fn(),
     cliStatus: resolved(null),
     rtkStatus: resolved({ found: false, path: null, version: null, edition: null, hookFound: false, hookFiles: [], reason: 'not-installed' }),
     onProjects: vi.fn(),

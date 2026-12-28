@@ -8,6 +8,7 @@ import { showUpdateNotice } from './features/update-notice';
 import { installRendererCapture } from './lib/diagnostics-capture';
 import './features/agent-run';
 import { closeModals } from './features/settings';
+import './features/keymap';
 import { dismissPalette, mountPalette } from './command-palette/index';
 import { disposeLantern, hideLantern, refreshMap, openLantern, showCompare, stepLanternFile, syncLantern, syncSessions, toggleProblems } from './features/lantern';
 import { mountServerLoad } from './features/server-load';

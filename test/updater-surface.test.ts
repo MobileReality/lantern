@@ -62,7 +62,7 @@ describe('the Check for Updates… menu item', () => {
 
   it.each(['win32', 'linux'] as const)('sits in the File menu on %s, above Quit', (platform) => {
     const [file] = appMenuTemplate(platform, 'Lantern', vi.fn(), keys, vi.fn());
-    expect(labels(submenuOf(file))).toEqual(['Command palette…', 'Settings…', 'separator', 'Check for Updates…', 'separator', 'quit']);
+    expect(labels(submenuOf(file))).toEqual(['Command palette…', 'Settings…', 'Keyboard shortcuts…', 'separator', 'Check for Updates…', 'separator', 'quit']);
   });
 
   it('is absent when no check is given', () => {

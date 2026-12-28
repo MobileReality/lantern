@@ -96,6 +96,8 @@ contextBridge.exposeInMainWorld('ccmws', {
   settingsOpenFile: () => ipcRenderer.invoke('settings:open-file'),
   onSettingsChanged: (cb: Cb) => ipcRenderer.on('settings:changed', (_e, change) => cb(change)),
   onCommand: (cb: (id: string) => void) => ipcRenderer.on('command:run', (_e, id) => cb(id)),
+  keymapRecord: (on: boolean) => ipcRenderer.send('keymap:record', on),
+  onKeyRecorded: (cb: (chord: string) => void) => ipcRenderer.on('keymap:recorded', (_e, chord) => cb(chord)),
   settingsSetProvider: (project: string, provider: Provider) => ipcRenderer.invoke('settings:set-provider', { project, provider }),
   onProvider: (cb: Cb) => ipcRenderer.on('settings:provider-changed', (_e, value) => cb(value)),
   codexHooksStatus: () => ipcRenderer.invoke('codex-hooks:status'),

@@ -1,4 +1,4 @@
-import { commandForInput, resolveUserKeymap } from '../../shared/commands/keymap';
+import { chordForInput, resolveUserKeymap } from '../../shared/commands/keymap';
 import type { KeyBinding, KeyInput, Keymap } from '../../shared/commands/keymap';
 import type { PlatformName } from '../../shared/platform';
 
@@ -11,6 +11,7 @@ export interface CommandTarget {
 export interface KeyedContents extends CommandTarget {
   hostWebContents?: CommandTarget | null;
   on(event: 'before-input-event', listener: (event: { preventDefault(): void }, input: KeyInput) => void): unknown;
+  on(event: 'did-navigate' | 'render-process-gone' | 'destroyed', listener: () => void): unknown;
 }
 
 export interface CommandKeysDeps<T extends CommandTarget> {
@@ -22,17 +23,30 @@ export interface CommandKeysDeps<T extends CommandTarget> {
 export function createCommandKeys<T extends CommandTarget>({ platform, bindings, isTrusted }: CommandKeysDeps<T>) {
   let resolved: Keymap | undefined;
   const keymap = () => (resolved ??= resolveUserKeymap(bindings()));
+  const recording = new WeakSet<CommandTarget>();
 
   return {
     refresh() {
       resolved = undefined;
     },
     keymap,
+    record(contents: T, on: boolean) {
+      if (on && isTrusted(contents)) recording.add(contents);
+      else recording.delete(contents);
+    },
     attach(contents: KeyedContents & T) {
+      for (const gone of ['did-navigate', 'render-process-gone', 'destroyed'] as const) contents.on(gone, () => recording.delete(contents));
       contents.on('before-input-event', (event, input) => {
         if (contents.hostWebContents) return;
-        const id = commandForInput(input, keymap().byKey, platform);
-        if (!id || !isTrusted(contents)) return;
+        const chord = chordForInput(input, platform);
+        if (chord === undefined || !isTrusted(contents)) return;
+        if (recording.has(contents)) {
+          event.preventDefault();
+          contents.send('keymap:recorded', chord);
+          return;
+        }
+        const id = keymap().byKey.get(chord);
+        if (!id) return;
         if (!SHARED_WITH_MENU.has(id)) event.preventDefault();
         contents.send('command:run', id);
       });

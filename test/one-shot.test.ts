@@ -75,6 +75,16 @@ describe('cleanReply', () => {
 });
 
 describe('a one-shot run', () => {
+  it.skipIf(process.platform === 'win32')('starts the CLI with the folders the user shell has on PATH', async () => {
+    let env: NodeJS.ProcessEnv | undefined;
+    const spawn = ((_bin: string, _args: string[], options: { env: NodeJS.ProcessEnv }) => {
+      env = options.env;
+      throw new Error('not started');
+    }) as unknown as OneShotDeps['spawn'];
+    expect(startOneShot(deps({ spawn, userPath: { path: '/nvm/bin', shell: '/bin/zsh', failure: null } }), 'p')).toEqual({ error: 'not started' });
+    expect(env?.PATH?.startsWith('/nvm/bin:')).toBe(true);
+  });
+
   it('launches the Sonnet model with no tools from a scratch folder and sends the prompt on stdin', async () => {
     const result = await started(startOneShot(deps(), 'the prompt text')).done;
     expect(result).toMatchObject({ ok: true, text: 'A short answer.', usage: { costUsd: 0.0123, durationMs: 42, inputTokens: 100, outputTokens: 30 } });

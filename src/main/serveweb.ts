@@ -10,6 +10,8 @@ import { MAX_PERCENT, classifyProgressLine, type ServerPage } from './serveweb-p
 import { fetchServerPage } from './serveweb-probe';
 import { codeCandidates, findCodeBin } from './serveweb-code-paths';
 import { killChildTree, killTree } from './prockill';
+import { NO_SHELL, shellPath, withShellPath } from './shell-path';
+import type { ShellPath } from './shell-path';
 import { KILL_GRACE_MS, reclaimPort, type ReclaimOutcome } from './serveweb-reclaim';
 import { choosePort } from './serveweb-port';
 import { readServerState, updateServerState } from './serveweb-state';
@@ -139,8 +141,11 @@ function isAvailable() {
 // so it isn't double-set.
 const INHERITED_CMD_VARS = ['ELECTRON_RUN_AS_NODE', 'RESTVAR', 'ROOT_DIR', 'INSPECT', '_FIRST_ARG'];
 
+let serverShellPath: ShellPath = NO_SHELL;
+
+// `code serve-web` marks the server as started from a terminal, so VS Code never asks the shell for PATH itself.
 function cleanEnv() {
-  const env = { ...process.env };
+  const env = withShellPath({ ...process.env }, serverShellPath);
   for (const name of INHERITED_CMD_VARS) delete env[name];
   return env;
 }
@@ -362,9 +367,13 @@ function probeThenChoose(outcome: ReclaimOutcome, gen: number) {
 function launch(gen: number) {
   const bin = codeBin();
   if (!bin) return fail('VS Code CLI not found');
-  ensureExtension(bin, () => {
+  shellPath().then((found) => {
     if (gen !== pollGen) return;
-    spawnServer(bin, gen);
+    serverShellPath = found;
+    ensureExtension(bin, () => {
+      if (gen !== pollGen) return;
+      spawnServer(bin, gen);
+    });
   });
 }
 

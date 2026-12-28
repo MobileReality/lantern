@@ -47,6 +47,39 @@ describe('run cancel', () => {
     expect(isBusy()).toBe(false);
   });
 
+  it('reports a run cancelled while it was still starting as cancelled, not failed', async () => {
+    installBridge([]);
+    vi.mocked(window.ccmws.agentRun).mockResolvedValueOnce({ ok: false, cancelled: true });
+    vi.resetModules();
+    const { startRun, isBusy } = await import('../src/renderer/features/agent-run');
+    const handler = { begin: vi.fn(), line: vi.fn(), done: vi.fn(), fail: vi.fn(), cancelled: vi.fn() };
+    await startRun('lantern', handler);
+    expect(handler.cancelled).toHaveBeenCalledTimes(1);
+    expect(handler.fail).not.toHaveBeenCalled();
+    expect(isBusy()).toBe(false);
+  });
+
+  it('keeps the next run busy when the cancelled one answers late', async () => {
+    const bridge = installBridge([]);
+    let answerFirst: (res: { ok: boolean; cancelled: boolean }) => void = () => {};
+    vi.mocked(window.ccmws.agentRun)
+      .mockReturnValueOnce(new Promise((resolve) => (answerFirst = resolve)))
+      .mockResolvedValueOnce({ ok: true, runId: 8 });
+    vi.resetModules();
+    const { startRun, cancelRun, isBusy } = await import('../src/renderer/features/agent-run');
+    const first = { begin: vi.fn(), line: vi.fn(), done: vi.fn(), fail: vi.fn(), cancelled: vi.fn() };
+    const second = { begin: vi.fn(), line: vi.fn(), done: vi.fn(), fail: vi.fn(), cancelled: vi.fn() };
+    const pending = startRun('lantern', first);
+    cancelRun();
+    await startRun('lantern', second);
+    answerFirst({ ok: false, cancelled: true });
+    await pending;
+    expect(bridge.agentCancel).toHaveBeenCalledTimes(1);
+    expect(isBusy()).toBe(true);
+    expect(first.cancelled).not.toHaveBeenCalled();
+    expect(second.cancelled).not.toHaveBeenCalled();
+  });
+
   it('ignores a stale cancelled event for an earlier run', async () => {
     const bridge = installBridge([7, 8]);
     vi.resetModules();

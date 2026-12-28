@@ -3,12 +3,18 @@ import {
   accelerator,
   ariaShortcut,
   keyChips,
+  chordForInput,
   commandForInput,
   defaultBindings,
+  isCustomized,
   keyLabel,
   resolveKeymap,
+  resolveUserKeymap,
+  withBinding,
+  withDefaultBinding,
+  withoutBinding,
 } from '../src/shared/commands/keymap';
-import { normalizeKey } from '../src/shared/commands/key-syntax';
+import { bindableKey, normalizeKey } from '../src/shared/commands/key-syntax';
 import type { KeyInput } from '../src/shared/commands/keymap';
 
 function input(key: string, mods: Partial<KeyInput> = {}): KeyInput {
@@ -173,5 +179,67 @@ describe('labels', () => {
     expect(accelerator('mod+,')).toBe('CmdOrCtrl+,');
     expect(accelerator('mod+shift+l')).toBe('CmdOrCtrl+Shift+L');
     expect(accelerator('f1')).toBe('F1');
+  });
+});
+
+describe('chordForInput', () => {
+  it('names the chord, ignoring a lone modifier and the other platform\'s modifier', () => {
+    expect(chordForInput(input('r', { meta: true, shift: true }), 'mac')).toBe('mod+shift+r');
+    expect(chordForInput(input('Escape', { code: 'Escape' }), 'mac')).toBe('escape');
+    expect(chordForInput(input('Meta', { code: 'MetaLeft', meta: true }), 'mac')).toBeUndefined();
+    expect(chordForInput(input('Shift', { code: 'ShiftLeft', shift: true }), 'linux')).toBeUndefined();
+    expect(chordForInput(input('r', { control: true }), 'mac')).toBeUndefined();
+  });
+});
+
+describe('editing the user layer', () => {
+  it("withBinding replaces the command's entries and retires its default key", () => {
+    const next = withBinding([{ key: 'mod+x', command: 'lantern.open' }, { key: 'mod+k', command: 'memory.open' }], 'lantern.open', 'mod+r');
+    expect(next).toEqual([
+      { key: 'mod+k', command: 'memory.open' },
+      { key: 'mod+shift+l', command: '-lantern.open' },
+      { key: 'mod+r', command: 'lantern.open' },
+    ]);
+    const { byKey, byCommand } = resolveUserKeymap(next);
+    expect(byCommand.get('lantern.open')).toBe('mod+r');
+    expect(byKey.get('mod+shift+l')).toBeUndefined();
+  });
+
+  it('withBinding back to the default key leaves no entry unless another command took that key', () => {
+    expect(withBinding([{ key: 'mod+r', command: 'lantern.open' }], 'lantern.open', 'mod+shift+l')).toEqual([]);
+    expect(withBinding([], 'memory.open', 'mod+k')).toEqual([{ key: 'mod+k', command: 'memory.open' }]);
+    const taken = [{ key: 'mod+shift+l', command: 'memory.open' }];
+    const next = withBinding(taken, 'lantern.open', 'mod+shift+l');
+    expect(next).toEqual([...taken, { key: 'mod+shift+l', command: 'lantern.open' }]);
+    expect(resolveUserKeymap(next).byKey.get('mod+shift+l')).toBe('lantern.open');
+    expect(withDefaultBinding(taken, 'lantern.open')).toEqual(next);
+  });
+
+  it('withBinding sees a default key another command took under a different spelling', () => {
+    const taken = [{ key: 'Mod+Shift+L', command: 'memory.open' }];
+    const next = withDefaultBinding(taken, 'lantern.open');
+    expect(resolveUserKeymap(next).byKey.get('mod+shift+l')).toBe('lantern.open');
+  });
+
+  it('bindableKey wants a well-formed, dispatchable key that is not a system shortcut', () => {
+    expect(bindableKey('Mod+Shift+R')).toBe('mod+shift+r');
+    expect(bindableKey('f5')).toBe('f5');
+    expect(bindableKey('mod+enter')).toBeUndefined();
+    expect(bindableKey('shift+r')).toBeUndefined();
+    expect(bindableKey('mod+c')).toBeUndefined();
+    expect(bindableKey('mod+q')).toBeUndefined();
+  });
+
+  it('withoutBinding removes a default key and drops a custom one', () => {
+    expect(withoutBinding([], 'lantern.open')).toEqual([{ key: 'mod+shift+l', command: '-lantern.open' }]);
+    expect(withoutBinding([{ key: 'mod+k', command: 'memory.open' }], 'memory.open')).toEqual([]);
+    expect(resolveUserKeymap(withoutBinding([], 'lantern.open')).byCommand.get('lantern.open')).toBeUndefined();
+  });
+
+  it("withDefaultBinding and isCustomized look only at the command's own entries", () => {
+    const user = [{ key: 'mod+shift+l', command: '-lantern.open' }, { key: 'mod+k', command: 'memory.open' }];
+    expect(withDefaultBinding(user, 'lantern.open')).toEqual([{ key: 'mod+k', command: 'memory.open' }]);
+    expect(isCustomized(user, 'lantern.open')).toBe(true);
+    expect(isCustomized(user, 'settings.open')).toBe(false);
   });
 });

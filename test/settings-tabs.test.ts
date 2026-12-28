@@ -32,7 +32,7 @@ describe('project tab settings', () => {
   it('shows a Close idle project tabs row with a checkbox and an unchecked default', () => {
     const host = document.createElement('div');
     document.body.replaceChildren(host);
-    mountSettingsEditor(host, { values: SETTING_DEFAULTS, modified: [], problems: [], writable: true }, { update: vi.fn(), openFile: vi.fn() });
+    mountSettingsEditor(host, { values: SETTING_DEFAULTS, modified: [], problems: [], writable: true }, { update: vi.fn(), openFile: vi.fn(), openKeymap: vi.fn() });
     const row = host.querySelector<HTMLElement>(`.st-row[data-key="${CLOSE}"]`)!;
     expect(row.querySelector('.st-title')!.textContent).toBe('Close idle project tabs');
     expect(row.querySelector<HTMLInputElement>('input[type="checkbox"]')!.checked).toBe(false);

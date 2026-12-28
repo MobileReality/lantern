@@ -3,6 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { MAX_OUTPUT_BYTES, parseSessions, scan, scannedFromFiles } from '../src/main/scanner';
+import { createShellPath, useShellPath } from '../src/main/shell-path';
 import { installNodeBin } from './helpers/fake-bin';
 
 const originalOverride = process.env.LANTERN_CLAUDE_BIN;
@@ -109,6 +110,18 @@ describe('scan', () => {
       `#!/usr/bin/env node\nif(process.argv.slice(2).join(' ')!=='agents --json --all')process.exit(9);setTimeout(()=>{process.stdout.write(${JSON.stringify(output)});process.exit(${exitCode});},${delayMs});\n`,
     );
   }
+
+  it.skipIf(process.platform === 'win32')('gives the CLI the folders the user shell has on PATH', async () => {
+    fixture('[]');
+    const shellFolder = path.join(temp, 'from-shell');
+    fs.writeFileSync(process.env.LANTERN_CLAUDE_BIN!, `#!${process.execPath}\nprocess.stdout.write(JSON.stringify([{ id: process.env.PATH.split(':')[0], cwd: '/repo', kind: 'background', startedAt: 1, state: 'done' }]));\n`);
+    useShellPath(createShellPath({ platform: 'darwin', env: {} }, async () => ({ out: `__LANTERN_PATH__${shellFolder}__LANTERN_PATH__` })));
+    try {
+      await expect(scan({ files: () => null })).resolves.toMatchObject([{ id: shellFolder }]);
+    } finally {
+      useShellPath(null);
+    }
+  });
 
   it('runs the configured CLI fixture with real subprocess I/O', async () => {
     fixture('[{"id":"bg","cwd":"/repo","kind":"background","startedAt":1,"state":"done"}]');

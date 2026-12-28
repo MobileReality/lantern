@@ -42,6 +42,8 @@ function mockBridge(info: { ready: boolean; available?: boolean }) {
     settingsSnapshot: resolved({ values: SETTING_DEFAULTS, modified: [], problems: [], writable: true }),
     onSettingsChanged: vi.fn(),
     onCommand: vi.fn(),
+    onKeyRecorded: vi.fn(),
+    keymapRecord: vi.fn(),
     onProjects: vi.fn(),
     onInfo: vi.fn(),
     onOpen: vi.fn(),

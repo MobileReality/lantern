@@ -14,7 +14,7 @@ describe('application menu', () => {
   it('puts the command items between About and Services in the macOS app menu', () => {
     const [app] = appMenuTemplate('darwin', 'Lantern', vi.fn(), keys());
     expect(app.label).toBe('Lantern');
-    expect(roles(submenuOf(app))).toEqual(['about', 'separator', 'Command palette…', 'Settings…', 'separator', 'services', 'separator', 'hide', 'hideOthers', 'unhide', 'separator', 'quit']);
+    expect(roles(submenuOf(app))).toEqual(['about', 'separator', 'Command palette…', 'Settings…', 'Keyboard shortcuts…', 'separator', 'services', 'separator', 'hide', 'hideOthers', 'unhide', 'separator', 'quit']);
   });
 
   it('keeps the standard File, Edit, View and Window menus on macOS', () => {
@@ -28,7 +28,7 @@ describe('application menu', () => {
   it.each(['win32', 'linux'] as const)('puts the command items in the File menu on %s', (platform) => {
     const [file] = appMenuTemplate(platform, 'Lantern', vi.fn(), keys());
     expect(file.label).toBe('File');
-    expect(roles(submenuOf(file))).toEqual(['Command palette…', 'Settings…', 'separator', 'quit']);
+    expect(roles(submenuOf(file))).toEqual(['Command palette…', 'Settings…', 'Keyboard shortcuts…', 'separator', 'quit']);
   });
 
   it.each(['darwin', 'linux'] as const)('takes the default accelerators from the keymap on %s', (platform) => {
@@ -40,6 +40,7 @@ describe('application menu', () => {
   it.each([
     ['Command palette…', 'palette.open'],
     ['Settings…', 'settings.open'],
+    ['Keyboard shortcuts…', 'settings.keymap'],
   ] as const)('runs its command when %s is clicked', (label, id) => {
     const run = vi.fn();
     (labelled(lanternItems('darwin', run), label).click as () => void)();
