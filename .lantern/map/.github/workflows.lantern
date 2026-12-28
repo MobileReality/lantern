@@ -7,7 +7,7 @@ lantern 1
 
 .github/workflows/codeql.yml . infra 46597c6f2493
 
-.github/workflows/deploy-docs.yml . infra 4acbe4e21a4a
+.github/workflows/deploy-docs.yml . infra 7a5a7c431a1b
   > website/package.json
 
 .github/workflows/release.yml . infra f99010627e9d

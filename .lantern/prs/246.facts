@@ -1,0 +1,16 @@
+lantern-facts 1
+# 246
+#title chore: release 0.8.1
+#url https://github.com/MobileReality/lantern/pull/246
+#branch chore/release-0.8.1
+#base bd9033554d078b6f4b697877f9c23eec17c903e1
+#head 1696a9b849297b6c32accfd87c000b8b8d966591
+#purpose Lantern is set to version 0.8.1 and its release notes, dependency updates included, are written.
+
+fact ~ release.version config domain ticket app partial
+#say Lantern reports version 0.8.1.
+#was Lantern reported version 0.8.0.
+#why The brief asks to prepare the 0.8.1 release; the tag and the release are left to a person.
+#gap No build was packaged and no tag was pushed.
+@ package.json#"version": "0.8.1"
+@doc CHANGELOG.md#0.8.1

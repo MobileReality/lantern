@@ -6,8 +6,15 @@ All notable changes to Lantern are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-28
+
 ### Added
 
+- A local comparison of a branch (`lantern <folder> --compare base..head`) shows the Behaviour
+  Ledger from the branch's local record, when that record and its facts are for the branch's latest
+  commit.
+- The primitives and ADRs a pull request adds or changes can be opened, read and copied from its
+  review, whatever branch is checked out.
 - A Keyboard shortcuts screen, opened from the command palette, the application menu or the
   Keyboard shortcuts row in Settings. It lists every command with its shortcut, with a search by
   command or key. Change records the next shortcut you press, Remove unbinds a command and Reset
@@ -15,6 +22,30 @@ All notable changes to Lantern are listed here. The format follows
   the shortcuts of the system menus (copy, paste, undo, quit, close and the like) are refused.
 - Codex projects get `lantern-primitives` and `lantern-adr` too, and the Codex guides of
   `lantern-setup`, `lantern-delegate` and `lantern-sync` say when to use them.
+
+### Changed
+
+- Review screens name a local comparison by its two sides and call it a comparison. A few labels
+  still say pull request.
+- The Codex guides of `lantern-sync` and `lantern-delegate` say how to write the local record and
+  Ledger facts for a branch with no pull request.
+- Dependency updates: Electron 45.8.2, which brings security fixes in Chromium and Node.js, marked
+  18.4.4 for the Markdown renderer, pixi.js 8.24 for the graph and shiki 4.8 for syntax
+  highlighting.
+
+### Fixed
+
+- Agent runs, map runs included, and the built-in editor now see the PATH of your shell on macOS
+  and Linux, so Node installed with nvm is found when Lantern is opened from Finder or the Dock.
+  Writing the reasons for local changes uses it too, and so does the session list when it has to
+  ask the `claude` command.
+- A map run that still cannot find Node says so and does not start, instead of failing inside the
+  agent.
+- An unreadable or empty `--compare` value is now reported instead of silently ignored.
+- A comparison that ends in `HEAD` now shows the local record of the branch that is checked out.
+- In a project that is a subfolder of its repository, opening a pull request file no longer says
+  that the file is not in that version.
+- The bundled language server uses a release of `semver` without the known advisory.
 
 ## [0.8.0] - 2026-12-22
 
@@ -369,7 +400,8 @@ All notable changes to Lantern are listed here. The format follows
 - Issue templates and a pull request template.
 - GitHub pull request state in the review view.
 
-[Unreleased]: https://github.com/MobileReality/lantern/compare/v0.8.0...HEAD
+[Unreleased]: https://github.com/MobileReality/lantern/compare/v0.8.1...HEAD
+[0.8.1]: https://github.com/MobileReality/lantern/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/MobileReality/lantern/compare/v0.7.4...v0.8.0
 [0.7.4]: https://github.com/MobileReality/lantern/compare/v0.7.3...v0.7.4
 [0.7.3]: https://github.com/MobileReality/lantern/compare/v0.7.2...v0.7.3
