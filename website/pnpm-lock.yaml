@@ -12,8 +12,8 @@ importers:
         specifier: ^5.3.1
         version: 5.3.1
       '@fontsource-variable/overpass-mono':
-        specifier: ^5.3.1
-        version: 5.3.1
+        specifier: ^6.0.1
+        version: 6.0.1
       github-slugger:
         specifier: ^2.0.0
         version: 2.0.0
@@ -66,8 +66,8 @@ importers:
 
 packages:
 
-  '@fontsource-variable/overpass-mono@5.3.1':
-    resolution: {integrity: sha512-lQq9+NXS4wUNGixN75Ed8y+8/iLgxoziz9PRsThQhk44zbTN5yQCWgy/Gpx9eAbejnoVsRGW4QziSekvYa/O3w==}
+  '@fontsource-variable/overpass-mono@6.0.1':
+    resolution: {integrity: sha512-5hs+nTgDwHO2eQR7DfAVVoFGJdUM4hiBqmkA9dyiiRtR2NRndFR00ysMIoyIRiKxatnr6apXeqi1jHau3jDP+w==}
 
   '@fontsource-variable/overpass@5.3.1':
     resolution: {integrity: sha512-U3b+g98S8J5mNzrl/NhHfZSQTUiExVGJX1Qb8RGjVGWwbEHk0/YwOLioZiXCmBP1qGRqtY4l09lUye4LHPv6nw==}
@@ -908,7 +908,7 @@ packages:
 
 snapshots:
 
-  '@fontsource-variable/overpass-mono@5.3.1': {}
+  '@fontsource-variable/overpass-mono@6.0.1': {}
 
   '@fontsource-variable/overpass@5.3.1': {}
 
