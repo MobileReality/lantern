@@ -72,16 +72,16 @@
     "patch-mic:revert": "node scripts/patch-claude-mic.js --revert"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.11",
+    "@biomejs/biome": "2.6.12",
     "@electron/fuses": "^2.1.2",
-    "@electron/osx-sign": "^2.7.2",
+    "@electron/osx-sign": "^2.7.3",
     "@electron/packager": "^20.3.1",
     "@playwright/test": "1.66.1",
     "@types/node": "^26.6.12",
     "@vitest/coverage-v8": "^4.1.12",
     "electron": "^45.8.2",
     "esbuild": "^0.28.2",
-    "js-yaml": "^5.6.1",
+    "js-yaml": "^5.6.2",
     "jsdom": "^31.3.0",
     "material-icon-theme": "5.41.0",
     "typescript": "^7.1.2",
@@ -108,9 +108,9 @@
   "dependencies": {
     "@lantern/lsp-runtime": "workspace:*",
     "jsonc-parser": "3.3.1",
-    "marked": "^18.4.4",
+    "marked": "^18.4.5",
     "pixi.js": "8.24.0",
-    "shiki": "4.8.2",
+    "shiki": "4.8.3",
     "vscode-jsonrpc": "10.0.2"
   }
 }
